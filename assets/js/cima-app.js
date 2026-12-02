@@ -12845,10 +12845,22 @@ ${ftFechaDocsHtml}
             .trim();
     }
 
+    /** Tecla de control según el sistema: ⌘ en Mac, Ctrl en el resto. */
+    _bfTeclaCtrl() {
+        const p = (typeof navigator !== 'undefined' && (navigator.userAgentData?.platform || navigator.platform || navigator.userAgent)) || '';
+        return /mac|iphone|ipad/i.test(p) ? '⌘' : 'Ctrl';
+    }
+
+    /**
+     * El botón lleva su atajo a la vista («Ctrl F»), y la barra, una línea con los suyos: un atajo
+     * que solo está en un `title` no existe para quien no pasa el ratón por encima (reconocer en
+     * vez de recordar; Ernesto, 02/12). Solo con teclado y ratón: en pantallas táctiles se ocultan.
+     */
     _bfBotonHtml() {
+        const ctrl = this._bfTeclaCtrl();
         return `<button type="button" class="modal-tab-buscar" aria-expanded="false" aria-controls="bf-barra"
-                    title="Buscar en esta ficha (Ctrl+F): también en lo oculto, en el resto de la ficha y en el prospecto"
-                    onclick="app.bfAlternar()"><i class="fas fa-search" aria-hidden="true"></i> Buscar</button>`;
+                    title="Buscar en esta ficha (${ctrl}+F): también en lo oculto, en el resto de la ficha, la 5.1 y el prospecto"
+                    onclick="app.bfAlternar()"><i class="fas fa-search" aria-hidden="true"></i> Buscar <kbd class="bf-kbd">${ctrl} F</kbd></button>`;
     }
 
     _bfBarraHtml() {
@@ -12870,6 +12882,7 @@ ${ftFechaDocsHtml}
                         </div>
                         <span class="bf-fuera-estado"></span>
                     </div>
+                    <p class="bf-atajos"><kbd>Intro</kbd> siguiente · <kbd>Mayús</kbd>+<kbd>Intro</kbd> anterior · <kbd>F3</kbd> siguiente desde cualquier sitio · <kbd>Esc</kbd> cerrar · con una palabra seleccionada, <kbd>${this._bfTeclaCtrl()} F</kbd> la busca</p>
                 </div>`;
     }
 
@@ -13016,15 +13029,6 @@ ${ftFechaDocsHtml}
         }).map(p => p.tab);
     }
 
-    /** «Ver en Evidencia»: abre la pestaña y el acordeón de la 5.1 como lo haría el médico, y lleva a lo encontrado. */
-    _bfVerEnEvidencia() {
-        const st = this._bf;
-        if (!this.openModalTab('evidence')) return;
-        st.irA = 'evidence';
-        const det = this.modalBody.querySelector('#ev51');
-        if (det && !det.open) det.open = true;              // el `toggle` pide la 5.1 (`_conectarFT51`)
-        else this._bfAlLlegarTexto();
-    }
 
     /** Envuelve en <mark class="bf-hit"> cada coincidencia, aunque cruce nodos (p. ej. un resaltado). */
     _bfEnvolver(raiz, re) {
@@ -13102,6 +13106,12 @@ ${ftFechaDocsHtml}
         for (const { tab, el } of this._bfContenedores()) {
             this._bfEnvolver(el, re).forEach(marks => st.hits.push({ tab, marks }));
         }
+        // La 5.1 descargada pero aún no desplegada en Evidencia: cuenta igual, y al llegar a una de
+        // sus apariciones con ↑ ↓ se despliega (`_bfIr` → `_bfDesplegar51`).
+        const s51 = st.fuentes?.s51;
+        if (s51?.estado === 'listo' && !this.modalBody.querySelector('#tab-evidence #ev51-texto')) {
+            MedCheckApp.bfCoincidencias(s51.texto, re).forEach((_, n) => st.hits.push({ tab: 'evidence', virtual: true, n, marks: [] }));
+        }
         // En el bloque de Seguridad solo se ven las secciones que tienen el término.
         const bloque = this.modalBody.querySelector('.bf-seguridad');
         if (bloque) {
@@ -13123,12 +13133,15 @@ ${ftFechaDocsHtml}
         this._bfPintarVocab();
         this._bfPintarFuera();
         if (!st.hits.length) { this._bfPintarEstado(); return; }
-        // Se pidió ir a un sitio concreto (Ver en Evidencia) y ya hay apariciones allí.
-        if (st.irA && st.hits.some(h => h.tab === st.irA)) {
-            const destino = st.hits.findIndex(h => h.tab === st.irA);
-            st.irA = null;
-            this._bfIr(destino);
-            return;
+        // Se estaba yendo a una aparición de la 5.1 que acaba de desplegarse: se aterriza en ella.
+        if (st.irA) {
+            const reales = st.hits.filter(h => h.tab === st.irA.tab && !h.virtual);
+            if (reales.length) {
+                const h = reales[Math.min(st.irA.n || 0, reales.length - 1)];
+                st.irA = null;
+                this._bfIr(st.hits.indexOf(h));
+                return;
+            }
         }
         if (prev) {
             const mismos = st.hits.filter(h => h.tab === prev.tab);
@@ -13159,6 +13172,11 @@ ${ftFechaDocsHtml}
         st.actual = ((i % st.hits.length) + st.hits.length) % st.hits.length;
         this.modalBody.querySelectorAll('mark.bf-actual').forEach(m => m.classList.remove('bf-actual'));
         const h = st.hits[st.actual];
+        if (h.virtual) {
+            this._bfPintarEstado();
+            this._bfDesplegar51(h.n);
+            return;
+        }
         this._bfActivarPestana(h.tab);
         // La 5.1 está en un acordeón: si se cerró, se abre para que la marca se vea.
         const det = h.marks[0].closest('details');
@@ -13319,7 +13337,8 @@ ${ftFechaDocsHtml}
         for (const { tab, el } of this._bfContenedores()) if (tab !== 'safety') partes.push(soloFicha(el));
         // Con la 5.1 ya en la página (Evidencia), su copia descargada no se cuenta dos veces.
         const ev51EnPagina = !!this.modalBody?.querySelector('#tab-evidence #ev51-texto');
-        (st.fuentes?.ft || []).filter(s => !(ev51EnPagina && MedCheckApp._bfEs51(s))).forEach(s => partes.push(s.texto));
+        (st.fuentes?.ft || []).filter(s => !MedCheckApp._bfEs51(s)).forEach(s => partes.push(s.texto));
+        if (!ev51EnPagina && st.fuentes?.s51?.estado === 'listo') partes.push(st.fuentes.s51.texto);
         return partes.join(' ');
     }
 
@@ -13370,7 +13389,7 @@ ${ftFechaDocsHtml}
     async _bfCargarFuentes(st) {
         const med = st.med;
         const sec = { headers: { 'X-MC-Autocomplete': '1' } };
-        const fuentes = { listo: false, ft: [], p: [], fallos: 0, pendiente51: false, cargando51: false, sinFt: false, sinP: false };
+        const fuentes = { listo: false, ft: [], p: [], fallos: 0, tiene51: false, s51: null, sinFt: false, sinP: false };
         st.fuentes = fuentes;
         const docFt = (med?.docs || []).find(d => d.tipo === 1 && d.secc === true && d.urlHtml);
         const docP = (med?.docs || []).find(d => d.tipo === 2 && d.secc === true && d.urlHtml);
@@ -13393,7 +13412,7 @@ ${ftFechaDocsHtml}
                 if (/^[45]\.\d+$/.test(s)) return !enPest.includes(s) && s !== '5.1';
                 return false;
             });
-            fuentes.pendiente51 = lista.some(s => String(s.seccion) === '5.1');
+            fuentes.tiene51 = lista.some(s => String(s.seccion) === '5.1');
             const cola = [...pedir];
             const trabajador = async () => {
                 while (cola.length && vigente()) {
@@ -13419,25 +13438,60 @@ ${ftFechaDocsHtml}
         fuentes.listo = true;
         this._bfAlLlegarTexto();
         if (!MedCheckApp.bfPatron(st.termino)) this._bfPintarFuera();
+        // La 5.1, DESPUÉS de todo lo demás: es la que puede pesar megas. Con «ahorro de datos» o
+        // conexión lenta no se pide sola y se ofrece un botón (ver `_bfPintarFuera`).
+        if (!fuentes.tiene51) return;
+        const conn = typeof navigator !== 'undefined' ? navigator.connection : null;
+        const lento = !!conn?.saveData || /(^|-)2g$|^3g$/.test(conn?.effectiveType || '');
+        fuentes.s51 = { estado: lento ? 'omitido' : 'pendiente', html: '', texto: '' };
+        if (!lento) this._bfCargar51();
     }
 
-    /** La 5.1, solo si se pide: en algunas fichas pesa varios megas (estudios e imágenes). */
+    /**
+     * La 5.1 entra en la búsqueda como una pestaña más (petición de Ernesto, 02/12: si no, «es
+     * confuso»). Se cuenta en la pestaña Evidencia, que es donde vive, y al llegar a ella con ↑ ↓
+     * se despliega su acordeón con este mismo HTML (`_bfDesplegar51`), sin pedirlo otra vez.
+     */
     async _bfCargar51() {
         const st = this._bf;
         const f = st?.fuentes;
-        if (!f || f.cargando51 || !f.pendiente51) return;
-        f.cargando51 = true;
+        if (!f?.s51 || f.s51.estado === 'cargando' || f.s51.estado === 'listo') return;
+        f.s51.estado = 'cargando';
         this._bfPintarFuera();
         try {
             const r = await this.api._docSeccionCruda(st.med.nregistro, '5.1', 1, { headers: { 'X-MC-Autocomplete': '1' } });
-            const datos = typeof r === 'string' ? JSON.parse(r) : r;
-            (Array.isArray(datos) ? datos : [datos]).filter(x => x?.contenido).forEach(x => f.ft.push({
-                seccion: String(x.seccion), titulo: String(x.titulo || ''), html: '', texto: MedCheckApp.bfTextoDeHtml(x.contenido),
-            }));
-            f.pendiente51 = false;
-        } catch { f.fallos++; }
-        f.cargando51 = false;
-        if (this._bf === st) { this._bfPintarVocab(); this._bfPintarFuera(); }
+            const html = String(CimaAPI.htmlDeSeccion(r) || '').normalize('NFC');
+            f.s51 = { estado: 'listo', html, texto: MedCheckApp.bfTextoDeHtml(html) };
+        } catch {
+            f.s51 = { estado: 'error', html: '', texto: '' };
+        }
+        if (this._bf === st) {
+            this._bfAlLlegarTexto();
+            if (!MedCheckApp.bfPatron(st.termino)) this._bfPintarFuera();
+        }
+    }
+
+    /**
+     * Lleva a una aparición de la 5.1 que aún no está en la página: pinta Evidencia si no lo estaba,
+     * despliega su acordeón con el HTML ya descargado y, cuando llega, salta a esa aparición.
+     * Evidencia se monta en el acto si el diccionario y la ontología están cargados (lo normal); si
+     * no, se reintenta un momento hasta que exista el acordeón.
+     */
+    _bfDesplegar51(n = 0, intentos = 0) {
+        const st = this._bf;
+        const html = st?.fuentes?.s51?.html;
+        if (!st || !html) return;
+        this._bfActivarPestana('evidence');
+        if (!document.getElementById('evidence-content')?.dataset.loaded) this.renderEvidenceTab(st.med);
+        const det = this.modalBody.querySelector('#tab-evidence #ev51');
+        if (!det) {
+            if (intentos < 20) setTimeout(() => { if (this._bf === st) this._bfDesplegar51(n, intentos + 1); }, 150);
+            return;
+        }
+        st.irA = { tab: 'evidence', n };
+        if (det.dataset.estado !== 'listo' && det.dataset.estado !== 'cargando') this._cargarFT51(st.med, det, html);
+        det.open = true;
+        if (det.dataset.estado === 'listo') this._bfAlLlegarTexto();
     }
 
     /** Bloque de Seguridad: texto completo de 4.4, 4.6 y 4.7, encima de las tarjetas (una vez por ficha). */
@@ -13492,11 +13546,10 @@ ${ftFechaDocsHtml}
         }
         const seg = MedCheckApp.BF_SEGURIDAD;
         const esSeg = s => seg.some(r => s.seccion === r || s.seccion.startsWith(`${r}.`));
-        const ev51EnPagina = !!this.modalBody.querySelector('#tab-evidence #ev51-texto');
-        const hayEvidencia = !!this.modalBody.querySelector('.modal-tab[data-tab="evidence"]');
+        // La 5.1 no va aquí: cuenta en su pestaña (Evidencia) y se despliega al llegar a ella.
         const grupos = [
             { titulo: 'En el resto de la ficha técnica', sub: 'Secciones que MedCheck no muestra en pestañas. Se abren en CIMA con la frase señalada.',
-              secs: f.ft.filter(s => !esSeg(s) && !(ev51EnPagina && MedCheckApp._bfEs51(s))), url: f.urlFt, sin: f.sinFt, clave: 'ft' },
+              secs: f.ft.filter(s => !esSeg(s) && !MedCheckApp._bfEs51(s)), url: f.urlFt, sin: f.sinFt, clave: 'ft' },
             { titulo: 'En el prospecto (texto para el paciente)', sub: 'El texto oficial que se entrega con el medicamento. Se abre en CIMA con la frase señalada.',
               secs: f.p, url: f.urlP, sin: f.sinP, clave: 'p' },
         ];
@@ -13507,17 +13560,7 @@ ${ftFechaDocsHtml}
                 const rangos = MedCheckApp.bfCoincidencias(s.texto, re);
                 if (!rangos.length) continue;
                 cuenta[g.clave] += rangos.length;
-                const item = this._bfItemFuera(s, rangos, g.url);
-                // La 5.1 se lee también en MedCheck (Evidencia): se ofrece ir allí, a lo encontrado.
-                if (g.clave === 'ft' && hayEvidencia && MedCheckApp._bfEs51(s)) {
-                    const ir = document.createElement('button');
-                    ir.type = 'button';
-                    ir.className = 'bf-ir-evidencia';
-                    ir.textContent = 'Ver en Evidencia';
-                    ir.addEventListener('click', () => this._bfVerEnEvidencia());
-                    item.querySelector('.bf-fuera-tit')?.appendChild(ir);
-                }
-                items.push(item);
+                items.push(this._bfItemFuera(s, rangos, g.url));
             }
             const sec = document.createElement('section');
             sec.className = 'bf-fuera-grupo';
@@ -13534,13 +13577,16 @@ ${ftFechaDocsHtml}
                 vacio.textContent = g.sin ? 'No se ha podido leer este documento en CIMA.' : `«${st.termino}» no aparece.`;
                 sec.appendChild(vacio);
             }
-            if (g === grupos[0] && !ev51EnPagina && (f.pendiente51 || f.cargando51)) {
+            // Solo si la 5.1 no se ha podido mirar sola: «ahorro de datos» o conexión lenta, o un fallo.
+            const e51 = f.s51?.estado;
+            if (g === grupos[0] && (e51 === 'omitido' || e51 === 'error')) {
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'bf-51';
-                b.disabled = f.cargando51;
-                b.textContent = f.cargando51 ? 'Mirando la 5.1…' : 'Buscar también en la 5.1 (Propiedades farmacodinámicas)';
-                b.title = 'No se mira de entrada: en algunas fichas pesa varios megas, con estudios e imágenes';
+                b.textContent = e51 === 'error'
+                    ? 'No se pudo leer la 5.1 (Propiedades farmacodinámicas). Reintentar'
+                    : 'Buscar también en la 5.1 (Propiedades farmacodinámicas)';
+                if (e51 === 'omitido') b.title = 'No se ha mirado sola porque tienes activado el ahorro de datos o la conexión es lenta: en algunas fichas pesa varios megas';
                 b.addEventListener('click', () => this._bfCargar51());
                 sec.appendChild(b);
             }
@@ -13564,6 +13610,7 @@ ${ftFechaDocsHtml}
         } else {
             estado.textContent = st.hits.length ? 'Nada más en el resto de la ficha ni en el prospecto' : 'Tampoco en el resto de la ficha ni en el prospecto';
         }
+        if (f.s51?.estado === 'cargando' || f.s51?.estado === 'pendiente') estado.append(' · mirando la 5.1…');
     }
 
     _bfItemFuera(s, rangos, url) {
@@ -24141,7 +24188,7 @@ ${ftFechaDocsHtml}
                         icon: 'fa-search',
                         action: { type: 'modalTab', tab: 'interactions' },
                         body: `
-                            <p><span class="guide-key">Buscar</span> (o <span class="guide-key">Ctrl+F</span> con la ficha abierta; con una palabra seleccionada, la busca) encuentra una palabra en <span class="guide-highlight">todas las pestañas a la vez</span>, también en lo que no se ve: el texto completo de 4.4, 4.6 y 4.7, el resto de la ficha técnica, la 5.1 y el prospecto.</p>
+                            <p><span class="guide-key">Buscar</span> (o <span class="guide-key">Ctrl+F</span> con la ficha abierta; con una palabra seleccionada, la busca) encuentra una palabra en <span class="guide-highlight">todas las pestañas a la vez</span>, también en lo que no se ve: el texto completo de 4.4, 4.6 y 4.7, la 5.1 de Evidencia (se despliega al llegar a ella), el resto de la ficha técnica y el prospecto.</p>
                             <p>Cada pestaña dice cuántas veces aparece, y las flechas (o <span class="guide-key">Intro</span> y <span class="guide-key">F3</span>) saltan de una a otra. En <span class="guide-key">Lo encontrado</span> se ven los párrafos con la palabra y su epígrafe, y lo demás queda plegado en su sitio; <span class="guide-key">Todo</span> enseña la sección entera. Al pasar a otra ficha de la lista, sigue buscando lo mismo. Lo que escribes no sale de tu navegador.</p>
                             <p class="guide-case"><strong>Caso</strong>¿Qué dice la ficha del potasio? Escribes «potasio» y ves sus párrafos en Posología, Interacciones y Seguridad; debajo, «hiperpotasemia», que la ficha usa en otros sitios.</p>
                         `,
@@ -25816,7 +25863,7 @@ ${ftFechaDocsHtml}
      * Una respuesta tardía no puede acabar en la ficha de otro medicamento: con J/K o al cerrar,
      * el panel ya no es este, y entonces no se pinta nada.
      */
-    async _cargarFT51(med, details) {
+    async _cargarFT51(med, details, precargado = null) {
         const cuerpo = details.querySelector('.ev51-body');
         if (!cuerpo) return;
         const panel = this._nregEnPanel;
@@ -25827,10 +25874,15 @@ ${ftFechaDocsHtml}
 
         let html = '';
         let error = null;
-        try {
-            html = await this.api.getDocSeccion(med.nregistro, '5.1');
-        } catch (e) {
-            error = e;
+        // `precargado`: el HTML que ya bajó «Buscar en esta ficha» (en Keytruda, 4,7 MB). Pedirlo otra
+        // vez para desplegar el acordeón sería descargarlo dos veces.
+        if (precargado) html = precargado;
+        else {
+            try {
+                html = await this.api.getDocSeccion(med.nregistro, '5.1');
+            } catch (e) {
+                error = e;
+            }
         }
         if (!vigente()) return;
 

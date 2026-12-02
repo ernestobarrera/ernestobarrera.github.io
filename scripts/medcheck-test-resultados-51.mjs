@@ -270,7 +270,8 @@ console.log('--- secciones reales del fixture (4.2, 4.4, 4.6, 4.7) ---');
 console.log('--- acordeón de Evidencia ---');
 {
     const cuerpo = (firma) => { const i = appSrc.indexOf(firma); return i === -1 ? '' : appSrc.slice(i, appSrc.indexOf('\n    }\n', i)); };
-    const cargar = cuerpo('    async _cargarFT51(med, details) {');
+    // `precargado` (02/12/2026): «Buscar en esta ficha» le pasa la 5.1 ya descargada para no pedirla dos veces.
+    const cargar = cuerpo('    async _cargarFT51(med, details, precargado = null) {');
     const render = cuerpo('    renderEvidenceTab(med) {');
     cierto('el acordeón va antes que PubMed en Evidencia',
         render.indexOf('this._acordeonFT51Html()') > -1 && render.indexOf('this._acordeonFT51Html()') < render.indexOf('Literatura científica · PubMed'));

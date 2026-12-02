@@ -10,7 +10,8 @@
  *  2. Contratos del código que no se ven en pantalla y protegen al clínico:
  *     - el término es texto libre y NO sale del navegador: ni analítica, ni URL, ni almacenamiento;
  *     - Esc dentro del buscador no cierra la ficha (el Esc del documento sí la cierra);
- *     - la 5.1 no se pide de entrada (Keytruda: 4,7 de sus 5,2 MB) y lo que se pide va como
+ *     - la 5.1 se pide la última y nunca dos veces (Keytruda: 4,7 de sus 5,2 MB), no se pide sola
+ *       con «ahorro de datos», y los atajos de teclado están a la vista; lo que se pide va como
  *       petición secundaria (caché, fuera de la analítica);
  *     - el cambio de pestaña al saltar entre apariciones es silencioso (sin analítica ni URL).
  *
@@ -128,7 +129,11 @@ ok(!/_trackUi|trackModalTab|\/track\b/.test(BLOQUE), 'contrato: el buscador no l
 ok(!/localStorage|sessionStorage|updateURL|history\.(push|replace)State/.test(BLOQUE), 'contrato: el término no va a la URL ni al almacenamiento');
 ok(/e\.key === 'Escape'[\s\S]{0,200}stopPropagation\(\)/.test(BLOQUE), 'contrato: Esc en el buscador no llega al Esc que cierra la ficha');
 ok(/X-MC-Autocomplete/.test(BLOQUE), 'contrato: lo que pide el buscador va como petición secundaria');
-ok(/s !== '5\.1'/.test(BLOQUE) && !A.BF_EN_PESTANAS.includes('5.1'), 'contrato: la 5.1 no se pide de entrada');
+ok(/s !== '5\.1'/.test(BLOQUE) && !A.BF_EN_PESTANAS.includes('5.1'), 'contrato: la 5.1 no va en la tanda de secciones (se pide aparte, al final)');
+ok(/saveData[\s\S]{0,200}'omitido'/.test(BLOQUE), 'contrato: con «ahorro de datos» o conexión lenta la 5.1 no se pide sola');
+ok(/this\._cargarFT51\(st\.med, det, html\)/.test(BLOQUE) && /async _cargarFT51\(med, details, precargado = null\)/.test(FUENTE),
+    'contrato: al desplegar la 5.1 se reutiliza lo ya descargado (Keytruda: 4,7 MB no se bajan dos veces)');
+ok(/class="bf-kbd"/.test(BLOQUE) && /class="bf-atajos"/.test(BLOQUE), 'contrato: los atajos de teclado están a la vista (botón y barra), no solo en un title');
 ok(/_bfActivarPestana[\s\S]{0,900}classList\.add\('active'\)/.test(BLOQUE)
     && !/_bfActivarPestana\(tab\) \{[\s\S]{0,700}\.click\(\)/.test(BLOQUE), 'contrato: saltar de pestaña no usa el clic (que registra analítica y cambia la URL)');
 ok(/\(e\.ctrlKey \|\| e\.metaKey\)[\s\S]{0,600}this\.bfAbrir\(\{ termino: this\._bfSeleccion\(\) \}\)/.test(FUENTE), 'contrato: Ctrl+F con la ficha abierta abre el buscador, con lo seleccionado como término');

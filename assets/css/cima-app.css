@@ -15715,16 +15715,38 @@ a.ipt-item:hover {
     cursor: default;
 }
 
-.bf-ir-evidencia {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--primary);
-    font-family: inherit;
-    font-size: 0.82rem;
-    cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 2px;
+/* Atajos a la vista (en el botón y en la barra), solo con teclado y ratón. */
+.bf-kbd,
+.bf-atajos kbd {
+    display: inline-block;
+    padding: 0 4px;
+    border: 1px solid var(--border-hover);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: var(--bg-dark);
+    color: var(--text-secondary);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.modal-tab-buscar .bf-kbd {
+    margin-left: 2px;
+}
+
+.bf-atajos {
+    flex: 1 0 100%;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.74rem;
+}
+
+@media (hover: none), (pointer: coarse) {
+    .bf-kbd,
+    .bf-atajos {
+        display: none;
+    }
 }
 
 /* Al copiar con «Lo encontrado», los pliegues no entran en el texto (ver `copyTabContent`). */
