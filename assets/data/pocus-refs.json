@@ -528,5 +528,101 @@
     "pmid": "6607625",
     "verified": "2026-11-25",
     "verifiedBy": "pubmed-resumen"
+  },
+  "soft_tissue_chen_2016": {
+    "citation": "Chen KC, Lin AC, Chong CF, Wang TL. An overview of point-of-care ultrasound for soft tissue and musculoskeletal applications in the emergency department. J Intensive Care. 2016;4:55.",
+    "url": "https://doi.org/10.1186/s40560-016-0173-0",
+    "doi": "10.1186/s40560-016-0173-0",
+    "pmid": "27529031",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed"
+  },
+  "soft_tissue_weaver_2023": {
+    "citation": "Weaver JS, Omar I, Epstein K, Brown A, Chadwick N, Taljanovic MS. High-resolution ultrasound in the evaluation of musculoskeletal infections. J Ultrason. 2023;23(95):e272-e284.",
+    "url": "https://doi.org/10.15557/jou.2023.0034",
+    "doi": "10.15557/jou.2023.0034",
+    "pmid": "38020512",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed"
+  },
+  "soft_tissue_spinnato_2022": {
+    "citation": "Spinnato P, Patel DB, Di Carlo M, Bartoloni A, Cevolani L, Matcuk GR, Crombé A. Imaging of Musculoskeletal Soft-Tissue Infections in Clinical Practice: A Comprehensive Updated Review. Microorganisms. 2022;10(12):2329.",
+    "url": "https://doi.org/10.3390/microorganisms10122329",
+    "doi": "10.3390/microorganisms10122329",
+    "pmid": "36557582",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed"
+  },
+  "nsti_castleberg_2014": {
+    "citation": "Castleberg E, Jenson N, Dinh VA. Diagnosis of necrotizing faciitis with bedside ultrasound: the STAFF Exam. West J Emerg Med. 2014;15(1):111-3.",
+    "url": "https://doi.org/10.5811/westjem.2013.8.18303",
+    "doi": "10.5811/westjem.2013.8.18303",
+    "pmid": "24578776",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed"
+  },
+  "cardiac_seif_2012": {
+    "citation": "Seif D, Perera P, Mailhot T, Riley D, Mandavia D. Bedside ultrasound in resuscitation and the rapid ultrasound in shock protocol. Crit Care Res Pract. 2012;2012:503254.",
+    "url": "https://doi.org/10.1155/2012/503254",
+    "doi": "10.1155/2012/503254",
+    "pmid": "23133747",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed"
+  },
+  "pocus_pitfalls_blanco_2016": {
+    "citation": "Blanco P, Volpicelli G. Common pitfalls in point-of-care ultrasound: a practical guide for emergency and critical care physicians. Crit Ultrasound J. 2016;8(1):15.",
+    "url": "https://doi.org/10.1186/s13089-016-0052-x",
+    "doi": "10.1186/s13089-016-0052-x",
+    "pmid": "27783380",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed"
+  },
+  "echo_bse_robinson_2020": {
+    "citation": "Robinson S, Rana B, Oxborough D, et al. A practical guideline for performing a comprehensive transthoracic echocardiogram in adults: the British Society of Echocardiography minimum dataset. Echo Res Pract. 2020;7(4):G59-G93.",
+    "url": "https://doi.org/10.1530/ERP-20-0026",
+    "doi": "10.1530/ERP-20-0026",
+    "pmid": "33112828",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed"
+  },
+  "focus_via_2014": {
+    "citation": "Via G, Hussain A, Wells M, et al. International evidence-based recommendations for focused cardiac ultrasound. J Am Soc Echocardiogr. 2014;27(7):683.e1-683.e33.",
+    "url": "https://doi.org/10.1016/j.echo.2014.05.001",
+    "doi": "10.1016/j.echo.2014.05.001",
+    "pmid": "24951446",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed"
+  },
+  "appendicitis_lee_2005": {
+    "citation": "Lee JH, Jeong YK, Park KB, Park JK, Jeong AK, Hwang JC. Operator-dependent techniques for graded compression sonography to detect the appendix and diagnose acute appendicitis. AJR Am J Roentgenol. 2005;184(1):91-7.",
+    "url": "https://doi.org/10.2214/ajr.184.1.01840091",
+    "doi": "10.2214/ajr.184.1.01840091",
+    "pmid": "15615956",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed"
+  },
+  "appendicitis_chan_2011": {
+    "citation": "Chan L, Shin LK, Pai RK, Jeffrey RB. Pathologic continuum of acute appendicitis: sonographic findings and clinical management implications. Ultrasound Q. 2011;27(2):71-9.",
+    "url": "https://doi.org/10.1097/RUQ.0b013e31821b6eea",
+    "doi": "10.1097/RUQ.0b013e31821b6eea",
+    "pmid": "21606789",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed"
+  },
+  "appendicitis_xu_2017": {
+    "citation": "Xu Y, Jeffrey RB, Chang ST, DiMaio MA, Olcott EW. Sonographic Differentiation of Complicated From Uncomplicated Appendicitis: Implications for Antibiotics-First Therapy. J Ultrasound Med. 2017;36(2):269-277.",
+    "url": "https://doi.org/10.7863/ultra.16.03109",
+    "doi": "10.7863/ultra.16.03109",
+    "pmid": "28039865",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed"
+  },
+  "biliary_teefey_2013": {
+    "citation": "Teefey SA, Dahiya N, Middleton WD, et al. Acute cholecystitis: do sonographic findings and WBC count predict gangrenous changes? AJR Am J Roentgenol. 2013;200(2):363-9.",
+    "url": "https://doi.org/10.2214/AJR.12.8956",
+    "doi": "10.2214/AJR.12.8956",
+    "pmid": "23345358",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed"
   }
 }

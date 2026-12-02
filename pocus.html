@@ -3076,14 +3076,18 @@ CONCLUSIÓN / RECOMENDACIÓN:
           system: "Cardiovascular",
           color: "red",
           title: "Ecografía Cardíaca Focalizada (FoCUS)",
+          refId: "cardiac_seif_2012",
+          refIds: ["pocus_pitfalls_blanco_2016", "echo_bse_robinson_2020", "focus_via_2014"],
           content: {
             // Técnica guiada (tanda 1 de extensión, 02/12/2026): esquema + paso a paso + escalera.
+            // Fuentes de cada afirmación: Seif 2012, Blanco 2016, guía BSE 2020, Via 2014 y ACEP Sonoguide (ver Evidencia).
             esquemaSonda: "torax",
             technique: `<ul>
-              <li><strong>Sonda:</strong> sectorial (<em>phased array</em>) de baja frecuencia, con el preset cardíaco. Con el preset abdominal, la imagen sale invertida de izquierda a derecha.</li>
-              <li><strong>Paciente:</strong> en decúbito supino. El decúbito lateral izquierdo acerca el corazón a la pared y mejora las ventanas paraesternal y apical.</li>
-              <li><strong>Orden fijo:</strong> paraesternal eje largo → paraesternal eje corto → apical cuatro cámaras → subcostal. En el paciente crítico o que no se puede mover, empezar por la subcostal.</li>
-              <li><strong>Tres preguntas, siempre las mismas:</strong> ¿cómo contrae el VI?, ¿hay derrame pericárdico?, ¿el VD es más grande de lo normal? Cada una se contesta en al menos dos ventanas.</li>
+              <li><strong>Sonda:</strong> sectorial (<em>phased array</em>) de baja frecuencia.</li>
+              <li><strong>Marcador:</strong> hay dos convenciones aceptadas. Esta ficha usa la cardiológica. En la de urgencias, con el marcador de la pantalla a la izquierda, el de la sonda va al lado contrario y la imagen es la misma.</li>
+              <li><strong>Paciente:</strong> en decúbito supino. El decúbito lateral izquierdo, con la mano izquierda bajo la cabeza, mejora las ventanas paraesternal y apical.</li>
+              <li><strong>Las cuatro ventanas clásicas:</strong> paraesternal eje largo, paraesternal eje corto, apical cuatro cámaras y subcostal.</li>
+              <li><strong>Tres preguntas, siempre las mismas:</strong> ¿hay derrame pericárdico?, ¿cómo contrae el VI?, ¿está dilatado el VD?</li>
               <li>La vena cava inferior se ve desde la ventana subcostal y tiene ficha propia.</li>
             </ul>`,
             pasos: [
@@ -3091,41 +3095,41 @@ CONCLUSIÓN / RECOMENDACIÓN:
                 corte: "Paraesternal eje largo",
                 clave: "3.er o 4.º espacio, junto al esternón · marcador al hombro derecho",
                 esquema: "plax",
-                paciente: `En supino o, mejor, en decúbito lateral izquierdo, con el brazo izquierdo bajo la cabeza.`,
-                sonda: `En el 3.er o 4.º espacio intercostal izquierdo, pegada al esternón, con el marcador hacia el hombro derecho. Subir o bajar un espacio hasta que aparezca la imagen.`,
-                referencia: `VI, válvula mitral y válvula aórtica en la misma línea. La <strong>aorta descendente</strong> se ve en corte transversal, como un círculo, detrás de la aurícula izquierda: es la referencia que separa el derrame pericárdico del pleural.`,
-                normal: `El VD es una franja pequeña arriba. La valva anterior de la mitral casi toca el septo en diástole, y las paredes del VI se engrosan al contraer.`,
-                error: `Corte oblicuo: el VI se ve acortado y la aorta no se abre. Rotar la sonda unos grados hasta que mitral y aorta queden alineadas.`,
+                paciente: `En supino o, mejor, en decúbito lateral izquierdo, con la mano izquierda bajo la cabeza.`,
+                sonda: `En el 3.er o 4.º espacio intercostal izquierdo, junto al esternón, con el marcador hacia el hombro derecho (en la convención de urgencias, hacia la cadera izquierda). Mover la sonda por la pared torácica izquierda hasta que aparezca la imagen.`,
+                referencia: `El VI con las válvulas mitral y aórtica. La <strong>aorta descendente</strong> se ve en corte transversal, como un círculo, detrás de la aurícula izquierda: es la referencia que separa el derrame pericárdico del pleural.`,
+                normal: `La valva anterior de la mitral toca o casi toca el septo al principio de la diástole, y las paredes del VI se engrosan al contraer.`,
+                error: `Corte incompleto: si las cavidades no se ven bien, cualquier conclusión sobre su tamaño es dudosa.`,
               },
               {
                 corte: "Paraesternal eje corto",
-                clave: "Mismo sitio, girar 90° en sentido horario · el «donut» del VI",
+                clave: "Mismo sitio, girar 90° en sentido horario · VI redondo, con los papilares",
                 esquema: "psax",
                 paciente: `Igual.`,
-                sonda: `Desde el eje largo, sin mover el punto de apoyo, girar 90° en sentido horario: el marcador queda hacia el hombro izquierdo. Inclinar hacia la punta hasta los músculos papilares.`,
-                referencia: `A la altura de los <strong>músculos papilares</strong>, el VI es un anillo redondo (el «donut») y el VD una semiluna pegada a él.`,
-                normal: `El VI es circular durante todo el ciclo y se cierra de forma simétrica, con todas las paredes a la vez. El septo es convexo hacia el VD.`,
-                error: `Corte oblicuo: el VI se ve ovalado y puede parecer que el septo se aplana. Ajustar hasta que el anillo sea redondo antes de interpretar.`,
+                sonda: `Desde el eje largo, sin mover el punto de apoyo, girar 90° en sentido horario: el marcador queda hacia el hombro izquierdo (en la convención de urgencias, hacia la cadera derecha). Inclinar hasta la altura media del ventrículo.`,
+                referencia: `A la altura media del VI se ven los <strong>músculos papilares</strong> dentro de la cavidad.`,
+                normal: `El VI es circular y se cierra de forma simétrica, con todas las paredes a la vez.`,
+                error: `Interpretar un corte oblicuo: el VI se ve deformado y puede parecer que el septo se aplana. Ajustar antes de concluir.`,
               },
               {
                 corte: "Apical cuatro cámaras",
-                clave: "En el latido de la punta · cuatro cámaras, con la punta arriba",
+                clave: "Sobre el latido de la punta · las cuatro cámaras, sin acortar el VI",
                 esquema: "apical",
                 paciente: `En decúbito lateral izquierdo si se puede.`,
-                sonda: `Donde se palpa el latido de la punta, habitualmente bajo el pezón izquierdo y algo por fuera (bajo la mama en la mujer). Apuntando hacia el hombro derecho, con el marcador hacia la izquierda del paciente.`,
-                referencia: `El septo vertical en el centro, la punta arriba, los ventrículos arriba y las aurículas abajo, con las dos válvulas auriculoventriculares a la vista.`,
-                normal: `El VD es claramente más pequeño que el VI y no llega a la punta, que la forma el VI.`,
-                error: `Ventrículo acortado (<em>foreshortening</em>): la punta se ve redondeada y la cavidad más corta. Bajar un espacio y desplazar la sonda hacia fuera hasta que la punta se afile.`,
+                sonda: `Palpar el latido de la punta y apoyar la sonda encima: suele estar en el surco submamario (bajo la mama izquierda en la mujer). Marcador hacia la izquierda del paciente (en la convención de urgencias, hacia la derecha).`,
+                referencia: `Los dos ventrículos y las dos aurículas a la vista, con el septo en el centro. Es la ventana preferida para comparar el tamaño del VD con el del VI.`,
+                normal: `El VD mide alrededor del 60 % del VI.`,
+                error: `VI acortado (<em>foreshortening</em>): la cavidad se ve más corta de lo que es. Si los dos ventrículos no se ven enteros, no comparar su tamaño.`,
               },
               {
                 corte: "Subcostal cuatro cámaras",
-                clave: "Bajo el xifoides, sonda casi plana, apuntando al hombro izquierdo",
+                clave: "Bajo el xifoides: hígado como ventana y bascular hacia el hombro izquierdo",
                 esquema: "subcostal",
                 paciente: `En supino, con las rodillas flexionadas para relajar el abdomen. Si colabora, pedirle una inspiración profunda.`,
-                sonda: `Justo debajo del xifoides, casi paralela a la piel, apuntando hacia el hombro izquierdo, con el marcador hacia la izquierda del paciente. Cogerla por encima, con la palma, para poder aplanarla.`,
+                sonda: `Justo debajo del xifoides, con el marcador hacia la izquierda del paciente (en la convención de urgencias, hacia la derecha). Primero un poco hacia el hombro derecho para usar el hígado como ventana; después bascular hacia el hombro izquierdo hasta ver el corazón.`,
                 referencia: `El <strong>hígado</strong> arriba, como ventana. Debajo, el corazón, con el VD más cerca de la sonda. El pericardio es la línea brillante que lo rodea.`,
-                normal: `Pericardio pegado al corazón, sin espacio anecoico. El VD, más pequeño que el VI.`,
-                error: `Sonda demasiado vertical: se ven hígado y estómago, pero no el corazón. Aplanarla. Si molesta el gas del estómago, desplazarla un poco a la derecha del paciente para usar más hígado.`,
+                normal: `Pericardio pegado al corazón, sin espacio anecoico.`,
+                error: `No usar el hígado como ventana: el gas del estómago tapa el corazón.`,
               },
             ],
             escalera: {
@@ -3133,14 +3137,14 @@ CONCLUSIÓN / RECOMENDACIÓN:
                 {
                   nivel: "Normal",
                   clave: "El VI contrae simétrico, VD pequeño, nada alrededor",
-                  ve: `Las paredes del VI se engrosan y la cavidad se reduce de forma simétrica; la valva anterior de la mitral se acerca al septo. El VD es más pequeño que el VI. No hay espacio anecoico pericárdico.`,
-                  lectura: `Un FoCUS normal no descarta valvulopatías ni alteraciones segmentarias: no es un ecocardiograma.`,
+                  ve: `Las paredes del VI se engrosan y la cavidad se reduce de forma simétrica; la valva anterior de la mitral se acerca al septo. El VD mide alrededor del 60 % del VI. No hay espacio anecoico pericárdico.`,
+                  lectura: `El FoCUS es una aplicación simplificada de la ecocardiografía: un FoCUS normal no sustituye a un ecocardiograma.`,
                 },
                 {
                   nivel: "VI hiperdinámico",
-                  clave: "La cavidad del VI casi se cierra en sístole",
-                  ve: `Contracción muy enérgica, con las paredes del VI que casi se tocan al final de la sístole.`,
-                  lectura: `En el paciente en shock, orienta a hipovolemia o a vasodilatación (sepsis). No es un hallazgo «normal».`,
+                  clave: "Cavidades pequeñas que casi se cierran en sístole",
+                  ve: `Cavidades pequeñas y contracción vigorosa, con las paredes del VI que casi se tocan en sístole.`,
+                  lectura: `Se ve a menudo en el shock distributivo y en la hipovolemia. No es un hallazgo «normal».`,
                 },
                 {
                   nivel: "Derrame pericárdico sin colapso",
@@ -3151,32 +3155,32 @@ CONCLUSIÓN / RECOMENDACIÓN:
                 {
                   nivel: "VI hipocontráctil",
                   clave: "Paredes que apenas se engrosan, mitral lejos del septo",
-                  ve: `Valoración cualitativa: las paredes se engrosan poco, la cavidad apenas cambia de tamaño y la valva anterior de la mitral queda lejos del septo en diástole.`,
-                  lectura: `En el paciente con disnea orienta a una causa cardíaca; se completa con la ecografía pulmonar (líneas B). La fracción de eyección se cuantifica con ecocardiograma.`,
+                  ve: `Valoración cualitativa: las paredes se engrosan poco, la cavidad apenas cambia de tamaño y la valva anterior de la mitral queda lejos del septo. Se gradúa como levemente-moderadamente o gravemente deprimida.`,
+                  lectura: `Orienta a causa cardíaca del cuadro. La fracción de eyección se cuantifica con ecocardiograma.`,
                 },
                 {
                   nivel: "VD dilatado",
-                  clave: "VD igual o mayor que el VI · septo aplanado en «D»",
-                  ve: `En el apical cuatro cámaras, el VD es igual o más grande que el VI y llega a la punta. En el eje corto, el septo se aplana y el VI toma forma de «D».`,
-                  lectura: `Con clínica compatible, sobrecarga aguda de presión (TEP masivo). Una pared del VD engrosada orienta a un proceso crónico (EPOC, hipertensión pulmonar).`,
+                  clave: "VD que se acerca al tamaño del VI o lo supera · septo en «D»",
+                  ve: `En el apical cuatro cámaras, el VD se acerca al tamaño del VI o lo supera. En el eje corto, el septo se aplana hacia el VI y este toma forma de «D».`,
+                  lectura: `En el paciente hipotenso puede indicar un TEP grande. Si la pared del VD está engrosada, orienta más a un proceso crónico (hipertensión pulmonar de larga evolución). En la parada cardíaca los ventrículos tienden a igualarse y el criterio no es fiable.`,
                 },
                 {
                   nivel: "Taponamiento",
-                  clave: "Derrame con colapso diastólico de las cavidades derechas",
-                  ve: `Derrame pericárdico con colapso de la aurícula o del ventrículo derecho en diástole, y la vena cava inferior dilatada, sin colapso con la respiración.`,
-                  lectura: `Emergencia. El taponamiento es un diagnóstico clínico y ecográfico: hipotensión con estos hallazgos obliga a actuar.`,
+                  clave: "Derrame con colapso del VD en diástole o de la AD en sístole",
+                  ve: `Derrame pericárdico con colapso del ventrículo derecho en diástole o de la aurícula derecha en sístole, desde una leve deflexión de la pared hasta la compresión completa. La vena cava inferior está dilatada (pletórica).`,
+                  lectura: `Emergencia: con inestabilidad hemodinámica está indicada la pericardiocentesis urgente.`,
                 },
               ],
               trampas: [
-                `<strong>Derrame pleural izquierdo:</strong> en el eje largo paraesternal, el pericárdico queda por delante de la aorta descendente; el pleural, por detrás.`,
-                `<strong>Grasa epicárdica:</strong> espacio anterior, algo ecogénico, que se mueve con el corazón y no lo rodea entero. Un espacio solo anterior en un paciente obeso suele ser grasa.`,
-                `<strong>Apical oblicuo:</strong> puede hacer que el VD parezca grande o que el VI parezca contraer mal. Confirmar en otra ventana antes de concluir.`,
-                `<strong>Ventana mala:</strong> en la EPOC, la obesidad o la ventilación mecánica, la paraesternal suele fallar. La subcostal es la alternativa.`,
-                `<strong>Taquicardia:</strong> a frecuencias altas es fácil juzgar mal la contracción. Revisar el clip en cámara lenta y mirar varios ciclos.`,
+                `<strong>Derrame pleural izquierdo:</strong> en el eje largo paraesternal y en el apical, el pericárdico queda por delante de la aorta descendente; el pleural, por detrás y por fuera.`,
+                `<strong>Grasa epicárdica:</strong> solo en la cara anterior, algo ecogénica y con ecos dentro. Se ve mejor en sístole y casi desaparece en diástole. Confundirla con derrame puede llevar a una pericardiocentesis indebida.`,
+                `<strong>Corte incompleto o acortado:</strong> puede hacer que el VD parezca dilatado. Si los dos ventrículos no se ven enteros, no concluir.`,
+                `<strong>VD dilatado crónico:</strong> la hipertensión pulmonar, las insuficiencias tricuspídea o pulmonar importantes y el infarto del VD también lo dilatan. No todo VD grande es un TEP.`,
               ],
             },
-            findings: `Las tres preguntas (cómo contrae el VI, si hay derrame pericárdico y si el VD está dilatado) se contestan de forma cualitativa y en al menos dos ventanas. La escalera las ordena de lo normal a lo más grave; el diagnóstico final es siempre clínico y ecográfico.`,
-            evidence: `<p>Identifica rápidamente causas de shock y parada cardíaca. Guía la fluidoterapia y el uso de inotrópicos.</p>`,
+            findings: `Las tres preguntas (si hay derrame pericárdico, cómo contrae el VI y si el VD está dilatado) se contestan de forma cualitativa. La escalera las ordena de lo normal a lo más grave; el diagnóstico final es siempre clínico y ecográfico.`,
+            evidence: `<p>Identifica rápidamente causas de shock y parada cardíaca. Guía la fluidoterapia y el uso de inotrópicos.</p>
+              <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <strong>Seif et al. (2012, <em>Crit Care Res Pract</em>)</strong>, protocolo RUSH: cuatro ventanas, sonda sectorial, VI hiperdinámico en el shock distributivo y la hipovolemia, derrame por delante de la aorta descendente, cociente VI:VD normal de 1:0,6, VD mayor que el VI como signo de TEP grande en el hipotenso, pared del VD engrosada como signo de cronicidad y signos de taponamiento. <a href="https://doi.org/10.1155/2012/503254" target="_blank" rel="noopener">DOI</a> · <strong>Blanco y Volpicelli (2016, <em>Crit Ultrasound J</em>)</strong>: grasa epicárdica, derrame pleural, dilatación del VD solo con los dos ventrículos bien vistos, y sus causas crónicas. <a href="https://doi.org/10.1186/s13089-016-0052-x" target="_blank" rel="noopener">DOI</a> · <strong>Guía de la British Society of Echocardiography (Robinson et al., 2020, <em>Echo Res Pract</em>)</strong>: decúbito lateral izquierdo, eje corto a la altura de los papilares y VI sin acortar. <a href="https://doi.org/10.1530/ERP-20-0026" target="_blank" rel="noopener">DOI</a> · <strong>Via et al. (2014, <em>J Am Soc Echocardiogr</em>)</strong>, recomendaciones internacionales: el FoCUS como aplicación simplificada de la ecocardiografía. <a href="https://doi.org/10.1016/j.echo.2014.05.001" target="_blank" rel="noopener">DOI</a> · Colocación de la sonda en cada ventana y las dos convenciones de marcador: <a href="https://www.acep.org/sonoguide/basic/cardiac" target="_blank" rel="noopener">Sonoguide de ACEP</a>.</p>`,
             pearls: `<div class="pearls-section"><h5>Errores Comunes</h5><p>Confundir un derrame pleural izquierdo con un derrame pericárdico. El pericardio se ve anterior a la aorta descendente en la vista PSLA, mientras que el derrame pleural es posterior.</p><h5>Impacto Clínico</h5><p>La vista subcostal suele ser la más fácil de obtener en pacientes críticos o con EPOC. Es la vista de elección para detectar derrame pericárdico.</p></div>`,
             // D-6 · Iconografía (tanda 2, 2026-11-26)
             media: [
@@ -3629,6 +3633,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
           color: "green",
           title: "Colelitiasis y Colecistitis",
           refId: "biliary_summers_2010",
+          refIds: ["pocus_pitfalls_blanco_2016", "biliary_teefey_2013"],
           content: {
             // D-6 · Iconografía (tanda 1, 2026-11-25)
             media: [
@@ -3710,88 +3715,83 @@ CONCLUSIÓN / RECOMENDACIÓN:
               },
             ],
             // Técnica guiada (tanda 1 de extensión, 02/12/2026): esquema + paso a paso + escalera.
+            // Fuentes de cada afirmación: ACEP Sonoguide, POCUS 101, Blanco 2016 y Teefey 2013 (ver Evidencia).
             esquemaSonda: "abdomen",
             technique: `<ul>
               <li><strong>Sonda:</strong> convexa, preset abdominal.</li>
-              <li><strong>Paciente:</strong> mejor en ayunas, porque la vesícula contraída después de comer parece tener la pared gruesa. Primero en supino y después en decúbito lateral izquierdo: ese giro acerca la vesícula y es la maniobra que demuestra si un foco se mueve.</li>
-              <li><strong>Inspiración profunda y mantenida:</strong> baja el hígado y la vesícula por debajo de las costillas.</li>
-              <li><strong>La vesícula entera y en dos planos</strong>, del fondo al cuello. El cuello es donde se impacta el cálculo y lo que más fácil es dejar sin mirar.</li>
-              <li>Si por debajo de las costillas no se ve, buscarla entre ellas, por la línea axilar anterior.</li>
+              <li><strong>Paciente:</strong> en supino, con los brazos a los lados y las rodillas flexionadas. Después, en decúbito lateral izquierdo para ver si los cálculos se mueven. Mejor en ayunas: después de comer, la vesícula se contrae y su pared parece gruesa.</li>
+              <li><strong>Inspiración profunda y mantenida:</strong> baja el hígado y la vesícula por debajo del reborde costal.</li>
+              <li><strong>La vesícula entera y en dos planos</strong>, con atención especial al cuello, donde se esconden los cálculos solitarios.</li>
+              <li>Si solo se ve entre las costillas, una sonda sectorial ayuda a usar la ventana intercostal.</li>
             </ul>`,
             pasos: [
               {
                 corte: "Encontrar la vesícula · eje largo",
-                clave: "Subcostal derecha en inspiración · la línea que une porta y cuello",
+                clave: "Desde el epigastrio, deslizar a la derecha por el reborde costal",
                 esquema: "vesicula",
-                paciente: `En supino, en ayunas si es posible, con una inspiración profunda mantenida.`,
-                sonda: `Bajo el reborde costal derecho, en la línea medioclavicular, con el marcador hacia la cabeza. Barrer de dentro afuera. Si no aparece, probar en un espacio intercostal más lateral.`,
-                referencia: `La <strong>fisura interlobar principal</strong>: una línea brillante que va de la vena porta al cuello de la vesícula. La vesícula es una pera anecoica con refuerzo acústico por detrás.`,
-                normal: `Contenido anecoico, pared fina y brillante, refuerzo acústico posterior.`,
-                error: `Tomar el duodeno por la vesícula: el duodeno tiene gas y peristaltismo.`,
+                paciente: `En supino, con una inspiración profunda mantenida.`,
+                sonda: `Empezar en la línea media del epigastrio, con el marcador hacia la cabeza, y deslizar despacio hacia la derecha a lo largo del reborde costal.`,
+                referencia: `El cuello de la vesícula se une a la <strong>fisura interlobar principal</strong>, que llega hasta la tríada portal: la imagen en «signo de exclamación», con la tríada portal como punto y la vesícula como trazo.`,
+                normal: `Contenido anecoico y pared fina y brillante.`,
+                error: `Tomar el estómago o el duodeno por la vesícula: pueden imitar una vesícula de pared gruesa llena de cálculos.`,
               },
               {
                 corte: "Barrer y medir · eje corto",
-                clave: "Girar 90°, barrer del fondo al cuello y medir la pared anterior",
+                clave: "Girar 90°, barrer la vesícula entera y medir la pared anterior",
                 esquema: "vesicula_corto",
                 paciente: `Igual.`,
                 sonda: `En el mismo sitio, girar 90° y barrer la vesícula entera, del fondo al cuello.`,
-                referencia: `La <strong>pared anterior</strong>, la más cercana a la sonda, medida en perpendicular. La posterior parece más gruesa de lo que es por el refuerzo acústico.`,
-                normal: `Pared de 3 mm o menos, sin líquido alrededor.`,
-                error: `Medir la pared posterior o en un corte oblicuo: las dos cosas exageran el grosor.`,
+                referencia: `La <strong>pared anterior</strong>, medida en el eje corto.`,
+                normal: `Pared de 3 mm o menos.`,
+                error: `Medir otra pared o en un corte oblicuo: la medida de referencia es la de la pared anterior en eje corto.`,
               },
               {
                 corte: "Movilidad · decúbito lateral izquierdo",
-                clave: "Girar y esperar: el cálculo cae, el barro tarda, el pólipo no se mueve",
+                clave: "Girar al paciente y mirar el cuello: ¿el foco se mueve?",
                 esquema: "vesicula",
-                paciente: `En decúbito lateral izquierdo, quieto unos segundos.`,
+                paciente: `En decúbito lateral izquierdo.`,
                 sonda: `Igual, recuperando la vesícula en eje largo. Volver a mirar el cuello.`,
                 referencia: `La <strong>parte declive</strong> de la vesícula y el cuello.`,
                 normal: `Sin focos. Si los hay, la tabla de focos sin sombra de Hallazgos los separa.`,
-                error: `Mirar sin esperar. Y no comprobar si el cálculo del cuello se mueve: el impactado no se mueve, y es el que cuenta para la colecistitis.`,
+                error: `No mirar el cuello con atención: es donde se esconden los cálculos solitarios.`,
               },
               {
                 corte: "Murphy ecográfico",
-                clave: "Presionar con la sonda justo sobre la vesícula que se ve en pantalla",
+                clave: "Dolor máximo justo encima de la vesícula que se ve en pantalla",
                 esquema: "vesicula",
                 paciente: `En supino.`,
-                sonda: `Con la vesícula centrada en la pantalla, presionar con la sonda sobre ella. Comparar con la presión en otros puntos del abdomen.`,
-                referencia: `El dolor tiene que ser <strong>máximo justo encima de la vesícula</strong>, no en todo el hipocondrio.`,
+                sonda: `Con la vesícula centrada en la pantalla, presionar con la sonda sobre ella y comparar con otros puntos del abdomen.`,
+                referencia: `Es positivo si el dolor es <strong>máximo justo encima de la vesícula</strong>.`,
                 normal: `La presión se tolera igual que en el resto del abdomen.`,
-                error: `Fiarse de un Murphy negativo tras analgesia reciente, o en la colecistitis gangrenosa: en los dos casos puede faltar.`,
+                error: `Fiarse de un Murphy negativo: en una serie de colecistitis operadas faltó en el 18 % de las no gangrenosas y en el 30 % de las gangrenosas.`,
               },
             ],
             escalera: {
               peldanos: [
                 {
                   nivel: "Normal",
-                  clave: "Anecoica, pared fina, sin focos",
-                  ve: `Contenido anecoico, pared de 3 mm o menos y refuerzo acústico posterior. Sin focos, sin líquido alrededor y con el Murphy ecográfico negativo.`,
+                  clave: "Anecoica, pared de 3 mm o menos, sin focos",
+                  ve: `Contenido anecoico y pared de 3 mm o menos. Sin focos, sin líquido alrededor y con el Murphy ecográfico negativo.`,
                 },
                 {
                   nivel: "Colelitiasis",
-                  clave: "Foco brillante que cae al girar y deja sombra limpia",
-                  ve: `Foco hiperecogénico en la parte declive, que se desplaza al girar al paciente y proyecta una <strong>sombra acústica</strong> bien definida. Con la vesícula llena de cálculos solo se ven una línea brillante (la pared), otra (los cálculos) y la sombra: es el signo pared-eco-sombra.`,
+                  clave: "Foco brillante que se mueve al girar, con sombra",
+                  ve: `Foco hiperecogénico que se desplaza al girar al paciente y proyecta <strong>sombra acústica</strong>. Con la vesícula llena de cálculos solo se ve el signo pared-eco-sombra, que puede confundirse con un asa intestinal con gas.`,
                   lectura: `Sin clínica ni signos inflamatorios es un hallazgo; la conducta depende de los síntomas.`,
                 },
                 {
                   nivel: "Colecistitis aguda",
-                  clave: "Cálculo y Murphy ecográfico · pared de más de 3 mm, líquido alrededor",
-                  ve: `Cálculo, sobre todo si está impactado en el cuello y no se mueve, con <strong>Murphy ecográfico positivo</strong>. Lo refuerzan la pared engrosada (más de 3 mm), el líquido pericolecístico y la vesícula distendida.`,
-                  lectura: `Derivación para valoración quirúrgica. Ningún signo aislado basta: lo que tiene especificidad alta es la combinación (ver Evidencia).`,
-                },
-                {
-                  nivel: "Colecistitis complicada",
-                  clave: "Pared irregular o con membranas, gas o colección alrededor",
-                  ve: `Pared asimétrica o estriada, membranas dentro de la luz, gas en la pared o en la luz (focos brillantes con reverberación), o una colección junto a la vesícula.`,
-                  lectura: `Sugiere colecistitis gangrenosa, enfisematosa o perforada: derivación urgente. En la gangrenosa, el Murphy puede ser negativo.`,
+                  clave: "Cálculo y Murphy ecográfico · pared gruesa, líquido, vesícula distendida",
+                  ve: `Con una clínica compatible: cálculo, <strong>Murphy ecográfico positivo</strong>, pared engrosada, líquido pericolecístico y vesícula distendida. El Murphy positivo junto a cálculos tiene un valor predictivo positivo alto.`,
+                  lectura: `Derivación para valoración quirúrgica. Ni la distensión ni la pared gruesa bastan por sí solas (ver trampas). Una pared más gruesa se asoció a gangrena, pero con mucho solapamiento: no permite separarlas.`,
                 },
               ],
               trampas: [
-                `<strong>Vesícula contraída después de comer:</strong> la pared parece gruesa y la luz pequeña. Repetir en ayunas.`,
-                `<strong>Pared gruesa sin colecistitis:</strong> la ascitis, la insuficiencia cardíaca, la hepatitis o la hipoalbuminemia también la engruesan. Sin cálculo ni Murphy, pensar en ellas.`,
-                `<strong>Gas del duodeno:</strong> brillante y con sombra, pero «sucia» (con ecos dentro) y con peristaltismo. La sombra del cálculo es limpia.`,
-                `<strong>Pliegue del fondo («gorro frigio»):</strong> un tabique en el fondo de la vesícula que es una variante normal.`,
-                `<strong>Falso barro por artefacto:</strong> ecos en la parte declive que no forman un nivel horizontal y cambian al mover la sonda. El barro real forma nivel y se desplaza despacio al mover al paciente.`,
+                `<strong>Vesícula contraída después de comer:</strong> la pared parece gruesa y puede ser normal. Repetir en ayunas.`,
+                `<strong>Pared gruesa sin colecistitis:</strong> la insuficiencia cardíaca, la insuficiencia renal, la ascitis, la cirrosis, la hepatitis aguda, la hipoalbuminemia o la pancreatitis también la engruesan.`,
+                `<strong>Estómago y duodeno:</strong> pueden imitar una vesícula de pared gruesa llena de cálculos.`,
+                `<strong>Pliegues y pólipos:</strong> pueden imitar cálculos y dar falsos positivos. El pólipo no se mueve al girar al paciente (ver tabla).`,
+                `<strong>Shock séptico:</strong> pared gruesa, líquido y barro sin cálculos claros pueden llevar a diagnosticar mal una colecistitis.`,
               ],
             },
             findings: `Primero, ¿hay cálculo? Después, ¿hay colecistitis? La escalera de abajo ordena ese recorrido. Los recuadros resuelven lo que más confunde: el foco que no da sombra, el barro y el pólipo.
@@ -3910,7 +3910,8 @@ CONCLUSIÓN / RECOMENDACIÓN:
               <p class="mt-3"><strong>Szpakowski y Tucker (2020, <em>JAMA Netw Open</em>)</strong> — Cohorte de 20 años, 35.856 adultos con pólipo vesicular. El cáncer de vesícula apareció en <strong>19 (0,053%)</strong>, prácticamente lo mismo que en quienes no tenían pólipo (<strong>316 de 586.357; 0,054%</strong>). La tasa global fue de 11,3 por 100.000 personas-año, pero <strong>muy dependiente del tamaño: 1,3 (IC 95% 0–4,0) por debajo de 6 mm frente a 128,2 (39,4–217,0) a partir de 10 mm</strong>. Además, a 10 años el <strong>66,2%</strong> de los pólipos menores de 6 mm había crecido ≥ 2 mm: los autores concluyen que ese crecimiento <strong>forma parte de la historia natural</strong> y que los resultados «cuestionan la estrategia de seguir proactivamente los pólipos para detectar cáncer». <a href="https://doi.org/10.1001/jamanetworkopen.2020.5143" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p class="mt-3"><strong>Foley et al. (2022, <em>Eur Radiol</em>)</strong> — Guía conjunta ESGAR / EAES / EFISDS / ESGE, con metodología GRADE. Es la fuente del algoritmo de arriba. Recomienda la <strong>ecografía abdominal como prueba inicial</strong> y no el uso rutinario de otras técnicas de imagen. <a href="https://doi.org/10.1007/s00330-021-08384-w" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p class="mt-3"><strong>Sobre la divergencia entre guías</strong> — El consenso norteamericano de la Society of Radiologists in Ultrasound (Kamaya et al., 2022, <em>Radiology</em>) va en la misma dirección que la europea: constata que la gran mayoría de los pólipos menores de 10 mm son pólipos de colesterol sin potencial maligno y que la evidencia reciente «cuestiona el fundamento del seguimiento frecuente y prolongado». La discrepancia real está con las propuestas que mantienen vigilancia de los ≤ 5 mm hasta los 5 años. <strong>Este atlas sigue la guía europea</strong>, que es la operativa en nuestro entorno. <a href="https://doi.org/10.1148/radiol.213079" target="_blank" rel="noopener noreferrer">DOI</a></p>
-              <p class="mt-3"><strong>Certeza: Alta</strong> para detectar un pólipo · <strong>Baja</strong> para caracterizarlo como neoplásico o no · <strong>Nula</strong> para excluir malignidad sin histología</p>`,
+              <p class="mt-3"><strong>Certeza: Alta</strong> para detectar un pólipo · <strong>Baja</strong> para caracterizarlo como neoplásico o no · <strong>Nula</strong> para excluir malignidad sin histología</p>
+              <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <a href="https://www.acep.org/sonoguide/basic/gallbladder" target="_blank" rel="noopener">Sonoguide de ACEP</a>: posición, inspiración profunda, decúbito lateral izquierdo, pared anterior en eje corto de 3 mm o menos, cuello, signo pared-eco-sombra, Murphy ecográfico, y estómago, duodeno, pliegues y pólipos como imitadores. · <a href="https://www.pocus101.com/abdominal-ultrasound-made-easy-step-by-step-guide/" target="_blank" rel="noopener">POCUS 101</a>: barrido desde el epigastrio y fisura interlobar principal en «signo de exclamación». · <strong>Blanco y Volpicelli (2016, <em>Crit Ultrasound J</em>)</strong>: criterios ecográficos de colecistitis y causas de pared engrosada que no son colecistitis. <a href="https://doi.org/10.1186/s13089-016-0052-x" target="_blank" rel="noopener">DOI</a> · <strong>Teefey et al. (2013, <em>AJR</em>)</strong>: en 68 colecistectomías, el Murphy ecográfico constaba en el 70 % de las gangrenosas y en el 82 % de las no gangrenosas; ni su ausencia ni las estrías de la pared se asociaron a gangrena; la pared más gruesa sí, con mucho solapamiento. <a href="https://doi.org/10.2214/AJR.12.8956" target="_blank" rel="noopener">DOI</a></p>`,
             pearls: `<div class="pearls-section">
               <h5>Errores Comunes</h5>
               <p>Confundir el duodeno con la vesícula. El duodeno tiene gas y peristaltismo. La sombra acústica de un cálculo puede ser sutil; mover al paciente ayuda a confirmar la movilidad del cálculo.</p>
@@ -4017,6 +4018,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
           color: "green",
           title: "Aneurisma de Aorta Abdominal (AAA)",
           refId: "aaa_rubano_2013",
+          refIds: ["cardiac_seif_2012"],
           content: {
             // D-6 · Iconografía (tanda 1, 2026-11-25)
             media: [
@@ -4060,54 +4062,54 @@ CONCLUSIÓN / RECOMENDACIÓN:
               { id: "w8wc8-40F1E", intro: "POCUS de la aorta abdominal", desc: "AMBOSS. Recorrido de la aorta desde el epigastrio hasta la bifurcación y medida del diámetro. En inglés, con subtítulos automáticos en español." },
             ],
             // Técnica guiada (tanda 1 de extensión, 02/12/2026): esquema + paso a paso + escalera.
+            // Fuentes de cada afirmación: ACEP Sonoguide y Seif 2012 (ver Evidencia).
             esquemaSonda: "abdomen",
             technique: `<ul>
               <li><strong>Sonda:</strong> convexa, preset abdominal.</li>
-              <li><strong>Paciente:</strong> en supino, con las rodillas flexionadas para relajar el abdomen. En ayunas hay menos gas.</li>
-              <li><strong>Compresión graduada y mantenida</strong> para apartar el gas.</li>
-              <li><strong>Recorrido completo:</strong> del epigastrio a la bifurcación, más o menos a la altura del ombligo.</li>
-              <li><strong>Medida:</strong> el diámetro anteroposterior máximo, en corte transversal, de pared externa a pared externa y perpendicular al eje de la aorta.</li>
+              <li><strong>Compresión graduada</strong>, suave y hacia abajo, para apartar el gas.</li>
+              <li><strong>Recorrido completo</strong> en transversal: desde lo alto del epigastrio hasta la bifurcación, por debajo del ombligo.</li>
+              <li><strong>Medida:</strong> de pared externa a pared externa.</li>
             </ul>`,
             pasos: [
               {
                 corte: "Aorta proximal · transversal en epigastrio",
                 clave: "Delante de la vértebra, a la izquierda del paciente; la cava a la derecha",
                 esquema: "aorta_proximal",
-                paciente: `En supino, con las rodillas flexionadas.`,
-                sonda: `Transversal, justo debajo del xifoides, con el marcador hacia la derecha del paciente. Comprimir de forma progresiva.`,
-                referencia: `El <strong>cuerpo vertebral</strong>: una curva brillante con sombra por detrás. La aorta es el círculo que queda justo delante, algo a la izquierda del paciente; la <strong>vena cava inferior</strong>, a su derecha y más ovalada. De la cara anterior de la aorta salen el tronco celíaco y la arteria mesentérica superior, rodeada de grasa brillante.`,
+                paciente: `En supino.`,
+                sonda: `Transversal, alta en el epigastrio, con el marcador hacia la derecha del paciente y usando el hígado como ventana. Comprimir de forma progresiva.`,
+                referencia: `El <strong>cuerpo vertebral</strong>: una forma redondeada con una sombra densa detrás. Delante de él, la aorta a la izquierda del paciente y la <strong>vena cava inferior</strong> a la derecha. De la cara anterior de la aorta sale el tronco celíaco (el «signo de la gaviota») y, alrededor de 1 cm más abajo, la arteria mesentérica superior.`,
                 normal: `Círculo de pared brillante, pulsátil, que no se comprime.`,
-                error: `Tomar la cava por la aorta: la cava tiene la pared fina, cambia con la respiración y se comprime.`,
+                error: `Tomar la cava por la aorta.`,
               },
               {
                 corte: "Barrido hasta la bifurcación",
                 clave: "Bajar sin perderla hasta que se divida en las dos ilíacas",
                 esquema: "aorta_distal",
                 paciente: `Igual.`,
-                sonda: `Transversal, bajando desde el epigastrio hasta el ombligo sin dejar de comprimir.`,
-                referencia: `La <strong>bifurcación</strong> en las dos arterias ilíacas comunes, más o menos a la altura del ombligo. La mayoría de los aneurismas están por debajo de las arterias renales, en este tramo.`,
-                normal: `Un calibre que se mantiene o se estrecha un poco hacia abajo.`,
+                sonda: `Transversal, bajando desde el tronco celíaco hasta pasar el ombligo, sin dejar de comprimir.`,
+                referencia: `La <strong>bifurcación</strong> en las dos arterias ilíacas, a la altura de L4-L5. El 90 % de los aneurismas están por debajo de las arterias renales, en este tramo.`,
+                normal: `Un calibre sin dilataciones en todo el recorrido.`,
                 error: `Parar antes de la bifurcación: queda sin ver el tramo inferior, que es donde están la mayoría de los aneurismas.`,
               },
               {
                 corte: "Eje largo · sagital",
-                clave: "Girar 90° para ver la forma y confirmar lo visto en transversal",
+                clave: "Girar el marcador a las 12 para ver la forma",
                 esquema: "aorta_sagital",
                 paciente: `Igual.`,
-                sonda: `Longitudinal en la línea media, algo a la izquierda, con el marcador hacia la cabeza.`,
-                referencia: `La aorta como un tubo por delante de la columna que se estrecha poco a poco. Arriba, el tronco celíaco y la mesentérica superior salen hacia delante.`,
+                sonda: `Longitudinal, con el marcador hacia la cabeza (a las 12).`,
+                referencia: `La aorta como un tubo por delante de la columna.`,
                 normal: `Paredes paralelas, sin dilatación focal.`,
-                error: `Medir el diámetro en eje largo: si la sonda no pasa por el centro del vaso, lo infraestima. La medida se hace en transversal.`,
+                error: `Fiarse de una sola imagen longitudinal: corta partes del vaso de forma oblicua y puede sobrestimar o infraestimar el diámetro. La medida se hace en transversal.`,
               },
               {
                 corte: "Medir el diámetro máximo",
-                clave: "Transversal y perpendicular al vaso, de pared externa a pared externa",
+                clave: "Transversal, en el punto más ancho, de pared externa a pared externa",
                 esquema: "aorta_distal",
                 paciente: `Igual.`,
-                sonda: `En transversal, en el punto más ancho y perpendicular al eje de la aorta. En una aorta tortuosa, inclinar la sonda hasta que el corte sea redondo.`,
-                referencia: `De la <strong>pared externa</strong> anterior a la posterior, incluido el trombo si lo hay.`,
+                sonda: `En transversal, en el punto más ancho.`,
+                referencia: `De <strong>pared externa a pared externa</strong>, incluido el trombo si lo hay.`,
                 normal: `Menos de 3,0 cm en todo el recorrido.`,
-                error: `Medir solo la luz con flujo, dejando fuera el trombo (infraestima), o en un corte oblicuo, que da una elipse (sobrestima).`,
+                error: `Tomar el borde interno del trombo por la pared de la aorta: infraestima el aneurisma.`,
               },
             ],
             escalera: {
@@ -4115,27 +4117,27 @@ CONCLUSIÓN / RECOMENDACIÓN:
                 {
                   nivel: "Normal",
                   clave: "Menos de 3,0 cm hasta la bifurcación",
-                  ve: `Aorta de calibre uniforme, de menos de 3,0 cm en todo su recorrido, sin trombo.`,
+                  ve: `Aorta de menos de 3,0 cm en todo su recorrido, sin trombo.`,
                   lectura: `Con el recorrido completo, descarta el aneurisma de aorta abdominal.`,
                 },
                 {
                   nivel: "Aneurisma",
                   clave: "3,0 cm o más en algún punto, con o sin trombo",
-                  ve: `Dilatación focal, casi siempre fusiforme, de 3,0 cm o más. Puede haber <strong>trombo mural</strong>: material ecogénico adherido a la pared que reduce la luz con flujo.`,
+                  ve: `Dilatación de 3,0 cm o más. Puede haber <strong>trombo mural</strong>: material ecogénico adherido a la pared que reduce la luz con flujo.`,
                   lectura: `Anotar el diámetro máximo, a qué altura está y si hay trombo. Derivar para confirmarlo con ecografía reglada y decidir el seguimiento según el tamaño, con cirugía vascular.`,
                 },
                 {
-                  nivel: "Aneurisma con dolor o hipotensión",
-                  clave: "Aneurisma más dolor, síncope o hipotensión: tratar como rotura",
-                  ve: `Un aneurisma en un paciente con dolor abdominal, lumbar o en el flanco, síncope o hipotensión. El hematoma suele ser retroperitoneal y la ecografía lo ve mal.`,
-                  lectura: `Rotura hasta que se demuestre lo contrario: traslado urgente a un centro con cirugía vascular. No hace falta ver el hematoma para actuar.`,
+                  nivel: "Aneurisma en paciente inestable",
+                  clave: "Aneurisma con clínica de rotura o inestabilidad: tratar como rotura",
+                  ve: `Un aneurisma en un paciente inestable o con clínica compatible con rotura. La rotura suele ir al retroperitoneo, una zona difícil de ver con ecografía.`,
+                  lectura: `Hay que asumir la rotura y acelerar el tratamiento urgente: traslado a un centro con cirugía vascular. No hace falta ver el hematoma para actuar.`,
                 },
               ],
               trampas: [
-                `<strong>Vena cava inferior:</strong> pared fina, cambia con la respiración y se comprime.`,
-                `<strong>Aorta tortuosa:</strong> un corte oblicuo da una elipse y sobrestima el diámetro. Inclinar la sonda hasta que el corte sea redondo.`,
-                `<strong>Trombo confundido con la pared:</strong> si se mide solo la luz con flujo, un aneurisma con trombo parece de calibre normal. Medir de pared externa a pared externa.`,
-                `<strong>Gas intestinal:</strong> compresión graduada y mantenida. Si persiste, decúbito lateral izquierdo, usando el hígado como ventana desde el flanco derecho.`,
+                `<strong>Vena cava inferior:</strong> está a la derecha de la aorta; no confundirlas.`,
+                `<strong>Aorta tortuosa:</strong> los cortes oblicuos pueden sobrestimar o infraestimar el diámetro.`,
+                `<strong>Trombo confundido con la pared:</strong> si se toma el borde interno del trombo por la pared, el aneurisma parece más pequeño. Medir de pared externa a pared externa.`,
+                `<strong>Gas intestinal:</strong> compresión graduada. Si persiste, cortes coronales desde el flanco derecho, usando el hígado como ventana.`,
               ],
             },
             findings: `Lo que hay que decidir es si en algún punto la aorta mide 3,0 cm o más, y qué significa eso en ese paciente. La medida solo vale si se ha recorrido hasta la bifurcación.
@@ -4171,7 +4173,8 @@ CONCLUSIÓN / RECOMENDACIÓN:
         <p class="mt-1 font-bold text-sm">Punto de corte diagnóstico: 3.0 cm</p>
       </div>
     </div>`,
-            evidence: `<p>Excelente para cribado. Sensibilidad: <strong>99%</strong>, Especificidad: <strong>98%</strong>. Sigue las guías de cribado de la USPSTF.</p>`,
+            evidence: `<p>Excelente para cribado. Sensibilidad: <strong>99%</strong>, Especificidad: <strong>98%</strong>. Sigue las guías de cribado de la USPSTF.</p>
+              <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <a href="https://www.acep.org/sonoguide/basic/aorta" target="_blank" rel="noopener">Sonoguide de ACEP</a>: inicio en el epigastrio, referencias, bifurcación en L4-L5, medida de pared externa a pared externa, 90 % de aneurismas infrarrenales y trampas. · <strong>Seif et al. (2012, <em>Crit Care Res Pract</em>)</strong>: la rotura suele ir al retroperitoneo, difícil de ver con ecografía; en el paciente inestable con aneurisma hay que asumir la rotura. <a href="https://doi.org/10.1155/2012/503254" target="_blank" rel="noopener">DOI</a></p>`,
             pearls: `<div class="pearls-section"><h5>Errores Comunes</h5><p>Confundir la VCI con la aorta. La aorta tiene paredes más gruesas e hiperecogénicas, es pulsátil y no se comprime. La VCI tiene paredes finas, varía con la respiración y se comprime.</p><h5>Impacto Clínico</h5><p>El gas intestinal es el enemigo. Use compresión graduada para desplazarlo. Si la aorta no se ve bien, coloque al paciente en decúbito lateral izquierdo.</p></div>`,
           },
         },
@@ -4181,6 +4184,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
           color: "green",
           title: "Apendicitis Aguda",
           refId: "appendicitis_becker_2022",
+          refIds: ["appendicitis_lee_2005", "appendicitis_chan_2011", "appendicitis_xu_2017"],
           content: {
             // D-6 · Iconografía (tanda 4, 2026-11-26)
             media: [
@@ -4275,12 +4279,13 @@ CONCLUSIÓN / RECOMENDACIÓN:
               { id: "PfxxVXsQsfY", intro: "Tutorial de ecografía del apéndice y la apendicitis", desc: "Radiology Nation. Técnica de compresión gradual en fosa ilíaca derecha y hallazgos de apendicitis. En inglés, con subtítulos automáticos en español." },
             ],
             // Técnica guiada (tanda 1 de extensión, 02/12/2026): esquema + paso a paso + escalera.
+            // Fuentes de cada afirmación: ACEP Sonoguide, Lee 2005, Chan 2011 y Xu 2017 (ver Evidencia).
             esquemaSonda: "abdomen",
             technique: `<ul>
-              <li><strong>Sonda:</strong> lineal de alta frecuencia. En el paciente obeso, convexa.</li>
-              <li><strong>Paciente:</strong> en decúbito supino. Pedirle que señale con un dedo dónde le duele más: es el primer sitio que se explora.</li>
-              <li><strong>Compresión graduada:</strong> presionar despacio y de forma progresiva, sin soltar, para desplazar el gas y las asas normales. Una presión brusca duele y hace que el paciente contraiga el abdomen.</li>
-              <li><strong>El apéndice solo se da por visto</strong> si se reconoce el extremo ciego y se sigue desde la base, en el ciego, hasta la punta.</li>
+              <li><strong>Sonda:</strong> lineal de alta frecuencia. En el paciente obeso, una de baja frecuencia (convexa) llega más hondo, a costa de resolución.</li>
+              <li><strong>Paciente:</strong> en decúbito supino. Empezar por el punto donde más le duele.</li>
+              <li><strong>Compresión graduada:</strong> presión progresiva y mantenida para desplazar el gas.</li>
+              <li><strong>El apéndice solo se da por visto</strong> si se ve entero, hasta su extremo ciego.</li>
             </ul>`,
             pasos: [
               {
@@ -4289,74 +4294,74 @@ CONCLUSIÓN / RECOMENDACIÓN:
                 esquema: "fid",
                 paciente: `En supino, con el abdomen relajado.`,
                 sonda: `Transversal sobre el punto de más dolor o, si no lo hay, en la fosa ilíaca derecha. Comprimir de forma gradual hasta apartar el gas.`,
-                referencia: `El <strong>músculo psoas</strong> y, por delante, la <strong>arteria y la vena ilíacas externas</strong>. El apéndice suele estar por delante de ellos o cerca.`,
+                referencia: `El <strong>músculo psoas</strong> y los <strong>vasos ilíacos</strong>: son las referencias en las que buscar el apéndice.`,
                 normal: `Asas de intestino que se comprimen, cambian de forma y tienen peristaltismo.`,
                 error: `Comprimir poco: con el gas delante no se ven las referencias, y sin ellas no se puede decir nada del apéndice.`,
               },
               {
                 corte: "Ciego e íleon terminal",
-                clave: "Seguir el colon ascendente hacia abajo hasta su fondo de saco",
+                clave: "Reconocer el íleon terminal para no tomarlo por el apéndice",
                 esquema: "fid",
                 paciente: `Igual.`,
-                sonda: `Transversal, empezando más arriba, en el flanco derecho, sobre el colon ascendente, y bajando hasta el final del ciego.`,
-                referencia: `El <strong>colon</strong> tiene gas y haustras y apenas se mueve. El <strong>íleon terminal</strong> entra en el ciego por su lado medial y sí tiene peristaltismo. El apéndice nace en la base del ciego, por debajo de la entrada del íleon.`,
-                normal: `Íleon que se comprime y se mueve; ciego con gas.`,
-                error: `Tomar el íleon terminal por el apéndice: el íleon se comprime, tiene peristaltismo y no acaba en un fondo ciego.`,
+                sonda: `Transversal, recorriendo la fosa ilíaca derecha, donde suelen estar el ciego y el apéndice.`,
+                referencia: `El <strong>íleon terminal</strong> tiene contenido, peristaltismo y no acaba en un fondo ciego.`,
+                normal: `Íleon que se comprime y se mueve.`,
+                error: `Tomar el íleon terminal o un ganglio mesentérico por el apéndice.`,
               },
               {
                 corte: "Apéndice · ejes corto y largo",
-                clave: "Tubo ciego y sin peristaltismo: comprimirlo, medirlo y Doppler",
+                clave: "Tubo de extremo ciego: comprimirlo, medirlo y Doppler",
                 esquema: "fid_largo",
                 paciente: `Igual.`,
-                sonda: `Al encontrar una estructura tubular, girar 90° para verla a lo largo y seguirla hasta la punta. Medir el diámetro en eje corto, de pared externa a pared externa, comprimiendo.`,
-                referencia: `Un extremo <strong>ciego</strong> en el eje largo; en el eje corto, la imagen en <strong>diana</strong>: luz central rodeada de capas.`,
-                normal: `Apéndice que se comprime, de 6 mm o menos, sin líquido ni grasa brillante alrededor.`,
-                error: `Medir sin comprimir o en un corte oblicuo: las dos cosas exageran el diámetro. Y dejar de mirar antes de la punta, que puede ser lo único inflamado.`,
+                sonda: `Al encontrar una estructura tubular, girar 90° para verla a lo largo y seguirla hasta el extremo ciego. Medir el diámetro transverso comprimiendo.`,
+                referencia: `Un extremo <strong>ciego</strong> en el eje largo. Comprobar el tamaño, la integridad de la capa brillante de la submucosa, el flujo de la pared, si hay apendicolito y cómo está la grasa de alrededor.`,
+                normal: `Apéndice que se comprime, de 6 mm o menos.`,
+                error: `Dejar de mirar antes del extremo ciego: hay que ver el apéndice entero.`,
               },
               {
-                corte: "Si no aparece · apéndice retrocecal",
-                clave: "Mano detrás del flanco derecho y, después, decúbito lateral izquierdo",
+                corte: "Si no aparece",
+                clave: "Mano detrás del flanco, convexa o decúbito lateral izquierdo",
                 esquema: "fid_flanco",
-                paciente: `Primero en supino, con la mano libre del explorador detrás del flanco derecho, empujando hacia la sonda. Después, en decúbito lateral izquierdo.`,
-                sonda: `Más lateral y más alta, en el flanco derecho, longitudinal, buscando por detrás del colon ascendente y del ciego.`,
-                referencia: `El <strong>colon ascendente</strong> y el ciego, con el apéndice escondido detrás de ellos.`,
+                paciente: `Primero en supino, con la mano libre del explorador detrás del flanco derecho, empujando hacia la sonda. Si sigue sin verse, en decúbito lateral izquierdo oblicuo.`,
+                sonda: `Seguir con la compresión graduada; probar también una sonda convexa de baja frecuencia.`,
+                referencia: `En la serie que lo estudió, añadir estas maniobras cuando el apéndice no aparecía hizo que se viera en casi todos los pacientes.`,
                 normal: `Si después de esto no se encuentra, el resultado es «no visualizado», no «normal».`,
-                error: `Concluir «apéndice normal» sin haberlo visto entero. Un apéndice no visualizado no descarta la apendicitis.`,
+                error: `Concluir «apéndice normal» sin haberlo visto. Un apéndice no visualizado no descarta la apendicitis.`,
               },
             ],
             escalera: {
               peldanos: [
                 {
                   nivel: "Normal",
-                  clave: "Se comprime, mide 6 mm o menos, nada alrededor",
-                  ve: `Estructura tubular de extremo ciego que se comprime, de 6 mm de diámetro o menos, con la grasa de alrededor normal.`,
-                  lectura: `Solo vale si se ha seguido de la base a la punta.`,
+                  clave: "Se comprime y mide 6 mm o menos, visto entero",
+                  ve: `Estructura tubular de extremo ciego que se comprime, de 6 mm de diámetro o menos.`,
+                  lectura: `Solo vale si se ha visto entero, hasta el extremo ciego.`,
                 },
                 {
                   nivel: "No visualizado",
                   clave: "No se encuentra el apéndice: el estudio no concluye",
-                  ve: `Tras la compresión graduada y las maniobras para el apéndice retrocecal, no se identifica.`,
+                  ve: `Tras la compresión graduada y las maniobras añadidas, no se identifica.`,
                   lectura: `No descarta la apendicitis. Decide la clínica y, si la duda persiste, otra prueba de imagen o la valoración quirúrgica.`,
                 },
                 {
                   nivel: "Apendicitis",
-                  clave: "No se comprime, más de 6 mm, diana · grasa brillante alrededor",
-                  ve: `Apéndice <strong>que no se comprime</strong>, de más de 6 mm de diámetro, con imagen en diana en eje corto. Lo apoyan el apendicolito (foco brillante con sombra), la grasa periapendicular más brillante, el líquido localizado y el aumento de flujo en la pared con Doppler (el «anillo de fuego» de las imágenes).`,
+                  clave: "No se comprime, más de 6 mm · pared hiperémica, submucosa íntegra",
+                  ve: `Apéndice dilatado <strong>que no se comprime</strong>, de más de 6 mm de diámetro transverso, con la pared engrosada e hiperémica en el Doppler y la capa brillante de la submucosa íntegra. Lo apoyan el apendicolito, la grasa periapendicular más brillante y el líquido periapendicular.`,
                   lectura: `Con el apéndice bien visto, apoya el diagnóstico y lleva a la valoración quirúrgica. Por sí sola no lo confirma (ver Evidencia).`,
                 },
                 {
                   nivel: "Apendicitis complicada",
-                  clave: "Pared interrumpida, colección o líquido libre alrededor",
-                  ve: `La capa brillante de la submucosa se interrumpe, el apéndice pierde su forma, o aparece una colección o líquido libre a su alrededor.`,
-                  lectura: `Sugiere perforación o absceso: derivación urgente. A veces el apéndice perforado ya no se reconoce y solo se ve la colección.`,
+                  clave: "Se pierde la capa brillante de la submucosa · líquido loculado",
+                  ve: `Se pierde la capa brillante de la submucosa, a menudo sin flujo en la pared (gangrena). Si además hay líquido loculado, grasa muy prominente alrededor o la pérdida de la submucosa es circunferencial, sugiere perforación. Puede haber un absceso.`,
+                  lectura: `Derivación urgente. La pérdida de la submucosa fue el mejor signo para separar la apendicitis complicada de la no complicada. Un apéndice perforado puede no estar distendido y verse peor.`,
                 },
               ],
               trampas: [
-                `<strong>Íleon terminal:</strong> se comprime, tiene peristaltismo y no acaba en un fondo ciego.`,
-                `<strong>«No visto» no es «normal»:</strong> sobre todo en el paciente obeso, con mucho gas o con el apéndice retrocecal.`,
-                `<strong>Apendicitis de la punta:</strong> la base puede medir menos de 6 mm con la punta inflamada. Hay que llegar al final.`,
-                `<strong>Vasos ilíacos:</strong> en eje corto, un vaso parece un tubo. El Doppler muestra flujo dentro de la luz y la vena se colapsa al comprimir.`,
-                `<strong>Otras causas de dolor en la fosa ilíaca derecha:</strong> adenitis mesentérica, ileítis, patología ovárica o ureteral. Si el apéndice es normal, buscarlas.`,
+                `<strong>Íleon terminal:</strong> tiene contenido y peristaltismo y no acaba en un fondo ciego.`,
+                `<strong>Ganglios mesentéricos:</strong> también se confunden con el apéndice.`,
+                `<strong>«No visto» no es «normal»:</strong> asumirlo es uno de los errores clásicos.`,
+                `<strong>Inflamación solo en la punta:</strong> por eso hay que ver el apéndice entero, hasta el extremo ciego.`,
+                `<strong>Apéndice perforado:</strong> puede no estar distendido y ser difícil de ver.`,
               ],
             },
             findings: `Lo que hay que decidir es si el apéndice se ha visto entero y en qué peldaño de la escalera está. Si no se ha visto, el resultado es «no visualizado», que no es lo mismo que normal.
@@ -4381,7 +4386,8 @@ CONCLUSIÓN / RECOMENDACIÓN:
         </div>
       </div>
     </div>`,
-            evidence: `<p>El POCUS de apendicitis realizado por urgenciólogos tiene un rendimiento <strong>moderado</strong> y depende de lograr visualizar el apéndice. En una serie multicéntrica de urgencias (Becker et al., 2022): S 85 %, E 63 %, <strong>LR+ 2,29</strong>, LR− 0,24 — insuficiente como prueba definitiva. Un estudio positivo con el apéndice claramente visualizado (estructura tubular no compresible &gt; 6 mm) apoya el diagnóstico; un POCUS negativo o no concluyente <strong>no descarta</strong> y obliga a completar el estudio.</p>`,
+            evidence: `<p>El POCUS de apendicitis realizado por urgenciólogos tiene un rendimiento <strong>moderado</strong> y depende de lograr visualizar el apéndice. En una serie multicéntrica de urgencias (Becker et al., 2022): S 85 %, E 63 %, <strong>LR+ 2,29</strong>, LR− 0,24 — insuficiente como prueba definitiva. Un estudio positivo con el apéndice claramente visualizado (estructura tubular no compresible &gt; 6 mm) apoya el diagnóstico; un POCUS negativo o no concluyente <strong>no descarta</strong> y obliga a completar el estudio.</p>
+              <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <a href="https://www.acep.org/sonoguide/advanced/appendicitis" target="_blank" rel="noopener">Sonoguide de ACEP</a>: psoas y vasos ilíacos como referencias, compresión graduada, diámetro transverso mayor de 6 mm comprimiendo, signos secundarios, íleon terminal y ganglios mesentéricos como imitadores, y «no visto no es normal». · <strong>Lee et al. (2005, <em>AJR</em>)</strong>: en 877 sujetos, la compresión manual posterior, la sonda convexa, la compresión ascendente y el decúbito lateral izquierdo oblicuo elevaron la visualización del apéndice al 98-99 %. <a href="https://doi.org/10.2214/ajr.184.1.01840091" target="_blank" rel="noopener">DOI</a> · <strong>Chan et al. (2011, <em>Ultrasound Q</em>)</strong>: pérdida de la submucosa sin flujo en la gangrena; líquido loculado, grasa prominente y pérdida circunferencial de la submucosa como signos de perforación. <a href="https://doi.org/10.1097/RUQ.0b013e31821b6eea" target="_blank" rel="noopener">DOI</a> · <strong>Xu et al. (2017, <em>J Ultrasound Med</em>)</strong>: en 119 apendicitis confirmadas, la pérdida de la submucosa fue el único indicador independiente de apendicitis complicada (S 100 %, E 92 %). <a href="https://doi.org/10.7863/ultra.16.03109" target="_blank" rel="noopener">DOI</a></p>`,
             pearls: `<div class="pearls-section"><h5>Errores Comunes</h5><p>Confundir un asa intestinal o un vaso con el apéndice. El apéndice es de extremo ciego y no tiene peristaltismo. La clave es la no compresibilidad.</p><h5>Impacto Clínico</h5><p>Un POCUS positivo es diagnóstico; uno negativo o no concluyente requiere más estudios o valoración clínica.</p></div>`,
           },
         },
@@ -5479,6 +5485,7 @@ CONCLUSIÓN / IMPRESIÓN DIAGNÓSTICA:
           color: "orange",
           title: "Celulitis vs. Absceso",
           refId: "soft_tissue_knaysi_2020",
+          refIds: ["soft_tissue_chen_2016", "soft_tissue_weaver_2023", "soft_tissue_spinnato_2022", "nsti_castleberg_2014"],
           content: {
             // D-6 · Iconografía (tanda 1, 2026-11-25)
             media: [
@@ -5539,48 +5546,49 @@ CONCLUSIÓN / IMPRESIÓN DIAGNÓSTICA:
               { id: "a_1MEm3vJs4", intro: "Diferenciar celulitis de absceso con POCUS", desc: "Patrón en empedrado frente a colección drenable. En inglés, con subtítulos automáticos en español." },
             ],
             // Técnica guiada (tanda 1 de extensión, 02/12/2026). Sin esquema: no hay anatomía fija.
+            // Fuentes de cada afirmación: Chen 2016, Weaver 2023, Spinnato 2022, Castleberg 2014 (ver Evidencia).
             technique: `<ul>
-              <li><strong>Sonda:</strong> lineal de alta frecuencia, preset de partes blandas o musculoesquelético. Si la colección es profunda (glúteo, muslo de un paciente obeso), la convexa llega más lejos.</li>
-              <li><strong>Mucho gel y poca presión:</strong> la zona duele, y apretar aplasta una colección superficial hasta hacerla invisible.</li>
-              <li><strong>Orden fijo:</strong> piel sana → zona afectada → compresión y Doppler → medida. Empezar por lo sano enseña cómo son las capas en ese paciente.</li>
+              <li><strong>Sonda:</strong> lineal de alta frecuencia, preset de partes blandas o musculoesquelético.</li>
+              <li><strong>Mucho gel</strong>, o una almohadilla, para ver bien lo más superficial.</li>
+              <li><strong>Orden fijo:</strong> lado sano → zona afectada → compresión y Doppler → medida. Comparar con el lado sano ayuda a separar lo normal de lo patológico.</li>
               <li><strong>Siempre en dos planos</strong> y barriendo toda la zona eritematosa, no solo el punto de más dolor.</li>
             </ul>`,
             pasos: [
               {
-                corte: "Piel sana · referencia de capas",
+                corte: "Lado sano · referencia de capas",
                 clave: "Primero lo sano: piel, grasa, fascia y músculo de ese paciente",
                 paciente: `Posición cómoda que deje la zona accesible y relajada. Si es una extremidad, descubrir también la del otro lado.`,
                 sonda: `En piel sana junto al eritema o en la zona simétrica del otro lado, transversal al eje del miembro.`,
                 referencia: `Las cuatro capas: <strong>piel</strong> (línea brillante fina), <strong>grasa subcutánea</strong> (oscura, con tabiques brillantes finos), <strong>fascia</strong> (línea brillante continua) y <strong>músculo</strong> (estriado).`,
-                normal: `Grasa con tabiques finos, de grosor parecido al del otro lado, y fascia nítida sin líquido encima.`,
-                error: `Saltarse este paso: sin una referencia, una grasa normal muy tabicada se lee como edema.`,
+                normal: `Grasa con tabiques finos y fascia nítida, sin líquido encima.`,
+                error: `Saltarse este paso: sin una referencia de ese paciente cuesta separar lo normal de lo patológico.`,
               },
               {
                 corte: "Zona afectada · dos planos",
                 clave: "Barrer todo el eritema en dos planos, del centro a los bordes",
                 paciente: `Igual.`,
                 sonda: `Sobre el centro de la zona eritematosa o fluctuante, primero transversal y después longitudinal. Barrer hasta pasar los bordes del eritema.`,
-                referencia: `La <strong>fascia</strong> sigue siendo la línea de referencia: lo que queda por encima es tejido subcutáneo; el líquido que la sigue o la despega cambia la gravedad (ver la escalera).`,
-                normal: `Las mismas capas que en la piel sana.`,
-                error: `Mirar solo el punto de más dolor: una colección puede no estar justo debajo, o tener prolongaciones que desde ahí no se ven.`,
+                referencia: `La <strong>fascia</strong> sigue siendo la línea de referencia: lo que queda por encima es tejido subcutáneo; el líquido a lo largo de la fascia cambia la gravedad (ver la escalera).`,
+                normal: `Las mismas capas que en el lado sano.`,
+                error: `Mirar solo el punto de más dolor sin barrer toda la zona.`,
               },
               {
                 corte: "Compresión suave y Doppler color",
                 clave: "Remolino al comprimir y sin flujo dentro: es líquido",
                 paciente: `Igual.`,
-                sonda: `Sobre la zona oscura sospechosa: presionar y soltar despacio mientras se mira. Después, Doppler color con la escala baja.`,
-                referencia: `El contenido de un absceso se mueve al comprimir (<strong>remolino</strong>) y no tiene flujo dentro. La pared y el tejido de alrededor sí pueden tenerlo (hiperemia).`,
+                sonda: `Sobre la zona oscura sospechosa: presionar y soltar despacio mientras se mira. Después, Doppler color.`,
+                referencia: `El contenido de un absceso se mueve al comprimir (<strong>remolino</strong>). La pared que lo rodea suele estar engrosada y con flujo en el Doppler (hiperemia).`,
                 normal: `El tejido se deforma en bloque, sin movimiento en su interior.`,
-                error: `Pinchar sin Doppler: un vaso o un pseudoaneurisma también son oscuros y redondeados. Un ganglio inflamado tiene flujo que entra por el hilio.`,
+                error: `Pinchar sin Doppler: un pseudoaneurisma también es oscuro y redondeado.`,
               },
               {
                 corte: "Medir antes de decidir",
                 clave: "Tamaño en dos planos, profundidad y qué hay alrededor",
                 paciente: `Igual.`,
                 sonda: `Sobre la colección, en sus dos planos, buscando el diámetro mayor.`,
-                referencia: `La colección en los dos planos, su <strong>profundidad desde la piel</strong> y los vasos y nervios cercanos.`,
+                referencia: `La colección en los dos planos, su <strong>profundidad desde la piel</strong> y las estructuras cercanas: la ecografía ayuda a elegir una vía segura para la incisión o el drenaje.`,
                 normal: `Sin colección, el informe dice «sin colección» y se vigila la evolución.`,
-                error: `Medir en un solo plano: una colección alargada parece pequeña en eje corto. Si se va a drenar, marcar la piel en el punto más superficial (el drenaje tiene ficha propia).`,
+                error: `Medir en un solo plano: una colección alargada parece pequeña en eje corto. El drenaje tiene ficha propia.`,
               },
             ],
             escalera: {
@@ -5588,44 +5596,44 @@ CONCLUSIÓN / IMPRESIÓN DIAGNÓSTICA:
                 {
                   nivel: "Normal",
                   clave: "Capas nítidas, igual que el lado sano",
-                  ve: `Piel fina, grasa con tabiques finos y fascia continua, como en la zona de referencia.`,
-                  lectura: `Una ecografía normal no descarta una celulitis incipiente: la celulitis se diagnostica por la clínica.`,
+                  ve: `Piel fina, grasa con tabiques finos y fascia continua, como en el lado sano.`,
+                  lectura: `La celulitis se diagnostica por la clínica. Lo que más aporta la ecografía es encontrar un absceso que no se palpa.`,
                 },
                 {
                   nivel: "Celulitis",
                   clave: "Grasa engrosada y brillante, con líquido entre lóbulos («empedrado»)",
-                  ve: `Tejido subcutáneo engrosado y más ecogénico. Con más edema, hebras de líquido anecoico separan los lóbulos de grasa y dan el aspecto de <strong>empedrado</strong> (<em>cobblestone</em>). No hay colección.`,
-                  lectura: `Tratamiento médico. El empedrado no es específico de infección (ver trampas).`,
+                  ve: `Tejido subcutáneo engrosado y más ecogénico, con líquido anecoico entre los lóbulos de grasa: el aspecto de <strong>empedrado</strong> (<em>cobblestone</em>). Puede haber hiperemia. No hay colección.`,
+                  lectura: `Tratamiento médico. El empedrado solo indica tejido inflamado: no es específico de celulitis (ver trampas).`,
                 },
                 {
                   nivel: "Flemón",
-                  clave: "Zona oscura mal definida que no se mueve al comprimir",
-                  ve: `Área hipoecoica de bordes borrosos, sin contenido que se desplace al comprimir, a menudo con flujo en el Doppler.`,
-                  lectura: `Todavía no hay nada que drenar. Reevaluar si la evolución no es buena.`,
+                  clave: "Zona oscura, heterogénea y mal definida, con hiperemia",
+                  ve: `Área heterogénea, mal definida y a menudo hipoecoica dentro del tejido, típicamente con hiperemia en el Doppler, sin una colección delimitada.`,
+                  lectura: `Todavía no hay una colección que drenar. Reevaluar si la evolución no es buena.`,
                 },
                 {
                   nivel: "Absceso",
-                  clave: "Colección con remolino al comprimir y sin flujo dentro",
-                  ve: `Colección hipoecoica o anecoica, a menudo de bordes irregulares, con detritos ecogénicos, refuerzo acústico posterior y <strong>remolino</strong> al comprimir. Sin flujo dentro con el Doppler color; hiperemia en la periferia.`,
+                  clave: "Colección delimitada, con remolino al comprimir",
+                  ve: `Colección focal y mejor delimitada, de ecogenicidad variable según su contenido (no siempre negra), con una pared engrosada, brillante e hiperémica, y <strong>remolino</strong> del contenido al comprimir.`,
                   lectura: `Candidato a incisión y drenaje. Anotar tamaño, profundidad y estructuras vecinas.`,
                 },
                 {
                   nivel: "Signos de infección necrotizante",
                   clave: "Gas en el tejido o líquido sobre la fascia profunda: derivar ya",
-                  ve: `Focos brillantes con sombra «sucia» o reverberación dentro del tejido subcutáneo (<strong>gas</strong>), o engrosamiento con líquido a lo largo de la fascia profunda.`,
-                  lectura: `Sospecha de fascitis necrotizante: urgencia quirúrgica. Si la clínica la sugiere (dolor desproporcionado, mal estado general), una ecografía sin estos signos no la descarta.`,
+                  ve: `Engrosamiento del tejido subcutáneo, <strong>gas</strong> (focos brillantes con sombra «sucia» o reverberación) y líquido a lo largo de la fascia: es el examen STAFF.`,
+                  lectura: `Sospecha de fascitis necrotizante: urgencia quirúrgica. La ecografía no la descarta: el gas impide ver lo que hay debajo y el líquido fascial tiene una precisión limitada.`,
                 },
               ],
               trampas: [
-                `<strong>Empedrado sin infección:</strong> el edema de la insuficiencia cardíaca, de la insuficiencia venosa o del linfedema da el mismo patrón. Lo distingue la clínica: suele ser bilateral y sin calor.`,
-                `<strong>Vaso o pseudoaneurisma:</strong> oscuro y redondeado como una colección. El Doppler antes de pinchar no es opcional.`,
-                `<strong>Ganglio linfático reactivo:</strong> ovalado y oscuro, pero con un hilio graso brillante por el que entra el flujo.`,
-                `<strong>Absceso casi tan brillante como la grasa:</strong> un pus muy denso puede verse poco oscuro. Lo delata el remolino al comprimir.`,
+                `<strong>Empedrado sin infección:</strong> el edema de la insuficiencia cardíaca o renal da un aspecto parecido. Lo distingue la clínica.`,
+                `<strong>Pseudoaneurisma:</strong> oscuro y redondeado como una colección. El Doppler antes de pinchar no es opcional.`,
+                `<strong>Absceso que no parece negro:</strong> su contenido puede tener ecos. Lo delata el remolino al comprimir.`,
                 `<strong>Quiste epidérmico roto o infectado:</strong> también es una colección, pero tiene ficha propia y se maneja distinto.`,
               ],
             },
             findings: `Lo que hay que decidir es en qué peldaño está el tejido: si hay una colección que drenar y si hay signos que obligan a derivar sin esperar. Una colección solo existe si se ve en los dos planos y se comporta como líquido al comprimir.`,
-            evidence: `<p>El POCUS tiene una alta precisión para esta distinción (Sensibilidad ~96%, Especificidad ~87%), cambiando el manejo clínico (antibióticos vs. incisión y drenaje) en un número significativo de casos.</p>`,
+            evidence: `<p>El POCUS tiene una alta precisión para esta distinción (Sensibilidad ~96%, Especificidad ~87%), cambiando el manejo clínico (antibióticos vs. incisión y drenaje) en un número significativo de casos.</p>
+              <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <strong>Chen et al. (2016, <em>J Intensive Care</em>)</strong>, revisión de POCUS de partes blandas: el empedrado solo indica tejido inflamado y no es específico de celulitis; lo que más aporta la ecografía es el absceso oculto; signo de compresión; Doppler para distinguir un pseudoaneurisma; comparación con el lado sano. <a href="https://doi.org/10.1186/s40560-016-0173-0" target="_blank" rel="noopener">DOI</a> · <strong>Weaver et al. (2023, <em>J Ultrason</em>)</strong>: flemón, aspecto del absceso con remolino al comprimir, gel abundante y signos de fascitis. <a href="https://doi.org/10.15557/jou.2023.0034" target="_blank" rel="noopener">DOI</a> · <strong>Spinnato et al. (2022, <em>Microorganisms</em>)</strong>: edema de la insuficiencia cardíaca o renal como diagnóstico diferencial; el gas, con sombra sucia, impide valorar lo profundo. <a href="https://doi.org/10.3390/microorganisms10122329" target="_blank" rel="noopener">DOI</a> · <strong>Castleberg et al. (2014, <em>West J Emerg Med</em>)</strong>: propuesta del examen STAFF a partir de un caso clínico. <a href="https://doi.org/10.5811/westjem.2013.8.18303" target="_blank" rel="noopener">DOI</a></p>`,
             pearls: `<div class="pearls-section"><h5>Impacto Clínico</h5><p>Aplicar una ligera presión con la sonda sobre un absceso puede provocar el movimiento arremolinado de los detritos ("signo del remolino"), confirmando su naturaleza líquida.</p></div>`,
           },
         },
