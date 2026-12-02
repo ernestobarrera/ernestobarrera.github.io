@@ -672,5 +672,53 @@
     "pmid": "31686762",
     "verified": "2026-12-02",
     "verifiedBy": "pubmed+pmc"
+  },
+  "iud_nowitzki_2015": {
+    "citation": "Nowitzki KM, Hoimes ML, Chen B, et al. Ultrasonography of intrauterine devices. Ultrasonography. 2015;34(3):183-194.",
+    "url": "https://doi.org/10.14366/usg.15010",
+    "doi": "10.14366/usg.15010",
+    "pmid": "25985959",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed+pmc"
+  },
+  "baker_ward_2001": {
+    "citation": "Ward EE, Jacobson JA, Fessell DP, et al. Sonographic detection of Baker's cysts: comparison with MR imaging. AJR Am J Roentgenol. 2001;176(2):373-380.",
+    "url": "https://doi.org/10.2214/ajr.176.2.1760373",
+    "doi": "10.2214/ajr.176.2.1760373",
+    "pmid": "11159077",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "knee_guo_2026": {
+    "citation": "Guo HJ, Wu WT, Chang KV, et al. USMSIT/NMUSIT Fundamental Guide on Diagnostic and Interventional Knee Ultrasonography. J Med Ultrasound. 2026;34(3):273-282.",
+    "url": "https://doi.org/10.4103/jmu.JMU-D-26-00013",
+    "doi": "10.4103/jmu.JMU-D-26-00013",
+    "pmid": "42891407",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed+pmc"
+  },
+  "baker_frush_2015": {
+    "citation": "Frush TJ, Noyes FR. Baker's Cyst: Diagnostic and Surgical Considerations. Sports Health. 2015;7(4):359-365.",
+    "url": "https://doi.org/10.1177/1941738113520130",
+    "doi": "10.1177/1941738113520130",
+    "pmid": "26137182",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed+pmc"
+  },
+  "thyroid_durante_2023": {
+    "citation": "Durante C, Hegedüs L, Czarniecka A, et al. 2023 European Thyroid Association Clinical Practice Guidelines for thyroid nodule management. Eur Thyroid J. 2023;12(5).",
+    "url": "https://doi.org/10.1530/ETJ-23-0067",
+    "doi": "10.1530/ETJ-23-0067",
+    "pmid": "37358008",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed+pmc"
+  },
+  "thyroid_moon_2011": {
+    "citation": "Moon HJ, Kwak JY, Kim EK, Kim MJ. A taller-than-wide shape in thyroid nodules in transverse and longitudinal ultrasonographic planes and the prediction of malignancy. Thyroid. 2011;21(11):1249-1253.",
+    "url": "https://doi.org/10.1089/thy.2010.0372",
+    "doi": "10.1089/thy.2010.0372",
+    "pmid": "21877934",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed-resumen"
   }
 }

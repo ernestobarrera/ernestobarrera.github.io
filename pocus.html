@@ -2567,9 +2567,99 @@ CONCLUSIÓN / IMPRESIÓN DIAGNÓSTICA:
   system: "Endocrino",
   color: "teal",
   title: "Nódulo Tiroideo",
+  refIds: ["thyroid_durante_2023", "thyroid_moon_2011"],
   content: {
-    technique: `<ul><li><strong>Sonda:</strong> Lineal.</li><li><strong>Técnica:</strong> Examen sistemático de ambos lóbulos tiroideos y el istmo en planos transversal y longitudinal. Paciente en supino con una almohada bajo los hombros para hiperextender el cuello.</li></ul>`,
-    findings: `Se evalúan las características del nódulo para estratificar el riesgo. <strong>Hallazgos sospechosos:</strong> Hipoecogenicidad marcada (más oscuro que el músculo adyacente), forma "más alta que ancha" (taller-than-wide), márgenes irregulares, microlobulados o espiculados, y presencia de microcalcificaciones (puntos hiperecogénicos puntiformes sin sombra). <strong>Hallazgos de bajo riesgo:</strong> Nódulos puramente quísticos, espongiformes, o iso/hiperecogénicos con márgenes regulares y halo fino.
+    // Técnica guiada (tanda 2 de extensión, 02/12/2026). Fuentes: guía de la ETA 2023 y Moon
+    // 2011 (ver Evidencia). La ficha puntúa con ACR TI-RADS (tabla de abajo y panel Informe); la
+    // escalera sigue las categorías europeas, que son las de la fuente abierta leída, y la
+    // divergencia se dice en la propia escalera (criterio D-3: una guía elegida, la divergencia dicha).
+    esquemaSonda: "cuello",
+    technique: `<ul>
+      <li><strong>Sonda:</strong> lineal de alta frecuencia (hasta unos 14 MHz). Para un polo inferior que se mete en el tórax, una convexa.</li>
+      <li><strong>Toda la glándula y el cuello:</strong> los dos lóbulos y el istmo, en transversal y longitudinal, y los ganglios de los niveles II a VI.</li>
+      <li><strong>Cada nódulo que cuenta:</strong> tres diámetros y cinco rasgos (composición, ecogenicidad, forma, márgenes y focos ecogénicos).</li>
+    </ul>`,
+    pasos: [
+      {
+        corte: "Barrido transversal · lóbulos e istmo",
+        clave: "Cuello extendido; de hioides a yugulum, lóbulo por lóbulo",
+        esquema: "tiroides_transv",
+        paciente: `En supino, con una almohada bajo los hombros para extender el cuello.`,
+        sonda: `Lineal, transversal, desde el hueso hioides hasta la escotadura esternal (y por debajo si se puede), recorriendo cada lóbulo y el istmo.`,
+        referencia: `La <strong>tráquea</strong> en el centro, con el istmo por delante; a cada lado, el lóbulo, con la <strong>carótida</strong> por fuera.`,
+        normal: `Lóbulos de ecoestructura homogénea, sin nódulos.`,
+        error: `Mirar solo el nódulo que se palpa: la exploración incluye toda la glándula y el cuello.`,
+      },
+      {
+        corte: "Longitudinal de cada lóbulo",
+        clave: "Polos superior e inferior; si el inferior baja al tórax, convexa",
+        esquema: "tiroides_long",
+        paciente: `Igual.`,
+        sonda: `Girar 90° sobre cada lóbulo y recorrerlo de dentro afuera.`,
+        referencia: `Los <strong>polos superior e inferior</strong> del lóbulo.`,
+        normal: `Lóbulo entero a la vista, sin extensión por debajo del esternón ni compresión de las estructuras del cuello.`,
+        error: `Dejar sin ver el polo inferior. Si se mete en el tórax, una sonda convexa de baja frecuencia ayuda.`,
+      },
+      {
+        corte: "El nódulo · medir y describir",
+        clave: "Tres diámetros y cinco rasgos, en los dos planos",
+        esquema: "tiroides_transv",
+        paciente: `Igual.`,
+        sonda: `Centrar el nódulo en los dos planos y medir sus tres diámetros.`,
+        referencia: `Qué nódulos se describen: los de más de 10 mm y los de 5 a 10 mm con signos de sospecha. Si hay más de tres en un lóbulo, el mayor y los sospechosos.`,
+        normal: `Quiste puro o nódulo enteramente espongiforme: patrón benigno.`,
+        error: `Juzgar la forma en un solo plano. «Más alto que ancho» es un diámetro anteroposterior mayor que el transverso, y en un estudio rindió mejor buscado en cualquiera de los dos planos que solo en uno.`,
+      },
+      {
+        corte: "Ganglios del cuello",
+        clave: "Niveles II a VI: un ganglio sospechoso cambia la conducta",
+        esquema: "ganglios",
+        paciente: `Con la cabeza algo girada hacia el lado contrario, si hace falta.`,
+        sonda: `Transversal por el cuello lateral (niveles II a V) y por el central (nivel VI).`,
+        referencia: `Signos de sospecha en un ganglio: áreas quísticas, microcalcificaciones, aspecto de tejido tiroideo y vascularización desordenada sin hilio visible.`,
+        normal: `Sin ganglios con signos de sospecha.`,
+        error: `Olvidar los ganglios: un ganglio sospechoso indica punción aunque el nódulo sea pequeño.`,
+      },
+    ],
+    escalera: {
+      peldanos: [
+        {
+          nivel: "Sin nódulos",
+          clave: "Glándula homogénea, sin lesiones",
+          ve: `Tiroides sin nódulos.`,
+        },
+        {
+          nivel: "Patrón benigno",
+          clave: "Quiste puro o enteramente espongiforme",
+          ve: `Nódulo quístico puro o enteramente espongiforme.`,
+          lectura: `Riesgo de malignidad cercano a cero. No necesita punción, salvo que se vaya a tratar.`,
+        },
+        {
+          nivel: "Riesgo bajo",
+          clave: "Iso o hiperecoico, sin ningún signo de alta sospecha",
+          ve: `Nódulo sólido iso o hiperecoico, sin ningún signo de alta sospecha.`,
+          lectura: `Riesgo estimado del 2-4 %.`,
+        },
+        {
+          nivel: "Riesgo intermedio",
+          clave: "Algo hipoecoico, sin ningún signo de alta sospecha",
+          ve: `Nódulo sólido ligeramente hipoecoico, sin ningún signo de alta sospecha.`,
+          lectura: `Riesgo estimado del 6-17 %. Si se duda de si hay algún signo de alta sospecha, la guía europea aconseja quedarse en este peldaño.`,
+        },
+        {
+          nivel: "Riesgo alto",
+          clave: "Forma o márgenes irregulares, microcalcificaciones o muy hipoecoico",
+          ve: `Al menos uno de estos: forma irregular, márgenes irregulares, microcalcificaciones o hipoecogenicidad marcada.`,
+          lectura: `Riesgo estimado del 26-87 %. Derivación para valorar punción según el tamaño.`,
+        },
+      ],
+      trampas: [
+        `<strong>Dos sistemas, dos resultados:</strong> esta escalera sigue las categorías europeas (EU-TIRADS); la tabla de abajo y el Informe usan ACR TI-RADS, que suma puntos. No siempre coinciden: un nódulo sólido muy hipoecoico sin más signos es de riesgo alto en la escalera y suma 5 puntos (TR4) en ACR. Los tamaños para punción también difieren: en la guía europea, más de 20, 15 y 10 mm para los riesgos bajo, intermedio y alto.`,
+        `<strong>Vasos que parecen nódulos:</strong> el Doppler color lo aclara.`,
+        `<strong>Muchos nódulos:</strong> no hace falta describirlos todos; sí el mayor y los que tengan signos de sospecha.`,
+      ],
+    },
+    findings: `Se evalúan las características del nódulo para estratificar el riesgo: la escalera de abajo da el patrón de un vistazo, y la tabla ACR TI-RADS, los puntos y el tamaño a partir del cual se punciona.
     
     <div class="mt-4 p-4 bg-teal-50 rounded-lg border border-teal-200">
       <h4 class="text-base font-bold text-teal-700 mb-3">Sistema ACR TI-RADS (2017)</h4>
@@ -2636,7 +2726,8 @@ CONCLUSIÓN / IMPRESIÓN DIAGNÓSTICA:
         </ul>
       </div>
     </div>`,
-    evidence: `<p>El POCUS es la principal modalidad de imagen para evaluar nódulos tiroideos y guiar la necesidad de una biopsia por aspiración con aguja fina (BAAF). El sistema TI-RADS (Thyroid Imaging, Reporting and Data System) del American College of Radiology proporciona un método estandarizado para estratificar el riesgo de los nódulos tiroideos basándose en características ecográficas, similar al BI-RADS para mama. Este sistema mejora la comunicación entre radiólogos y clínicos, y optimiza las decisiones sobre qué nódulos requieren biopsia o seguimiento.</p>`,
+    evidence: `<p>La ecografía es más sensible y específica que la palpación para el nódulo tiroideo, y la guía de la Asociación Europea de Tiroides (Durante et al., 2023) la indica ante cualquier sospecha de nódulo y ante el hallado por casualidad en otra prueba. La misma guía advierte del sobrediagnóstico: más diagnósticos de nódulos y cánceres sin que baje la mortalidad. De ahí que se describan solo los nódulos que cuentan y que la punción dependa del patrón y del tamaño. El sistema TI-RADS del American College of Radiology, el de la tabla de abajo, estandariza esa estratificación por puntos.</p>
+      <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <strong>Durante et al. (2023, <em>Eur Thyroid J</em>)</strong>, guía de la ETA: sonda y regiones que explorar, niveles ganglionares, qué nódulos describir y cómo medirlos, signos de sospecha del nódulo y del ganglio, categorías EU-TIRADS con su riesgo y tamaño de punción, y la indicación de punción ante un ganglio sospechoso. <a href="https://doi.org/10.1530/ETJ-23-0067" target="_blank" rel="noopener">DOI</a> · <strong>Moon et al. (2011, <em>Thyroid</em>)</strong>: el signo «más alto que ancho» en uno u otro plano, citado del resumen. <a href="https://doi.org/10.1089/thy.2010.0372" target="_blank" rel="noopener">DOI</a></p>`,
     pearls: `<div class="pearls-section"><h5>Errores Comunes</h5><p>Confundir vasos sanguíneos con nódulos. Use Doppler color para confirmar la ausencia de flujo en un nódulo verdadero.</p><h5>Impacto Clínico</h5><p>El objetivo en AP es identificar nódulos de alto riesgo (>1 cm con características sospechosas) que requieran derivación para una evaluación especializada y posible BAAF, evitando estudios innecesarios en nódulos de bajo riesgo. Recuerde que un nódulo espongiforme tiene <1% de riesgo de malignidad independientemente de su tamaño.</p></div>`,
             // D-6 · Iconografía (tanda 4, 2026-11-26)
             media: [
@@ -5001,9 +5092,93 @@ CONCLUSIÓN / RECOMENDACIÓN:
             videos: [
               { id: "YkkHEbdCk38", intro: "POCUS transabdominal del primer trimestre", desc: "Indiana University School of Medicine. Confirmación de gestación intrauterina por vía abdominal. En inglés, con subtítulos automáticos en español." },
             ],
-            technique: `<ul><li><strong>Sonda:</strong> Convexa (transabdominal) o endocavitaria.</li><li><strong>Técnica:</strong> Con la vejiga llena como ventana acústica, buscar el útero en la pelvis. Identificar el endometrio y buscar un saco gestacional.</li></ul>`,
-            findings: `El primer signo es un <strong>saco gestacional intrauterino</strong>, una colección de líquido anecoica rodeada por un anillo ecogénico. Posteriormente, se identifica el <strong>saco vitelino</strong> (un pequeño anillo brillante dentro del saco gestacional). Finalmente, se visualiza el <strong>polo fetal</strong> con actividad cardíaca. La identificación de un saco gestacional intrauterino con saco vitelino o polo fetal confirma un embarazo intrauterino y prácticamente descarta un embarazo ectópico (excepto en raros casos de embarazo heterotópico).`,
-            evidence: `<p>El POCUS es fundamental en la evaluación del sangrado del primer trimestre y el dolor abdominal en mujeres en edad fértil para confirmar la localización del embarazo.</p>`,
+            // Técnica guiada (tanda 2 de extensión, 02/12/2026). Fuente de cada afirmación: Sonoguide
+            // de ACEP, embarazo precoz (ver Evidencia). Vía abdominal, que es la de la consulta.
+            esquemaSonda: "abdomen",
+            technique: `<ul>
+              <li><strong>Sonda:</strong> convexa (3,5-5 MHz) por vía abdominal, con la vejiga llena. Por vía vaginal, endocavitaria y vejiga vacía.</li>
+              <li><strong>La pregunta:</strong> ¿hay un embarazo intrauterino confirmado? Solo lo confirma un saco con vesícula vitelina o polo fetal, visto en dos planos.</li>
+              <li><strong>Al terminar, mirar si hay líquido libre</strong> en el espacio hepatorrenal y en el fondo de saco de la pelvis.</li>
+            </ul>`,
+            pasos: [
+              {
+                corte: "Útero en transversal · suprapúbico",
+                clave: "Vejiga llena como ventana; marcador a la derecha de la paciente",
+                esquema: "pelvis_transv",
+                paciente: `En supino, con la vejiga llena.`,
+                sonda: `Convexa, justo por encima de la sínfisis del pubis, transversal y con el marcador hacia la derecha de la paciente. Abanicar hacia la cabeza y hacia los pies hasta recorrer todo el útero.`,
+                referencia: `La <strong>vejiga</strong>, como ventana, y detrás el útero, con la <strong>línea endometrial</strong> brillante en el centro.`,
+                normal: `Útero detrás de la vejiga, con la línea endometrial en el centro.`,
+                error: `Explorar con la vejiga vacía: por vía abdominal, la vejiga llena es la ventana.`,
+              },
+              {
+                corte: "Útero en sagital",
+                clave: "Marcador hacia la cabeza y abanicar de un lado a otro",
+                esquema: "pelvis_sag",
+                paciente: `Igual.`,
+                sonda: `Girar la sonda con el marcador hacia la cabeza y abanicar de izquierda a derecha por todo el útero. Después, lateralmente, hacia los ovarios.`,
+                referencia: `La <strong>línea endometrial</strong> a lo largo del útero.`,
+                normal: `Saco gestacional dentro del endometrio.`,
+                error: `Quedarse con un solo plano: el saco con su contenido tiene que verse en los dos.`,
+              },
+              {
+                corte: "El saco · ¿intrauterino de verdad?",
+                clave: "Vesícula vitelina o polo fetal en dos planos y 5 mm de miometrio alrededor",
+                esquema: "pelvis_sag",
+                paciente: `Igual.`,
+                sonda: `Centrar el saco en los dos planos y medir el miometrio que lo rodea.`,
+                referencia: `La <strong>vesícula vitelina</strong> (un anillo brillante dentro del saco) o el <strong>polo fetal</strong>, que aparece hacia las semanas 6-7. Alrededor del saco, al menos <strong>5 mm de miometrio</strong>.`,
+                normal: `Saco con vesícula vitelina o polo fetal en dos planos, rodeado de 5 mm o más de miometrio.`,
+                error: `Dar por intrauterino un saco vacío o un «doble anillo decidual»: no son lo bastante fiables. Hace falta vesícula vitelina o polo fetal.`,
+              },
+              {
+                corte: "Latido y líquido libre",
+                clave: "Latido con modo M; líquido en el espacio hepatorrenal y en la pelvis",
+                esquema: "hepatorrenal",
+                paciente: `Igual.`,
+                sonda: `Para el latido, modo M sobre el corazón fetal. Después, el espacio hepatorrenal, la punta del hígado y el fondo de saco posterior de la pelvis.`,
+                referencia: `El parpadeo del corazón fetal; en el flanco derecho, la línea entre el hígado y el riñón.`,
+                normal: `Latido medido con modo M y sin líquido libre.`,
+                error: `Medir el latido con Doppler pulsado: concentra demasiada energía sobre el embrión. Se usa el modo M.`,
+              },
+            ],
+            escalera: {
+              peldanos: [
+                {
+                  nivel: "Embarazo intrauterino confirmado",
+                  clave: "Saco con vesícula vitelina o polo fetal y miometrio de 5 mm o más",
+                  ve: `Saco gestacional dentro del endometrio, con vesícula vitelina o polo fetal en dos planos y rodeado de al menos 5 mm de miometrio.`,
+                  lectura: `Confirma el embarazo intrauterino y deja el ectópico como muy improbable. La excepción es el heterotópico: 1 de cada 30.000 embarazos espontáneos, pero 1 de cada 100 con reproducción asistida.`,
+                },
+                {
+                  nivel: "Saco sin contenido",
+                  clave: "Saco vacío o «doble anillo»: no confirma",
+                  ve: `Hay un saco en el útero, pero sin vesícula vitelina ni polo fetal.`,
+                  lectura: `No es un embarazo intrauterino confirmado: la ecografía no concluye. Un saco vacío, central y en forma de lágrima es además un posible pseudosaco (siguiente peldaño).`,
+                },
+                {
+                  nivel: "Sin saco intrauterino",
+                  clave: "Test positivo y útero vacío",
+                  ve: `Prueba de embarazo positiva y ningún saco en el útero.`,
+                  lectura: `No hay embarazo intrauterino confirmado y el ectópico pasa a ser una posibilidad que hay que descartar. La β-hCG no sirve para tranquilizar: hay ectópicos con cualquier nivel.`,
+                },
+                {
+                  nivel: "Signos de ectópico",
+                  clave: "Pseudosaco, miometrio de menos de 5 mm o líquido libre",
+                  ve: `Pseudosaco (saco vacío, central y en forma de lágrima), saco con menos de 5 mm de miometrio alrededor (ectópico intersticial) o líquido libre en la pelvis o en el espacio hepatorrenal.`,
+                  lectura: `Sospecha de ectópico: derivación urgente. Líquido libre en el hipocondrio derecho con sospecha de ectópico es indicación de quirófano.`,
+                },
+              ],
+              trampas: [
+                `<strong>Pseudosaco:</strong> saco vacío, central y en forma de lágrima. Lo tienen entre el 10 % y el 20 % de los ectópicos.`,
+                `<strong>Saco pegado al cuerno con poco miometrio:</strong> por debajo de 5 mm, puede ser un ectópico intersticial aunque parezca dentro del útero.`,
+                `<strong>Reproducción asistida:</strong> un embarazo intrauterino no descarta un heterotópico.`,
+                `<strong>β-hCG:</strong> no es fiable para descartar un ectópico.`,
+              ],
+            },
+            findings: `El primer signo es un <strong>saco gestacional intrauterino</strong>, una colección de líquido anecoica rodeada por un anillo ecogénico. Lo que hay que decidir es si el embarazo intrauterino está confirmado, y eso lo dice la escalera de abajo.`,
+            evidence: `<p>En la consulta, la ecografía responde a una sola pregunta: si hay un embarazo intrauterino confirmado. Para la Sonoguide de ACEP, la prueba definitiva es un saco con vesícula vitelina en dos planos dentro del endometrio; cualquier definición anterior, como el doble anillo decidual o el saco vacío, no basta. Sin esa confirmación, la ecografía no descarta un ectópico.</p>
+              <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <a href="https://www.acep.org/sonoguide/basic/early-pregnancy" target="_blank" rel="noopener">Sonoguide de ACEP, embarazo precoz</a>: vejiga llena, sonda y orientación del marcador, cortes transversal y sagital, criterio de embarazo intrauterino definitivo, manto de miometrio de 5 mm, pseudosaco (10-20 % de los ectópicos), líquido libre e indicación quirúrgica, modo M para el latido y no Doppler pulsado, frecuencia del heterotópico y poca fiabilidad de la β-hCG.</p>`,
             pearls: `<div class="pearls-section"><h5>Clave Diferencial</h5><p>Un "pseudo-saco gestacional" (líquido en la cavidad endometrial) puede simular un saco temprano en un embarazo ectópico. Un verdadero saco gestacional es excéntrico, no central, y tiene un anillo ecogénico grueso.</p><h5>Impacto Clínico</h5><p>El objetivo principal es responder a la pregunta: ¿hay un embarazo intrauterino? Si no se encuentra, la sospecha de ectópico aumenta significativamente.</p></div>`,
           },
         },
@@ -5012,11 +5187,85 @@ CONCLUSIÓN / RECOMENDACIÓN:
           system: "Gineco-Obstétrico",
           color: "pink",
           title: "Localización de DIU",
+          refIds: ["iud_nowitzki_2015"],
           content: {
-            technique: `<ul><li><strong>Sonda:</strong> Convexa o endocavitaria.</li><li><strong>Técnica:</strong> Visualizar el útero en su eje largo. Buscar una estructura lineal hiperecogénica dentro de la cavidad endometrial.</li></ul>`,
-            findings: `Un DIU correctamente colocado se ve como una <strong>línea o una "T" hiperecogénica brillante</strong>, con sombra acústica posterior, localizada en el fondo de la cavidad endometrial. Si los hilos no son visibles en la exploración ginecológica, el POCUS puede confirmar rápidamente si el DIU está en su sitio, si ha sido expulsado o si ha perforado el miometrio.`,
-            evidence: `<p>El POCUS es el método de primera línea, rápido y no invasivo para confirmar la posición de un DIU cuando los hilos no son visibles.</p>`,
-            pearls: `<div class="pearls-section"><h5>Errores Comunes</h5><p>El aire en la cavidad endometrial puede simular un DIU. Mueva la sonda para confirmar que la estructura es lineal y consistente con la forma del DIU.</p><h5>Impacto Clínico</h5><p>Evita la necesidad de radiografías y proporciona una respuesta inmediata a la paciente, permitiendo tomar decisiones sobre anticoncepción en la misma consulta.</p></div>`,
+            // Técnica guiada (tanda 2 de extensión, 02/12/2026). Fuentes: Nowitzki 2015 y la
+            // Sonoguide de ACEP de embarazo precoz para la técnica abdominal (ver Evidencia). La perla
+            // decía que el POCUS «evita la radiografía»: si el DIU no se ve, Nowitzki la exige.
+            esquemaSonda: "abdomen",
+            technique: `<ul>
+              <li><strong>Sonda:</strong> convexa por vía abdominal, con la vejiga llena; o endocavitaria por vía vaginal, con la vejiga vacía.</li>
+              <li><strong>Dónde debe estar:</strong> en la cavidad, cerca del fondo, con el vástago hacia el cuello y los brazos abiertos hacia los cuernos.</li>
+              <li><strong>Si no se ve en el útero ni en el cuello:</strong> radiografía de abdomen. Todos los DIU son radioopacos.</li>
+            </ul>`,
+            pasos: [
+              {
+                corte: "Útero en sagital · el vástago",
+                clave: "Línea brillante en la cavidad: ¿llega al fondo y apunta al cuello?",
+                esquema: "pelvis_sag",
+                paciente: `En supino, con la vejiga llena.`,
+                sonda: `Convexa por encima del pubis, con el marcador hacia la cabeza, abanicando de un lado a otro por todo el útero.`,
+                referencia: `La <strong>línea endometrial</strong>; el vástago del DIU es una línea ecogénica dentro de ella.`,
+                normal: `Vástago dentro de la cavidad, cerca del fondo, dirigido hacia el cuello.`,
+                error: `Quedarse con «se ve el DIU» sin situarlo respecto al fondo y al cuello: la posición es lo que se pregunta.`,
+              },
+              {
+                corte: "Útero en transversal · los brazos",
+                clave: "Brazos abiertos hacia los cuernos, a la altura del fondo",
+                esquema: "pelvis_transv",
+                paciente: `Igual.`,
+                sonda: `Girar 90°, con el marcador a la derecha de la paciente, y recorrer el útero del fondo hacia el cuello.`,
+                referencia: `Los <strong>brazos</strong>, abiertos hacia los cuernos uterinos.`,
+                normal: `Brazos desplegados en el fondo, sin salirse de la cavidad.`,
+                error: `Esperar la misma imagen en todos los DIU. En el de cobre, los brazos son brillantes enteros; en el de levonorgestrel, solo brillan los extremos, con una sombra en el centro.`,
+              },
+              {
+                corte: "Si no aparece en la cavidad",
+                clave: "Bajar hasta el cuello y, si no está, radiografía de abdomen",
+                esquema: "pelvis_sag",
+                paciente: `Igual.`,
+                sonda: `Seguir el útero hacia abajo, hasta el cuello, buscando un DIU bajo o en expulsión.`,
+                referencia: `El <strong>cuello uterino</strong>.`,
+                normal: `DIU localizado en el útero.`,
+                error: `Concluir «expulsado» sin radiografía: puede haber perforado el útero y estar en el abdomen.`,
+              },
+            ],
+            escalera: {
+              peldanos: [
+                {
+                  nivel: "Bien colocado",
+                  clave: "En la cavidad, cerca del fondo, con los brazos abiertos",
+                  ve: `DIU dentro de la cavidad, cerca del fondo, con el vástago hacia el cuello y los brazos abiertos hacia los cuernos.`,
+                },
+                {
+                  nivel: "Desplazado",
+                  clave: "Bajo, en el segmento inferior o el cuello, o girado",
+                  ve: `DIU girado o lejos del fondo, en el segmento uterino inferior o en el cuello.`,
+                  lectura: `La mayoría de los DIU bajos vuelven al fondo en unos meses. Uno de cobre desplazado pierde eficacia; uno hormonal desplazado, según los estudios citados, no. Si se retira, hay que cubrir con otro método: en la serie citada, los embarazos fueron tras retirarlo. Se comunica a quien lo colocó.`,
+                },
+                {
+                  nivel: "Incrustado",
+                  clave: "Un brazo o el vástago entra en el miometrio",
+                  ve: `Parte del DIU penetra en el miometrio sin atravesar la serosa.`,
+                  lectura: `El del vástago puede verse en 2D; el de los brazos suele necesitar el corte coronal en 3D. Una ecografía 2D normal no lo descarta.`,
+                },
+                {
+                  nivel: "Expulsado o perforado",
+                  clave: "No está en el útero: radiografía y derivación",
+                  ve: `El DIU no está en la cavidad: ha salido por el cuello (expulsión) o ha atravesado la serosa (perforación).`,
+                  lectura: `La perforación ocurre en 1-2 de cada 1.000 inserciones. Si no se ve, radiografía de abdomen y derivación.`,
+                },
+              ],
+              trampas: [
+                `<strong>Restos óseos fetales o metaplasia ósea:</strong> líneas brillantes con sombra dentro del útero que se toman por un DIU.`,
+                `<strong>Calcificaciones sobre el DIU:</strong> ecos irregulares alrededor de un DIU normal. Su importancia no está clara.`,
+                `<strong>Test de embarazo positivo con DIU:</strong> buscar el saco. En la serie de Nowitzki hubo embarazos intrauterinos y un ectópico roto con DIU desplazados al cuello.`,
+              ],
+            },
+            findings: `Un DIU correctamente colocado se ve como una <strong>línea o una "T" hiperecogénica brillante</strong>, con sombra acústica posterior, localizada en el fondo de la cavidad endometrial. Lo que hay que decidir es en qué peldaño de la escalera está; si no aparece en el útero, la ecografía no basta.`,
+            evidence: `<p>La ecografía es la primera prueba para localizar un DIU: el vástago suele verse con facilidad como una línea ecogénica (Nowitzki et al., 2015). Tiene dos límites que conviene conocer: la incrustación de un brazo en el miometrio puede verse solo en el corte coronal en 3D (en un estudio, los 28 casos), y si el DIU no aparece en el útero hace falta una radiografía de abdomen. La primera ecografía no la sustituye.</p>
+              <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <strong>Nowitzki et al. (2015, <em>Ultrasonography</em>)</strong>: posición correcta, aspecto de los DIU de cobre y de levonorgestrel, el espectro de expulsión, desplazamiento, incrustación y perforación, eficacia del DIU desplazado, radiografía si no se ve, y los imitadores. <a href="https://doi.org/10.14366/usg.15010" target="_blank" rel="noopener">DOI</a> · <a href="https://www.acep.org/sonoguide/basic/early-pregnancy" target="_blank" rel="noopener">Sonoguide de ACEP, embarazo precoz</a>: la técnica abdominal del útero (vejiga llena, orientación del marcador y barrido).</p>`,
+            pearls: `<div class="pearls-section"><h5>Errores Comunes</h5><p>El aire en la cavidad endometrial puede simular un DIU. Mueva la sonda para confirmar que la estructura es lineal y consistente con la forma del DIU.</p><h5>Impacto Clínico</h5><p>Si el DIU se ve bien colocado, da una respuesta inmediata a la paciente y permite decidir sobre la anticoncepción en la misma consulta. Si no aparece en el útero, hace falta una radiografía de abdomen.</p></div>`,
             // D-6 · Iconografía (tanda 4, 2026-11-26)
             media: [
               {
@@ -6576,6 +6825,7 @@ distingue derrame séptico de no séptico]`,
           system: "Musculoesquelético",
           color: "indigo",
           title: "Quiste de Baker",
+          refIds: ["baker_ward_2001", "knee_guo_2026", "baker_frush_2015", "baker_tejero_2019"],
           content: {
             // D-6 · Iconografía (tanda 3, 2026-11-26)
             media: [
@@ -6635,9 +6885,91 @@ distingue derrame séptico de no séptico]`,
             videos: [
               { id: "7tf24NsvW4g", intro: "Cómo explorar un quiste de Baker", desc: "SMUG MSK ultrasound training. Fosa poplítea posteromedial: gemelo medial, semimembranoso y el cuello del quiste. En inglés, con subtítulos automáticos en español." },
             ],
-            technique: `<ul><li><strong>Sonda:</strong> Lineal.</li><li><strong>Técnica:</strong> Colocar la sonda en la fosa poplítea, en el espacio entre el tendón del semimembranoso y la cabeza medial del gastrocnemio.</li></ul>`,
-            findings: `Se visualiza una <strong>colección de líquido anecoica o hipoecoica bien definida</strong>, a menudo con un "cuello" o "tallo" que se comunica con la articulación de la rodilla. Puede tener septos o detritos en su interior.`,
-            evidence: `<p>El POCUS es la modalidad de elección para confirmar un quiste de Baker y diferenciarlo de otras masas de la fosa poplítea, como un aneurisma de la arteria poplítea (que mostrará flujo con Doppler) o una TVP.</p>`,
+            // Técnica guiada (tanda 2 de extensión, 02/12/2026). Fuentes: Ward 2001, guía USMSIT de
+            // rodilla (Guo 2026), Frush 2015 y Tejero 2019 (ver Evidencia).
+            esquemaSonda: "rodilla",
+            technique: `<ul>
+              <li><strong>Sonda:</strong> lineal de alta frecuencia.</li>
+              <li><strong>El sitio exacto:</strong> el quiste de Baker nace entre el tendón del semimembranoso y la cabeza medial del gemelo. Líquido ahí, con un cuello hacia la articulación, es el diagnóstico.</li>
+              <li><strong>Doppler siempre:</strong> antes de llamar quiste a una colección poplítea, y antes de pincharla.</li>
+            </ul>`,
+            pasos: [
+              {
+                corte: "Fosa poplítea posteromedial · transversal",
+                clave: "En prono: semimembranoso por dentro y gemelo medial por fuera",
+                esquema: "baker_axial",
+                paciente: `En prono, con la rodilla extendida.`,
+                sonda: `Lineal, transversal sobre la línea articular posteromedial.`,
+                referencia: `El <strong>tendón del semimembranoso</strong> (por debajo del semitendinoso), en el lado medial, y la <strong>cabeza medial del gemelo</strong>, en el lateral. La bolsa está entre los dos.`,
+                normal: `La bolsa está colapsada: en condiciones normales no se ve.`,
+                error: `Buscar el quiste sin haber identificado los dos tendones: sin ellos no se puede afirmar que sea un quiste de Baker.`,
+              },
+              {
+                corte: "El cuello · comunicación con la articulación",
+                clave: "Líquido entre los dos tendones que se continúa hacia la articulación",
+                esquema: "baker_axial",
+                paciente: `Igual.`,
+                sonda: `En el mismo corte transversal, seguir el líquido hacia la profundidad, entre el semimembranoso y el gemelo medial.`,
+                referencia: `El <strong>cuello</strong> que va hacia la articulación.`,
+                normal: `Sin líquido entre los dos tendones.`,
+                error: `Llamar quiste de Baker a cualquier colección poplítea. En la serie de Ward, los dos errores fueron un quiste de menisco y un tumor mixoide.`,
+              },
+              {
+                corte: "Eje largo · tamaño, contenido y polo inferior",
+                clave: "Girar 90°: tabiques, detritos y el borde inferior",
+                esquema: "baker_largo",
+                paciente: `Igual.`,
+                sonda: `Longitudinal sobre el quiste, siguiéndolo hacia abajo hasta su extremo inferior.`,
+                referencia: `El <strong>contorno</strong> del quiste y su extremo inferior.`,
+                normal: `Colección anecoica, de un solo lóculo y contorno regular.`,
+                error: `No llegar al extremo inferior: ahí se ve si el contorno es irregular y el líquido baja por la pantorrilla, que es la rotura.`,
+              },
+              {
+                corte: "Doppler y vena poplítea",
+                clave: "Sin flujo dentro; si se duda de una TVP, comprimir la vena",
+                esquema: "poplitea",
+                paciente: `Igual.`,
+                sonda: `Doppler color sobre la colección. Si la duda es una TVP, explorar la vena poplítea con compresión (ver la ficha de TVP).`,
+                referencia: `La <strong>arteria y la vena poplíteas</strong>, en el centro de la fosa.`,
+                normal: `Sin flujo dentro del quiste.`,
+                error: `Pinchar o etiquetar una colección sin Doppler: un aneurisma de la arteria poplítea también es una masa de la fosa poplítea, y tiene flujo.`,
+              },
+            ],
+            escalera: {
+              peldanos: [
+                {
+                  nivel: "Normal",
+                  clave: "Bolsa colapsada, que no se ve",
+                  ve: `Entre el semimembranoso y el gemelo medial no hay líquido.`,
+                },
+                {
+                  nivel: "Quiste simple",
+                  clave: "Anecoico, de un lóculo, entre los dos tendones y con cuello",
+                  ve: `Colección anecoica de un solo lóculo, entre la cabeza medial del gemelo y el semimembranoso, con un cuello hacia la articulación.`,
+                  lectura: `Ese hallazgo acertó en todos los casos de la serie de Ward frente a la RM. Suele acompañar a patología de la rodilla, como la artrosis (27-37 %) o una rotura de menisco, y esa causa es la que se trata.`,
+                },
+                {
+                  nivel: "Quiste complicado",
+                  clave: "Tabiques, sinovial engrosada, varios lóculos o detritos",
+                  ve: `Tabiques, sinovial engrosada, varios lóculos, o contenido heterogéneo por detritos o cuerpos libres.`,
+                  lectura: `Sigue siendo un quiste de Baker si su centro está en la bolsa entre el gemelo y el semimembranoso. Si es tan grande que no se ve su origen, o no está en su sitio, hace falta otra prueba.`,
+                },
+                {
+                  nivel: "Quiste roto",
+                  clave: "Contorno irregular y líquido que baja por la pantorrilla",
+                  ve: `Contorno irregular y líquido que se extiende hacia abajo por los planos de la pantorrilla.`,
+                  lectura: `Imita una TVP. Antes de anticoagular, ecografía: anticoagular un quiste roto puede provocar un sangrado con síndrome compartimental (ver la ficha «Quiste de Baker / Diagnóstico Diferencial TVP»).`,
+                },
+              ],
+              trampas: [
+                `<strong>Quiste de menisco y tumores mixoides:</strong> la ecografía detecta casi todos los quistes de Baker, pero no siempre los distingue de estos. Si no está en su sitio o no tiene cuello, RM.`,
+                `<strong>Aneurisma de la arteria poplítea:</strong> tiene flujo en el Doppler.`,
+                `<strong>Un quiste no descarta una TVP:</strong> un quiste grande puede comprimir la vena y provocar una tromboflebitis.`,
+              ],
+            },
+            findings: `Se visualiza una <strong>colección de líquido anecoica o hipoecoica bien definida</strong>. Lo que hay que decidir es si está entre el semimembranoso y el gemelo medial, si tiene cuello y en qué peldaño de la escalera está.`,
+            evidence: `<p>Líquido anecoico o hipoecoico entre los tendones del semimembranoso y del gemelo medial, comunicado con el quiste, identificó el quiste de Baker con una exactitud del 100 % frente a la RM en 36 rodillas (Ward et al., 2001). El límite es la especificidad frente a otras colecciones, como el quiste de menisco o los tumores mixoides, que la RM distingue mejor (Frush y Noyes, 2015). Es frecuente en la artrosis de rodilla (27-37 %) (Guo et al., 2026).</p>
+              <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <strong>Guo et al. (2026, <em>J Med Ultrasound</em>)</strong>, guía de ecografía de rodilla: prono con la rodilla extendida, corte transversal posteromedial, bolsa colapsada en la normalidad, quiste simple, complicado y roto, y el Doppler para descartar lesiones vasculares. <a href="https://doi.org/10.4103/jmu.JMU-D-26-00013" target="_blank" rel="noopener">DOI</a> · <strong>Ward et al. (2001, <em>AJR</em>)</strong>: criterio diagnóstico y los dos errores de la serie. <a href="https://doi.org/10.2214/ajr.176.2.1760373" target="_blank" rel="noopener">DOI</a> · <strong>Frush y Noyes (2015, <em>Sports Health</em>)</strong>: espectro de imagen, diferencial (aneurisma poplíteo, quiste de menisco, tumores), compresión venosa y síndrome compartimental tras anticoagular un quiste roto. <a href="https://doi.org/10.1177/1941738113520130" target="_blank" rel="noopener">DOI</a> · <strong>Tejero et al. (2019, <em>Emergencias</em>)</strong>: serie de siete quistes rotos anticoagulados como TVP.</p>`,
             pearls: `<div class="pearls-section"><h5>Clave Diferencial</h5><p>Siempre use Doppler color para asegurarse de que la estructura quística no es un vaso sanguíneo antes de considerar cualquier aspiración.</p></div>`,
           },
         },
@@ -13397,6 +13729,9 @@ CONCLUSIÓN:
                   higado_mcl: { x: 104, y: 84, rot: 90, bx: 40, by: 96 },
                   hepatorrenal: { x: 78, y: 128, rot: 80, bx: 32, by: 136 },
                   bazo: { x: 220, y: 96, rot: -35, bx: 266, by: 76 },
+                  // Pelvis por encima del pubis (embarazo y DIU).
+                  pelvis_transv: { x: 150, y: 212, rot: 0, bx: 210, by: 222 },
+                  pelvis_sag: { x: 150, y: 206, rot: 90, bx: 92, by: 222 },
                 },
               },
             ],
@@ -13423,6 +13758,57 @@ CONCLUSIÓN:
                   testiculo: { x: 112, y: 152, rot: 90, bx: 50, by: 176 },
                   epididimo: { x: 104, y: 112, rot: 0, bx: 46, by: 124 },
                   cordon: { x: 92, y: 56, rot: -68, bx: 140, by: 52 },
+                },
+              },
+            ],
+          },
+          // Rodilla, vista posterior con el paciente en prono (tanda 2, 02/12/2026): quiste de Baker.
+          // En la rodilla derecha vista por detrás, el lado medial queda a la izquierda del dibujo.
+          rodilla: {
+            vistas: [
+              {
+                titulo: 'Vista posterior · rodilla derecha',
+                fondo: `
+                  <path class="pe-piel" d="M96 14 C98 80 104 110 108 130 C104 160 100 200 104 236 M204 14 C202 80 196 110 192 130 C196 160 200 200 196 236"/>
+                  <path class="pe-hueso-trazo" d="M112 24 C116 70 118 100 122 132"/>
+                  <ellipse class="pe-escapula" cx="130" cy="176" rx="17" ry="40"/>
+                  <ellipse class="pe-escapula" cx="170" cy="176" rx="17" ry="40"/>
+                  <path class="pe-surco" d="M150 64 L150 226"/>
+                  <text class="pe-rotulo" x="40" y="30">Medial</text>
+                  <text class="pe-rotulo" x="214" y="30">Lateral</text>
+                  <text class="pe-rotulo" x="4" y="92">Semimembranoso</text>
+                  <text class="pe-rotulo" x="4" y="222">Gemelo medial</text>
+                  <text class="pe-rotulo" x="206" y="66">Vasos</text>
+                  <text class="pe-rotulo" x="206" y="80">poplíteos</text>`,
+                sondas: {
+                  baker_axial: { x: 126, y: 132, rot: 0, bx: 62, by: 138 },
+                  baker_largo: { x: 128, y: 160, rot: 90, bx: 70, by: 184 },
+                  poplitea: { x: 152, y: 108, rot: 0, bx: 220, by: 118 },
+                },
+              },
+            ],
+          },
+          // Cuello, vista anterior (tanda 2, 02/12/2026): nódulo tiroideo. El lóbulo derecho del
+          // paciente queda a la izquierda del dibujo.
+          cuello: {
+            vistas: [
+              {
+                titulo: 'Vista anterior · cuello',
+                fondo: `
+                  <path class="pe-piel" d="M104 16 C110 60 108 120 96 200 C80 214 50 222 26 230 M196 16 C190 60 192 120 204 200 C220 214 250 222 274 230"/>
+                  <path class="pe-hueso-trazo" d="M126 56 L174 56"/>
+                  <rect class="pe-hueso" x="140" y="68" width="20" height="150" rx="8"/>
+                  <path class="pe-escapula" d="M140 134 C126 124 112 132 112 156 C112 180 126 192 140 182 L160 182 C174 192 188 180 188 156 C188 132 174 124 160 134 Z"/>
+                  <path class="pe-surco" d="M116 40 L84 210 M184 40 L216 210"/>
+                  <path class="pe-hueso-trazo" d="M120 228 C136 216 164 216 180 228"/>
+                  <text class="pe-rotulo" x="206" y="58">Hioides</text>
+                  <text class="pe-rotulo" x="200" y="150">Tiroides</text>
+                  <text class="pe-rotulo" x="4" y="118">Esternocleido-</text>
+                  <text class="pe-rotulo" x="4" y="132">mastoideo</text>`,
+                sondas: {
+                  tiroides_transv: { x: 150, y: 158, rot: 0, bx: 214, by: 188 },
+                  tiroides_long: { x: 124, y: 158, rot: 90, bx: 70, by: 168 },
+                  ganglios: { x: 100, y: 96, rot: 78, bx: 52, by: 80 },
                 },
               },
             ],
