@@ -10537,12 +10537,19 @@ class MedCheckApp {
             }
             // Ctrl+F con la ficha abierta: «Buscar en esta ficha», que ve lo oculto y lo que no está
             // en la página. Con el foco ya en su campo, la segunda pulsación es la del navegador.
+            // Con texto seleccionado en la ficha, lo busca, como el Ctrl+F del navegador.
             if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key?.toLowerCase() === 'f'
                 && !this.modal.classList.contains('hidden') && !this.guideActive
                 && this.modalBody?.querySelector('#bf-barra')
                 && !e.target.closest?.('#bf-barra')) {
                 e.preventDefault();
-                this.bfAbrir();
+                this.bfAbrir({ termino: this._bfSeleccion() });
+            }
+            // F3 / Ctrl+G (y con Mayús, hacia atrás): siguiente aparición, el atajo estándar de buscar.
+            if ((e.key === 'F3' || ((e.ctrlKey || e.metaKey) && !e.altKey && e.key?.toLowerCase() === 'g'))
+                && !this.modal.classList.contains('hidden') && this._bf?.abierto && this._bf.hits.length) {
+                e.preventDefault();
+                this._bfIr(this._bf.actual + (e.shiftKey ? -1 : 1));
             }
             // → / J y ← / K: producto siguiente / anterior de la lista (ver `_irATarjetaVecina`).
             // Las flechas laterales no desplazan el texto del panel (las verticales sí, por eso no
@@ -12758,6 +12765,9 @@ ${ftFechaDocsHtml}
     /** Secciones cuyo texto completo va en el bloque de Seguridad. */
     static get BF_SEGURIDAD() { return ['4.4', '4.6', '4.7']; }
 
+    /** ¿Es la 5.1 o una subsección suya? (la 5.1 se lee en Evidencia). */
+    static _bfEs51(s) { return s?.seccion === '5.1' || String(s?.seccion || '').startsWith('5.1.'); }
+
     /**
      * Texto plegado para comparar sin mayúsculas ni tildes. Devuelve `f` (el texto plegado) y `pos`
      * (para cada carácter de `f`, su índice en el original), así una coincidencia en `f` se traduce
@@ -12849,12 +12859,15 @@ ${ftFechaDocsHtml}
                         <input type="search" placeholder="Buscar en esta ficha" aria-label="Buscar en esta ficha" autocomplete="off" spellcheck="false" enterkeyhint="search">
                     </label>
                     <span class="bf-cont" aria-live="polite"></span>
-                    <button type="button" class="bf-btn bf-ant" aria-label="Aparición anterior" title="Anterior (Mayús+Intro)" disabled>‹</button>
-                    <button type="button" class="bf-btn bf-sig" aria-label="Aparición siguiente" title="Siguiente (Intro)" disabled>›</button>
-                    <button type="button" class="bf-btn bf-cerrar" aria-label="Cerrar el buscador" title="Cerrar (Esc)">×</button>
+                    <button type="button" class="bf-btn bf-ant" aria-label="Aparición anterior" title="Anterior (Mayús+Intro, Mayús+F3)" disabled><i class="fas fa-chevron-up" aria-hidden="true"></i></button>
+                    <button type="button" class="bf-btn bf-sig" aria-label="Aparición siguiente" title="Siguiente (Intro, F3)" disabled><i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+                    <button type="button" class="bf-btn bf-cerrar" aria-label="Cerrar el buscador" title="Cerrar (Esc)"><i class="fas fa-times" aria-hidden="true"></i></button>
                     <div class="bf-vocab"></div>
                     <div class="bf-fila2">
-                        <label class="bf-filtro" title="Quítalo para ver la sección entera, con lo encontrado marcado"><input type="checkbox" checked> Solo párrafos con el término</label>
+                        <div class="bf-vista" role="radiogroup" aria-label="Qué se ve de cada sección">
+                            <button type="button" role="radio" data-vista="encontrado" aria-checked="true" title="Los párrafos con la palabra y su epígrafe; lo demás queda plegado en su sitio">Lo encontrado</button>
+                            <button type="button" role="radio" data-vista="todo" aria-checked="false" title="La sección entera, con lo encontrado marcado">Todo</button>
+                        </div>
                         <span class="bf-fuera-estado"></span>
                     </div>
                 </div>`;
@@ -12863,9 +12876,14 @@ ${ftFechaDocsHtml}
     /** Estado limpio y oyentes de la barra para la ficha recién pintada. */
     _bfPreparar(med) {
         if (this._bf?.temp) clearTimeout(this._bf.temp);
+        // EL TÉRMINO SIGUE AL PASAR DE FICHA (siguiente/anterior de la lista, Varias fichas): con el
+        // panel abierto y buscando, la ficha nueva se abre ya buscando lo mismo. Al cerrar el panel
+        // se olvida (`closeModal`). La vista elegida («Lo encontrado» o «Todo») también se mantiene.
+        const sigue = this._bf?.abierto && MedCheckApp.bfPatron(this._bf.termino) ? this._bf.termino : '';
+        const solo = this._bf ? this._bf.solo !== false : true;
         this._bf = {
             nreg: String(med?.nregistro || ''), med, abierto: false, termino: '', hits: [], actual: -1,
-            fuentes: null, desplegados: new WeakSet(), vocabRaiz: null, temp: null,
+            fuentes: null, desplegados: new WeakSet(), vocabRaiz: null, temp: null, solo, irA: null,
         };
         this.modal?.querySelector('.modal-content')?.classList.remove('bf-abierta');
         const barra = this.modalBody?.querySelector('#bf-barra');
@@ -12892,27 +12910,59 @@ ${ftFechaDocsHtml}
         barra.querySelector('.bf-ant').addEventListener('click', () => this._bfIr(this._bf.actual - 1));
         barra.querySelector('.bf-sig').addEventListener('click', () => this._bfIr(this._bf.actual + 1));
         barra.querySelector('.bf-cerrar').addEventListener('click', () => this.bfCerrar());
-        barra.querySelector('.bf-filtro input').addEventListener('change', () => {
+        barra.querySelectorAll('.bf-vista button').forEach(b => b.addEventListener('click', () => {
+            this._bf.solo = b.dataset.vista === 'encontrado';
+            this._bfPintarVista();
             this._bfFiltrar();
             this._bf.hits[this._bf.actual]?.marks[0]?.scrollIntoView?.({ block: 'center' });
+        }));
+        this._bfPintarVista();
+        // Sin robar el foco: con él en el campo, J/K y las flechas dejarían de pasar de ficha.
+        if (sigue) this.bfAbrir({ termino: sigue, foco: false });
+    }
+
+    _bfPintarVista() {
+        this.modalBody?.querySelectorAll('#bf-barra .bf-vista button').forEach(b => {
+            b.setAttribute('aria-checked', String((b.dataset.vista === 'encontrado') === (this._bf.solo !== false)));
         });
     }
 
-    bfAlternar() {
-        if (this._bf?.abierto) this.bfCerrar(); else this.bfAbrir();
+    /**
+     * Texto seleccionado que vale como término (lo que hace Ctrl+F en el navegador): una línea, de
+     * 2 a 60 caracteres. Si no vale, cadena vacía y se abre con lo que hubiera.
+     */
+    static bfTerminoDeSeleccion(texto) {
+        const t = String(texto ?? '').replace(/\s+/g, ' ').trim();
+        if (/[\r\n]/.test(String(texto ?? '').trim()) || t.length > 60 || !MedCheckApp.bfPatron(t)) return '';
+        return t;
     }
 
-    bfAbrir() {
+    /** Selección dentro de la ficha, si la hay y vale como término. */
+    _bfSeleccion() {
+        const sel = window.getSelection?.();
+        if (!sel || sel.isCollapsed || !this.modalBody?.contains(sel.anchorNode)) return '';
+        if (sel.anchorNode?.parentElement?.closest?.('#bf-barra')) return '';
+        return MedCheckApp.bfTerminoDeSeleccion(sel.toString());
+    }
+
+    bfAlternar() {
+        if (this._bf?.abierto) this.bfCerrar(); else this.bfAbrir({ termino: this._bfSeleccion() });
+    }
+
+    bfAbrir({ termino = '', foco = true } = {}) {
         const barra = this.modalBody?.querySelector('#bf-barra');
         if (!barra || !this._bf) return;
         const q = barra.querySelector('.bf-campo input');
+        const nuevo = termino && termino !== q.value.trim();
+        if (nuevo) q.value = termino;
         if (!this._bf.abierto) {
             this._bf.abierto = true;
             barra.hidden = false;
             this.modalBody.querySelector('.modal-tab-buscar')?.setAttribute('aria-expanded', 'true');
             this.modal?.querySelector('.modal-content')?.classList.add('bf-abierta');
             if (q.value.trim()) this._bfBuscar();
-        }
+        } else if (nuevo) this._bfBuscar();
+        if (!foco) return;
         q.focus();
         q.select();
     }
@@ -12945,7 +12995,35 @@ ${ftFechaDocsHtml}
             const sel = tab === 'safety' ? '.bf-seguridad .section-text' : '.section-text';
             div.querySelectorAll(sel).forEach(el => out.push({ tab, el }));
         }
+        // La 5.1 vive en Evidencia (acordeón que se carga al abrirlo). Si ya está en la página, se
+        // busca en su sitio como una pestaña más; si no, sale en «resto de la ficha» con «Ver en Evidencia».
+        const ev51 = this.modalBody?.querySelector('#tab-evidence #ev51-texto');
+        if (ev51) out.push({ tab: 'evidence', el: ev51 });
         return out;
+    }
+
+    _bfRotulo(tab) {
+        if (tab === 'evidence') return 'Evidencia · 5.1';
+        return MedCheckApp.BF_PESTANAS.find(p => p.tab === tab)?.rotulo || '';
+    }
+
+    /** Pestañas de texto de ficha cuyo contenido aún no ha llegado (no se puede decir «no aparece»). */
+    _bfPestanasCargando() {
+        return MedCheckApp.BF_PESTANAS.filter(({ tab }) => {
+            if (tab === 'safety') return !this._bf.fuentes?.listo;
+            const div = this.modalBody?.querySelector(`#tab-${tab}`);
+            return div && !div.querySelector('.section-text') && !!div.querySelector('.loading-spinner');
+        }).map(p => p.tab);
+    }
+
+    /** «Ver en Evidencia»: abre la pestaña y el acordeón de la 5.1 como lo haría el médico, y lleva a lo encontrado. */
+    _bfVerEnEvidencia() {
+        const st = this._bf;
+        if (!this.openModalTab('evidence')) return;
+        st.irA = 'evidence';
+        const det = this.modalBody.querySelector('#ev51');
+        if (det && !det.open) det.open = true;              // el `toggle` pide la 5.1 (`_conectarFT51`)
+        else this._bfAlLlegarTexto();
     }
 
     /** Envuelve en <mark class="bf-hit"> cada coincidencia, aunque cruce nodos (p. ej. un resaltado). */
@@ -13045,6 +13123,13 @@ ${ftFechaDocsHtml}
         this._bfPintarVocab();
         this._bfPintarFuera();
         if (!st.hits.length) { this._bfPintarEstado(); return; }
+        // Se pidió ir a un sitio concreto (Ver en Evidencia) y ya hay apariciones allí.
+        if (st.irA && st.hits.some(h => h.tab === st.irA)) {
+            const destino = st.hits.findIndex(h => h.tab === st.irA);
+            st.irA = null;
+            this._bfIr(destino);
+            return;
+        }
         if (prev) {
             const mismos = st.hits.filter(h => h.tab === prev.tab);
             const h = mismos[Math.min(prev.n, mismos.length - 1)];
@@ -13075,6 +13160,9 @@ ${ftFechaDocsHtml}
         this.modalBody.querySelectorAll('mark.bf-actual').forEach(m => m.classList.remove('bf-actual'));
         const h = st.hits[st.actual];
         this._bfActivarPestana(h.tab);
+        // La 5.1 está en un acordeón: si se cerró, se abre para que la marca se vea.
+        const det = h.marks[0].closest('details');
+        if (det && !det.open) det.open = true;
         h.marks.forEach(m => m.classList.add('bf-actual'));
         if (desplazar) h.marks[0].scrollIntoView?.({ behavior: suave ? 'smooth' : 'auto', block: 'center' });
         this._bfPintarEstado();
@@ -13083,8 +13171,9 @@ ${ftFechaDocsHtml}
     /** Pestañas con texto de ficha sin el término: dicho una vez arriba de cada una. */
     _bfAvisos(porTab) {
         const termino = this._bf.termino;
+        const cargando = this._bfPestanasCargando();
         for (const { tab, rotulo } of MedCheckApp.BF_PESTANAS) {
-            if (porTab[tab]) continue;
+            if (porTab[tab] || cargando.includes(tab)) continue;
             const div = this.modalBody.querySelector(`#tab-${tab}`);
             if (!div) continue;
             // Seguridad solo se puede afirmar cuando se ha leído su texto completo.
@@ -13106,12 +13195,12 @@ ${ftFechaDocsHtml}
         const n = st.hits.length;
         barra.querySelector('.bf-ant').disabled = n === 0;
         barra.querySelector('.bf-sig').disabled = n === 0;
-        barra.querySelector('.bf-filtro input').disabled = n === 0;
+        barra.querySelectorAll('.bf-vista button').forEach(b => { b.disabled = n === 0; });
         const cont = barra.querySelector('.bf-cont');
         if (!st.termino) { cont.textContent = ''; return; }
         if (!MedCheckApp.bfPatron(st.termino)) { cont.textContent = 'Mín. 2 letras'; return; }
-        if (!n) { cont.textContent = 'Ninguna'; return; }
-        const rotulo = MedCheckApp.BF_PESTANAS.find(p => p.tab === st.hits[st.actual]?.tab)?.rotulo || '';
+        if (!n) { cont.textContent = this._bfPestanasCargando().length ? 'Buscando…' : 'Ninguna'; return; }
+        const rotulo = this._bfRotulo(st.hits[st.actual]?.tab);
         cont.textContent = `${st.actual + 1} de ${n}${rotulo ? ` · ${rotulo}` : ''}`;
     }
 
@@ -13151,8 +13240,7 @@ ${ftFechaDocsHtml}
         const body = this.modalBody;
         body.querySelectorAll('.bf-plegado').forEach(e => e.remove());
         body.querySelectorAll('.bf-oculto').forEach(e => e.classList.remove('bf-oculto'));
-        const activo = body.querySelector('#bf-barra .bf-filtro input')?.checked;
-        if (!activo || !st.hits.length) return;
+        if (st.solo === false || !st.hits.length) return;
         for (const { el } of this._bfContenedores()) {
             if (!el.querySelector('mark.bf-hit')) continue;      // sección sin el término: entera
             const bs = this._bfBloques(el);
@@ -13175,7 +13263,11 @@ ${ftFechaDocsHtml}
         }
     }
 
-    /** Línea «⋯ n párrafos sin «x»» delante de un tramo oculto; al pulsarla, se despliega ahí mismo. */
+    /**
+     * Pliegue delante de un tramo oculto, al modo de los pliegues de un diff: una línea fina con
+     * «Mostrar 8 párrafos», que lo despliega ahí mismo. La primera versión decía «⋯ 8 párrafos sin
+     * «potasio»»: repetía lo obvio y no decía qué hacer (Ernesto, 02/12: «confuso»).
+     */
     _bfPlegado(ocultos) {
         const n = ocultos.filter(b => b.textContent.trim()).length;
         if (!n) return;
@@ -13184,8 +13276,13 @@ ${ftFechaDocsHtml}
         const unidad = filas ? (n === 1 ? 'fila' : 'filas') : (n === 1 ? 'párrafo' : 'párrafos');
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.textContent = `⋯ ${n} ${unidad} sin «${this._bf.termino}»`;
-        btn.title = 'Mostrar aquí';
+        // ↕ como carácter, no como icono: `fa-arrows-alt-v` no existe en la versión de Font Awesome
+        // que carga la página y salía un cuadrado vacío (visto en la captura, 02/12).
+        const flecha = document.createElement('span');
+        flecha.setAttribute('aria-hidden', 'true');
+        flecha.textContent = '↕';
+        btn.append(flecha, ` Mostrar ${n} ${unidad}`);
+        btn.title = `${n === 1 ? 'Oculto' : 'Ocultos'} porque no contienen «${this._bf.termino}». Se muestran aquí mismo.`;
         let envoltorio;
         if (filas) {
             envoltorio = document.createElement('tr');
@@ -13220,7 +13317,9 @@ ${ftFechaDocsHtml}
             return t;
         };
         for (const { tab, el } of this._bfContenedores()) if (tab !== 'safety') partes.push(soloFicha(el));
-        (st.fuentes?.ft || []).forEach(s => partes.push(s.texto));
+        // Con la 5.1 ya en la página (Evidencia), su copia descargada no se cuenta dos veces.
+        const ev51EnPagina = !!this.modalBody?.querySelector('#tab-evidence #ev51-texto');
+        (st.fuentes?.ft || []).filter(s => !(ev51EnPagina && MedCheckApp._bfEs51(s))).forEach(s => partes.push(s.texto));
         return partes.join(' ');
     }
 
@@ -13236,7 +13335,7 @@ ${ftFechaDocsHtml}
         const lista = MedCheckApp.bfVocabulario(this._bfTextoFicha(), r);
         if (!lista.length || (lista.length === 1 && MedCheckApp.bfPlegar(lista[0][0]).f === actual)) return;
         const rotulo = document.createElement('span');
-        rotulo.textContent = 'En esta ficha:';
+        rotulo.textContent = 'Palabras de esta ficha:';
         caja.appendChild(rotulo);
         const boton = (palabra, n, extra = '') => {
             const b = document.createElement('button');
@@ -13393,20 +13492,32 @@ ${ftFechaDocsHtml}
         }
         const seg = MedCheckApp.BF_SEGURIDAD;
         const esSeg = s => seg.some(r => s.seccion === r || s.seccion.startsWith(`${r}.`));
+        const ev51EnPagina = !!this.modalBody.querySelector('#tab-evidence #ev51-texto');
+        const hayEvidencia = !!this.modalBody.querySelector('.modal-tab[data-tab="evidence"]');
         const grupos = [
             { titulo: 'En el resto de la ficha técnica', sub: 'Secciones que MedCheck no muestra en pestañas. Se abren en CIMA con la frase señalada.',
-              secs: f.ft.filter(s => !esSeg(s)), url: f.urlFt, sin: f.sinFt },
+              secs: f.ft.filter(s => !esSeg(s) && !(ev51EnPagina && MedCheckApp._bfEs51(s))), url: f.urlFt, sin: f.sinFt, clave: 'ft' },
             { titulo: 'En el prospecto (texto para el paciente)', sub: 'El texto oficial que se entrega con el medicamento. Se abre en CIMA con la frase señalada.',
-              secs: f.p, url: f.urlP, sin: f.sinP },
+              secs: f.p, url: f.urlP, sin: f.sinP, clave: 'p' },
         ];
-        let total = 0;
+        const cuenta = { ft: 0, p: 0 };
         for (const g of grupos) {
             const items = [];
             for (const s of g.secs) {
                 const rangos = MedCheckApp.bfCoincidencias(s.texto, re);
                 if (!rangos.length) continue;
-                total += rangos.length;
-                items.push(this._bfItemFuera(s, rangos, g.url));
+                cuenta[g.clave] += rangos.length;
+                const item = this._bfItemFuera(s, rangos, g.url);
+                // La 5.1 se lee también en MedCheck (Evidencia): se ofrece ir allí, a lo encontrado.
+                if (g.clave === 'ft' && hayEvidencia && MedCheckApp._bfEs51(s)) {
+                    const ir = document.createElement('button');
+                    ir.type = 'button';
+                    ir.className = 'bf-ir-evidencia';
+                    ir.textContent = 'Ver en Evidencia';
+                    ir.addEventListener('click', () => this._bfVerEnEvidencia());
+                    item.querySelector('.bf-fuera-tit')?.appendChild(ir);
+                }
+                items.push(item);
             }
             const sec = document.createElement('section');
             sec.className = 'bf-fuera-grupo';
@@ -13423,7 +13534,7 @@ ${ftFechaDocsHtml}
                 vacio.textContent = g.sin ? 'No se ha podido leer este documento en CIMA.' : `«${st.termino}» no aparece.`;
                 sec.appendChild(vacio);
             }
-            if (g === grupos[0] && (f.pendiente51 || f.cargando51)) {
+            if (g === grupos[0] && !ev51EnPagina && (f.pendiente51 || f.cargando51)) {
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'bf-51';
@@ -13442,10 +13553,12 @@ ${ftFechaDocsHtml}
             caja.appendChild(sec);
         }
         caja.hidden = false;
+        const total = cuenta.ft + cuenta.p;
         if (total) {
             const b = document.createElement('button');
             b.type = 'button';
-            b.textContent = `${total} más fuera de las pestañas ↓`;
+            // Dicho por su nombre: «fuera de las pestañas» obligaba a bajar para saber qué era.
+            b.textContent = `${[cuenta.ft && `${cuenta.ft} en el resto de la ficha`, cuenta.p && `${cuenta.p} en el prospecto`].filter(Boolean).join(' · ')} ↓`;
             b.addEventListener('click', () => caja.scrollIntoView({ behavior: 'smooth', block: 'start' }));
             estado.appendChild(b);
         } else {
@@ -13665,9 +13778,15 @@ ${ftFechaDocsHtml}
         const sel = window.getSelection?.();
         const fragmento = (sel && !sel.isCollapsed && el.contains(sel.anchorNode) && el.contains(sel.focusNode))
             ? sel.toString().trim() : '';
+        // Con «Buscar en esta ficha» en «Lo encontrado», `innerText` ya deja fuera lo plegado (no se
+        // ve); solo hay que quitar las líneas «Mostrar n párrafos» y decirlo en el encabezado.
+        const filtrado = !fragmento && !!el.querySelector('.bf-oculto');
+        if (filtrado) el.classList.add('bf-copiando');
         const cuerpo = fragmento || (el.innerText || el.textContent || '').trim();
+        if (filtrado) el.classList.remove('bf-copiando');
         const cita = this._citaFuenteFT(this.currentMed, seccion, fragmento);
-        const text = `${medNombre} — ${seccionLabel}${fragmento ? ' (fragmento)' : ''}\n\n${cuerpo}${cita ? `\n\n${cita}` : ''}`;
+        const etiqueta = fragmento ? ' (fragmento)' : filtrado ? ` (párrafos con «${this._bf?.termino || ''}»)` : '';
+        const text = `${medNombre} — ${seccionLabel}${etiqueta}\n\n${cuerpo}${cita ? `\n\n${cita}` : ''}`;
         try {
             await navigator.clipboard.writeText(text);
             this.showToast(fragmento ? 'Fragmento copiado con su fuente' : 'Copiado con su fuente', 'success');
@@ -16874,6 +16993,8 @@ ${ftFechaDocsHtml}
         const wasOpen = !this.modal.classList.contains('hidden');
         this.modal.classList.add('hidden');
         this.currentMed = null;
+        // «Buscar en esta ficha»: el término sigue de ficha en ficha solo con el panel abierto.
+        if (this._bf) this._bf.abierto = false;
         this._pendingFocusContext = null;
         this._pestanaPreferida = null;
         this._nregEnPanel = null;
@@ -24020,8 +24141,8 @@ ${ftFechaDocsHtml}
                         icon: 'fa-search',
                         action: { type: 'modalTab', tab: 'interactions' },
                         body: `
-                            <p><span class="guide-key">Buscar</span> (o <span class="guide-key">Ctrl+F</span> con la ficha abierta) busca una palabra en <span class="guide-highlight">todas las pestañas a la vez</span>, también en lo que no se ve: el texto completo de 4.4, 4.6 y 4.7, el resto de la ficha técnica y el prospecto.</p>
-                            <p>Cada pestaña dice cuántas veces aparece, y ‹ › salta de una a otra. Deja a la vista solo los párrafos con la palabra y su epígrafe; lo demás queda plegado en su sitio y se despliega con un toque. Debajo, las palabras de la propia ficha que se le parecen. Lo que escribes no sale de tu navegador.</p>
+                            <p><span class="guide-key">Buscar</span> (o <span class="guide-key">Ctrl+F</span> con la ficha abierta; con una palabra seleccionada, la busca) encuentra una palabra en <span class="guide-highlight">todas las pestañas a la vez</span>, también en lo que no se ve: el texto completo de 4.4, 4.6 y 4.7, el resto de la ficha técnica, la 5.1 y el prospecto.</p>
+                            <p>Cada pestaña dice cuántas veces aparece, y las flechas (o <span class="guide-key">Intro</span> y <span class="guide-key">F3</span>) saltan de una a otra. En <span class="guide-key">Lo encontrado</span> se ven los párrafos con la palabra y su epígrafe, y lo demás queda plegado en su sitio; <span class="guide-key">Todo</span> enseña la sección entera. Al pasar a otra ficha de la lista, sigue buscando lo mismo. Lo que escribes no sale de tu navegador.</p>
                             <p class="guide-case"><strong>Caso</strong>¿Qué dice la ficha del potasio? Escribes «potasio» y ves sus párrafos en Posología, Interacciones y Seguridad; debajo, «hiperpotasemia», que la ficha usa en otros sitios.</p>
                         `,
                     },
@@ -25786,6 +25907,8 @@ ${ftFechaDocsHtml}
         const marcas = this._resaltar51(texto);
         details.dataset.estado = 'listo';
         if (!marcas) cuerpo.querySelector('.ev51-sin-marcas-aviso').hidden = false;
+        // Si se está buscando en la ficha, la 5.1 recién llegada entra en la búsqueda, en su sitio.
+        this._bfAlLlegarTexto();
 
         cuerpo.querySelector('.ev51-copiar')?.addEventListener('click', () =>
             this.copyTabContent('ev51-texto', med.nombre || '', 'Propiedades farmacodinámicas', '5.1'));

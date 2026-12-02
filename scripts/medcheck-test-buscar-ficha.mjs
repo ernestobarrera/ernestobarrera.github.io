@@ -109,6 +109,16 @@ ok(A.bfRaiz('dos palabras') === null, 'raíz: con espacios, no hay palabras suge
     ok(t === 'Diuréticos ahorradores de potasio Muy raras', 'texto de HTML: entidades, bloques separados, sin script', JSON.stringify(t));
 }
 
+// ---------- Selección como término (Ctrl+F con texto seleccionado) ----------
+ok(typeof A.bfTerminoDeSeleccion === 'function', 'existe MedCheckApp.bfTerminoDeSeleccion');
+ok(A.bfTerminoDeSeleccion('  hiperpotasemia ') === 'hiperpotasemia', 'selección: una palabra vale, sin espacios alrededor');
+ok(A.bfTerminoDeSeleccion('insuficiencia   renal') === 'insuficiencia renal', 'selección: varias palabras, huecos colapsados');
+ok(A.bfTerminoDeSeleccion('primera línea\nsegunda') === '', 'selección: más de una línea no vale');
+ok(A.bfTerminoDeSeleccion('x'.repeat(61)) === '', 'selección: más de 60 caracteres no vale');
+ok(A.bfTerminoDeSeleccion('k') === '', 'selección: menos de 2 letras no vale');
+ok(A._bfEs51({ seccion: '5.1' }) && A._bfEs51({ seccion: '5.1.2' }) && !A._bfEs51({ seccion: '5.10' }) && !A._bfEs51({ seccion: '5.2' }),
+    '5.1: se reconoce la sección y sus subsecciones, no la 5.10 ni la 5.2');
+
 // ---------- Contratos del código ----------
 const ini = FUENTE.indexOf('BUSCAR EN ESTA FICHA (prioridad 2a');
 const fin = FUENTE.indexOf('renderModalSafetyTab(med, safetyReport) {', ini);
@@ -121,8 +131,15 @@ ok(/X-MC-Autocomplete/.test(BLOQUE), 'contrato: lo que pide el buscador va como 
 ok(/s !== '5\.1'/.test(BLOQUE) && !A.BF_EN_PESTANAS.includes('5.1'), 'contrato: la 5.1 no se pide de entrada');
 ok(/_bfActivarPestana[\s\S]{0,900}classList\.add\('active'\)/.test(BLOQUE)
     && !/_bfActivarPestana\(tab\) \{[\s\S]{0,700}\.click\(\)/.test(BLOQUE), 'contrato: saltar de pestaña no usa el clic (que registra analítica y cambia la URL)');
-ok(/\(e\.ctrlKey \|\| e\.metaKey\)[\s\S]{0,600}bfAbrir\(\)/.test(FUENTE), 'contrato: Ctrl+F con la ficha abierta abre el buscador');
+ok(/\(e\.ctrlKey \|\| e\.metaKey\)[\s\S]{0,600}this\.bfAbrir\(\{ termino: this\._bfSeleccion\(\) \}\)/.test(FUENTE), 'contrato: Ctrl+F con la ficha abierta abre el buscador, con lo seleccionado como término');
 ok(JSON.stringify(A.BF_PESTANAS.map(p => p.tab)) === '["indications","posology","interactions","adverse","safety"]', 'contrato: pestañas buscadas, en el orden en que se ven');
+ok(/e\.key === 'F3'[\s\S]{0,400}_bfIr\(this\._bf\.actual \+ \(e\.shiftKey \? -1 : 1\)\)/.test(FUENTE), 'contrato: F3 / Ctrl+G saltan a la siguiente (con Mayús, a la anterior)');
+{
+    const cierre = FUENTE.slice(FUENTE.indexOf('    closeModal() {'), FUENTE.indexOf('    closeModal() {') + 1500);
+    ok(/this\._bf\.abierto = false/.test(cierre), 'contrato: al cerrar el panel el término se olvida (solo sigue de ficha en ficha con el panel abierto)');
+}
+ok(/if \(sigue\) this\.bfAbrir\(\{ termino: sigue, foco: false \}\)/.test(BLOQUE), 'contrato: al pasar de ficha el buscador no roba el foco (J/K siguen pasando de ficha)');
+ok(/bf-copiando/.test(FUENTE.slice(FUENTE.indexOf('async copyTabContent('), FUENTE.indexOf('async copyTabContent(') + 2000)), 'contrato: copiar con «Lo encontrado» deja fuera los pliegues');
 
 console.log(fallos ? `\n${fallos} fallo(s)` : '\nTodo en verde');
 process.exit(fallos ? 1 : 0);
