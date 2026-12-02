@@ -10535,6 +10535,15 @@ class MedCheckApp {
             if (e.key === 'Escape' && !this.modal.classList.contains('hidden')) {
                 this.closeModal();
             }
+            // Ctrl+F con la ficha abierta: «Buscar en esta ficha», que ve lo oculto y lo que no está
+            // en la página. Con el foco ya en su campo, la segunda pulsación es la del navegador.
+            if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key?.toLowerCase() === 'f'
+                && !this.modal.classList.contains('hidden') && !this.guideActive
+                && this.modalBody?.querySelector('#bf-barra')
+                && !e.target.closest?.('#bf-barra')) {
+                e.preventDefault();
+                this.bfAbrir();
+            }
             // → / J y ← / K: producto siguiente / anterior de la lista (ver `_irATarjetaVecina`).
             // Las flechas laterales no desplazan el texto del panel (las verticales sí, por eso no
             // se usan). Fuera: mientras se escribe, en el asa del panel (las usa para el ancho),
@@ -11094,7 +11103,9 @@ class MedCheckApp {
                     <button class="modal-tab modal-tab-consult ${isConsultActive ? 'active' : ''}" data-tab="consult" title="Preparar una consulta a una IA externa (fuera de ficha técnica)"><i class="fas fa-robot"></i> Consultar IA</button>
                     ${hasCns ? `<button class="modal-tab modal-tab-financing ${isFinancingActive ? 'active' : ''}" data-tab="financing" title="Financiación SNS: aportación, estado, precio"><i class="fas fa-receipt"></i> Financiación</button>` : ''}
                     ${hasUtil ? `<button class="modal-tab modal-tab-util ${isUtilActive ? 'active' : ''}" data-tab="utilizacion" title="Utilización observada en recetas del SNS dispensadas en oficina de farmacia"><i class="fas fa-chart-column"></i> Utilización de este fármaco</button>` : ''}
+                    ${this._bfBotonHtml()}
                 </div>
+                ${this._bfBarraHtml()}
 
                 <div id="tab-info" class="tab-content ${isInfoActive ? 'active' : ''}">
                     ${this.renderInfoTab(med)}
@@ -11174,7 +11185,10 @@ class MedCheckApp {
                         <div class="loading-spinner"></div>
                     </div>
                 </div>` : ''}
+
+                <section id="bf-fuera" class="bf-fuera" hidden aria-label="Lo encontrado fuera de las pestañas"></section>
 `;
+            this._bfPreparar(med);
 
             // Load AEMPS alerts asynchronously if present
             if (hasAempsAlerts) {
@@ -12691,6 +12705,787 @@ ${ftFechaDocsHtml}
         pintar(true);
     }
 
+    // =============================================================================================
+    // BUSCAR EN ESTA FICHA (prioridad 2a de la cola; sesión 122, 02/12/2026). Idea de Ernesto, con
+    // boceto aprobado el mismo día (`private/2026-12-02_boceto-buscar-en-ficha.html`): botón
+    // «Buscar» al final de las pestañas, marca de CONTORNO y Ctrl+F con la ficha abierta.
+    //
+    // POR QUÉ NO BASTA CTRL+F, MEDIDO EN EL CÓDIGO: 4.1, 4.2, 4.5 y 4.8 se cargan al abrir la ficha
+    // y quedan OCULTAS (el buscador del navegador no ve lo oculto); el texto completo de 4.4, 4.6 y
+    // 4.7 ni siquiera está en la página hasta «Leer la 4.x aquí»; y las secciones sin pestaña (4.3,
+    // 4.9, 6.x…) solo existen en CIMA.
+    //
+    // QUÉ HACE:
+    //  - Marca en su sitio lo encontrado en las pestañas de texto de ficha, con contador «n de m»,
+    //    ‹ › que saltan de pestaña en pestaña y un contador en cada pestaña.
+    //  - Seguridad: arriba de sus tarjetas, un bloque con el texto completo de las secciones 4.4,
+    //    4.6 y 4.7 que contienen el término. NO se despliegan las tarjetas: tres de ellas (edad
+    //    avanzada, hepática, renal) ofrecen cada una «Leer la 4.4 aquí» y el texto saldría repetido.
+    //  - «Solo párrafos con el término», ACTIVADO POR DEFECTO (petición suya), con dos salvaguardas
+    //    porque la frase que cambia el sentido suele estar al lado: se queda el epígrafe de cada
+    //    párrafo encontrado, y lo oculto se ve como oculto («⋯ 6 párrafos sin «x»», que se despliega
+    //    en su sitio). Una sección sin el término se deja entera.
+    //  - Palabras de esta ficha: las de la propia ficha que contienen la raíz de lo escrito, con su
+    //    recuento («potasio» se dejaba las 9 «hiperpotasemia» del enalapril). Espejo: salen del texto
+    //    de CIMA, no de un diccionario nuestro.
+    //  - Fuera de las pestañas: el resto de la ficha técnica y el PROSPECTO, cada uno en su grupo y
+    //    con fragmento y enlace a CIMA con la frase señalada. Nunca se mezclan con la ficha.
+    //
+    // LO QUE CUESTA, MEDIDO: la ficha entera no se pide de una vez. CIMA no comprime, y la de
+    // Keytruda pesa 5,2 MB (4,7 MB son la 5.1, con imágenes incrustadas); la de Ozempic, 860 KB. Se
+    // piden sección a sección (CIMA devuelve las subsecciones al pedir la sección padre), como
+    // peticiones SECUNDARIAS (caché del cliente, fuera de la analítica), solo la primera vez que se
+    // busca en esa ficha. La 5.1 queda bajo demanda, dicho en pantalla.
+    //
+    // PRIVACIDAD: el término es texto libre del clínico y no sale del navegador: no va a la
+    // analítica, ni a la URL, ni al almacenamiento.
+    // =============================================================================================
+
+    /** Pestañas con texto de ficha ya en la página, en su orden. */
+    static get BF_PESTANAS() {
+        return [
+            { tab: 'indications', rotulo: 'Indicaciones' },
+            { tab: 'posology', rotulo: 'Posología' },
+            { tab: 'interactions', rotulo: 'Interacciones' },
+            { tab: 'adverse', rotulo: 'Reacciones' },
+            { tab: 'safety', rotulo: 'Seguridad' },
+        ];
+    }
+
+    /** Secciones que ya enseñan las pestañas (no se piden ni se listan como «resto»). */
+    static get BF_EN_PESTANAS() { return ['4.1', '4.2', '4.5', '4.8']; }
+
+    /** Secciones cuyo texto completo va en el bloque de Seguridad. */
+    static get BF_SEGURIDAD() { return ['4.4', '4.6', '4.7']; }
+
+    /**
+     * Texto plegado para comparar sin mayúsculas ni tildes. Devuelve `f` (el texto plegado) y `pos`
+     * (para cada carácter de `f`, su índice en el original), así una coincidencia en `f` se traduce
+     * a posiciones del texto real aunque este venga descompuesto (NFD: la tilde suelta se salta).
+     */
+    static bfPlegar(s) {
+        const src = String(s ?? '');
+        let f = '';
+        const pos = [];
+        for (let i = 0; i < src.length; i++) {
+            const c = src[i];
+            if (c >= '\u0300' && c <= '\u036f') continue;
+            const b = /\s/.test(c) ? ' ' : ((c.normalize('NFD')[0] || c).toLowerCase()[0] || c);
+            f += b;
+            pos.push(i);
+        }
+        return { f, pos };
+    }
+
+    /** Patrón de búsqueda del término, o null si tiene menos de 2 letras. Espacios = cualquier hueco. */
+    static bfPatron(termino) {
+        const t = MedCheckApp.bfPlegar(termino).f.trim().replace(/ +/g, ' ');
+        if (t.replace(/ /g, '').length < 2) return null;
+        return new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, ' +'), 'g');
+    }
+
+    /** Coincidencias de `re` en `texto`, como pares [inicio, fin) en índices del texto ORIGINAL. */
+    static bfCoincidencias(texto, re) {
+        if (!re) return [];
+        const src = String(texto ?? '');
+        const { f, pos } = MedCheckApp.bfPlegar(src);
+        const out = [];
+        re.lastIndex = 0;
+        let m;
+        while ((m = re.exec(f))) {
+            if (!m[0].length) { re.lastIndex++; continue; }
+            const a = pos[m.index];
+            let b = pos[m.index + m[0].length - 1] + 1;
+            while (b < src.length && src[b] >= '\u0300' && src[b] <= '\u036f') b++;
+            out.push([a, b]);
+        }
+        return out;
+    }
+
+    /** Raíz para «palabras de esta ficha»: quita la vocal final (y una s) si quedan 4 letras o más. */
+    static bfRaiz(termino) {
+        const t = MedCheckApp.bfPlegar(termino).f.trim();
+        if (!t || / /.test(t)) return null;
+        const r = t.replace(/[aeiou]+s?$/, '');
+        return r.length >= 4 ? r : t;
+    }
+
+    /** Palabras de `texto` que contienen `raiz` (plegada), con sus veces, de más a menos frecuente. */
+    static bfVocabulario(texto, raiz) {
+        if (!raiz || raiz.length < 3) return [];
+        const cuenta = new Map();
+        for (const w of String(texto ?? '').toLowerCase().match(/[a-záéíóúüñ]+/g) || []) {
+            if (MedCheckApp.bfPlegar(w).f.includes(raiz)) cuenta.set(w, (cuenta.get(w) || 0) + 1);
+        }
+        return [...cuenta].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    }
+
+    /** Texto legible de un HTML de CIMA, sin DOM: quita etiquetas (separando bloques) y entidades. */
+    static bfTextoDeHtml(html) {
+        const nombradas = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+        return String(html ?? '')
+            .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
+            .replace(/<\/(p|li|td|th|tr|h\d|div)>|<br\s*\/?>/gi, ' ')
+            .replace(/<[^>]+>/g, '')
+            .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+            .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+            .replace(/&([a-z]+);/gi, (m, n) => nombradas[n.toLowerCase()] ?? m)
+            .normalize('NFC')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    _bfBotonHtml() {
+        return `<button type="button" class="modal-tab-buscar" aria-expanded="false" aria-controls="bf-barra"
+                    title="Buscar en esta ficha (Ctrl+F): también en lo oculto, en el resto de la ficha y en el prospecto"
+                    onclick="app.bfAlternar()"><i class="fas fa-search" aria-hidden="true"></i> Buscar</button>`;
+    }
+
+    _bfBarraHtml() {
+        return `
+                <div id="bf-barra" class="bf-barra" role="search" hidden>
+                    <label class="bf-campo">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                        <input type="search" placeholder="Buscar en esta ficha" aria-label="Buscar en esta ficha" autocomplete="off" spellcheck="false" enterkeyhint="search">
+                    </label>
+                    <span class="bf-cont" aria-live="polite"></span>
+                    <button type="button" class="bf-btn bf-ant" aria-label="Aparición anterior" title="Anterior (Mayús+Intro)" disabled>‹</button>
+                    <button type="button" class="bf-btn bf-sig" aria-label="Aparición siguiente" title="Siguiente (Intro)" disabled>›</button>
+                    <button type="button" class="bf-btn bf-cerrar" aria-label="Cerrar el buscador" title="Cerrar (Esc)">×</button>
+                    <div class="bf-vocab"></div>
+                    <div class="bf-fila2">
+                        <label class="bf-filtro" title="Quítalo para ver la sección entera, con lo encontrado marcado"><input type="checkbox" checked> Solo párrafos con el término</label>
+                        <span class="bf-fuera-estado"></span>
+                    </div>
+                </div>`;
+    }
+
+    /** Estado limpio y oyentes de la barra para la ficha recién pintada. */
+    _bfPreparar(med) {
+        if (this._bf?.temp) clearTimeout(this._bf.temp);
+        this._bf = {
+            nreg: String(med?.nregistro || ''), med, abierto: false, termino: '', hits: [], actual: -1,
+            fuentes: null, desplegados: new WeakSet(), vocabRaiz: null, temp: null,
+        };
+        this.modal?.querySelector('.modal-content')?.classList.remove('bf-abierta');
+        const barra = this.modalBody?.querySelector('#bf-barra');
+        if (!barra) return;
+        const q = barra.querySelector('.bf-campo input');
+        q.addEventListener('input', () => {
+            this._bf.vocabRaiz = null;
+            clearTimeout(this._bf.temp);
+            this._bf.temp = setTimeout(() => this._bfBuscar(), 140);
+        });
+        q.addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                clearTimeout(this._bf.temp);
+                if (this._bf.termino !== q.value.trim()) this._bfBuscar();
+                else this._bfIr(this._bf.actual + (e.shiftKey ? -1 : 1));
+            } else if (e.key === 'Escape') {
+                // Esc cierra la ficha (`setupModal`); aquí no: primero borra, después cierra el buscador.
+                e.preventDefault();
+                e.stopPropagation();
+                if (q.value) { q.value = ''; this._bfBuscar(); } else this.bfCerrar();
+            }
+        });
+        barra.querySelector('.bf-ant').addEventListener('click', () => this._bfIr(this._bf.actual - 1));
+        barra.querySelector('.bf-sig').addEventListener('click', () => this._bfIr(this._bf.actual + 1));
+        barra.querySelector('.bf-cerrar').addEventListener('click', () => this.bfCerrar());
+        barra.querySelector('.bf-filtro input').addEventListener('change', () => {
+            this._bfFiltrar();
+            this._bf.hits[this._bf.actual]?.marks[0]?.scrollIntoView?.({ block: 'center' });
+        });
+    }
+
+    bfAlternar() {
+        if (this._bf?.abierto) this.bfCerrar(); else this.bfAbrir();
+    }
+
+    bfAbrir() {
+        const barra = this.modalBody?.querySelector('#bf-barra');
+        if (!barra || !this._bf) return;
+        const q = barra.querySelector('.bf-campo input');
+        if (!this._bf.abierto) {
+            this._bf.abierto = true;
+            barra.hidden = false;
+            this.modalBody.querySelector('.modal-tab-buscar')?.setAttribute('aria-expanded', 'true');
+            this.modal?.querySelector('.modal-content')?.classList.add('bf-abierta');
+            if (q.value.trim()) this._bfBuscar();
+        }
+        q.focus();
+        q.select();
+    }
+
+    bfCerrar() {
+        const barra = this.modalBody?.querySelector('#bf-barra');
+        if (!barra || !this._bf) return;
+        const q = barra.querySelector('.bf-campo input');
+        q.value = '';
+        this._bfBuscar();
+        this._bf.abierto = false;
+        barra.hidden = true;
+        this.modal?.querySelector('.modal-content')?.classList.remove('bf-abierta');
+        const btn = this.modalBody.querySelector('.modal-tab-buscar');
+        btn?.setAttribute('aria-expanded', 'false');
+        btn?.focus();
+    }
+
+    /** Llega texto nuevo a una pestaña (carga diferida): si se está buscando, se vuelve a buscar. */
+    _bfAlLlegarTexto() {
+        if (this._bf?.abierto && MedCheckApp.bfPatron(this._bf.termino)) this._bfBuscar({ mantener: true });
+    }
+
+    /** Contenedores donde se marca en su sitio: el texto de cada pestaña y el bloque de Seguridad. */
+    _bfContenedores() {
+        const out = [];
+        for (const { tab } of MedCheckApp.BF_PESTANAS) {
+            const div = this.modalBody?.querySelector(`#tab-${tab}`);
+            if (!div) continue;
+            const sel = tab === 'safety' ? '.bf-seguridad .section-text' : '.section-text';
+            div.querySelectorAll(sel).forEach(el => out.push({ tab, el }));
+        }
+        return out;
+    }
+
+    /** Envuelve en <mark class="bf-hit"> cada coincidencia, aunque cruce nodos (p. ej. un resaltado). */
+    _bfEnvolver(raiz, re) {
+        const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+        const nodos = [];
+        let txt = '';
+        while (w.nextNode()) {
+            const n = w.currentNode;
+            nodos.push({ n, ini: txt.length, lon: n.nodeValue.length });
+            txt += n.nodeValue;
+        }
+        const rangos = MedCheckApp.bfCoincidencias(txt, re);
+        const grupos = rangos.map(() => []);
+        // De atrás adelante: al partir un nodo, su parte inicial sigue siendo el mismo objeto, así que
+        // las posiciones de las coincidencias anteriores siguen valiendo.
+        for (let k = rangos.length - 1; k >= 0; k--) {
+            const [a, b] = rangos[k];
+            for (let i = nodos.length - 1; i >= 0; i--) {
+                const { n, ini, lon } = nodos[i];
+                const x = Math.max(a, ini);
+                const y = Math.min(b, ini + lon);
+                if (x >= y) continue;
+                const medio = n.splitText(x - ini);
+                medio.splitText(y - x);
+                const mk = document.createElement('mark');
+                mk.className = 'bf-hit';
+                medio.replaceWith(mk);
+                mk.appendChild(medio);
+                grupos[k].unshift(mk);
+            }
+        }
+        return grupos.filter(g => g.length);
+    }
+
+    _bfLimpiar() {
+        const body = this.modalBody;
+        if (!body) return;
+        body.querySelectorAll('mark.bf-hit').forEach(mk => {
+            const padre = mk.parentNode;
+            mk.replaceWith(...mk.childNodes);
+            padre?.normalize();
+        });
+        body.querySelectorAll('.bf-plegado, .bf-aviso').forEach(e => e.remove());
+        body.querySelectorAll('.bf-oculto').forEach(e => e.classList.remove('bf-oculto'));
+        body.querySelectorAll('.modal-tab[data-bf-n]').forEach(t => t.removeAttribute('data-bf-n'));
+        this._bf.hits = [];
+        this._bf.actual = -1;
+    }
+
+    /**
+     * Busca. `mantener`: se repite la búsqueda porque llegó texto nuevo; se conserva la aparición
+     * en la que se estaba (misma pestaña y mismo orden dentro de ella) y no se desplaza nada.
+     */
+    _bfBuscar({ mantener = false } = {}) {
+        const st = this._bf;
+        const barra = this.modalBody?.querySelector('#bf-barra');
+        if (!st || !barra) return;
+        const prev = mantener && st.hits[st.actual]
+            ? { tab: st.hits[st.actual].tab, n: st.hits.filter(h => h.tab === st.hits[st.actual].tab).indexOf(st.hits[st.actual]) }
+            : null;
+        const termino = barra.querySelector('.bf-campo input').value.trim();
+        if (!mantener) st.desplegados = new WeakSet();
+        st.termino = termino;
+        this._bfLimpiar();
+        const re = MedCheckApp.bfPatron(termino);
+        if (!re) {
+            this.modalBody.querySelector('.bf-seguridad')?.remove();
+            this._bfPintarVocab();
+            this._bfPintarEstado();
+            this._bfPintarFuera();
+            return;
+        }
+        if (!st.fuentes) this._bfCargarFuentes(st);
+        this._bfBloqueSeguridad();
+        for (const { tab, el } of this._bfContenedores()) {
+            this._bfEnvolver(el, re).forEach(marks => st.hits.push({ tab, marks }));
+        }
+        // En el bloque de Seguridad solo se ven las secciones que tienen el término.
+        const bloque = this.modalBody.querySelector('.bf-seguridad');
+        if (bloque) {
+            let alguna = false;
+            bloque.querySelectorAll('.bf-seg-sec').forEach(s => {
+                const tiene = !!s.querySelector('mark.bf-hit');
+                s.hidden = !tiene;
+                alguna = alguna || tiene;
+            });
+            bloque.hidden = !alguna;
+        }
+        const porTab = {};
+        st.hits.forEach(h => { porTab[h.tab] = (porTab[h.tab] || 0) + 1; });
+        this.modalBody.querySelectorAll('.modal-tab').forEach(t => {
+            if (porTab[t.dataset.tab]) t.dataset.bfN = String(porTab[t.dataset.tab]);
+        });
+        this._bfAvisos(porTab);
+        this._bfFiltrar();
+        this._bfPintarVocab();
+        this._bfPintarFuera();
+        if (!st.hits.length) { this._bfPintarEstado(); return; }
+        if (prev) {
+            const mismos = st.hits.filter(h => h.tab === prev.tab);
+            const h = mismos[Math.min(prev.n, mismos.length - 1)];
+            this._bfIr(h ? st.hits.indexOf(h) : 0, { desplazar: false });
+            return;
+        }
+        const abierta = this.modalBody.querySelector('.modal-tab.active')?.dataset.tab;
+        const enAbierta = st.hits.findIndex(h => h.tab === abierta);
+        this._bfIr(enAbierta >= 0 ? enAbierta : 0, { suave: false });
+    }
+
+    /** Cambio de pestaña SILENCIOSO: sin analítica, sin URL y sin tocar la pestaña preferida. */
+    _bfActivarPestana(tab) {
+        const btn = this.modalBody?.querySelector(`.modal-tab[data-tab="${tab}"]`);
+        const div = this.modalBody?.querySelector(`#tab-${tab}`);
+        if (!btn || !div || btn.classList.contains('active')) return;
+        this.modalBody.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+        this.modalBody.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        div.classList.add('active');
+        if (this._esMovil()) this._pintarBarraApartado(btn);
+    }
+
+    _bfIr(i, { desplazar = true, suave = true } = {}) {
+        const st = this._bf;
+        if (!st?.hits.length) return;
+        st.actual = ((i % st.hits.length) + st.hits.length) % st.hits.length;
+        this.modalBody.querySelectorAll('mark.bf-actual').forEach(m => m.classList.remove('bf-actual'));
+        const h = st.hits[st.actual];
+        this._bfActivarPestana(h.tab);
+        h.marks.forEach(m => m.classList.add('bf-actual'));
+        if (desplazar) h.marks[0].scrollIntoView?.({ behavior: suave ? 'smooth' : 'auto', block: 'center' });
+        this._bfPintarEstado();
+    }
+
+    /** Pestañas con texto de ficha sin el término: dicho una vez arriba de cada una. */
+    _bfAvisos(porTab) {
+        const termino = this._bf.termino;
+        for (const { tab, rotulo } of MedCheckApp.BF_PESTANAS) {
+            if (porTab[tab]) continue;
+            const div = this.modalBody.querySelector(`#tab-${tab}`);
+            if (!div) continue;
+            // Seguridad solo se puede afirmar cuando se ha leído su texto completo.
+            const f = this._bf.fuentes;
+            if (tab === 'safety' && (!f?.listo || f.sinFt)) continue;
+            const p = document.createElement('p');
+            p.className = 'bf-aviso';
+            p.textContent = tab === 'safety'
+                ? `«${termino}» no aparece en el texto completo de las secciones 4.4, 4.6 y 4.7.`
+                : `«${termino}» no aparece en ${rotulo}.`;
+            div.prepend(p);
+        }
+    }
+
+    _bfPintarEstado() {
+        const st = this._bf;
+        const barra = this.modalBody?.querySelector('#bf-barra');
+        if (!st || !barra) return;
+        const n = st.hits.length;
+        barra.querySelector('.bf-ant').disabled = n === 0;
+        barra.querySelector('.bf-sig').disabled = n === 0;
+        barra.querySelector('.bf-filtro input').disabled = n === 0;
+        const cont = barra.querySelector('.bf-cont');
+        if (!st.termino) { cont.textContent = ''; return; }
+        if (!MedCheckApp.bfPatron(st.termino)) { cont.textContent = 'Mín. 2 letras'; return; }
+        if (!n) { cont.textContent = 'Ninguna'; return; }
+        const rotulo = MedCheckApp.BF_PESTANAS.find(p => p.tab === st.hits[st.actual]?.tab)?.rotulo || '';
+        cont.textContent = `${st.actual + 1} de ${n}${rotulo ? ` · ${rotulo}` : ''}`;
+    }
+
+    // ---------- Filtro «Solo párrafos con el término» ----------
+
+    /** Bloques de lectura de una sección, en orden: párrafos, elementos de lista y filas de tabla. */
+    _bfBloques(st) {
+        const out = [];
+        const rec = el => {
+            for (const c of el.children) {
+                if (c.classList.contains('bf-plegado')) continue;
+                if (c.classList.contains('table-scroll-wrapper') || c.tagName === 'TABLE') {
+                    // La fila de cabecera se queda siempre: sin ella una fila suelta no se entiende.
+                    c.querySelectorAll('tr').forEach((r, i) => { if (i > 0) out.push(r); });
+                } else if (c.tagName === 'DIV') rec(c);
+                else if (c.tagName === 'UL' || c.tagName === 'OL') [...c.children].forEach(li => out.push(li));
+                else out.push(c);
+            }
+        };
+        rec(st);
+        return out;
+    }
+
+    /** Epígrafe = bloque corto cuyo texto es entero subrayado, negrita o cursiva (así los marca CIMA). */
+    _bfEsEpigrafe(b) {
+        if (b.tagName === 'TR' || /^H\d$/.test(b.tagName)) return b.tagName !== 'TR';
+        const t = b.textContent.replace(/\s+/g, ' ').trim();
+        if (!t || t.length > 160) return false;
+        const enf = [...b.querySelectorAll('u, strong, b, em, i')]
+            .filter(e => !e.parentElement.closest('u, strong, b, em, i'))
+            .map(e => e.textContent).join('').replace(/\s+/g, ' ').trim();
+        return enf.length >= t.length * 0.9;
+    }
+
+    _bfFiltrar() {
+        const st = this._bf;
+        const body = this.modalBody;
+        body.querySelectorAll('.bf-plegado').forEach(e => e.remove());
+        body.querySelectorAll('.bf-oculto').forEach(e => e.classList.remove('bf-oculto'));
+        const activo = body.querySelector('#bf-barra .bf-filtro input')?.checked;
+        if (!activo || !st.hits.length) return;
+        for (const { el } of this._bfContenedores()) {
+            if (!el.querySelector('mark.bf-hit')) continue;      // sección sin el término: entera
+            const bs = this._bfBloques(el);
+            const queda = bs.map(b => !!b.querySelector('mark.bf-hit') || st.desplegados.has(b));
+            bs.forEach((b, i) => {
+                // Si lo encontrado ya es un epígrafe, no arrastra al de encima.
+                if (!b.querySelector('mark.bf-hit') || this._bfEsEpigrafe(b)) return;
+                for (let j = i - 1; j >= 0; j--) if (this._bfEsEpigrafe(bs[j])) { queda[j] = true; break; }
+            });
+            let tramo = [];
+            const cerrar = () => { if (tramo.length) this._bfPlegado(tramo); tramo = []; };
+            bs.forEach((b, i) => {
+                if (queda[i]) { cerrar(); return; }
+                const fila = b.tagName === 'TR';
+                if (tramo.length && ((tramo[0].tagName === 'TR') !== fila || (fila && tramo[0].parentElement !== b.parentElement))) cerrar();
+                b.classList.add('bf-oculto');
+                tramo.push(b);
+            });
+            cerrar();
+        }
+    }
+
+    /** Línea «⋯ n párrafos sin «x»» delante de un tramo oculto; al pulsarla, se despliega ahí mismo. */
+    _bfPlegado(ocultos) {
+        const n = ocultos.filter(b => b.textContent.trim()).length;
+        if (!n) return;
+        const primero = ocultos[0];
+        const filas = primero.tagName === 'TR';
+        const unidad = filas ? (n === 1 ? 'fila' : 'filas') : (n === 1 ? 'párrafo' : 'párrafos');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = `⋯ ${n} ${unidad} sin «${this._bf.termino}»`;
+        btn.title = 'Mostrar aquí';
+        let envoltorio;
+        if (filas) {
+            envoltorio = document.createElement('tr');
+            const td = document.createElement('td');
+            td.colSpan = Math.max(1, ...[...primero.parentElement.children].map(r => r.children.length));
+            td.appendChild(btn);
+            envoltorio.appendChild(td);
+        } else {
+            envoltorio = document.createElement(primero.tagName === 'LI' ? 'li' : 'div');
+            envoltorio.appendChild(btn);
+        }
+        envoltorio.className = 'bf-plegado';
+        btn.addEventListener('click', () => {
+            ocultos.forEach(b => { b.classList.remove('bf-oculto'); this._bf.desplegados.add(b); });
+            envoltorio.remove();
+        });
+        primero.before(envoltorio);
+    }
+
+    // ---------- Palabras de esta ficha ----------
+
+    _bfTextoFicha() {
+        const st = this._bf;
+        const partes = [];
+        // Sin las líneas «⋯ n párrafos sin «x»»: viven dentro del texto y su «x» se contaba (sesión 122).
+        const soloFicha = el => {
+            const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+                acceptNode: n => (n.parentElement?.closest('.bf-plegado') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+            });
+            let t = '';
+            while (w.nextNode()) t += w.currentNode.nodeValue;
+            return t;
+        };
+        for (const { tab, el } of this._bfContenedores()) if (tab !== 'safety') partes.push(soloFicha(el));
+        (st.fuentes?.ft || []).forEach(s => partes.push(s.texto));
+        return partes.join(' ');
+    }
+
+    _bfPintarVocab() {
+        const st = this._bf;
+        const caja = this.modalBody?.querySelector('#bf-barra .bf-vocab');
+        if (!st || !caja) return;
+        caja.replaceChildren();
+        const actual = MedCheckApp.bfPlegar(st.termino).f.trim();
+        // Al pulsar una palabra, la familia se mantiene: si no, «hiperpotasemia» se quedaría sola y
+        // no habría vuelta a «potasio». Se suelta en cuanto se escribe a mano.
+        const r = st.vocabRaiz && actual.includes(st.vocabRaiz) ? st.vocabRaiz : MedCheckApp.bfRaiz(st.termino);
+        const lista = MedCheckApp.bfVocabulario(this._bfTextoFicha(), r);
+        if (!lista.length || (lista.length === 1 && MedCheckApp.bfPlegar(lista[0][0]).f === actual)) return;
+        const rotulo = document.createElement('span');
+        rotulo.textContent = 'En esta ficha:';
+        caja.appendChild(rotulo);
+        const boton = (palabra, n, extra = '') => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            if (extra) b.className = extra;
+            b.setAttribute('aria-pressed', String(MedCheckApp.bfPlegar(palabra).f === actual));
+            b.append(`${extra ? 'todas ·' : palabra} `);
+            const num = document.createElement('b');
+            num.textContent = String(n);
+            b.appendChild(num);
+            if (extra) b.title = `Busca «${palabra}», que las incluye todas`;
+            b.addEventListener('click', () => {
+                st.vocabRaiz = r;
+                const q = this.modalBody.querySelector('#bf-barra .bf-campo input');
+                q.value = palabra;
+                this._bfBuscar();
+                q.focus();
+            });
+            caja.appendChild(b);
+        };
+        lista.slice(0, 6).forEach(([w, n]) => boton(w, n));
+        if (lista.length > 1) boton(r, lista.reduce((s, [, n]) => s + n, 0), 'bf-todas');
+    }
+
+    // ---------- Fuera de las pestañas: resto de la ficha, Seguridad completa y prospecto ----------
+
+    /**
+     * Pide, una vez por ficha y en segundo plano, lo que no está en la página: las secciones de la
+     * ficha que no tienen pestaña (y 4.4/4.6/4.7 completas, para Seguridad) y el prospecto entero.
+     * Peticiones SECUNDARIAS (caché del cliente, fuera de la analítica), de cuatro en cuatro.
+     */
+    async _bfCargarFuentes(st) {
+        const med = st.med;
+        const sec = { headers: { 'X-MC-Autocomplete': '1' } };
+        const fuentes = { listo: false, ft: [], p: [], fallos: 0, pendiente51: false, cargando51: false, sinFt: false, sinP: false };
+        st.fuentes = fuentes;
+        const docFt = (med?.docs || []).find(d => d.tipo === 1 && d.secc === true && d.urlHtml);
+        const docP = (med?.docs || []).find(d => d.tipo === 2 && d.secc === true && d.urlHtml);
+        fuentes.urlFt = docFt?.urlHtml || null;
+        fuentes.urlP = docP?.urlHtml || null;
+        const vigente = () => this._bf === st;
+
+        const leerSecciones = arr => (Array.isArray(arr) ? arr : [])
+            .filter(x => x && x.contenido)
+            .map(x => ({ seccion: String(x.seccion), titulo: String(x.titulo || ''), html: String(x.contenido), texto: MedCheckApp.bfTextoDeHtml(x.contenido) }));
+
+        const tareaFt = (async () => {
+            if (!docFt) { fuentes.sinFt = true; return; }
+            let lista = [];
+            try { lista = await this.api.getDocSecciones(med.nregistro, 1, sec); } catch { lista = []; }
+            if (!Array.isArray(lista) || !lista.length) { fuentes.sinFt = true; return; }
+            const enPest = MedCheckApp.BF_EN_PESTANAS;
+            const pedir = lista.map(s => String(s.seccion)).filter(s => {
+                if (/^\d+$/.test(s)) return s !== '4' && s !== '5';            // padres: traen sus hijas
+                if (/^[45]\.\d+$/.test(s)) return !enPest.includes(s) && s !== '5.1';
+                return false;
+            });
+            fuentes.pendiente51 = lista.some(s => String(s.seccion) === '5.1');
+            const cola = [...pedir];
+            const trabajador = async () => {
+                while (cola.length && vigente()) {
+                    const s = cola.shift();
+                    try {
+                        const r = await this.api._docSeccionCruda(med.nregistro, s, 1, sec);
+                        const datos = typeof r === 'string' ? JSON.parse(r) : r;
+                        fuentes.ft.push(...leerSecciones(Array.isArray(datos) ? datos : [datos]));
+                    } catch { fuentes.fallos++; }
+                }
+            };
+            await Promise.all([trabajador(), trabajador(), trabajador(), trabajador()]);
+        })();
+        const tareaP = (async () => {
+            if (!docP) { fuentes.sinP = true; return; }
+            try { fuentes.p = leerSecciones(await this.api.getDocContenido(med.nregistro, 2, sec)); }
+            catch { fuentes.sinP = true; }
+        })();
+        await Promise.all([tareaFt, tareaP]);
+        if (!vigente()) return;
+        const orden = s => s.seccion.split('.').map(n => n.padStart(3, '0')).join('.');
+        fuentes.ft.sort((a, b) => orden(a).localeCompare(orden(b)));
+        fuentes.listo = true;
+        this._bfAlLlegarTexto();
+        if (!MedCheckApp.bfPatron(st.termino)) this._bfPintarFuera();
+    }
+
+    /** La 5.1, solo si se pide: en algunas fichas pesa varios megas (estudios e imágenes). */
+    async _bfCargar51() {
+        const st = this._bf;
+        const f = st?.fuentes;
+        if (!f || f.cargando51 || !f.pendiente51) return;
+        f.cargando51 = true;
+        this._bfPintarFuera();
+        try {
+            const r = await this.api._docSeccionCruda(st.med.nregistro, '5.1', 1, { headers: { 'X-MC-Autocomplete': '1' } });
+            const datos = typeof r === 'string' ? JSON.parse(r) : r;
+            (Array.isArray(datos) ? datos : [datos]).filter(x => x?.contenido).forEach(x => f.ft.push({
+                seccion: String(x.seccion), titulo: String(x.titulo || ''), html: '', texto: MedCheckApp.bfTextoDeHtml(x.contenido),
+            }));
+            f.pendiente51 = false;
+        } catch { f.fallos++; }
+        f.cargando51 = false;
+        if (this._bf === st) { this._bfPintarVocab(); this._bfPintarFuera(); }
+    }
+
+    /** Bloque de Seguridad: texto completo de 4.4, 4.6 y 4.7, encima de las tarjetas (una vez por ficha). */
+    _bfBloqueSeguridad() {
+        const f = this._bf.fuentes;
+        const tab = this.modalBody?.querySelector('#tab-safety');
+        if (!f?.listo || !tab || tab.querySelector('.bf-seguridad')) return;
+        const raices = MedCheckApp.BF_SEGURIDAD;
+        const grupos = raices.map(r => ({ r, secs: f.ft.filter(s => s.seccion === r || s.seccion.startsWith(`${r}.`)) }))
+            .filter(g => g.secs.some(s => s.html));
+        if (!grupos.length) return;
+        const bloque = document.createElement('div');
+        bloque.className = 'bf-seguridad';
+        bloque.hidden = true;
+        const titulo = document.createElement('p');
+        titulo.className = 'bf-seg-titulo';
+        titulo.textContent = 'Lo encontrado en el texto completo de estas secciones. Las tarjetas de siempre siguen debajo.';
+        bloque.appendChild(titulo);
+        for (const g of grupos) {
+            const caja = document.createElement('div');
+            caja.className = 'bf-seg-sec';
+            caja.dataset.sec = g.r;
+            const h = document.createElement('h5');
+            h.textContent = `${g.r} · ${g.secs[0].titulo}`;
+            const texto = document.createElement('div');
+            texto.className = 'section-text';
+            // Mismo HTML de CIMA que pinta «Leer la 4.x aquí» (`leerSeccionSeguridad`).
+            texto.innerHTML = g.secs.map(s => s.html).join('').normalize('NFC');
+            caja.append(h, texto);
+            bloque.appendChild(caja);
+            this._compactarTextoFT(texto);
+            if (g.r === '4.4') this._resaltarPestanaSeccion(texto, MedCheckApp.RESALTADOS_44);
+        }
+        tab.prepend(bloque);
+    }
+
+    /** Resto de la ficha y prospecto: un fragmento por sección, con enlace a CIMA con la frase señalada. */
+    _bfPintarFuera() {
+        const st = this._bf;
+        const caja = this.modalBody?.querySelector('#bf-fuera');
+        const estado = this.modalBody?.querySelector('#bf-barra .bf-fuera-estado');
+        if (!st || !caja || !estado) return;
+        const re = MedCheckApp.bfPatron(st.termino);
+        caja.replaceChildren();
+        estado.replaceChildren();
+        if (!re) { caja.hidden = true; return; }
+        const f = st.fuentes;
+        if (!f?.listo) {
+            estado.textContent = 'Mirando el resto de la ficha y el prospecto…';
+            caja.hidden = true;
+            return;
+        }
+        const seg = MedCheckApp.BF_SEGURIDAD;
+        const esSeg = s => seg.some(r => s.seccion === r || s.seccion.startsWith(`${r}.`));
+        const grupos = [
+            { titulo: 'En el resto de la ficha técnica', sub: 'Secciones que MedCheck no muestra en pestañas. Se abren en CIMA con la frase señalada.',
+              secs: f.ft.filter(s => !esSeg(s)), url: f.urlFt, sin: f.sinFt },
+            { titulo: 'En el prospecto (texto para el paciente)', sub: 'El texto oficial que se entrega con el medicamento. Se abre en CIMA con la frase señalada.',
+              secs: f.p, url: f.urlP, sin: f.sinP },
+        ];
+        let total = 0;
+        for (const g of grupos) {
+            const items = [];
+            for (const s of g.secs) {
+                const rangos = MedCheckApp.bfCoincidencias(s.texto, re);
+                if (!rangos.length) continue;
+                total += rangos.length;
+                items.push(this._bfItemFuera(s, rangos, g.url));
+            }
+            const sec = document.createElement('section');
+            sec.className = 'bf-fuera-grupo';
+            const h = document.createElement('h4');
+            h.textContent = g.titulo;
+            const p = document.createElement('p');
+            p.className = 'bf-fuera-sub';
+            p.textContent = g.sub;
+            sec.append(h, p);
+            if (items.length) sec.append(...items);
+            else {
+                const vacio = document.createElement('p');
+                vacio.className = 'bf-fuera-vacio';
+                vacio.textContent = g.sin ? 'No se ha podido leer este documento en CIMA.' : `«${st.termino}» no aparece.`;
+                sec.appendChild(vacio);
+            }
+            if (g === grupos[0] && (f.pendiente51 || f.cargando51)) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'bf-51';
+                b.disabled = f.cargando51;
+                b.textContent = f.cargando51 ? 'Mirando la 5.1…' : 'Buscar también en la 5.1 (Propiedades farmacodinámicas)';
+                b.title = 'No se mira de entrada: en algunas fichas pesa varios megas, con estudios e imágenes';
+                b.addEventListener('click', () => this._bfCargar51());
+                sec.appendChild(b);
+            }
+            if (f.fallos && g === grupos[0]) {
+                const av = document.createElement('p');
+                av.className = 'bf-fuera-vacio';
+                av.textContent = `${f.fallos === 1 ? 'Una sección no se pudo leer' : `${f.fallos} secciones no se pudieron leer`} en CIMA: lo que no aparezca aquí puede estar en ellas.`;
+                sec.appendChild(av);
+            }
+            caja.appendChild(sec);
+        }
+        caja.hidden = false;
+        if (total) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = `${total} más fuera de las pestañas ↓`;
+            b.addEventListener('click', () => caja.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+            estado.appendChild(b);
+        } else {
+            estado.textContent = st.hits.length ? 'Nada más en el resto de la ficha ni en el prospecto' : 'Tampoco en el resto de la ficha ni en el prospecto';
+        }
+    }
+
+    _bfItemFuera(s, rangos, url) {
+        const div = document.createElement('div');
+        div.className = 'bf-fuera-item';
+        const cab = document.createElement('div');
+        cab.className = 'bf-fuera-tit';
+        const b = document.createElement('b');
+        b.textContent = `${s.seccion} ${s.titulo}`;
+        cab.appendChild(b);
+        const [a, z] = rangos[0];
+        if (url) {
+            // La frase señalada empieza en lo encontrado y sigue unas palabras: así CIMA aterriza en ella.
+            const frase = s.texto.slice(a, Math.min(s.texto.length, z + 60)).split(' ').slice(0, 6).join(' ');
+            const href = this._urlEpigrafe(url, s.seccion, { texto: frase });
+            const enlace = document.createElement('a');
+            enlace.href = href;
+            enlace.target = href.includes(':~:text=') ? '_blank' : CIMA_VENTANA;
+            if (href.includes(':~:text=')) enlace.rel = 'noopener';
+            enlace.textContent = `${rangos.length > 1 ? `${rangos.length} veces · ` : ''}Abrir en CIMA, señalado`;
+            cab.appendChild(enlace);
+        }
+        const frag = document.createElement('p');
+        frag.className = 'bf-fuera-frag';
+        const ini = Math.max(0, s.texto.lastIndexOf(' ', Math.max(0, a - 70)));
+        let fin = s.texto.indexOf(' ', Math.min(s.texto.length, z + 70));
+        if (fin < 0) fin = s.texto.length;
+        const mk = document.createElement('mark');
+        mk.className = 'bf-hit';
+        mk.textContent = s.texto.slice(a, z);
+        frag.append(`${ini > 0 ? '…' : ''}${s.texto.slice(ini, a)}`, mk, `${s.texto.slice(z, fin)}${fin < s.texto.length ? '…' : ''}`);
+        div.append(cab, frag);
+        return div;
+    }
+
     renderModalSafetyTab(med, safetyReport) {
         // Seguimiento adicional: regulatorio, va antes que todo lo demás.
         const avisoSA = this._avisoSeguimientoAdicional(med);
@@ -12946,6 +13741,7 @@ ${ftFechaDocsHtml}
     </div>
 `;
             this._compactarTextoFT(document.getElementById('indications-section-text'));
+            this._bfAlLlegarTexto();
         } catch (err) {
             container.innerHTML = `<div class="empty-state"><p class="text-danger">Error cargando indicaciones: ${err.message}</p></div>`;
         }
@@ -13641,6 +14437,7 @@ ${ftFechaDocsHtml}
             if (!textContainer) return;
             this._compactarTextoFT(textContainer);
             this._resaltarPosologia(textContainer);
+            this._bfAlLlegarTexto();
         } catch (error) {
             console.error('Error loading section 4.2:', error);
             container.innerHTML = `
@@ -13706,6 +14503,7 @@ ${ftFechaDocsHtml}
 `;
             this._compactarTextoFT(container.querySelector('.section-text'));
             this._resaltarPestanaSeccion(container.querySelector('.section-text'), MedCheckApp.RESALTADOS_45);
+            this._bfAlLlegarTexto();
         } catch (error) {
             console.error('Error loading section 4.5:', error);
             container.innerHTML = `
@@ -13771,6 +14569,7 @@ ${ftFechaDocsHtml}
 `;
             this._compactarTextoFT(container.querySelector('.section-text'));
             this._resaltarPestanaSeccion(container.querySelector('.section-text'), MedCheckApp.RESALTADOS_48, 'Frecuencia según la ficha:');
+            this._bfAlLlegarTexto();
         } catch (error) {
             console.error('Error loading section 4.8:', error);
             container.innerHTML = `
@@ -15442,7 +16241,8 @@ ${ftFechaDocsHtml}
             qtBtn.className = 'modal-tab qt-tab-btn';
             qtBtn.dataset.tab = 'qt';
             qtBtn.innerHTML = '<i class="fas fa-heartbeat"></i> QT';
-            tabsBar.appendChild(qtBtn);
+            // Delante del botón «Buscar», que cierra la fila (con null, `insertBefore` añade al final).
+            tabsBar.insertBefore(qtBtn, tabsBar.querySelector('.modal-tab-buscar'));
 
             // Registrar listener de click (reutiliza el mismo patrón del modal)
             qtBtn.addEventListener('click', () => {
@@ -23212,6 +24012,17 @@ ${ftFechaDocsHtml}
                             <p>Dos pestañas de verificación dirigida sobre la ficha técnica: <span class="guide-highlight">Interacciones</span> (4.5) y <span class="guide-highlight">Reacciones</span> (4.8), una al lado de la otra.</p>
                             <p>La guía abre Interacciones; Reacciones queda al lado cuando la duda sea de tolerabilidad.</p>
                             <p class="guide-case"><strong>Caso</strong>Duda sobre si un medicamento recoge el mareo entre sus reacciones adversas: Reacciones enseña su 4.8 con la frecuencia que da la ficha.</p>
+                        `,
+                    },
+                    {
+                        target: '.modal-tab-buscar',
+                        title: 'Buscar en esta ficha',
+                        icon: 'fa-search',
+                        action: { type: 'modalTab', tab: 'interactions' },
+                        body: `
+                            <p><span class="guide-key">Buscar</span> (o <span class="guide-key">Ctrl+F</span> con la ficha abierta) busca una palabra en <span class="guide-highlight">todas las pestañas a la vez</span>, también en lo que no se ve: el texto completo de 4.4, 4.6 y 4.7, el resto de la ficha técnica y el prospecto.</p>
+                            <p>Cada pestaña dice cuántas veces aparece, y ‹ › salta de una a otra. Deja a la vista solo los párrafos con la palabra y su epígrafe; lo demás queda plegado en su sitio y se despliega con un toque. Debajo, las palabras de la propia ficha que se le parecen. Lo que escribes no sale de tu navegador.</p>
+                            <p class="guide-case"><strong>Caso</strong>¿Qué dice la ficha del potasio? Escribes «potasio» y ves sus párrafos en Posología, Interacciones y Seguridad; debajo, «hiperpotasemia», que la ficha usa en otros sitios.</p>
                         `,
                     },
                     {

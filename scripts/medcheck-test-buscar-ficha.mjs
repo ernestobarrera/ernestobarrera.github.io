@@ -1,0 +1,128 @@
+#!/usr/bin/env node
+/**
+ * MedCheck — test de «Buscar en esta ficha» (prioridad 2a, sesión 122, 02/12/2026)
+ *
+ * Fija dos cosas:
+ *  1. Las funciones puras con las que se compara y se cuenta (`bfPlegar`, `bfPatron`,
+ *     `bfCoincidencias`, `bfRaiz`, `bfVocabulario`, `bfTextoDeHtml`). Si se relajan, el buscador
+ *     encuentra de menos (una tilde, un texto en NFD) o marca de más (un carácter de regex sin
+ *     escapar), y nadie lo vería: el contador seguiría diciendo un número.
+ *  2. Contratos del código que no se ven en pantalla y protegen al clínico:
+ *     - el término es texto libre y NO sale del navegador: ni analítica, ni URL, ni almacenamiento;
+ *     - Esc dentro del buscador no cierra la ficha (el Esc del documento sí la cierra);
+ *     - la 5.1 no se pide de entrada (Keytruda: 4,7 de sus 5,2 MB) y lo que se pide va como
+ *       petición secundaria (caché, fuera de la analítica);
+ *     - el cambio de pestaña al saltar entre apariciones es silencioso (sin analítica ni URL).
+ *
+ * La parte de DOM (marcar en su sitio, filtro con epígrafes, plegados) se probó en Chrome sobre la
+ * app real: enalapril 63355 «potasio» = 25 (Posología 2, Interacciones 11, Seguridad 12) y Keytruda
+ * «colitis» = 20 sin pedir la 5.1. Ver CHANGELOG, sesión 122.
+ *
+ * Uso: node scripts/medcheck-test-buscar-ficha.mjs
+ */
+import { fuenteApp } from './lib/cargar-app.mjs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import vm from 'node:vm';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const FUENTE = fuenteApp(ROOT);
+
+const sandbox = {
+    window: {},
+    document: { addEventListener() {}, getElementById: () => null, querySelectorAll: () => [] },
+    console: { log() {}, warn() {}, error() {} },
+    localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    fetch: () => Promise.reject(new Error('sin red en tests')),
+    setTimeout, clearTimeout, setInterval, clearInterval,
+    Date, Math, JSON, Promise, Map, Set, RegExp, URL, URLSearchParams, String,
+    navigator: { onLine: true }, location: { search: '', href: '' },
+};
+sandbox.globalThis = sandbox;
+vm.createContext(sandbox);
+vm.runInContext(`${FUENTE}\n;window.__MedCheckAppClass = MedCheckApp;`, sandbox);
+const A = sandbox.window.__MedCheckAppClass;
+
+let fallos = 0;
+const ok = (cond, nombre, detalle = '') => {
+    if (cond) { console.log(`✓ ${nombre}`); return; }
+    fallos += 1;
+    console.log(`✗ ${nombre}${detalle ? `\n    ${detalle}` : ''}`);
+};
+const trozos = (texto, termino) => A.bfCoincidencias(texto, A.bfPatron(termino)).map(([a, b]) => texto.slice(a, b));
+
+// ---------- Existen ----------
+for (const f of ['bfPlegar', 'bfPatron', 'bfCoincidencias', 'bfRaiz', 'bfVocabulario', 'bfTextoDeHtml']) {
+    ok(typeof A[f] === 'function', `existe MedCheckApp.${f}`);
+}
+if (fallos) { console.log(`\n${fallos} fallo(s)`); process.exit(1); }
+
+// ---------- Plegado ----------
+{
+    const { f, pos } = A.bfPlegar('Potásico Ñandú');
+    ok(f === 'potasico nandu', 'plegar: sin mayúsculas ni tildes, ñ como n', JSON.stringify(f));
+    ok(pos.length === f.length && pos[3] === 3, 'plegar: un índice original por carácter plegado');
+    const nfd = 'pota\u0301sico';  // «potásico» descompuesto (NFD), escrito con escape para que ningún editor lo normalice
+    const p2 = A.bfPlegar(nfd);
+    ok(p2.f === 'potasico', 'plegar: la tilde suelta (NFD) no cuenta como carácter', JSON.stringify(p2.f));
+    ok(p2.pos[5] === 6, 'plegar: tras la tilde suelta, el índice salta a su sitio en el original');
+    ok(A.bfPlegar('a b\tc').f === 'a b c', 'plegar: espacio duro y tabulador cuentan como espacio');
+}
+
+// ---------- Patrón ----------
+ok(A.bfPatron('') === null && A.bfPatron(' k ') === null, 'patrón: menos de 2 letras no busca');
+ok(A.bfPatron('k+') !== null, 'patrón: 2 caracteres ya buscan');
+ok(trozos('ver sección 4.4 y 4x4', '4.4').length === 1, 'patrón: el punto es literal, no comodín');
+ok(trozos('dosis (oral) y dosis oral', '(oral)').length === 1, 'patrón: paréntesis literales');
+ok(trozos('suplementos   de\npotasio', 'suplementos de potasio').length === 1, 'patrón: un espacio del término casa con cualquier hueco del texto');
+
+// ---------- Coincidencias en el texto original ----------
+ok(JSON.stringify(trozos('El POTÁSICO y el potasio', 'potasico')) === '["POTÁSICO"]', 'coincidencias: sin tildes encuentra con tildes y devuelve el texto real');
+ok(JSON.stringify(trozos('hiperpotasemia y potasio', 'potas')) === '["potas","potas"]', 'coincidencias: subcadena dentro de palabra');
+{
+    const nfd = 'el pota\u0301sico';
+    const t = trozos(nfd, 'potasico');
+    ok(t.length === 1 && t[0] === nfd.slice(3), 'coincidencias: en texto NFD la marca abarca la palabra entera, tilde incluida', JSON.stringify(t));
+    const fin = 'cafe\u0301';
+    ok(trozos(fin, 'cafe')[0] === fin, 'coincidencias: una tilde suelta al final queda dentro');
+}
+ok(A.bfCoincidencias('algo', null).length === 0, 'coincidencias: sin patrón, nada');
+
+// ---------- Raíz y palabras de la ficha ----------
+ok(A.bfRaiz('potasio') === 'potas', 'raíz: «potasio» → «potas» (encuentra hiperpotasemia)');
+ok(A.bfRaiz('Embarazo') === 'embaraz', 'raíz: «embarazo» → «embaraz» (encuentra embarazada)');
+ok(A.bfRaiz('litio') === 'litio', 'raíz: si quedarían menos de 4 letras, no se recorta');
+ok(A.bfRaiz('renal') === 'renal', 'raíz: sin vocal final, igual');
+ok(A.bfRaiz('dos palabras') === null, 'raíz: con espacios, no hay palabras sugeridas');
+{
+    const texto = 'El potasio sérico. Hiperpotasemia frecuente; vigilar el potasio. Hipopotasemia rara. Potasio.';
+    const v = A.bfVocabulario(texto, 'potas');
+    ok(JSON.stringify(v) === '[["potasio",3],["hiperpotasemia",1],["hipopotasemia",1]]', 'vocabulario: palabras de la ficha con la raíz, de más a menos', JSON.stringify(v));
+    ok(A.bfVocabulario(texto, 'po').length === 0, 'vocabulario: raíz de menos de 3 letras no sugiere nada');
+    ok(A.bfVocabulario('Hepática y hepatitis', 'hepat').length === 2, 'vocabulario: la raíz plegada encuentra palabras con tilde');
+}
+
+// ---------- Texto de un HTML de CIMA ----------
+{
+    const html = '<p><span style="x">Diur&#233;ticos</span></p><p>ahorradores&nbsp;de&#xa0;potasio</p><table><tr><td>Muy</td><td>raras</td></tr></table><script>alert(1)</script>';
+    const t = A.bfTextoDeHtml(html);
+    ok(t === 'Diuréticos ahorradores de potasio Muy raras', 'texto de HTML: entidades, bloques separados, sin script', JSON.stringify(t));
+}
+
+// ---------- Contratos del código ----------
+const ini = FUENTE.indexOf('BUSCAR EN ESTA FICHA (prioridad 2a');
+const fin = FUENTE.indexOf('renderModalSafetyTab(med, safetyReport) {', ini);
+const BLOQUE = ini >= 0 && fin > ini ? FUENTE.slice(ini, fin) : '';
+ok(BLOQUE.length > 5000, 'contrato: se localiza el bloque del buscador');
+ok(!/_trackUi|trackModalTab|\/track\b/.test(BLOQUE), 'contrato: el buscador no llama a la analítica (el término es texto libre del clínico)');
+ok(!/localStorage|sessionStorage|updateURL|history\.(push|replace)State/.test(BLOQUE), 'contrato: el término no va a la URL ni al almacenamiento');
+ok(/e\.key === 'Escape'[\s\S]{0,200}stopPropagation\(\)/.test(BLOQUE), 'contrato: Esc en el buscador no llega al Esc que cierra la ficha');
+ok(/X-MC-Autocomplete/.test(BLOQUE), 'contrato: lo que pide el buscador va como petición secundaria');
+ok(/s !== '5\.1'/.test(BLOQUE) && !A.BF_EN_PESTANAS.includes('5.1'), 'contrato: la 5.1 no se pide de entrada');
+ok(/_bfActivarPestana[\s\S]{0,900}classList\.add\('active'\)/.test(BLOQUE)
+    && !/_bfActivarPestana\(tab\) \{[\s\S]{0,700}\.click\(\)/.test(BLOQUE), 'contrato: saltar de pestaña no usa el clic (que registra analítica y cambia la URL)');
+ok(/\(e\.ctrlKey \|\| e\.metaKey\)[\s\S]{0,600}bfAbrir\(\)/.test(FUENTE), 'contrato: Ctrl+F con la ficha abierta abre el buscador');
+ok(JSON.stringify(A.BF_PESTANAS.map(p => p.tab)) === '["indications","posology","interactions","adverse","safety"]', 'contrato: pestañas buscadas, en el orden en que se ven');
+
+console.log(fallos ? `\n${fallos} fallo(s)` : '\nTodo en verde');
+process.exit(fallos ? 1 : 0);

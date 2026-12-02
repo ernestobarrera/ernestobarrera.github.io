@@ -15498,3 +15498,411 @@ a.ipt-item:hover {
         display: inline;
     }
 }
+
+/* =============================================================================================
+   BUSCAR EN ESTA FICHA (2a, 02/12/2026; ver el bloque «BUSCAR EN ESTA FICHA» de cima-app.js).
+   Color propio: rosa, que no usa ninguna categoría de la app. La marca es un CONTORNO sin fondo,
+   para no pisar el fondo de los resaltados ni confundirse con los subrayados de los epígrafes de
+   CIMA (decisión de Ernesto sobre el boceto). Contraste del rosa sobre la superficie: 5,4:1.
+   ============================================================================================= */
+#med-modal {
+    --bf: #f472b6;
+    --bf-fuerte: #fbcfe8;
+    --bf-halo: rgba(244, 114, 182, 0.35);
+}
+
+.modal-tab-buscar {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--border-hover);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.modal-tab-buscar:hover,
+.modal-tab-buscar[aria-expanded="true"] {
+    color: var(--text-primary);
+    border-color: var(--bf);
+}
+
+/* Contador de apariciones en cada pestaña. Con pseudo-elemento y no con un span: el rótulo de la
+   pestaña se lee como texto en otros sitios (barra fina del apartado en móvil). */
+.modal-tab[data-bf-n]::after {
+    content: attr(data-bf-n);
+    display: inline-block;
+    min-width: 1.35em;
+    margin-left: 4px;
+    padding: 0 5px;
+    border: 1.5px solid var(--bf);
+    border-radius: 999px;
+    color: var(--bf-fuerte);
+    font-size: 0.72rem;
+    line-height: 1.15rem;
+    text-align: center;
+}
+
+/* La barra va pegada bajo las pestañas, que miden --ficha-pestanas-alto (ver _vigilarCabeceraFicha). */
+#med-modal .modal-tabs:has(+ .bf-barra:not([hidden])) {
+    margin-bottom: 0;
+}
+
+.bf-barra {
+    position: sticky;
+    top: var(--ficha-pestanas-alto, 0px);
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin-bottom: var(--space-lg);
+    padding: var(--space-sm) 0;
+    border-bottom: 1px solid var(--border-default);
+    background: var(--bg-surface);
+}
+
+.bf-barra[hidden] {
+    display: none;
+}
+
+.bf-campo {
+    flex: 1 1 200px;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 var(--space-sm);
+    border: 1.5px solid var(--border-hover);
+    border-radius: var(--radius-md);
+    background: var(--bg-dark);
+    color: var(--text-muted);
+}
+
+.bf-campo:focus-within {
+    border-color: var(--bf);
+}
+
+.bf-campo input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    padding: 7px 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+}
+
+.bf-cont {
+    min-width: 5.5em;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.bf-btn {
+    width: 32px;
+    height: 32px;
+    display: inline-grid;
+    place-items: center;
+    border: 1px solid var(--border-hover);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.bf-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.bf-vocab {
+    flex: 1 0 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.bf-vocab:empty {
+    display: none;
+}
+
+.bf-vocab button {
+    padding: 1px 8px;
+    border: 1px solid var(--border-hover);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    cursor: pointer;
+}
+
+.bf-vocab button b {
+    color: var(--bf-fuerte);
+    font-weight: 600;
+}
+
+.bf-vocab button[aria-pressed="true"] {
+    border-color: var(--bf);
+    color: var(--text-primary);
+}
+
+.bf-vocab .bf-todas {
+    border-style: dashed;
+}
+
+.bf-fila2 {
+    flex: 1 0 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+    font-size: 0.82rem;
+}
+
+.bf-filtro {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    user-select: none;
+}
+
+.bf-fuera-estado {
+    color: var(--text-muted);
+}
+
+.bf-fuera-estado button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--primary);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+
+/* La marca */
+mark.bf-hit {
+    color: inherit;
+    background: none;
+    border-radius: 2px;
+    outline: 1.5px solid var(--bf);
+    outline-offset: 1px;
+    scroll-margin-block: 30vh;
+}
+
+mark.bf-hit.bf-actual {
+    outline: 2.5px solid var(--bf-fuerte);
+    box-shadow: 0 0 0 5px var(--bf-halo);
+}
+
+/* Filtro: lo oculto se ve como oculto */
+.bf-oculto {
+    display: none !important;
+}
+
+.bf-plegado {
+    display: block;
+    list-style: none;
+}
+
+.bf-plegado button {
+    display: block;
+    width: 100%;
+    margin: 0 0 0.55em;
+    padding: 3px 8px;
+    border: 0;
+    border-left: 2px dashed var(--border-hover);
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.8rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.bf-plegado button:hover,
+.bf-plegado button:focus-visible {
+    color: var(--text-primary);
+    border-left-color: var(--bf);
+}
+
+tr.bf-plegado {
+    display: table-row;
+}
+
+tr.bf-plegado td {
+    border: 0 !important;
+    padding: 2px 0 !important;
+}
+
+tr.bf-plegado button {
+    display: inline-block;
+    width: auto;
+    margin: 0;
+    white-space: nowrap;
+    position: sticky;
+    left: 0;
+}
+
+.bf-aviso {
+    margin: 0 0 var(--space-sm);
+    padding: 2px var(--space-sm);
+    border-left: 2px solid var(--bf);
+    color: var(--text-muted);
+    font-size: 0.82rem;
+}
+
+/* Seguridad: texto completo de 4.4, 4.6 y 4.7 encima de las tarjetas */
+.bf-seguridad {
+    margin-bottom: var(--space-lg);
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--border-default);
+    border-left: 3px solid var(--bf);
+    border-radius: var(--radius-md);
+}
+
+.bf-seguridad[hidden],
+.bf-seg-sec[hidden],
+.bf-fuera[hidden] {
+    display: none;
+}
+
+.bf-seg-titulo {
+    margin: 0 0 var(--space-sm);
+    color: var(--text-muted);
+    font-size: 0.82rem;
+}
+
+.bf-seg-sec h5 {
+    margin: var(--space-sm) 0;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+}
+
+/* Fuera de las pestañas: resto de la ficha y prospecto */
+.bf-fuera {
+    margin-top: var(--space-xl);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--border-default);
+}
+
+.bf-fuera-grupo + .bf-fuera-grupo {
+    margin-top: var(--space-lg);
+}
+
+.bf-fuera h4 {
+    margin: 0 0 4px;
+    font-size: 0.92rem;
+}
+
+.bf-fuera-sub,
+.bf-fuera-vacio {
+    margin: 0 0 var(--space-sm);
+    color: var(--text-muted);
+    font-size: 0.82rem;
+}
+
+.bf-fuera-item {
+    padding: var(--space-sm) 0;
+    border-bottom: 1px solid var(--border-default);
+    font-size: 0.88rem;
+}
+
+.bf-fuera-tit {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-sm);
+}
+
+.bf-fuera-tit b {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.bf-fuera-tit a {
+    color: var(--primary);
+    font-size: 0.82rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.bf-fuera-frag {
+    margin: 3px 0 0;
+    color: var(--text-secondary);
+}
+
+.bf-51 {
+    margin-top: var(--space-sm);
+    padding: 4px 10px;
+    border: 1px solid var(--border-hover);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+    /* En móvil las pestañas no se pegan: la barra de búsqueda se pega sola arriba, y mientras está
+       abierta sustituye a la barra fina del apartado (el contador ya dice en qué pestaña se está). */
+    .bf-barra {
+        top: 0;
+        gap: 6px;
+        margin-bottom: var(--space-md);
+    }
+
+    .bf-campo {
+        flex-basis: 140px;
+    }
+
+    /* El contador («14 de 25 · Seguridad») baja a su propia línea: en móvil las pestañas no se ven,
+       así que es lo que dice dónde se está, y junto al campo empujaba la × a otra fila. */
+    .bf-campo { order: 1; }
+    .bf-ant { order: 2; }
+    .bf-sig { order: 3; }
+    .bf-cerrar { order: 4; }
+
+    .bf-cont {
+        order: 5;
+        flex: 1 0 100%;
+        min-width: 0;
+        font-size: 0.78rem;
+        text-align: left;
+    }
+
+    .bf-vocab { order: 6; }
+    .bf-fila2 { order: 7; }
+
+    .bf-abierta .ficha-apartado {
+        display: none;
+    }
+
+    .modal-tab-buscar {
+        flex: 1 1 auto;
+        justify-content: center;
+        min-height: 28px;
+        font-size: 0.72rem;
+    }
+}
