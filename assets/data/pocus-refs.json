@@ -720,5 +720,85 @@
     "pmid": "21877934",
     "verified": "2026-12-02",
     "verifiedBy": "pubmed-resumen"
+  },
+  "ra_dagostino_2017": {
+    "citation": "D'Agostino MA, Terslev L, Aegerter P, et al. Scoring ultrasound synovitis in rheumatoid arthritis: a EULAR-OMERACT ultrasound taskforce-Part 1: definition and development of a standardised, consensus-based scoring system. RMD Open. 2017;3(1):e000428.",
+    "url": "https://doi.org/10.1136/rmdopen-2016-000428",
+    "doi": "10.1136/rmdopen-2016-000428",
+    "pmid": "28948983",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed+pmc"
+  },
+  "ra_lillegraven_2011": {
+    "citation": "Lillegraven S, Bøyesen P, Hammer HB, et al. Tenosynovitis of the extensor carpi ulnaris tendon predicts erosive progression in early rheumatoid arthritis. Ann Rheum Dis. 2011;70(11):2049-2050.",
+    "url": "https://doi.org/10.1136/ard.2011.151316",
+    "doi": "10.1136/ard.2011.151316",
+    "pmid": "21515919",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed-titulo"
+  },
+  "gout_neogi_2015": {
+    "citation": "Neogi T, Jansen TL, Dalbeth N, et al. 2015 Gout classification criteria: an American College of Rheumatology/European League Against Rheumatism collaborative initiative. Ann Rheum Dis. 2015;74(10):1789-1798.",
+    "url": "https://doi.org/10.1136/annrheumdis-2015-208237",
+    "doi": "10.1136/annrheumdis-2015-208237",
+    "pmid": "26359487",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed+pmc"
+  },
+  "gout_christiansen_2020": {
+    "citation": "Christiansen SN, Østergaard M, Slot O, et al. Assessing the sensitivity to change of the OMERACT ultrasound structural gout lesions during urate-lowering therapy. RMD Open. 2020;6(1):e001144.",
+    "url": "https://doi.org/10.1136/rmdopen-2019-001144",
+    "doi": "10.1136/rmdopen-2019-001144",
+    "pmid": "32396518",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed+pmc"
+  },
+  "gout_bhadu_2018": {
+    "citation": "Bhadu D, Das SK, Wakhlu A, et al. Ultrasonographic detection of double contour sign and hyperechoic aggregates for diagnosis of gout: two sites examination is as good as six sites examination. Int J Rheum Dis. 2018;21(2):523-531.",
+    "url": "https://doi.org/10.1111/1756-185X.13235",
+    "doi": "10.1111/1756-185X.13235",
+    "pmid": "29210196",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "pmr_dasgupta_2012": {
+    "citation": "Dasgupta B, Cimmino MA, Maradit-Kremers H, et al. 2012 provisional classification criteria for polymyalgia rheumatica: a European League Against Rheumatism/American College of Rheumatology collaborative initiative. Ann Rheum Dis. 2012;71(4):484-492.",
+    "url": "https://doi.org/10.1136/annrheumdis-2011-200329",
+    "doi": "10.1136/annrheumdis-2011-200329",
+    "pmid": "22388996",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed+pmc"
+  },
+  "gca_dejaco_2023": {
+    "citation": "Dejaco C, Ramiro S, Bond M, et al. EULAR recommendations for the use of imaging in large vessel vasculitis in clinical practice: 2023 update. Ann Rheum Dis. 2024;83(6):741-751.",
+    "url": "https://doi.org/10.1136/ard-2023-224543",
+    "doi": "10.1136/ard-2023-224543",
+    "pmid": "37550004",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "gca_bosch_2023": {
+    "citation": "Bosch P, Bond M, Dejaco C, et al. Imaging in diagnosis, monitoring and outcome prediction of large vessel vasculitis: a systematic literature review and meta-analysis informing the 2023 update of the EULAR recommendations. RMD Open. 2023;9(3):e003379.",
+    "url": "https://doi.org/10.1136/rmdopen-2023-003379",
+    "doi": "10.1136/rmdopen-2023-003379",
+    "pmid": "37620113",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed+pmc"
+  },
+  "gca_chrysidis_2018": {
+    "citation": "Chrysidis S, Duftner C, Dejaco C, et al. Definitions and reliability assessment of elementary ultrasound lesions in giant cell arteritis: a study from the OMERACT Large Vessel Vasculitis Ultrasound Working Group. RMD Open. 2018;4(1):e000598.",
+    "url": "https://doi.org/10.1136/rmdopen-2017-000598",
+    "doi": "10.1136/rmdopen-2017-000598",
+    "pmid": "29862043",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed+pmc"
+  },
+  "gca_schafer_2017": {
+    "citation": "Schäfer VS, Juche A, Ramiro S, et al. Ultrasound cut-off values for intima-media thickness of temporal, facial and axillary arteries in giant cell arteritis. Rheumatology (Oxford). 2017;56(9):1479-1483.",
+    "url": "https://doi.org/10.1093/rheumatology/kex143",
+    "doi": "10.1093/rheumatology/kex143",
+    "pmid": "28431106",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed-resumen"
   }
 }

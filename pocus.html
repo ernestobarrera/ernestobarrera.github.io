@@ -6981,11 +6981,83 @@ distingue derrame séptico de no séptico]`,
           system: "Reumatológico",
           color: "purple",
           title: "Artritis Reumatoide (Mano/Muñeca)",
+          refIds: ["ra_dagostino_2017", "ra_lillegraven_2011"],
           content: {
-            technique: `<ul><li><strong>Sonda:</strong> Lineal de alta frecuencia.</li><li><strong>Técnica:</strong> Realizar un examen sistemático de muñeca, articulaciones metacarpofalángicas (MCF) e interfalángicas proximales (IFP), evaluando sinovial, tendones y superficie ósea.</li></ul>`,
-            findings: `Se buscan signos de inflamación y daño estructural:<br>1) <strong>Sinovitis:</strong> Se manifiesta como tejido sinovial hipoecoico anormal dentro de la articulación que, a diferencia del líquido simple (derrame), <strong>no se desplaza y es pobremente compresible</strong> con la presión de la sonda. La señal Doppler positiva indica actividad.<br>2) <strong>Tenosinovitis:</strong> Engrosamiento hipoecoico de la vaina tendinosa, a menudo con líquido peritendinoso y posible señal Doppler.<br>3) <strong>Erosiones Óseas:</strong> Discontinuidad de la cortical ósea, visible en dos planos.`,
-            evidence: `<p>La ecografía es más sensible que la exploración física para detectar sinovitis. Su presencia en pacientes de riesgo predice el desarrollo de AR clínica.</p>`,
-            pearls: `<div class="pearls-section"><h5>Clave Diagnóstica</h5><p>La tenosinovitis del tendón extensor cubital del carpo es un hallazgo muy específico y temprano de la AR. La compresión es clave para diferenciar hipertrofia sinovial (tejido sólido) de derrame (líquido).</p></div>`,
+            // Técnica guiada (tanda 2 de extensión, 02/12/2026). Fuentes: EULAR-OMERACT 2017
+            // (D’Agostino) y Lillegraven 2011 (ver Evidencia). La perla llamaba «muy específica» a
+            // la tenosinovitis del cubital posterior; la fuente solo sostiene que predice erosiones.
+            esquemaSonda: "mano",
+            technique: `<ul>
+              <li><strong>Sonda:</strong> lineal de alta frecuencia, con Doppler de potencia.</li>
+              <li><strong>La articulación modelo es la MCF por el dorso:</strong> el consenso EULAR-OMERACT la eligió porque el corte dorsal es el más sensible para el Doppler.</li>
+              <li><strong>Sinovitis = hipertrofia sinovial hipoecoica.</strong> El derrame solo no cuenta como sinovitis; el Doppler gradúa la actividad.</li>
+            </ul>`,
+            pasos: [
+              {
+                corte: "MCF · longitudinal dorsal",
+                clave: "Cabeza del metacarpiano y base de la falange: ¿hay tejido sinovial?",
+                esquema: "mcf_dorsal",
+                paciente: `Sentado, con la mano apoyada sobre la mesa, palma abajo.`,
+                sonda: `Lineal, longitudinal sobre el dorso de cada MCF, de la 2.ª a la 5.ª.`,
+                referencia: `Las superficies óseas de la <strong>cabeza del metacarpiano</strong> y de la <strong>base de la falange</strong>, y la línea imaginaria que las une.`,
+                normal: `Sin hipertrofia sinovial hipoecoica, haya o no algo de derrame.`,
+                error: `Llamar sinovitis al derrame solo. Para el consenso, sin hipertrofia sinovial no hay sinovitis.`,
+              },
+              {
+                corte: "Doppler de potencia en la misma MCF",
+                clave: "Un punto rojo dentro de la sinovial ya es Doppler positivo",
+                esquema: "mcf_dorsal",
+                paciente: `Igual, con la mano relajada.`,
+                sonda: `Doppler de potencia sobre la sinovial, en el mismo corte.`,
+                referencia: `La señal que cuenta es la que está <strong>dentro</strong> de la hipertrofia sinovial.`,
+                normal: `Sin señal Doppler dentro de la sinovial.`,
+                error: `Comparar el Doppler entre equipos distintos: su sensibilidad varía mucho de una máquina a otra.`,
+              },
+              {
+                corte: "Muñeca y tendones extensores",
+                clave: "Dorso de la muñeca y vaina del cubital posterior del carpo",
+                esquema: "muneca",
+                paciente: `Igual.`,
+                sonda: `Por el dorso de la muñeca, transversal y longitudinal, recorriendo la articulación y las vainas de los extensores, incluida la del cubital posterior del carpo.`,
+                referencia: `El tendón y su vaina: en la tenosinovitis, la vaina se engruesa y se vuelve hipoecoica, con líquido y a veces Doppler.`,
+                normal: `Vainas finas, sin líquido ni Doppler, y articulación sin hipertrofia sinovial.`,
+                error: `Mirar solo las MCF: en la AR precoz, la tenosinovitis del cubital posterior del carpo se ha asociado a progresión erosiva.`,
+              },
+            ],
+            escalera: {
+              peldanos: [
+                {
+                  nivel: "Normal · grado 0",
+                  clave: "Sin hipertrofia sinovial y sin Doppler dentro",
+                  ve: `Sin hipertrofia sinovial hipoecoica (aunque haya derrame) y sin señal Doppler dentro de la sinovial.`,
+                },
+                {
+                  nivel: "Sinovitis mínima · grado 1",
+                  clave: "No pasa de la línea entre los huesos; hasta 3 puntos Doppler",
+                  ve: `Hipertrofia sinovial que no sobrepasa la línea que une las superficies del metacarpiano y la falange. Doppler mínimo: hasta tres puntos sueltos, o uno confluente y dos sueltos, o dos confluentes.`,
+                  lectura: `En la puntuación combinada, cuenta el mayor de los dos grados, el de escala de grises o el de Doppler.`,
+                },
+                {
+                  nivel: "Sinovitis moderada · grado 2",
+                  clave: "Sobrepasa la línea; Doppler en menos de la mitad",
+                  ve: `Hipertrofia sinovial que sobrepasa la línea articular. Doppler mayor que el de grado 1, pero en menos de la mitad del área de la sinovial.`,
+                },
+                {
+                  nivel: "Sinovitis grave · grado 3",
+                  clave: "Abomba la cápsula; Doppler en más de la mitad",
+                  ve: `Hipertrofia sinovial que sobrepasa la línea y abomba la cápsula. Doppler en más de la mitad del área de la sinovial.`,
+                },
+              ],
+              trampas: [
+                `<strong>Derrame sin hipertrofia sinovial:</strong> no es sinovitis según el consenso.`,
+                `<strong>El Doppler depende del equipo:</strong> por eso el consenso define la sinovitis por la escala de grises, aunque no haya señal Doppler.`,
+                `<strong>La gradación en directo es poco reproducible:</strong> en el ejercicio con pacientes del consenso, la concordancia entre exploradores no llegó a kappa 0,50 en ningún componente. Sobre imágenes guardadas fue mucho mejor.`,
+              ],
+            },
+            findings: `Lo que hay que decidir es si hay hipertrofia sinovial y en qué grado de la escalera está. Se buscan signos de inflamación y daño estructural:<br>1) <strong>Sinovitis:</strong> Se manifiesta como tejido sinovial hipoecoico anormal dentro de la articulación que, a diferencia del líquido simple (derrame), <strong>no se desplaza y es pobremente compresible</strong> con la presión de la sonda. La señal Doppler positiva indica actividad.<br>2) <strong>Tenosinovitis:</strong> Engrosamiento hipoecoico de la vaina tendinosa, a menudo con líquido peritendinoso y posible señal Doppler.<br>3) <strong>Erosiones Óseas:</strong> Discontinuidad de la cortical ósea, visible en dos planos.`,
+            evidence: `<p>La ecografía es más sensible que la exploración física para detectar sinovitis. Su presencia en pacientes de riesgo predice el desarrollo de AR clínica.</p>
+              <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <strong>D'Agostino et al. (2017, <em>RMD Open</em>)</strong>, grupo de trabajo EULAR-OMERACT: la MCF dorsal como articulación y corte de referencia, la definición de sinovitis y de Doppler positivo, el derrame que no cuenta, los grados 0-3 de escala de grises y de Doppler, la puntuación combinada, la variación del Doppler entre equipos y la concordancia en directo. <a href="https://doi.org/10.1136/rmdopen-2016-000428" target="_blank" rel="noopener">DOI</a> · <strong>Lillegraven et al. (2011, <em>Ann Rheum Dis</em>)</strong>: la tenosinovitis del cubital posterior del carpo predice progresión erosiva en la AR precoz, citada del título. <a href="https://doi.org/10.1136/ard.2011.151316" target="_blank" rel="noopener">DOI</a></p>`,
+            pearls: `<div class="pearls-section"><h5>Clave Diagnóstica</h5><p>En la AR precoz, la tenosinovitis del tendón cubital posterior del carpo se ha asociado a progresión erosiva: merece la pena mirarla. La compresión es clave para diferenciar hipertrofia sinovial (tejido sólido) de derrame (líquido).</p></div>`,
             // D-6 · Iconografía (tanda 4, 2026-11-26)
             media: [
               {
@@ -7031,10 +7103,88 @@ distingue derrame séptico de no séptico]`,
           system: "Reumatológico",
           color: "orange",
           title: "Gota (Signo del Doble Contorno y Tofos)",
+          refIds: ["gout_neogi_2015", "gout_christiansen_2020", "gout_bhadu_2018", "knee_guo_2026"],
           content: {
-            technique: `<ul><li><strong>Sonda:</strong> Lineal de alta frecuencia.</li><li><strong>Técnica:</strong> Evaluar el cartílago articular (1ª metatarsofalángica es un sitio clásico) y tendones (rotuliano, Aquiles) en busca de depósitos de cristales.</li></ul>`,
-            findings: `Los hallazgos son muy específicos:<br>1) <strong>Signo del Doble Contorno:</strong> Es el más característico. Se observa una línea hiperecoica sobre la superficie del cartílago hialino, paralela a la cortical ósea.<br>2) <strong>Tofos:</strong> Agregados hiperecoicos heterogéneos, a menudo rodeados de un pequeño halo anecoico.<br>3) <strong>Agregados (Tormenta de nieve):</strong> Con la compresión, pequeños agregados hiperecoicos en el líquido sinovial pueden arremolinarse.`,
-            evidence: `<p>La ecografía forma parte de los criterios de clasificación de gota ACR/EULAR 2015. La detección del signo del doble contorno o de un tofo tiene una alta especificidad y peso diagnóstico.</p>`,
+            // Técnica guiada (tanda 2 de extensión, 02/12/2026). Fuentes: criterios ACR/EULAR 2015
+            // (Neogi), Christiansen 2020, Bhadu 2018 y la guía USMSIT de rodilla (ver Evidencia).
+            esquemaSonda: "gota",
+            technique: `<ul>
+              <li><strong>Sonda:</strong> lineal de alta frecuencia.</li>
+              <li><strong>Dos sitios rinden casi como seis:</strong> la 1.ª metatarsofalángica y el cartílago del fémur en la rodilla.</li>
+              <li><strong>El doble contorno se confirma cambiando el ángulo:</strong> el de verdad no desaparece; el artefacto, sí.</li>
+            </ul>`,
+            pasos: [
+              {
+                corte: "1.ª MTF · longitudinal dorsal",
+                clave: "Cartílago de la cabeza del metatarsiano: ¿hay una segunda línea encima?",
+                esquema: "mtf_dorsal",
+                paciente: `En supino o sentado, con el pie apoyado.`,
+                sonda: `Lineal, longitudinal sobre el dorso de la 1.ª articulación metatarsofalángica.`,
+                referencia: `El <strong>cartílago</strong> de la cabeza del metatarsiano, una banda oscura sobre la cortical brillante.`,
+                normal: `Cartílago oscuro con una superficie fina y regular.`,
+                error: `Dar por doble contorno una línea que solo se ve con un ángulo: hay que angular la sonda y ver que sigue ahí.`,
+              },
+              {
+                corte: "1.ª MTF · longitudinal medial",
+                clave: "Por el lado medial: tofos y erosiones",
+                esquema: "mtf_medial",
+                paciente: `Igual, con el pie algo girado hacia fuera.`,
+                sonda: `Longitudinal sobre la cara medial de la articulación.`,
+                referencia: `La cortical de la cabeza del metatarsiano y las partes blandas de alrededor.`,
+                normal: `Cortical continua, sin colecciones brillantes alrededor.`,
+                error: `Quedarse solo con el corte dorsal: la 1.ª MTF fue el sitio más frecuente de las cuatro lesiones, y no todas se ven por el dorso.`,
+              },
+              {
+                corte: "Rodilla · cartílago del fémur en axial",
+                clave: "Flexión máxima, sonda transversal encima de la rótula",
+                esquema: "rodilla_troclea",
+                paciente: `En supino, con la rodilla en flexión máxima.`,
+                sonda: `Transversal por encima de la rótula, sobre la tróclea del fémur. Completar en longitudinal.`,
+                referencia: `El <strong>arco hipoecoico del cartílago</strong> sobre la tróclea, en forma de V.`,
+                normal: `Arco de cartílago oscuro con la superficie fina.`,
+                error: `Explorar con la rodilla extendida: en flexión máxima es cuando se ve el cartílago del fémur.`,
+              },
+            ],
+            escalera: {
+              peldanos: [
+                {
+                  nivel: "Normal",
+                  clave: "Cartílago oscuro con la superficie fina",
+                  ve: `Cartílago hipoecoico de superficie fina, sin depósitos.`,
+                  lectura: `No descarta la gota, sobre todo si ya toma tratamiento hipouricemiante (ver trampas).`,
+                },
+                {
+                  nivel: "Agregados",
+                  clave: "Pequeños depósitos brillantes sueltos",
+                  ve: `Pequeños depósitos hiperecoicos de cristales, en la articulación o en un tendón.`,
+                },
+                {
+                  nivel: "Doble contorno",
+                  clave: "Línea brillante e irregular sobre el cartílago que no cambia al angular",
+                  ve: `Refuerzo hiperecoico e irregular sobre la superficie del cartílago hialino, que no depende del ángulo del haz.`,
+                  lectura: `En una articulación que ha dado síntomas, es el criterio de imagen de los criterios de clasificación ACR/EULAR 2015.`,
+                },
+                {
+                  nivel: "Tofo",
+                  clave: "Colección brillante mayor de cristales",
+                  ve: `Colección hiperecoica de cristales, mayor que un agregado.`,
+                },
+                {
+                  nivel: "Erosión",
+                  clave: "Daño de la cortical",
+                  ve: `Interrupción de la cortical del hueso.`,
+                  lectura: `Es daño estructural: a diferencia del doble contorno y el tofo, apenas cambió en seis meses de tratamiento.`,
+                },
+              ],
+              trampas: [
+                `<strong>Artefacto de la interfase del cartílago:</strong> una línea en la superficie que desaparece al cambiar el ángulo de la sonda. No es doble contorno.`,
+                `<strong>Pacientes ya tratados:</strong> con tratamiento hipouricemiante, el doble contorno y los tofos disminuyen ya a los 3 meses.`,
+                `<strong>Falsos positivos:</strong> en un estudio de dos sitios (rodilla y 1.ª MTF), el 16 % de los controles tenía alguno de estos hallazgos.`,
+              ],
+            },
+            findings: `Lo que hay que decidir es qué lesiones hay y si el doble contorno resiste el cambio de ángulo. Los hallazgos son muy específicos:<br>1) <strong>Signo del Doble Contorno:</strong> Es el más característico. Se observa una línea hiperecoica sobre la superficie del cartílago hialino, paralela a la cortical ósea.<br>2) <strong>Tofos:</strong> Agregados hiperecoicos heterogéneos, a menudo rodeados de un pequeño halo anecoico.<br>3) <strong>Agregados (Tormenta de nieve):</strong> Con la compresión, pequeños agregados hiperecoicos en el líquido sinovial pueden arremolinarse.`,
+            evidence: `<p>La ecografía forma parte de los criterios de clasificación de gota ACR/EULAR 2015 (Neogi et al., 2015): el doble contorno en una articulación que ha dado síntomas puntúa como imagen de depósito de urato. Explorar solo dos sitios, la rodilla y la 1.ª MTF, rindió como seis: S 87,2 %, E 84 % y LR+ 5,5 (Bhadu et al., 2018). Las lesiones OMERACT se concentran en la 1.ª MTF, y el doble contorno y el tofo disminuyen con el tratamiento hipouricemiante desde los 3 meses (Christiansen et al., 2020).</p>
+              <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <strong>Neogi et al. (2015, <em>Ann Rheum Dis</em>)</strong>: definición del doble contorno y del artefacto que desaparece al angular. <a href="https://doi.org/10.1136/annrheumdis-2015-208237" target="_blank" rel="noopener">DOI</a> · <strong>Christiansen et al. (2020, <em>RMD Open</em>)</strong>: las cuatro lesiones OMERACT, su localización, los cortes dorsal y medial de la 1.ª MTF y su evolución con tratamiento. <a href="https://doi.org/10.1136/rmdopen-2019-001144" target="_blank" rel="noopener">DOI</a> · <strong>Bhadu et al. (2018, <em>Int J Rheum Dis</em>)</strong>: dos sitios frente a seis y los falsos positivos en controles, citado del resumen. <a href="https://doi.org/10.1111/1756-185X.13235" target="_blank" rel="noopener">DOI</a> · <strong>Guo et al. (2026, <em>J Med Ultrasound</em>)</strong>: el cartílago del fémur en axial con la rodilla en flexión máxima. <a href="https://doi.org/10.4103/jmu.JMU-D-26-00013" target="_blank" rel="noopener">DOI</a></p>`,
             pearls: `<div class="pearls-section"><h5>Clave Diferencial</h5><p>El signo del doble contorno es independiente del ángulo de insonación, a diferencia del artefacto normal de la interfase del cartílago.</p></div>`,
             // D-6 · Iconografía (tanda 4, 2026-11-26)
             media: [
@@ -7074,11 +7224,90 @@ distingue derrame séptico de no séptico]`,
           system: "Reumatológico",
           color: "cyan",
           title: "Polimialgia Reumática (PMR)",
+          refIds: ["pmr_dasgupta_2012", "shoulder_effusion_zubler_2011", "bursitis_eliason_2021"],
           content: {
-            technique: `<ul><li><strong>Sonda:</strong> Lineal.</li><li><strong>Técnica:</strong> Evaluación sistemática y bilateral de hombros (bursa subacromial-subdeltoidea, tendón del bíceps, articulación glenohumeral) y caderas.</li></ul>`,
-            findings: `Los hallazgos típicos son periarticulares y a menudo bilaterales:<br>1) <strong>Bursitis Subacromial-subdeltoidea (SAD):</strong> Distensión de la bursa con contenido hipoecoico, no compresible y que puede presentar señal Doppler.<br>2) <strong>Tenosinovitis Bicipital:</strong> Engrosamiento y líquido en la vaina del tendón de la porción larga del bíceps.<br>3) <strong>Sinovitis Glenohumeral y de Cadera:</strong> Menos frecuente pero posible.`,
-            evidence: `<p>Los hallazgos ecográficos bilaterales en hombros son uno de los criterios de clasificación de la PMR (EULAR/ACR 2012), con alta sensibilidad y especificidad.</p>`,
-            pearls: `<div class="pearls-section"><h5>Clave Diferencial con AR</h5><p>La afectación bilateral y simétrica de las bursas del hombro es mucho más sugestiva de PMR que de AR en un paciente anciano con dolor y rigidez de cinturas.</p></div>`,
+            // Técnica guiada (tanda 2 de extensión, 02/12/2026). Fuentes: criterios EULAR/ACR 2012
+            // (Dasgupta), Zubler 2011 y Eliason 2021 (ya en el atlas) y la Sonoguide de ACEP de
+            // cadera pediátrica, solo para la técnica de cadera (ver Evidencia). La perla decía que
+            // lo bilateral sugiere PMR frente a AR; Dasgupta: la ecografía no las distingue.
+            esquemaSonda: "hombro",
+            technique: `<ul>
+              <li><strong>Sonda:</strong> lineal de alta frecuencia; convexa para la cadera si las partes blandas son gruesas.</li>
+              <li><strong>Los dos hombros y las dos caderas:</strong> lo que cuenta en los criterios es la combinación de lados.</li>
+              <li><strong>Solo suma si se cumplen los criterios obligatorios:</strong> 50 años o más, dolor bilateral de hombros y PCR o VSG elevadas.</li>
+            </ul>`,
+            pasos: [
+              {
+                corte: "Bursa subacromial-subdeltoidea",
+                clave: "El mismo corte del supraespinoso: ¿bursa engrosada?",
+                esquema: "supraespinoso",
+                paciente: `Sentado, con la mano en el bolsillo de atrás (Crass modificado), como en la ficha de bursitis.`,
+                sonda: `Lineal, en el eje largo del supraespinoso, entre el acromion y el troquíter.`,
+                referencia: `La <strong>bursa</strong>, una línea oscura fina entre el deltoides y el tendón.`,
+                normal: `Bursa fina, igual que la del otro hombro.`,
+                error: `Dar por patológica una bursa engrosada sin comparar: en pacientes de atención primaria con dolor en un hombro, el otro hombro, sin síntomas, tenía bursitis en el 74 %.`,
+              },
+              {
+                corte: "Porción larga del bíceps · transversal",
+                clave: "En la corredera: ¿líquido o engrosamiento en la vaina?",
+                esquema: "plb",
+                paciente: `Sentado, con el codo flexionado y el antebrazo en supinación.`,
+                sonda: `Transversal sobre la corredera bicipital.`,
+                referencia: `El tendón, redondo y brillante, dentro de la <strong>corredera</strong> del húmero.`,
+                normal: `Vaina sin líquido o con muy poco, igual que la del otro lado.`,
+                error: `Explorar un solo hombro: el criterio pide los dos, o un hombro y una cadera.`,
+              },
+              {
+                corte: "Receso glenohumeral posterior",
+                clave: "Bajo la espina de la escápula, con el brazo en rotación externa",
+                esquema: "infraespinoso",
+                paciente: `Sentado, con la mano en el muslo contrario; después, rotación externa del brazo.`,
+                sonda: `Transversal por debajo de la espina de la escápula.`,
+                referencia: `La <strong>glenoides</strong>, la <strong>cabeza humeral</strong> y, por encima, el tendón del infraespinoso.`,
+                normal: `Sin líquido entre la glenoides y la cabeza humeral, comparado con el otro lado.`,
+                error: `Explorar en posición neutra: la rotación externa es la maniobra que hace visible el líquido.`,
+              },
+              {
+                corte: "Cadera anterior y trocánter",
+                clave: "A lo largo del cuello femoral; después, el trocánter de lado",
+                esquema: "cadera",
+                paciente: `En supino para la cara anterior; después en decúbito lateral para el trocánter (como en la ficha STGM).`,
+                sonda: `En la cara anterior, a lo largo del eje del cuello femoral, algo por debajo del ligamento inguinal y por fuera de los vasos femorales, con el marcador hacia la cabeza.`,
+                referencia: `La <strong>cabeza y el cuello del fémur</strong>, la cápsula brillante encima y el psoas por delante.`,
+                normal: `Cápsula cóncava pegada al cuello femoral; bursa trocantérea no distendida.`,
+                error: `Apretar demasiado: la presión vacía el derrame y da un falso negativo.`,
+              },
+            ],
+            escalera: {
+              peldanos: [
+                {
+                  nivel: "Normal",
+                  clave: "Hombros y caderas sin bursitis, tenosinovitis ni sinovitis",
+                  ve: `Sin bursitis subdeltoidea, tenosinovitis del bíceps ni sinovitis glenohumeral, y caderas sin sinovitis ni bursitis trocantérea.`,
+                },
+                {
+                  nivel: "Un solo hombro",
+                  clave: "Hallazgo en un hombro, sin cadera: no suma",
+                  ve: `Bursitis, tenosinovitis o sinovitis en un solo hombro, sin hallazgos en las caderas.`,
+                  lectura: `No suma punto. Es frecuente fuera de la PMR: lo tenía el 19 % de las personas sin patología de hombro.`,
+                },
+                {
+                  nivel: "Criterio ecográfico cumplido",
+                  clave: "Los dos hombros, o un hombro y una cadera",
+                  ve: `Bursitis subdeltoidea, tenosinovitis del bíceps o sinovitis glenohumeral en los dos hombros; o en un hombro, más sinovitis o bursitis trocantérea en una cadera.`,
+                  lectura: `Suma un punto a los criterios clínicos de clasificación. No hace el diagnóstico por sí solo, y no separa la PMR de la AR.`,
+                },
+              ],
+              trampas: [
+                `<strong>AR:</strong> tiene los mismos hallazgos (bilaterales en el 65 % de las AR frente al 59 % de las PMR). La ecografía no las distingue; sí separa la PMR de la patología de hombro no inflamatoria.`,
+                `<strong>Bursa engrosada sin síntomas:</strong> frecuente también en el hombro sano; por eso se compara con el otro lado.`,
+                `<strong>Cartílago de la cabeza femoral:</strong> es oscuro y puede tomarse por derrame. El derrame verdadero cruza la cabeza y se extiende por el cuello; el cartílago, no.`,
+              ],
+            },
+            findings: `Lo que hay que decidir es en qué lados hay hallazgos y si se cumple la combinación de la escalera. Los hallazgos típicos son periarticulares y a menudo bilaterales:<br>1) <strong>Bursitis Subacromial-subdeltoidea (SAD):</strong> Distensión de la bursa con contenido hipoecoico, no compresible y que puede presentar señal Doppler.<br>2) <strong>Tenosinovitis Bicipital:</strong> Engrosamiento y líquido en la vaina del tendón de la porción larga del bíceps.<br>3) <strong>Sinovitis Glenohumeral y de Cadera:</strong> Menos frecuente pero posible.`,
+            evidence: `<p>La ecografía es un criterio opcional de la clasificación EULAR/ACR 2012 (Dasgupta et al., 2012): suma un punto si hay hallazgos en los dos hombros, o en un hombro y una cadera, siempre que se cumplan los criterios obligatorios (50 años o más, dolor bilateral de hombros y PCR o VSG elevadas). Con la ecografía, una puntuación de 5 o más separó la PMR de los demás pacientes con S 66 % y E 81 %. La ecografía no distinguió la PMR de la AR, pero sí de la patología de hombro no inflamatoria y de las personas sin patología de hombro.</p>
+              <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <strong>Dasgupta et al. (2012, <em>Ann Rheum Dis</em>)</strong>: el criterio ecográfico, las estructuras que cuentan, la frecuencia de los hallazgos en PMR, AR, patología de hombro y personas sin patología, y el rendimiento de la clasificación. <a href="https://doi.org/10.1136/annrheumdis-2011-200329" target="_blank" rel="noopener">DOI</a> · <strong>Zubler et al. (2011)</strong>, ya en la ficha de derrame glenohumeral: receso posterior en rotación externa y vaina del bíceps. · <strong>Eliason et al. (2021)</strong>, ya en la ficha de bursitis: bursa engrosada en el 74 % de los hombros asintomáticos. · <a href="https://www.acep.org/sonoguide/advanced/pediatric-hip" target="_blank" rel="noopener">Sonoguide de ACEP, cadera pediátrica</a>: la colocación de la sonda en la cadera anterior y sus dos trampas. Se usa solo para la técnica; sus cifras de derrame son pediátricas y no se aplican aquí.</p>`,
+            pearls: `<div class="pearls-section"><h5>Clave Diferencial con AR</h5><p>La ecografía no separa la PMR de la AR: los hallazgos bilaterales de hombro son igual de frecuentes en las dos. Para diferenciarlas cuentan la clínica (sinovitis periférica, otras articulaciones dolorosas) y la serología (FR y anti-CCP).</p></div>`,
           },
         },
         {
@@ -7086,11 +7315,96 @@ distingue derrame séptico de no séptico]`,
           system: "Reumatológico / Vascular",
           color: "red",
           title: "Arteritis de Células Gigantes (ACG)",
+          refIds: ["gca_dejaco_2023", "gca_bosch_2023", "gca_chrysidis_2018", "gca_schafer_2017"],
           content: {
-            technique: `<ul><li><strong>Sonda:</strong> Lineal de muy alta frecuencia (≥15 MHz).</li><li><strong>Técnica:</strong> Exploración bilateral de las arterias temporales y sus ramas, así como de las arterias axilares.</li></ul>`,
-            findings: `Los signos clave son:<br>1) <strong>Signo del Halo:</strong> Engrosamiento de la pared arterial, homogéneo e hipoecoico, alrededor de la luz del vaso. Es el hallazgo más importante.<br>2) <strong>Signo de la Compresión:</strong> Una arteria inflamada no se colapsa con la presión de la sonda.`,
-            evidence: `<p>La ecografía, en manos experimentadas, tiene una sensibilidad y especificidad muy altas, y las guías EULAR la recomiendan como primera prueba de imagen, pudiendo evitar la biopsia.</p>`,
-            pearls: `<div class="pearls-section"><h5>Ventana Terapéutica</h5><p>El signo del halo puede desaparecer a los pocos días o semanas de iniciar el tratamiento con corticoides, por lo que la ecografía debe realizarse de forma urgente.</p></div>`,
+            // Técnica guiada (tanda 2 de extensión, 02/12/2026). Fuentes: EULAR 2023 (Dejaco),
+            // su revisión sistemática (Bosch 2023), definiciones OMERACT (Chrysidis 2018) y
+            // puntos de corte de Schäfer 2017 (ver Evidencia). Se retiró «pudiendo evitar la
+            // biopsia» de Evidencia y se precisó la perla de los corticoides: sin fuente leída.
+            esquemaSonda: "cabeza",
+            technique: `<ul>
+              <li><strong>Sonda:</strong> lineal de muy alta frecuencia (en los estudios de puntos de corte, 10-22 MHz para la temporal y 6-18 MHz para la axilar).</li>
+              <li><strong>Temporales y axilares, en los dos lados:</strong> desde 2023, EULAR incluye las axilares en la exploración estándar; con ellas se detectan más casos.</li>
+              <li><strong>Dos signos clave:</strong> el halo, visto en los dos planos, y la compresión, que no lo hace desaparecer.</li>
+            </ul>`,
+            pasos: [
+              {
+                corte: "Temporal común · preauricular",
+                clave: "Delante del trago, transversal y longitudinal: ¿pared engrosada?",
+                esquema: "temporal_comun",
+                paciente: `Sentado o en supino, con la cabeza girada hacia el otro lado.`,
+                sonda: `Lineal, apoyada con muy poca presión delante del trago, en transversal y en longitudinal, siguiendo la arteria hacia arriba.`,
+                referencia: `La <strong>arteria temporal superficial</strong>, que late, con la luz anecoica.`,
+                normal: `Arteria que late y se comprime, con la luz anecoica rodeada de tejido de ecogenicidad media o alta. Con buen equipo se ve la pared como una doble línea fina.`,
+                error: `Apretar con la sonda desde el principio: la arteria se colapsa y se pierde.`,
+              },
+              {
+                corte: "Ramas frontal y parietal",
+                clave: "Seguir cada rama en los dos planos, de la bifurcación hacia arriba",
+                esquema: "temporal_ramas",
+                paciente: `Igual.`,
+                sonda: `Desde la bifurcación, seguir la rama frontal hacia la frente y la parietal hacia arriba y atrás, en transversal y en longitudinal.`,
+                referencia: `Las dos ramas, cada vez más finas.`,
+                normal: `Ramas finas, que laten, sin engrosamiento de la pared.`,
+                error: `Quedarse en la temporal común: los estudios de puntos de corte exploran también las dos ramas, cada una con su propio umbral.`,
+              },
+              {
+                corte: "Signo de la compresión",
+                clave: "Comprimir con la sonda: la pared inflamada sigue visible",
+                esquema: "temporal_ramas",
+                paciente: `Igual.`,
+                sonda: `Sobre el segmento sospechoso, comprimir con la sonda hasta cerrar la luz.`,
+                referencia: `La <strong>pared</strong> de la arteria cuando la luz ya se ha cerrado.`,
+                normal: `Al comprimir, la arteria desaparece.`,
+                error: `Fiarse de un halo dudoso sin comprimir: la compresión es el segundo signo clave.`,
+              },
+              {
+                corte: "Arteria axilar",
+                clave: "Desde la axila, con el brazo separado: grosor de la pared",
+                esquema: "axilar",
+                paciente: `En supino o sentado, con el brazo separado del cuerpo para llegar a la axila.`,
+                sonda: `Lineal en la axila, en longitudinal y transversal sobre la arteria.`,
+                referencia: `La <strong>arteria axilar</strong>, que late y casi no se comprime.`,
+                normal: `Arteria que late, con la pared como una doble línea fina. Grosor íntima-media en controles: unos 0,6 mm.`,
+                error: `Omitir las axilares: incluirlas aumenta la sensibilidad sin perder especificidad.`,
+              },
+            ],
+            escalera: {
+              peldanos: [
+                {
+                  nivel: "Normal",
+                  clave: "Late, se comprime y tiene la pared fina",
+                  ve: `Arteria pulsátil y compresible, con la luz anecoica y, con buen equipo, la pared como doble línea fina.`,
+                },
+                {
+                  nivel: "Arteriosclerosis",
+                  clave: "Pared heterogénea, brillante, irregular y excéntrica",
+                  ve: `Alteración de la pared heterogénea, en parte brillante, de contorno irregular y excéntrica.`,
+                  lectura: `No es vasculitis: el halo es homogéneo, oscuro y casi siempre concéntrico.`,
+                },
+                {
+                  nivel: "Vasculitis en la temporal",
+                  clave: "Halo homogéneo en los dos planos que no desaparece al comprimir",
+                  ve: `Halo: engrosamiento de la pared homogéneo e hipoecoico, bien delimitado hacia la luz, visible en los dos planos y casi siempre concéntrico en el transversal. Al comprimir, la pared engrosada sigue visible (signo de la compresión).`,
+                  lectura: `Grosor íntima-media por encima del cual se consideró vasculitis: 0,42 mm en la temporal común, 0,34 en la rama frontal y 0,29 en la parietal.`,
+                },
+                {
+                  nivel: "Vasculitis en la axilar",
+                  clave: "Halo axilar, con la pared de 1 mm o más",
+                  ve: `Halo en la arteria axilar, con un grosor íntima-media de 1 mm o más.`,
+                  lectura: `Es afectación de vaso grande: por eso EULAR pide explorar las axilares siempre.`,
+                },
+              ],
+              trampas: [
+                `<strong>Corticoides ya empezados:</strong> el grosor de la pared es menor a la semana de iniciarlos que el primer día, y las temporales se normalizan antes que las axilares. Cuanto antes se explore, más sensible.`,
+                `<strong>Arteriosclerosis:</strong> engrosamiento heterogéneo, brillante y excéntrico. No es un halo.`,
+                `<strong>Presión de la sonda:</strong> con mucha presión, la arteria normal se colapsa antes de haberla estudiado.`,
+              ],
+            },
+            findings: `Lo que hay que decidir es si hay halo en los dos planos, si resiste la compresión y en qué arterias. Los signos clave son:<br>1) <strong>Signo del Halo:</strong> Engrosamiento de la pared arterial, homogéneo e hipoecoico, alrededor de la luz del vaso. Es el hallazgo más importante.<br>2) <strong>Signo de la Compresión:</strong> Una arteria inflamada no se colapsa con la presión de la sonda.`,
+            evidence: `<p>Desde la actualización de 2023, EULAR recomienda la ecografía como <strong>primera prueba de imagen</strong> en toda sospecha de ACG, con las arterias axilares dentro de la exploración estándar (Dejaco et al., 2024). En la revisión sistemática que la sostiene (Bosch et al., 2023), con el diagnóstico clínico como referencia y solo estudios de bajo riesgo de sesgo, la ecografía tuvo S 88 % y E 96 %; explorar también las arterias extracraneales aumentó la sensibilidad sin perder especificidad.</p>
+              <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <strong>Chrysidis et al. (2018, <em>RMD Open</em>)</strong>, grupo OMERACT: definiciones de arteria normal, arteriosclerosis, halo y signo de la compresión. <a href="https://doi.org/10.1136/rmdopen-2017-000598" target="_blank" rel="noopener">DOI</a> · <strong>Schäfer et al. (2017, <em>Rheumatology</em>)</strong>: frecuencias de sonda y puntos de corte del grosor íntima-media por arteria, citado del resumen. <a href="https://doi.org/10.1093/rheumatology/kex143" target="_blank" rel="noopener">DOI</a> · <strong>Dejaco et al. (2024, <em>Ann Rheum Dis</em>)</strong>, recomendaciones EULAR 2023, citadas del resumen. <a href="https://doi.org/10.1136/ard-2023-224543" target="_blank" rel="noopener">DOI</a> · <strong>Bosch et al. (2023, <em>RMD Open</em>)</strong>: rendimiento, las axilares y el efecto de los corticoides sobre el grosor de la pared. <a href="https://doi.org/10.1136/rmdopen-2023-003379" target="_blank" rel="noopener">DOI</a></p>`,
+            pearls: `<div class="pearls-section"><h5>Ventana Terapéutica</h5><p>Los corticoides reducen el engrosamiento de la pared: ya a la semana es menor que el primer día, y en las temporales se normaliza antes que en las axilares. Por eso la ecografía debe hacerse cuanto antes.</p></div>`,
             // D-6 · Iconografía (tanda 4, 2026-11-26)
             media: [
               {
@@ -13696,6 +14010,25 @@ CONCLUSIÓN:
                   infraespinoso: { x: 168, y: 128, rot: -12, bx: 238, by: 150 },
                 },
               },
+              {
+                // Tanda 2 (02/12/2026): cadera para la PMR. Como toda vista, solo se pinta si un
+                // paso usa alguna de sus sondas, así que las fichas de hombro no la muestran.
+                titulo: 'Vista anterior · cadera derecha',
+                fondo: `
+                  <path class="pe-piel" d="M40 30 C90 18 210 18 260 30 M60 236 C66 190 74 150 92 118 M244 236 C236 190 226 150 214 120"/>
+                  <path class="pe-surco" d="M96 58 L232 92"/>
+                  <path class="pe-hueso-trazo" d="M164 114 L124 142 L116 236"/>
+                  <circle class="pe-hueso" cx="172" cy="108" r="20"/>
+                  <path class="pe-surco" d="M214 96 L214 230"/>
+                  <text class="pe-rotulo" x="136" y="50">Ligamento inguinal</text>
+                  <text class="pe-rotulo" x="150" y="150">Cabeza</text>
+                  <text class="pe-rotulo" x="150" y="164">femoral</text>
+                  <text class="pe-rotulo" x="20" y="150">Trocánter</text>
+                  <text class="pe-rotulo" x="222" y="214">Vasos</text>`,
+                sondas: {
+                  cadera: { x: 148, y: 124, rot: -35, bx: 92, by: 96 },
+                },
+              },
             ],
           },
           // Abdomen (tanda 1 de extensión, 02/12/2026): vesícula, aorta y fosa ilíaca derecha.
@@ -13809,6 +14142,104 @@ CONCLUSIÓN:
                   tiroides_transv: { x: 150, y: 158, rot: 0, bx: 214, by: 188 },
                   tiroides_long: { x: 124, y: 158, rot: 90, bx: 70, by: 168 },
                   ganglios: { x: 100, y: 96, rot: 78, bx: 52, by: 80 },
+                },
+              },
+            ],
+          },
+          // Mano, vista dorsal (tanda 2, 02/12/2026): artritis reumatoide. Mano derecha con la palma
+          // hacia abajo: el pulgar queda a la izquierda del dibujo.
+          mano: {
+            vistas: [
+              {
+                titulo: 'Vista dorsal · mano derecha',
+                fondo: `
+                  <path class="pe-piel" d="M96 236 L100 170 C90 150 70 130 56 108 C50 98 62 90 72 98 L104 128 L108 60 C108 48 124 48 124 60 L128 120 L134 40 C134 28 150 28 150 40 L152 120 L160 48 C160 36 176 36 176 48 L174 124 L186 72 C188 60 202 62 200 74 L190 150 C186 180 186 210 190 236"/>
+                  <path class="pe-hueso-trazo" d="M122 204 L116 132 M138 204 L142 126 M154 204 L166 128 M170 204 L186 134"/>
+                  <circle class="pe-hueso" cx="116" cy="126" r="5"/>
+                  <circle class="pe-hueso" cx="142" cy="120" r="5"/>
+                  <circle class="pe-hueso" cx="166" cy="122" r="5"/>
+                  <circle class="pe-hueso" cx="186" cy="128" r="5"/>
+                  <text class="pe-rotulo" x="210" y="126">MCF</text>
+                  <text class="pe-rotulo" x="210" y="226">Muñeca</text>
+                  <text class="pe-rotulo" x="12" y="88">Pulgar</text>`,
+                sondas: {
+                  mcf_dorsal: { x: 116, y: 126, rot: 90, bx: 58, by: 168 },
+                  muneca: { x: 146, y: 220, rot: 0, bx: 220, by: 196 },
+                },
+              },
+            ],
+          },
+          // Gota (tanda 2, 02/12/2026): 1.ª metatarsofalángica por el dorso y por el lado medial, y
+          // cartílago del fémur con la rodilla en flexión máxima.
+          gota: {
+            vistas: [
+              {
+                titulo: 'Vista dorsal · pie derecho',
+                fondo: `
+                  <path class="pe-piel" d="M100 236 C92 190 84 150 88 110 C90 80 96 50 112 34 C124 22 140 26 142 44 L146 70 L158 52 C164 44 174 48 172 58 L176 64 C182 58 190 62 188 72 L192 78 C198 74 204 80 200 90 L204 96 C210 94 214 100 210 110 C206 150 196 196 196 236"/>
+                  <path class="pe-hueso-trazo" d="M118 204 L124 108"/>
+                  <circle class="pe-hueso" cx="124" cy="102" r="6"/>
+                  <text class="pe-rotulo" x="214" y="150">1.ª MTF:</text>
+                  <text class="pe-rotulo" x="214" y="164">base del</text>
+                  <text class="pe-rotulo" x="214" y="178">dedo gordo</text>`,
+                sondas: {
+                  mtf_dorsal: { x: 124, y: 102, rot: 90, bx: 60, by: 132 },
+                },
+              },
+              {
+                titulo: 'Vista medial · pie derecho',
+                fondo: `
+                  <path class="pe-piel" d="M24 150 C30 120 60 112 90 116 C140 122 200 124 250 132 C272 136 284 150 278 162 C272 172 256 174 240 172 L44 178 C30 178 22 166 24 150"/>
+                  <path class="pe-hueso-trazo" d="M110 140 L222 146"/>
+                  <circle class="pe-hueso" cx="228" cy="146" r="6"/>
+                  <text class="pe-rotulo" x="20" y="96">Talón</text>
+                  <text class="pe-rotulo" x="190" y="210">1.ª MTF</text>`,
+                sondas: {
+                  mtf_medial: { x: 228, y: 140, rot: 0, bx: 228, by: 92 },
+                },
+              },
+              {
+                titulo: 'Vista anterior · rodilla en flexión',
+                fondo: `
+                  <path class="pe-piel" d="M100 14 L104 120 C100 150 104 190 110 236 M200 14 L196 120 C200 150 196 190 190 236"/>
+                  <path class="pe-hueso-trazo" d="M126 108 C138 96 162 96 174 108"/>
+                  <ellipse class="pe-hueso" cx="150" cy="150" rx="22" ry="28"/>
+                  <text class="pe-rotulo" x="206" y="104">Tróclea</text>
+                  <text class="pe-rotulo" x="206" y="170">Rótula</text>`,
+                sondas: {
+                  rodilla_troclea: { x: 150, y: 104, rot: 0, bx: 228, by: 70 },
+                },
+              },
+            ],
+          },
+          // Cabeza y axila (tanda 2, 02/12/2026): arteritis de células gigantes. Perfil derecho,
+          // con la cara hacia la derecha del dibujo.
+          cabeza: {
+            vistas: [
+              {
+                titulo: 'Vista lateral · lado derecho',
+                fondo: `
+                  <path class="pe-piel" d="M90 214 C70 170 60 120 72 80 C86 36 140 16 186 26 C226 36 250 70 252 104 L262 128 L250 134 C252 150 248 166 236 172 L240 190 C230 204 210 206 196 204 L190 230"/>
+                  <ellipse class="pe-escapula" cx="126" cy="134" rx="12" ry="20"/>
+                  <path class="pe-hueso-trazo" d="M146 168 L146 106 M146 106 C170 92 194 80 214 66 M146 106 C138 88 128 72 116 56"/>
+                  <text class="pe-rotulo" x="150" y="52">Rama frontal</text>
+                  <text class="pe-rotulo" x="4" y="24">Rama parietal</text>
+                  <text class="pe-rotulo" x="100" y="190">Temporal común</text>
+                  <text class="pe-rotulo" x="78" y="104">Oreja</text>`,
+                sondas: {
+                  temporal_comun: { x: 146, y: 140, rot: 90, bx: 196, by: 156 },
+                  temporal_ramas: { x: 186, y: 84, rot: -30, bx: 230, by: 118 },
+                },
+              },
+              {
+                titulo: 'Axila derecha · brazo separado',
+                fondo: `
+                  <path class="pe-piel" d="M40 236 L60 120 C64 90 90 80 120 84 L276 70 M276 112 L140 130 C120 136 110 160 108 236"/>
+                  <path class="pe-hueso-trazo" d="M112 106 L268 92"/>
+                  <text class="pe-rotulo" x="220" y="60">Brazo</text>
+                  <text class="pe-rotulo" x="60" y="170">Tronco</text>`,
+                sondas: {
+                  axilar: { x: 156, y: 102, rot: -5, bx: 156, by: 160 },
                 },
               },
             ],
