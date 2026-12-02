@@ -557,7 +557,14 @@ if (nMedia || nEnlaces) {
    típico» vuelve a ser la técnica de tres líneas que se quería corregir, y nada lo delataría en
    pantalla (el campo sale vacío). Lo mismo con el esquema: una sonda con una clave que la
    plantilla no dibuja simplemente no aparece, y el número del paso queda huérfano. */
-const CAMPOS_PASO = ['corte', 'paciente', 'sonda', 'referencia', 'normal', 'error'];
+const CAMPOS_PASO = ['corte', 'clave', 'paciente', 'sonda', 'referencia', 'normal', 'error'];
+/* `clave` es la fila que se lee sin desplegar (formato tarjeta de bolsillo, 02/12/2026). Si se
+   alarga, deja de caber en una línea y la ficha vuelve a pedir leer en vez de recorrer. */
+const CLAVE_MAX = 80;
+const claveLarga = (donde, v) => {
+  const t = String(v || '').replace(/<[^>]+>/g, '');
+  if (t.length > CLAVE_MAX) problemas.push(`${donde}: \`clave\` de ${t.length} caracteres (máximo ${CLAVE_MAX}: tiene que caber en la fila)`);
+};
 const bloqueEsquemas = (html.match(/const POCUS_ESQUEMAS = \{[\s\S]*?\n        \};/) || [''])[0];
 let nFichasGuiadas = 0;
 for (const app of data) {
@@ -570,6 +577,7 @@ for (const app of data) {
     else c.pasos.forEach((p, i) => {
       for (const campo of CAMPOS_PASO)
         if (!String(p[campo] || '').trim()) problemas.push(`${donde} › paso ${i + 1}: falta \`${campo}\` (contrato de la técnica guiada)`);
+      claveLarga(`${donde} › paso ${i + 1}`, p.clave);
       if (p.esquema) {
         if (!c.esquemaSonda) problemas.push(`${donde} › paso ${i + 1}: usa la sonda «${p.esquema}» pero la ficha no declara \`esquemaSonda\``);
         else if (!new RegExp(`\\b${p.esquema}:\\s*\\{\\s*x:`).test(bloqueEsquemas))
@@ -587,8 +595,9 @@ for (const app of data) {
     const peld = c.escalera && c.escalera.peldanos;
     if (!Array.isArray(peld) || peld.length < 2) problemas.push(`${donde}: la escalera necesita al menos dos peldaños (normal y uno patológico)`);
     else peld.forEach((p, i) => {
-      for (const campo of ['nivel', 've'])
+      for (const campo of ['nivel', 'clave', 've'])
         if (!String(p[campo] || '').trim()) problemas.push(`${donde} › peldaño ${i + 1}: falta \`${campo}\``);
+      claveLarga(`${donde} › peldaño ${i + 1}`, p.clave);
     });
   }
 }
@@ -602,6 +611,11 @@ if (nFichasGuiadas) {
       problemas.push(`hay fichas con técnica guiada y pocus.html ya no define \`${fn}\``);
     if (!html.includes(llamada)) problemas.push(`la tarjeta ya no llama a \`${llamada}\`: no se pintaría`);
   }
+  // Contraer / desplegar todo: definido, expuesto y llamado desde los constructores.
+  if (!/function pocusPlegarTodo\s*\(/.test(html) || !html.includes('window.pocusPlegarTodo = pocusPlegarTodo'))
+    problemas.push('hay fichas con técnica guiada y `pocusPlegarTodo` no está definido o expuesto: «Contraer todo» no haría nada');
+  if (!html.includes('onclick="pocusPlegarTodo(this)"'))
+    problemas.push('los bloques de técnica guiada ya no llevan el botón «Contraer todo»');
   // El índice del buscador tiene que pasar por los mismos constructores, o la búsqueda no los ve.
   if (!html.includes('construirPasosHtml(c.pasos)') || !html.includes('construirEscaleraHtml(c.escalera)'))
     problemas.push('el índice del buscador ya no indexa `pasos` y `escalera`: la búsqueda no encontraría la técnica guiada');
