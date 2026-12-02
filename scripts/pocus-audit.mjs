@@ -552,11 +552,67 @@ if (nMedia || nEnlaces) {
     problemas.push('falta la nota de portada «las imágenes de terceros conservan su propia licencia» (D-6)');
 }
 
+/* ── Técnica guiada: «Paso a paso», «Cómo interpretar» y esquema de sonda (02/12/2026) ────────
+   El patrón vale lo que valen sus cinco campos: un corte sin «qué confirma el corte» o sin «error
+   típico» vuelve a ser la técnica de tres líneas que se quería corregir, y nada lo delataría en
+   pantalla (el campo sale vacío). Lo mismo con el esquema: una sonda con una clave que la
+   plantilla no dibuja simplemente no aparece, y el número del paso queda huérfano. */
+const CAMPOS_PASO = ['corte', 'paciente', 'sonda', 'referencia', 'normal', 'error'];
+const bloqueEsquemas = (html.match(/const POCUS_ESQUEMAS = \{[\s\S]*?\n        \};/) || [''])[0];
+let nFichasGuiadas = 0;
+for (const app of data) {
+  const c = app.content || {};
+  if (c.pasos === undefined && c.escalera === undefined && c.esquemaSonda === undefined) continue;
+  nFichasGuiadas++;
+  const donde = `«${app.title}»`;
+  if (c.pasos !== undefined) {
+    if (!Array.isArray(c.pasos) || !c.pasos.length) problemas.push(`${donde}: \`pasos\` debe ser una lista con al menos un corte`);
+    else c.pasos.forEach((p, i) => {
+      for (const campo of CAMPOS_PASO)
+        if (!String(p[campo] || '').trim()) problemas.push(`${donde} › paso ${i + 1}: falta \`${campo}\` (contrato de la técnica guiada)`);
+      if (p.esquema) {
+        if (!c.esquemaSonda) problemas.push(`${donde} › paso ${i + 1}: usa la sonda «${p.esquema}» pero la ficha no declara \`esquemaSonda\``);
+        else if (!new RegExp(`\\b${p.esquema}:\\s*\\{\\s*x:`).test(bloqueEsquemas))
+          problemas.push(`${donde} › paso ${i + 1}: la sonda «${p.esquema}» no existe en POCUS_ESQUEMAS: no se dibujaría`);
+      }
+    });
+  }
+  if (c.esquemaSonda !== undefined) {
+    if (!new RegExp(`\\b${c.esquemaSonda}:\\s*\\{\\s*vistas:`).test(bloqueEsquemas))
+      problemas.push(`${donde}: \`esquemaSonda\` «${c.esquemaSonda}» no es una plantilla de POCUS_ESQUEMAS`);
+    if (!(c.pasos || []).some((p) => p.esquema))
+      problemas.push(`${donde}: declara \`esquemaSonda\` pero ningún paso dice qué sonda usa: el esquema saldría vacío`);
+  }
+  if (c.escalera !== undefined) {
+    const peld = c.escalera && c.escalera.peldanos;
+    if (!Array.isArray(peld) || peld.length < 2) problemas.push(`${donde}: la escalera necesita al menos dos peldaños (normal y uno patológico)`);
+    else peld.forEach((p, i) => {
+      for (const campo of ['nivel', 've'])
+        if (!String(p[campo] || '').trim()) problemas.push(`${donde} › peldaño ${i + 1}: falta \`${campo}\``);
+    });
+  }
+}
+if (nFichasGuiadas) {
+  for (const [fn, llamada] of [
+    ['construirPasosHtml', 'construirPasosHtml(app.content.pasos)'],
+    ['construirEscaleraHtml', 'construirEscaleraHtml(app.content.escalera)'],
+    ['construirEsquemaSondaHtml', 'construirEsquemaSondaHtml(app.content.esquemaSonda, app.content.pasos)'],
+  ]) {
+    if (!new RegExp(`function ${fn}\\s*\\(`).test(html))
+      problemas.push(`hay fichas con técnica guiada y pocus.html ya no define \`${fn}\``);
+    if (!html.includes(llamada)) problemas.push(`la tarjeta ya no llama a \`${llamada}\`: no se pintaría`);
+  }
+  // El índice del buscador tiene que pasar por los mismos constructores, o la búsqueda no los ve.
+  if (!html.includes('construirPasosHtml(c.pasos)') || !html.includes('construirEscaleraHtml(c.escalera)'))
+    problemas.push('el índice del buscador ya no indexa `pasos` y `escalera`: la búsqueda no encontraría la técnica guiada');
+}
+
 const verificadas = Object.values(refs).filter((r) => r.verified).length;
 
 console.log(`Atlas POCUS — ${data.length} fichas en ${conFicha.size} segmentos`);
 console.log(`Referencias: ${Object.keys(refs).length} (${verificadas} verificadas)`);
 console.log(`Iconografía: ${nMedia} medio(s) en ${fichasConMedia} ficha(s) · ${nEnlaces} enlace(s) «Para saber más»`);
+console.log(`Técnica guiada: ${nFichasGuiadas} ficha(s) con paso a paso, escalera o esquema de sonda`);
 console.log('');
 
 /* Con `--enlaces` sale el mapa completo de enlaces profundos, listo para pegar donde haga

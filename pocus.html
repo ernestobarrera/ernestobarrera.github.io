@@ -522,6 +522,121 @@
         color: #4f46e5;
       }
 
+      /* ── Técnica guiada (02/12/2026): esquema de sonda, «Paso a paso» y «Cómo interpretar» ──
+         La escalera va de normal a patológico con un solo tono que se intensifica: se lee el
+         orden sin tener que leer las etiquetas. Las trampas van en ámbar porque imitan
+         patología, no lo son. */
+      .pocus-guia-cabecera {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #334155;
+        margin: 1.25rem 0 0.75rem;
+      }
+      .pocus-esquema .pocus-guia-cabecera { margin-top: 0; }
+      .pocus-esquema { margin-bottom: 1rem; }
+      .pocus-esquema-rejilla {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+        gap: 0.75rem;
+      }
+      .prose .pocus-esquema-vista {
+        margin: 0;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.5rem;
+        padding: 0.5rem;
+      }
+      .pocus-esquema-vista svg { display: block; width: 100%; height: auto; max-width: 320px; margin: 0 auto; }
+      .pocus-esquema-vista figcaption { text-align: center; font-size: 0.78rem; font-weight: 600; color: #475569; margin-top: 0.25rem; }
+      .pocus-esquema-nota { font-size: 0.75rem; color: #64748b; margin: 0.5rem 0 0; }
+      .pe-piel { fill: none; stroke: #94a3b8; stroke-width: 2; stroke-linecap: round; }
+      .pe-hueso { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 1.5; }
+      .pe-hueso-trazo { fill: none; stroke: #cbd5e1; stroke-width: 9; stroke-linecap: round; }
+      .pe-escapula { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.5; stroke-linejoin: round; }
+      .pe-surco { stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 3 3; }
+      .pe-rotulo { font-size: 12px; fill: #64748b; font-family: inherit; }
+      .pe-sonda rect { fill: #4f46e5; stroke: #312e81; stroke-width: 1; }
+      .pe-sonda line { stroke: #4f46e5; stroke-width: 1.5; }
+      .pe-sonda circle { fill: #fff; stroke: #4f46e5; stroke-width: 2; }
+      .pe-sonda text { font-size: 13px; font-weight: 700; fill: #3730a3; text-anchor: middle; font-family: inherit; }
+
+      .prose .pocus-pasos-lista,
+      .prose .pocus-escalera-lista { list-style: none; padding-left: 0; margin: 0; }
+      .prose .pocus-paso {
+        margin: 0 0 0.75rem;
+        padding: 0.75rem 0.85rem;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-left: 4px solid #4f46e5;
+        border-radius: 0.5rem;
+      }
+      .prose .pocus-paso-titulo {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0 0 0.5rem;
+      }
+      .prose .pocus-pasos-lista { counter-reset: pocus-paso; }
+      .prose .pocus-paso { counter-increment: pocus-paso; }
+      .prose .pocus-paso-titulo::before {
+        content: counter(pocus-paso);
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.6rem;
+        height: 1.6rem;
+        border-radius: 9999px;
+        background: #4f46e5;
+        color: #fff;
+        font-size: 0.85rem;
+      }
+      .prose .pocus-paso-campos {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 0.3rem 0.75rem;
+        margin: 0;
+        font-size: 0.85rem;
+      }
+      .prose .pocus-paso-campos dt { font-weight: 600; color: #475569; margin: 0; }
+      .prose .pocus-paso-campos dd { margin: 0; padding: 0; color: #1f2937; }
+      .prose .pocus-paso-campos dt.pocus-campo-error,
+      .prose .pocus-paso-campos dd.pocus-campo-error { color: #92400e; }
+      @media (max-width: 480px) {
+        .prose .pocus-paso-campos { grid-template-columns: 1fr; gap: 0.1rem; }
+        .prose .pocus-paso-campos dd { margin-bottom: 0.4rem; }
+      }
+
+      .prose .pocus-peldano {
+        margin: 0 0 0.5rem;
+        padding: 0.6rem 0.85rem;
+        border-radius: 0.5rem;
+        border-left: 5px solid;
+        background: #f8fafc;
+      }
+      .prose .pocus-grado-0 { border-left-color: #c7d2fe; }
+      .prose .pocus-grado-1 { border-left-color: #a5b4fc; }
+      .prose .pocus-grado-2 { border-left-color: #818cf8; }
+      .prose .pocus-grado-3 { border-left-color: #6366f1; }
+      .prose .pocus-grado-4 { border-left-color: #4f46e5; }
+      .prose .pocus-grado-5 { border-left-color: #3730a3; }
+      .prose .pocus-peldano-nivel { font-size: 0.92rem; font-weight: 700; color: #1e293b; margin: 0 0 0.2rem; }
+      .prose .pocus-peldano-ve,
+      .prose .pocus-peldano-lectura { font-size: 0.85rem; margin: 0.15rem 0 0; }
+      .prose .pocus-peldano-lectura { color: #475569; }
+      .pocus-trampas {
+        margin-top: 0.75rem;
+        padding: 0.65rem 0.85rem;
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: 0.5rem;
+      }
+      .prose .pocus-trampas-cabecera { font-size: 0.92rem; font-weight: 700; color: #92400e; margin: 0 0 0.3rem; }
+      .prose .pocus-trampas ul { margin: 0; font-size: 0.85rem; }
+
       /* ── D-7 · Ampliar y pasar entre las imágenes de la ficha ─────────────────────────────
          La imagen va dentro de un <button> (se alcanza con el tabulador y anuncia qué hace) con
          un aviso visible «Ampliar»; el visor es un <dialog> nativo con showModal(), que ya trae
@@ -4761,6 +4876,8 @@ CONCLUSIÓN / IMPRESIÓN DIAGNÓSTICA:
           system: "Musculoesquelético",
           color: "indigo",
           title: "Manguito Rotador (Hombro)",
+          refId: "rotator_cuff_lenza_2013",
+          refIds: ["rotator_cuff_roy_2015"],
           content: {
             // D-6 · Iconografía (tanda 3, 2026-11-26)
             media: [
@@ -4829,9 +4946,99 @@ CONCLUSIÓN / IMPRESIÓN DIAGNÓSTICA:
             videos: [
               { id: "JwMcy65g4Oc", intro: "Guía paso a paso de la ecografía de hombro (protocolo ABSIS)", desc: "MGH Ultrasound (Massachusetts General Hospital). Secuencia sistemática de tendones del manguito y bíceps. En inglés, con subtítulos automáticos en español." },
             ],
-            technique: `<ul><li><strong>Sonda:</strong> Lineal.</li><li><strong>Técnica:</strong> Examen dinámico. Para el supraespinoso, colocar al paciente con la mano en el bolsillo trasero (posición de Crass). Explorar el tendón en ejes largo y corto.</li></ul>`,
-            findings: `<strong>Tendinopatía:</strong> Engrosamiento hipoecoico del tendón, a veces con calcificaciones. <strong>Rotura de espesor parcial:</strong> Defecto hipoecoico o anecoico en la superficie bursal o articular del tendón. <strong>Rotura de espesor completo:</strong> Ausencia de tejido tendinoso, con el líquido de la bursa contactando directamente con la cabeza humeral.`,
-            evidence: `<p>En manos experimentadas, el POCUS tiene una sensibilidad y especificidad comparables a la resonancia magnética para las roturas de espesor completo del manguito rotador.</p>`,
+            // Técnica guiada (piloto, 02/12/2026): esquema + paso a paso + escalera.
+            esquemaSonda: "hombro",
+            technique: `<ul>
+              <li><strong>Sonda:</strong> lineal de alta frecuencia, preset musculoesquelético.</li>
+              <li><strong>Paciente:</strong> sentado en un taburete sin respaldo, para poder girarle el brazo y llegar a la cara posterior.</li>
+              <li><strong>Orden fijo, de delante atrás:</strong> bíceps → subescapular → supraespinoso → infraespinoso. El bíceps va primero porque es la referencia que orienta los demás cortes.</li>
+              <li><strong>Cada tendón en dos planos</strong>, eje largo y eje corto. Un hallazgo que solo aparece en uno se trata como artefacto hasta que se demuestre lo contrario.</li>
+              <li>Si hay dudas, <strong>comparar con el otro hombro</strong>: enseña cómo es lo normal en ese paciente.</li>
+            </ul>`,
+            pasos: [
+              {
+                corte: "Porción larga del bíceps · eje corto",
+                esquema: "plb",
+                paciente: `Codo flexionado a 90° y pegado al cuerpo, antebrazo apoyado en el muslo con la palma hacia arriba.`,
+                sonda: `Transversal, en la cara anterior del hombro, sobre la parte alta del húmero. Después bajar siguiendo el tendón.`,
+                referencia: `La <strong>corredera bicipital</strong>: un surco óseo entre el troquíter (lateral, más grande) y el troquín (medial). El tendón es el óvalo brillante que hay dentro.`,
+                normal: `Óvalo fibrilar brillante, centrado en la corredera. Puede haber una lámina fina de líquido alrededor.`,
+                error: `Inclinar mal la sonda: el tendón se oscurece por anisotropía y la corredera parece vacía, como si hubiera rotura o luxación. Bascular la sonda hasta que se ilumine antes de concluir.`,
+              },
+              {
+                corte: "Subescapular · eje largo",
+                esquema: "subescapular",
+                paciente: `La misma posición, pero con rotación externa: el codo sigue pegado al cuerpo y el antebrazo gira hacia fuera.`,
+                sonda: `Transversal, algo medial a la corredera, a la altura del troquín. Para el eje corto, girar 90°.`,
+                referencia: `El tendón se inserta en el <strong>troquín</strong>. Al rotar el brazo hacia dentro y hacia fuera, se ve deslizarse bajo la apófisis coracoides.`,
+                normal: `Banda fibrilar que se afila hacia el troquín. En eje corto tiene aspecto multifascicular, con varias bandas separadas por líneas oscuras.`,
+                error: `Confundir con roturas parciales el aspecto multifascicular normal del eje corto. Confirmar siempre en eje largo.`,
+              },
+              {
+                corte: "Supraespinoso · ejes largo y corto",
+                esquema: "supraespinoso",
+                paciente: `<strong>Crass modificado</strong>: la palma en el bolsillo trasero del mismo lado y el codo hacia atrás. El Crass clásico (dorso de la mano sobre la espalda) saca más tendón de debajo del acromion, pero se tolera peor.`,
+                sonda: `Anterolateral, justo por debajo del acromion. Para el eje largo, oblicua, con el extremo superior apuntando más o menos hacia la oreja. Para el eje corto, girar 90° y barrer el tendón entero, del borde anterior al posterior.`,
+                referencia: `En eje largo, el tendón dibuja un <strong>pico de pájaro</strong> que se inserta en la faceta superior del troquíter. En eje corto, la porción larga del bíceps, dentro de la articulación, marca el borde anterior del supraespinoso.`,
+                normal: `De la piel al hueso: deltoides; bursa, que es una línea oscura finísima entre dos líneas brillantes de grasa; tendón fibrilar de grosor uniforme y superficie convexa; cartílago de la cabeza humeral, una banda oscura fina y regular; y cortical lisa.`,
+                error: `Quedarse en el cuerpo del tendón sin llegar a la inserción en el troquíter, o barrer solo una parte de delante atrás. Lo que no se barre no se ve.`,
+              },
+              {
+                corte: "Infraespinoso y redondo menor · eje largo",
+                esquema: "infraespinoso",
+                paciente: `La mano del lado explorado sobre el hombro contrario, con el brazo cruzado por delante del pecho. Se explora desde detrás.`,
+                sonda: `Transversal, en la cara posterior, justo por debajo de la espina de la escápula y paralela a ella. Deslizar hacia fuera hasta la cabeza humeral.`,
+                referencia: `La <strong>espina de la escápula</strong> separa el supraespinoso (por encima) del infraespinoso (por debajo). En la articulación posterior se ve el labrum, un triángulo brillante sobre la glenoides, junto a la cabeza humeral.`,
+                normal: `El infraespinoso es una banda fibrilar que se afila hacia la faceta media del troquíter. El redondo menor, más pequeño, queda justo por debajo. En este receso posterior es donde mejor se ve un derrame articular, que tiene ficha propia.`,
+                error: `Confundir el infraespinoso con el redondo menor. Volver a la espina de la escápula: el infraespinoso es el que está pegado a ella.`,
+              },
+            ],
+            findings: `Lo que hay que decidir es en qué peldaño de la escalera está el tendón. Antes de subir un peldaño, el hallazgo tiene que verse en los dos planos y con la sonda perpendicular.`,
+            escalera: {
+              peldanos: [
+                {
+                  nivel: "Normal",
+                  ve: `Tendón fibrilar de grosor uniforme y superficie bursal convexa. La bursa es una línea fina por encima.`,
+                  lectura: `Si dudas, compara con el otro hombro antes de describir nada.`,
+                },
+                {
+                  nivel: "Tendinopatía",
+                  ve: `Tendón engrosado y más oscuro de forma difusa, con pérdida del patrón fibrilar. Se ve en los dos planos aunque la sonda esté perpendicular.`,
+                  lectura: `Hallazgo inespecífico: se interpreta junto con la clínica, nunca solo.`,
+                },
+                {
+                  nivel: "Tendinopatía calcificante",
+                  ve: `Foco más brillante que el propio tendón dentro de las fibras, con o sin sombra acústica.`,
+                  lectura: `Anotar el tamaño y si deja sombra. Las calcificaciones también aparecen en hombros sin síntomas.`,
+                },
+                {
+                  nivel: "Rotura de espesor parcial",
+                  ve: `Defecto oscuro focal que afecta a una sola cara, bursal o articular, y se ve en los dos planos. Las fibras de la otra cara siguen continuas.`,
+                  lectura: `Es el peldaño en el que la ecografía tiene menos sensibilidad (Cochrane 2013): una exploración normal no descarta una rotura parcial.`,
+                },
+                {
+                  nivel: "Rotura de espesor completo",
+                  ve: `Defecto que cruza el tendón de la bursa al hueso. Ayudan los signos secundarios: la superficie bursal se aplana o se hunde porque el deltoides cae en el hueco; el defecto se colapsa al comprimir con la sonda; el líquido que lo rellena hace que el cartílago se vea como una línea más brillante (signo del cartílago); y la cortical del troquíter está irregular.`,
+                  lectura: `Es el peldaño en el que la ecografía rinde mejor, con cifras similares a la RM (ver Evidencia).`,
+                },
+                {
+                  nivel: "Rotura masiva",
+                  ve: `No se ve tendón: el deltoides o una bursa engrosada apoyan directamente sobre la cabeza humeral.`,
+                  lectura: `Mirar el músculo en su fosa: si está más pequeño y más brillante que el del otro lado (atrofia con infiltración grasa), orienta a una rotura antigua.`,
+                },
+              ],
+              trampas: [
+                `<strong>Anisotropía:</strong> el tendón se ve oscuro si el haz no le llega perpendicular. Bascular la sonda (talón-punta) antes de hablar de tendinopatía o rotura.`,
+                `<strong>Cartílago de la cabeza humeral:</strong> la banda oscura fina y regular que hay bajo el tendón no es líquido ni rotura. Se distingue porque sigue la curva del hueso con un grosor constante.`,
+                `<strong>Intervalo rotador:</strong> en eje corto, el hueco entre el subescapular y el supraespinoso por el que pasa el bíceps es normal.`,
+                `<strong>Bíceps fuera de la corredera:</strong> si el tendón está medial al surco (luxación), hay que explorar a fondo el subescapular, porque suelen lesionarse juntos.`,
+                `<strong>Líquido en la bursa y en la articulación a la vez:</strong> obliga a buscar una rotura completa que comunique los dos espacios.`,
+              ],
+            },
+            evidence: `<p><strong>Lenza et al. (2013, revisión Cochrane)</strong>: 20 estudios con 1.147 hombros de pacientes con sospecha de rotura del manguito en los que se valoraba la cirugía, con la artroscopia o la cirugía abierta como patrón de referencia. En la <strong>rotura de espesor completo</strong>, la ecografía tuvo una sensibilidad del 92 % (IC 95 %: 82-96) y una especificidad del 93 % (81-97); en <strong>cualquier rotura</strong>, del 91 % y el 85 %. No hubo diferencias significativas con la RM. En la <strong>rotura parcial</strong>, la sensibilidad fue pobre, probablemente menor que la de la RM. La calidad de los estudios era baja o incierta y la heterogeneidad, considerable. <a href="https://doi.org/10.1002/14651858.CD009020.pub2" target="_blank" rel="noopener">DOI</a></p>
+              <p><strong>Roy et al. (2015, <em>Br J Sports Med</em>)</strong>, metaanálisis: en la rotura completa, sensibilidad y especificidad por encima de 0,90. En la rotura parcial y la tendinopatía, la especificidad se mantuvo alta (más de 0,90) y la sensibilidad bajó (0,67-0,83, para el conjunto de técnicas de imagen). La precisión de la ecografía fue similar la hiciera un radiólogo, un ecografista o un traumatólogo. <a href="https://doi.org/10.1136/bjsports-2014-094148" target="_blank" rel="noopener">DOI</a></p>
+              <p><strong>Aplicabilidad (inferencia, no medida):</strong> los dos trabajos proceden de población que va a cirugía, con más prevalencia de rotura, y de exploradores con experiencia. En consulta de atención primaria, y mientras se aprende, cabe esperar un rendimiento menor.</p>
+              <p><strong>Certeza: Moderada</strong> (rotura completa) · <strong>Baja</strong> (rotura parcial y tendinopatía)</p>`,
             pearls: `<div class="pearls-section"><h5>Errores Comunes</h5><p>La anisotropía es el principal artefacto a evitar: el tendón puede parecer hipoecoico si el haz de ultrasonido no incide perpendicularmente. Mover la sonda ("heel-toe") ayuda a corregirlo.</p></div>`,
           },
         },
@@ -7507,27 +7714,71 @@ CONCLUSIÓN:`,
           system: "Musculoesquelético",
           color: "indigo",
           title: "Bursitis Subacromial-Subdeltoidea",
+          refId: "bursitis_eliason_2021",
           content: {
+            // Técnica guiada (piloto, 02/12/2026): esquema + paso a paso + escalera.
+            esquemaSonda: "hombro",
             technique: `<ul>
-              <li><strong>Sonda:</strong> Lineal ≥ 7,5 MHz.</li>
-              <li><strong>Posición:</strong> Hombro en rotación interna (mano detrás de la espalda) — pone el tendón del supraespinoso en mejor ventana acústica.</li>
-              <li><strong>Secciones longitudinal y transversal</strong> sobre el supraespinoso.</li>
-              <li><strong>Medir el grosor de la bursa</strong> subacromial-subdeltoidea.</li>
-              <li><strong>Comparar siempre con el lado contralateral</strong> — hallazgo fundamental para interpretación.</li>
-              <li><strong>Explorar el tendón subyacente</strong> — la bursitis aislada es infrecuente; buscar tendinopatía/rotura del manguito.</li>
-              <li><strong>Doppler potencia</strong> en bursitis activa.</li>
+              <li><strong>Sonda:</strong> lineal de alta frecuencia (≥ 7,5 MHz), preset musculoesquelético.</li>
+              <li><strong>Los dos hombros, siempre.</strong> La bursa engrosada es frecuente también en el lado sin síntomas, así que sin comparar no se sabe qué es anormal en ese paciente.</li>
+              <li><strong>El tendón de debajo, siempre.</strong> La bursitis aislada es infrecuente: el corte del paso 1 es el mismo del supraespinoso de la ficha de manguito, y conviene recorrerlo entero.</li>
+              <li><strong>Doppler de potencia</strong> sobre la pared de la bursa si está engrosada.</li>
             </ul>`,
-            findings: `<ul>
-              <li><strong>Bursa normal:</strong> No visible o capa ínfima (&lt; 2 mm).</li>
-              <li><strong>Bursitis:</strong> Colección líquida anecogénica entre el tendón del supraespinoso y el acromion.
-                <ul>
-                  <li>&gt; 2 mm es sugestivo.</li>
-                  <li>&gt; 2 mm de asimetría con el lado contralateral se considera significativo.</li>
-                </ul>
-              </li>
-              <li><strong>Dato crítico (Eliason 2021):</strong> El 73% de las bursitis fueron <em>bilaterales</em> en pacientes con síndrome subacromial unilateral. La bursitis aislada no justifica cirugía sin patología tendinosa subyacente.</li>
-              <li><strong>Siempre explorar el tendón subyacente</strong> (tendinopatía, rotura parcial/total del manguito).</li>
-            </ul>`,
+            pasos: [
+              {
+                corte: "Bursa sobre el supraespinoso y receso subdeltoideo",
+                esquema: "supraespinoso",
+                paciente: `<strong>Crass modificado</strong>: la palma en el bolsillo trasero del mismo lado y el codo hacia atrás. Saca el tendón y la bursa de debajo del acromion.`,
+                sonda: `La del eje largo del supraespinoso: anterolateral, justo por debajo del acromion y oblicua hacia la oreja. Después, deslizarla hacia abajo y afuera, más allá del troquíter, porque el líquido se acumula en la parte declive: el <strong>receso subdeltoideo</strong>.`,
+                referencia: `El supraespinoso en <strong>pico de pájaro</strong> sobre el troquíter. La bursa es lo que queda entre ese tendón y el deltoides.`,
+                normal: `Una línea oscura finísima (menos de 2 mm) entre dos líneas brillantes de grasa. A veces casi no se distingue.`,
+                error: `Apretar con la sonda: el líquido se desplaza y una bursa distendida parece normal. Medir con gel abundante, la sonda apoyada sin presión y perpendicular a la bursa.`,
+              },
+              {
+                corte: "Prueba dinámica bajo el acromion",
+                esquema: "dinamico",
+                paciente: `Sentado, con el brazo al costado. Se le pide que lo separe del cuerpo (abducción) despacio.`,
+                sonda: `Coronal, con un extremo sobre el borde lateral del acromion y el otro sobre el troquíter. Se mantiene quieta durante el movimiento.`,
+                referencia: `En la pantalla, a un lado, el acromion (línea brillante con sombra debajo); al otro, el troquíter con el supraespinoso encima.`,
+                normal: `El tendón y la bursa se deslizan bajo el acromion sin abombarse ni arrugarse.`,
+                error: `Dar por positiva la prueba porque duele. Lo que cuenta es la imagen: la bursa se abomba o se arruga contra el borde del acromion.`,
+              },
+            ],
+            findings: `La bursa se lee en escalera, y cada peldaño se confirma comparando con el otro hombro y mirando el tendón que hay debajo.`,
+            escalera: {
+              peldanos: [
+                {
+                  nivel: "Normal",
+                  ve: `No se ve, o es una capa ínfima de menos de 2 mm entre dos líneas de grasa brillante.`,
+                },
+                {
+                  nivel: "Bursa engrosada o con líquido",
+                  ve: `Colección anecoica o hipoecoica entre el supraespinoso y el deltoides o el acromion. Más de 2 mm sugiere bursitis.`,
+                  lectura: `Lo que pesa es la <strong>asimetría</strong>: más de 2 mm de diferencia con el otro hombro se considera significativa. En pacientes de atención primaria con dolor subacromial de un solo lado, el 73 % de las bursitis fueron bilaterales (Eliason 2021).`,
+                },
+                {
+                  nivel: "Con señal Doppler en la pared",
+                  ve: `Flujo con Doppler de potencia en la pared o en la sinovial engrosada.`,
+                  lectura: `Sugiere inflamación activa.`,
+                },
+                {
+                  nivel: "Con patología del tendón de debajo",
+                  ve: `Tendinopatía o rotura del supraespinoso bajo la bursa (ver la escalera de la ficha de manguito).`,
+                  lectura: `Es la situación habitual. La bursitis aislada, sin tendinopatía ni asimetría, tiene poco peso para decidir el tratamiento y no justifica cirugía.`,
+                },
+                {
+                  nivel: "Con pinzamiento dinámico",
+                  ve: `En la prueba dinámica, la bursa se abomba o se arruga contra el borde del acromion al separar el brazo.`,
+                  lectura: `Se interpreta junto con la clínica del dolor subacromial.`,
+                },
+              ],
+              trampas: [
+                `<strong>Compresión con la sonda:</strong> vacía la bursa y la hace parecer normal.`,
+                `<strong>Las líneas brillantes son grasa</strong>, no la pared: el grosor es el del espacio oscuro que queda entre ellas.`,
+                `<strong>Medir en oblicuo</strong> exagera el grosor. La medida va perpendicular a la bursa.`,
+                `<strong>Líquido en la bursa y derrame articular a la vez:</strong> obliga a buscar una rotura completa del manguito que comunique los dos espacios.`,
+              ],
+            },
             evidence: `<p><strong>Eliason et al. (2021, <em>Physiother Theory &amp; Practice</em>)</strong> — 115 pacientes de AP con síndrome subacromial unilateral (Estocolmo): bursitis en el 90% del hombro sintomático vs 74% del asintomático; <strong>73% de bursitis bilaterales</strong>; calcificaciones sin diferencias entre hombros (18% vs 12%). La bursitis aislada no justifica cirugía sin tendinopatía subyacente. <a href="https://doi.org/10.1080/09593985.2021.1962462" target="_blank">DOI</a></p>
               <p><strong>Certeza: Moderada</strong> (diagnóstico de bursitis) · <strong>Baja</strong> (interpretación aislada sin tendinopatía)</p>`,
             pearls: `<div class="pearls-section">
@@ -11212,6 +11463,56 @@ CONCLUSIÓN:
         return out;
       }
 
+      /* ── Técnica guiada: «Paso a paso» y «Cómo interpretar» (02/12/2026, piloto en hombro) ──
+         Las imágenes de D-6 enseñan qué se ve; esto enseña cómo llegar a verlo y cómo leerlo.
+         Va como DATOS en la ficha (`pasos`, `escalera`), no como HTML escrito a mano, por dos
+         motivos: el auditor puede exigir que cada corte traiga sus cinco campos, y el patrón se
+         extiende a otras fichas sin copiar marcado.
+         Viven aquí, en la parte pura del buscador, porque el HTML que se pinta y el que se
+         indexa tienen que salir de la misma función: si salieran de dos, el buscador ofrecería
+         pasajes que la ficha no muestra.
+         `CONTRATO:` cada corte trae `corte` y los cinco campos de POCUS_CAMPOS_PASO; cada
+         peldaño, `nivel` y `ve`. Lo vigila scripts/pocus-audit.mjs. */
+      var POCUS_CAMPOS_PASO = [
+        ['paciente', 'Paciente'],
+        ['sonda', 'Sonda'],
+        ['referencia', 'Confirma el corte'],
+        ['normal', 'Si es normal'],
+        ['error', 'Error típico'],
+      ];
+
+      function construirPasosHtml(pasos) {
+        if (!Array.isArray(pasos) || !pasos.length) return '';
+        var items = pasos.map(function(p) {
+          var filas = POCUS_CAMPOS_PASO.map(function(c) {
+            return '<dt class="pocus-campo-' + c[0] + '">' + c[1] + '</dt><dd class="pocus-campo-' + c[0] + '">' + (p[c[0]] || '') + '</dd>';
+          }).join('');
+          // El número lo pone un contador CSS (::before): si fuera texto, el buscador daría
+          // «1Porción larga…» como contexto del pasaje.
+          return '<li class="pocus-paso"><h5 class="pocus-paso-titulo">' + p.corte + '</h5><dl class="pocus-paso-campos">' + filas + '</dl></li>';
+        }).join('');
+        return '<div class="pocus-pasos"><h4 class="pocus-guia-cabecera">Paso a paso</h4><ol class="pocus-pasos-lista">' + items + '</ol></div>';
+      }
+
+      // El tono de cada peldaño va de 0 (normal) a 5 (lo más grave) repartido sobre los que haya,
+      // para que una escalera de cuatro y otra de seis se lean con la misma gama.
+      function construirEscaleraHtml(escalera) {
+        if (!escalera || !Array.isArray(escalera.peldanos) || !escalera.peldanos.length) return '';
+        var n = escalera.peldanos.length;
+        var peldanos = escalera.peldanos.map(function(p, i) {
+          var grado = n === 1 ? 0 : Math.round((i * 5) / (n - 1));
+          return '<li class="pocus-peldano pocus-grado-' + grado + '"><h5 class="pocus-peldano-nivel">' + p.nivel + '</h5>' +
+            '<p class="pocus-peldano-ve">' + p.ve + '</p>' +
+            (p.lectura ? '<p class="pocus-peldano-lectura"><strong>Qué implica:</strong> ' + p.lectura + '</p>' : '') + '</li>';
+        }).join('');
+        var trampas = Array.isArray(escalera.trampas) && escalera.trampas.length
+          ? '<div class="pocus-trampas"><h5 class="pocus-trampas-cabecera">Trampas que imitan patología</h5><ul>' +
+            escalera.trampas.map(function(t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div>'
+          : '';
+        return '<div class="pocus-escalera"><h4 class="pocus-guia-cabecera">Cómo interpretar · de normal a patológico</h4>' +
+          '<ol class="pocus-escalera-lista">' + peldanos + '</ol>' + trampas + '</div>';
+      }
+
       // Pasajes de una ficha en el orden de sus pestañas. El informe aporta su checklist y los
       // nombres de sus campos; el vídeo, su título y su descripción.
       function pocusPasajesDeFicha(app) {
@@ -11222,8 +11523,16 @@ CONCLUSIÓN:
             out.push({ tab: tab, contexto: p.contexto, texto: p.texto, titular: !!p.titular, fTexto: pocusPlegar(p.texto) });
           });
         }
+        // Técnica y Hallazgos se indexan con los mismos constructores con los que los pinta la
+        // tarjeta (el esquema SVG no, porque solo lleva rótulos de dibujo).
+        var html = {
+          findings: (c.findings || '') + construirEscaleraHtml(c.escalera),
+          technique: (c.technique || '') + construirPasosHtml(c.pasos),
+          evidence: c.evidence,
+          pearls: c.pearls,
+        };
         ['findings', 'technique', 'evidence', 'pearls'].forEach(function(tab) {
-          anadir(tab, pocusPasajes(c[tab]));
+          anadir(tab, pocusPasajes(html[tab]));
         });
         anadir('video', (c.videos || []).reduce(function(acc, v) {
           if (v.intro) acc.push({ texto: pocusTextoPlano(v.intro), contexto: '' });
@@ -12144,6 +12453,84 @@ CONCLUSIÓN:
           return `<div class="pocus-media"><h4 class="pocus-media-cabecera">Cómo se ve</h4><div class="pocus-media-rejilla">${figuras}</div></div>`;
         }
 
+        /* Esquema de colocación de la sonda (técnica guiada, 02/12/2026). Dibujo propio, sin
+           licencia de terceros. Cada plantilla trae sus vistas (anatomía de fondo) y la posición
+           de cada sonda por clave; la ficha solo dice qué plantilla usa, y cada paso, qué sonda
+           (`esquema`). El número que se pinta es el del PASO: así el dibujo y la lista no pueden
+           descuadrarse al reordenar los pasos. Una vista sin ninguna sonda usada no se pinta. */
+        const POCUS_ESQUEMAS = {
+          hombro: {
+            vistas: [
+              {
+                titulo: 'Vista anterior · hombro derecho',
+                fondo: `
+                  <path class="pe-piel" d="M248 18 L246 66 C210 68 140 64 104 94 C84 112 78 144 80 184 L84 288 M138 288 L140 198 C142 178 160 166 180 168 L195 170 C205 200 210 240 212 288"/>
+                  <path class="pe-hueso-trazo" d="M236 82 C205 72 172 74 148 80"/>
+                  <path class="pe-hueso" d="M150 76 C134 76 116 82 106 94 L114 100 C124 90 138 87 152 88 Z"/>
+                  <circle class="pe-hueso" cx="120" cy="124" r="30"/>
+                  <rect class="pe-hueso" x="105" y="146" width="30" height="142" rx="6"/>
+                  <circle class="pe-hueso" cx="162" cy="106" r="6"/>
+                  <path class="pe-surco" d="M130 104 L133 160"/>
+                  <text class="pe-rotulo" x="188" y="58">Clavícula</text>
+                  <text class="pe-rotulo" x="62" y="80">Acromion</text>
+                  <text class="pe-rotulo" x="172" y="102">Coracoides</text>
+                  <text class="pe-rotulo" x="20" y="232">Húmero</text>`,
+                sondas: {
+                  plb: { x: 128, y: 158, rot: 0, bx: 160, by: 172 },
+                  subescapular: { x: 172, y: 132, rot: 0, bx: 204, by: 146 },
+                  supraespinoso: { x: 112, y: 104, rot: -50, bx: 136, by: 78 },
+                  dinamico: { x: 78, y: 126, rot: -80, bx: 60, by: 152 },
+                },
+              },
+              {
+                titulo: 'Vista posterior · hombro derecho',
+                fondo: `
+                  <path class="pe-piel" d="M52 18 L54 66 C90 68 160 64 196 94 C216 112 222 144 220 184 L216 288 M162 288 L160 198 C158 178 140 166 120 168 L105 170 C95 200 90 240 88 288"/>
+                  <path class="pe-escapula" d="M96 98 L178 104 L180 136 L108 224 Z"/>
+                  <circle class="pe-hueso" cx="182" cy="128" r="28"/>
+                  <rect class="pe-hueso" x="168" y="150" width="28" height="138" rx="6"/>
+                  <path class="pe-hueso-trazo" d="M100 116 C130 106 165 98 200 90"/>
+                  <text class="pe-rotulo" x="24" y="126">Espina de</text>
+                  <text class="pe-rotulo" x="24" y="140">la escápula</text>
+                  <text class="pe-rotulo" x="200" y="80">Acromion</text>
+                  <text class="pe-rotulo" x="108" y="162">Escápula</text>`,
+                sondas: {
+                  infraespinoso: { x: 168, y: 128, rot: -12, bx: 238, by: 150 },
+                },
+              },
+            ],
+          },
+        };
+
+        function construirEsquemaSondaHtml(plantilla, pasos) {
+          const esquema = POCUS_ESQUEMAS[plantilla];
+          if (!esquema || !Array.isArray(pasos)) return '';
+          const numero = {};
+          pasos.forEach((p, i) => { if (p.esquema && !numero[p.esquema]) numero[p.esquema] = i + 1; });
+          const vistas = esquema.vistas
+            .map((v) => {
+              const usadas = Object.keys(v.sondas).filter((k) => numero[k]);
+              if (!usadas.length) return '';
+              const sondas = usadas
+                .map((k) => {
+                  const s = v.sondas[k];
+                  return `<g class="pe-sonda"><rect x="${s.x - 23}" y="${s.y - 7}" width="46" height="14" rx="4" transform="rotate(${s.rot} ${s.x} ${s.y})"/>` +
+                    `<line x1="${s.x}" y1="${s.y}" x2="${s.bx}" y2="${s.by}"/>` +
+                    `<circle cx="${s.bx}" cy="${s.by}" r="11"/><text x="${s.bx}" y="${s.by + 4}">${numero[k]}</text></g>`;
+                })
+                .join('');
+              const pasosDe = usadas.map((k) => numero[k]).sort((a, b) => a - b).join(', ');
+              return `<figure class="pocus-esquema-vista">
+                  <svg viewBox="0 0 300 290" role="img" aria-label="${escPocus(v.titulo)}: posición de la sonda en los pasos ${pasosDe}">${v.fondo}${sondas}</svg>
+                  <figcaption>${escPocus(v.titulo)}</figcaption>
+                </figure>`;
+            })
+            .join('');
+          if (!vistas) return '';
+          return `<div class="pocus-esquema"><h4 class="pocus-guia-cabecera">Dónde va la sonda</h4><div class="pocus-esquema-rejilla">${vistas}</div>` +
+            `<p class="pocus-esquema-nota">Esquema orientativo, no a escala. Cada número es el del paso de abajo; la barra marca la orientación de la sonda.</p></div>`;
+        }
+
         // Línea de salto al principio de Hallazgos. Solo existe si la ficha tiene medios.
         function construirSaltoMediaHtml(media) {
           if (!Array.isArray(media) || !media.length) return '';
@@ -12467,8 +12854,8 @@ CONCLUSIÓN:
                                           ${reportTabButton}
                                       </div>
                                       <div>
-                                          <div id="technique-${cardId}" class="tab-content prose prose-sm max-w-none">${app.content.technique}</div>
-                                          <div id="findings-${cardId}" class="tab-content active prose prose-sm max-w-none">${construirSaltoMediaHtml(app.content.media)}<div class="findings-description">${app.content.findings}</div>${construirMediaHtml(app.content.media)}</div>
+                                          <div id="technique-${cardId}" class="tab-content prose prose-sm max-w-none">${construirEsquemaSondaHtml(app.content.esquemaSonda, app.content.pasos)}${app.content.technique}${construirPasosHtml(app.content.pasos)}</div>
+                                          <div id="findings-${cardId}" class="tab-content active prose prose-sm max-w-none">${construirSaltoMediaHtml(app.content.media)}<div class="findings-description">${app.content.findings}</div>${construirEscaleraHtml(app.content.escalera)}${construirMediaHtml(app.content.media)}</div>
                                           <div id="evidence-${cardId}" class="tab-content prose prose-sm max-w-none"><div class="evidence">${evidenceHtml}</div>${construirEnlacesHtml(app.content.enlaces)}</div>
                                           <div id="pearls-${cardId}" class="tab-content prose prose-sm max-w-none"><div class="bg-blue-50 border-l-4 border-blue-500 text-blue-800 p-4 rounded-r-lg">${app.content.pearls}</div></div>
                                           ${videoTabContent}

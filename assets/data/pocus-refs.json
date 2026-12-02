@@ -273,6 +273,22 @@
     "verified": "2026-08-18",
     "verifiedBy": "pubmed+crossref"
   },
+  "rotator_cuff_lenza_2013": {
+    "citation": "Lenza M, Buchbinder R, Takwoingi Y, Johnston RV, Hanchard NC, Faloppa F. Magnetic resonance imaging, magnetic resonance arthrography and ultrasonography for assessing rotator cuff tears in people with shoulder pain for whom surgery is being considered. Cochrane Database Syst Rev. 2013;(9):CD009020.",
+    "url": "https://doi.org/10.1002/14651858.CD009020.pub2",
+    "doi": "10.1002/14651858.CD009020.pub2",
+    "pmid": "24065456",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed"
+  },
+  "rotator_cuff_roy_2015": {
+    "citation": "Roy JS, Braën C, Leblond J, Desmeules F, Dionne CE, MacDermid JC, Bureau NJ, Frémont P. Diagnostic accuracy of ultrasonography, MRI and MR arthrography in the characterisation of rotator cuff disorders: a systematic review and meta-analysis. Br J Sports Med. 2015;49(20):1316-1328.",
+    "url": "https://doi.org/10.1136/bjsports-2014-094148",
+    "doi": "10.1136/bjsports-2014-094148",
+    "pmid": "25677796",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed"
+  },
   "abscess_drainage_gaspari_2018": {
     "citation": "Gaspari RJ, Sanseverino A. Ultrasound-guided drainage for pediatric soft tissue abscesses decreases clinical failure rates compared to drainage without ultrasound: a retrospective study. J Ultrasound Med. 2018;37(1):131-136.",
     "url": "https://doi.org/10.1002/jum.14318",

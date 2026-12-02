@@ -277,6 +277,20 @@ comprobar('pasajes: tope, marcas y cortes correctos', pasajesOk, true);
 const sucios = indice.flatMap((e) => e.pasajes.filter((p) => !p.texto || /<[a-z/][^>]*>/i.test(p.texto)).map(() => e.title));
 comprobar('ningún pasaje vacío ni con etiquetas HTML', [...new Set(sucios)], []);
 
+// 12b. Técnica guiada (02/12/2026): los pasos y la escalera viven en campos de datos, no en el
+//      HTML de la pestaña, así que solo se encuentran si el índice pasa por sus constructores.
+const corredera = buscar('corredera bicipital')[0] || {};
+comprobar('«corredera bicipital»: lleva al paso 1 de Manguito, en Técnica, con el corte como contexto',
+  [corredera.slug, corredera.pasajes?.[0]?.tab, corredera.pasajes?.[0]?.contexto],
+  ['manguito-rotador-hombro', 'technique', 'Porción larga del bíceps · eje corto']);
+const receso = buscar('receso subdeltoideo')[0] || {};
+comprobar('«receso subdeltoideo»: lleva a Bursitis, en Técnica',
+  [receso.slug, receso.pasajes?.[0]?.tab], ['bursitis-subacromial-subdeltoidea', 'technique']);
+const cartilago = buscar('signo del cartilago')[0] || {};
+comprobar('«signo del cartílago»: lleva a la escalera de Manguito, en Hallazgos, bajo su peldaño',
+  [cartilago.slug, cartilago.pasajes?.[0]?.tab, cartilago.pasajes?.[0]?.contexto],
+  ['manguito-rotador-hombro', 'findings', 'Rotura de espesor completo']);
+
 // 13. Contrato de la página: la parte de DOM existe, arranca tras el gate y dice cuándo no hay nada
 comprobar('la página arranca el buscador', html.includes('iniciarBuscadorPocus();'), true);
 comprobar('el buscador arranca después del gate',
