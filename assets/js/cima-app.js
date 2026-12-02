@@ -5385,13 +5385,13 @@ class MedCheckApp {
      * eso significaba ir probando hasta dar con el que sí responde. El dato para evitarlo
      * ya venía en la respuesta; solo no se estaba mirando.
      *
-     * `FT` y `EVI` siguen activos: la pestaña de documentos ofrece el prospecto aunque no
-     * haya ficha, y la evidencia no sale de la ficha sino de PubMed.
+     * «Ficha» y «Evidencia» siguen activos: la pestaña de documentos ofrece el prospecto
+     * aunque no haya ficha, y la evidencia no sale de la ficha sino de PubMed.
      */
     _renderCardActions(nregistro, med) {
         const conFT = this._hasFichaTecnicaSeccionada(med);
         const ftFecha = this._ftFechaTexto(med);
-        return `<div class="result-card-actions">${MedCheckApp.CARD_ACTIONS.map(([tab, icono, sigla, etiqueta, ayuda, necesitaFT]) => {
+        return `<div class="result-card-actions">${MedCheckApp.CARD_ACTIONS.map(([tab, icono, rotulo, etiqueta, ayuda, necesitaFT]) => {
             const inerte = necesitaFT && !conFT;
             const titulo = inerte
                 ? `${etiqueta} no disponible: CIMA no publica ficha técnica con secciones para este registro`
@@ -5400,21 +5400,21 @@ class MedCheckApp {
                     <button type="button" class="card-act${tab === 'safety' ? ' card-act--primary' : ''}${inerte ? ' card-act--inerte' : ''}"
                             ${inerte ? 'disabled' : `onclick="event.stopPropagation(); app.openMedDetails('${nregistro}', '${tab}')"`}
                             title="${this._escapeHtml(titulo)}" aria-label="${this._escapeHtml(etiqueta)}">
-                        <i class="fas fa-${icono}"></i><span class="card-act-sigla">${sigla}</span>
+                        <i class="fas fa-${icono}" aria-hidden="true"></i><span class="card-act-rotulo">${rotulo}</span>
                     </button>`;
         }).join('')}</div>`;
     }
 
     /**
-     * Los seis accesos, con su sigla. `[pestaña, icono, sigla, nombre, ayuda]`.
+     * Los seis accesos, con su rótulo. `[pestaña, icono, rótulo, nombre, ayuda, necesitaFT]`.
      *
-     * La sigla existe porque el icono solo NO era reconocible —probado en producción: un
-     * libro médico y un estetoscopio no dicen "Evidencia" e "Indicaciones" a nadie que no
-     * los haya pulsado antes—. `FT` es además la sigla que se usa de verdad en España para
-     * la ficha técnica.
+     * El rótulo es una PALABRA, no una sigla (mejora 7 de la revisión de claridad, 02/12/2026).
+     * El icono solo no era reconocible —un libro médico y un estetoscopio no dicen "Evidencia"
+     * e "Indicaciones" a quien no los ha pulsado antes—, y las siglas que lo sustituyeron
+     * (FT, IND, POS, INT, EVI, SEG) solo se explicaban al pasar el ratón, que en el móvil no
+     * existe. El nombre accesible (`nombre`) contiene siempre el rótulo visible.
      *
-     * `IND` e `INT` se parecen, así que van separadas por `POS` en el orden, que es el de
-     * las pestañas del modal al que llevan.
+     * El orden es el de las pestañas del modal al que llevan.
      */
     /** Nombre visible de cada pestana del modal, para poder decir cual falta. */
     static GUIDE_TAB_LABELS = {
@@ -5430,12 +5430,12 @@ class MedCheckApp {
             // El último campo dice si el acceso depende de una SECCIÓN de la ficha técnica.
             // Documentos sirve el prospecto aunque no haya ficha, y Evidencia sale de PubMed.
             MedCheckApp._CARD_ACTIONS = Object.freeze([
-                ['docs', 'file-medical', 'FT', 'Ficha Técnica', 'Ficha técnica y prospecto oficiales, con acceso directo a cada sección', false],
-                ['indications', 'stethoscope', 'IND', 'Indicaciones', 'Indicaciones autorizadas (sección 4.1)', true],
-                ['posology', 'pills', 'POS', 'Posología', 'Posología y dosificación (sección 4.2)', true],
-                ['interactions', 'random', 'INT', 'Interacciones', 'Interacciones medicamentosas (sección 4.5)', true],
-                ['evidence', 'book-medical', 'EVI', 'Evidencia', 'Evidencia: PubMed y ensayos clínicos', false],
-                ['safety', 'shield-alt', 'SEG', 'Seguridad', 'Seguridad: embarazo, lactancia, conducción…', true],
+                ['docs', 'file-medical', 'Ficha', 'Ficha Técnica', 'Ficha técnica y prospecto oficiales, con acceso directo a cada sección', false],
+                ['indications', 'stethoscope', 'Indicaciones', 'Indicaciones', 'Indicaciones autorizadas (sección 4.1)', true],
+                ['posology', 'pills', 'Posología', 'Posología', 'Posología y dosificación (sección 4.2)', true],
+                ['interactions', 'random', 'Interacciones', 'Interacciones', 'Interacciones medicamentosas (sección 4.5)', true],
+                ['evidence', 'book-medical', 'Evidencia', 'Evidencia', 'Evidencia: PubMed y ensayos clínicos', false],
+                ['safety', 'shield-alt', 'Seguridad', 'Seguridad', 'Seguridad: embarazo, lactancia, conducción…', true],
             ].map(a => Object.freeze(a)));
         }
         return MedCheckApp._CARD_ACTIONS;
@@ -22978,7 +22978,7 @@ ${ftFechaDocsHtml}
                         body: `
                             <p>Escribe un nombre comercial, principio activo, código nacional o número de registro CIMA. El <span class="guide-highlight">autocompletado</span> ayuda a elegir el término; confirma la búsqueda para ver el listado.</p>
                             <p>La <span class="guide-key">×</span> borra el término y reinicia la búsqueda. El logo <span class="guide-key">MedCheck</span> vuelve a Buscar limpio desde cualquier vista.</p>
-                            <p class="guide-case"><strong>Caso</strong>Te traen una caja: busca su nombre y abre <span class="guide-key">IND</span> para consultar el uso autorizado.</p>
+                            <p class="guide-case"><strong>Caso</strong>Te traen una caja: busca su nombre y abre <span class="guide-key">Indicaciones</span> para consultar el uso autorizado.</p>
                         `,
                         position: 'bottom',
                     },
@@ -23320,7 +23320,7 @@ ${ftFechaDocsHtml}
                         icon: 'fa-arrow-up-right-from-square',
                         action: { type: 'searchResults' },
                         body: `
-                            <p>Estos accesos de la tarjeta abren <span class="guide-key">FT</span> ficha y prospecto, <span class="guide-key">IND</span> indicaciones, <span class="guide-key">POS</span> posología, <span class="guide-key">INT</span> interacciones, <span class="guide-key">EVI</span> evidencia o <span class="guide-key">SEG</span> seguridad.</p>
+                            <p>Cada acceso de la tarjeta abre directamente su apartado: <span class="guide-key">Ficha</span> lleva a la ficha técnica y el prospecto, y el resto, a indicaciones, posología, interacciones, evidencia o seguridad.</p>
                             <p>Un acceso apagado indica que ese registro no publica esa sección. No demuestra ausencia de riesgo ni falta de información en otros registros.</p>
                         `,
                     },

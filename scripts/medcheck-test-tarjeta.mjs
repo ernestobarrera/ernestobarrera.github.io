@@ -381,10 +381,16 @@ console.log('\n— Accesos de la tarjeta —');
         ok(html.includes(`'${tab}')`), `acceso a la pestaña ${tab}`);
     }
     ok((html.match(/aria-label=/g) || []).length === 6, 'los seis llevan aria-label');
-    for (const sig of ['FT', 'IND', 'POS', 'INT', 'EVI', 'SEG']) {
-        ok(html.includes('>' + sig + '<'), 'lleva la sigla visible ' + sig);
+    // Mejora 7 (02/12/2026): palabras, no siglas. La sigla solo se explicaba al pasar el ratón.
+    for (const palabra of ['Ficha', 'Indicaciones', 'Posología', 'Interacciones', 'Evidencia', 'Seguridad']) {
+        ok(html.includes('>' + palabra + '<'), 'lleva la palabra visible ' + palabra);
     }
-    ok(new Set(MedCheckAppActions().map(a => a[2])).size === 6, 'las seis siglas son distintas entre sí');
+    for (const sig of ['FT', 'IND', 'POS', 'INT', 'EVI', 'SEG']) {
+        ok(!html.includes('>' + sig + '<'), 'ya no enseña la sigla ' + sig);
+    }
+    ok(new Set(MedCheckAppActions().map(a => a[2])).size === 6, 'los seis rótulos son distintos entre sí');
+    ok(MedCheckAppActions().every(a => a[3].toLowerCase().includes(a[2].toLowerCase())),
+        'el nombre accesible de cada acceso contiene su rótulo visible (WCAG 2.5.3)');
     ok((html.match(/title=/g) || []).length === 6, 'los seis llevan tooltip');
     ok(html.includes('card-act--primary'), 'Seguridad queda destacada');
     ok(!/btn-sm/.test(html), 'ya no usan el botón grande con texto');

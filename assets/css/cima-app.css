@@ -5658,16 +5658,15 @@ div.section-text th .ft-tras-hueco {
     border-top: 1px solid var(--border-default);
 }
 
-/* Barra de accesos: seis columnas iguales, icono + sigla.
-   El icono solo no bastaba —un libro médico y un estetoscopio no dicen "Evidencia" e
-   "Indicaciones" a quien no los ha pulsado antes—, y sigla + icono no cabe en la línea del
-   laboratorio: a 290 px quedan 179 px para seis accesos, y este par necesita 269 px. Así
-   que ocupa fila propia de ~26 px, que sigue siendo 68 px menos que la rejilla 2×3 de
-   botones con texto que había antes. Columnas iguales para que la fila lea como una regla
-   y la posición de cada acceso se aprenda una sola vez. */
+/* Barra de accesos: dos filas de tres, icono + palabra (mejora 7, 02/12/2026).
+   Las siglas (FT, IND, POS…) solo se explicaban al pasar el ratón, y en el móvil no hay
+   ratón. Las seis palabras en una fila piden ~410 px y la tarjeta mide entre 296 y 372 px
+   en todos los anchos medidos (1920 a 360), así que van en 3 × 2: una fila más por
+   tarjeta a cambio de no tener que descifrar nada. Columnas iguales para que la posición
+   de cada acceso se aprenda una sola vez. */
 .result-card-actions {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 2px;
     margin-top: var(--space-xs);
 }
@@ -5696,10 +5695,13 @@ div.section-text th .ft-tras-hueco {
     flex-shrink: 0;
 }
 
-.card-act-sigla {
-    font-size: 0.66rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
+.card-act-rotulo {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.7rem;
+    font-weight: 600;
 }
 
 .card-act:hover i {
@@ -5751,7 +5753,7 @@ div.section-text th .ft-tras-hueco {
     color: var(--text-muted);
 }
 
-.card-act--inerte .card-act-sigla {
+.card-act--inerte .card-act-rotulo {
     text-decoration: line-through;
     text-decoration-thickness: 1px;
 }
@@ -5780,13 +5782,6 @@ div.section-text th .ft-tras-hueco {
     border: 1px dashed rgba(148, 163, 184, 0.35);
 }
 
-/* Por debajo de ~250 px de tarjeta la sigla y el icono ya no caben juntos en la sexta
-   columna. Cede el icono, no la sigla: la sigla es lo que identifica el acceso. */
-@media (max-width: 420px) {
-    .card-act i {
-        display: none;
-    }
-}
 
 .w-full {
     flex: 1;
