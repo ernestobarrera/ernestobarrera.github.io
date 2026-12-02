@@ -624,5 +624,53 @@
     "pmid": "23345358",
     "verified": "2026-12-02",
     "verifiedBy": "pubmed"
+  },
+  "testicular_mcdowall_2018": {
+    "citation": "McDowall J, Adam A, Gerber L, et al. The ultrasonographic \"whirlpool sign\" in testicular torsion: valuable tool or waste of valuable time? A systematic review and meta-analysis. Emerg Radiol. 2018;25(3):281-292.",
+    "url": "https://doi.org/10.1007/s10140-018-1579-x",
+    "doi": "10.1007/s10140-018-1579-x",
+    "pmid": "29335899",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "testicular_bertolotto_2023": {
+    "citation": "Bertolotto M, Salomon G, Pavan N, et al. Testicular torsion: an avascular testis at color Doppler ultrasound is not enough to prove the diagnosis. Minerva Urol Nephrol. 2023;75(3):289-296.",
+    "url": "https://doi.org/10.23736/S2724-6051.23.04925-X",
+    "doi": "10.23736/S2724-6051.23.04925-X",
+    "pmid": "36940164",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "spleen_walczyk_2013": {
+    "citation": "Walczyk J, Walas MK. Standards of the Polish Ultrasound Society - update. Spleen examination. J Ultrason. 2013;13(52):50-64.",
+    "url": "https://doi.org/10.15557/JoU.2013.0004",
+    "doi": "10.15557/JoU.2013.0004",
+    "pmid": "26672802",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed+pmc"
+  },
+  "liver_patzak_2014": {
+    "citation": "Patzak M, Porzner M, Oeztuerk S, et al. Assessment of liver size by ultrasonography. J Clin Ultrasound. 2014;42(7):399-404.",
+    "url": "https://doi.org/10.1002/jcu.22151",
+    "doi": "10.1002/jcu.22151",
+    "pmid": "24638913",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "liver_hernaez_2011": {
+    "citation": "Hernaez R, Lazo M, Bonekamp S, et al. Diagnostic accuracy and reliability of ultrasonography for the detection of fatty liver: a meta-analysis. Hepatology. 2011;54(3):1082-1090.",
+    "url": "https://doi.org/10.1002/hep.24452",
+    "doi": "10.1002/hep.24452",
+    "pmid": "21618575",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed+pmc"
+  },
+  "liver_ferraioli_2019": {
+    "citation": "Ferraioli G, Soares Monteiro LB. Ultrasound-based techniques for the diagnosis of liver steatosis. World J Gastroenterol. 2019;25(40):6053-6062.",
+    "url": "https://doi.org/10.3748/wjg.v25.i40.6053",
+    "doi": "10.3748/wjg.v25.i40.6053",
+    "pmid": "31686762",
+    "verified": "2026-12-02",
+    "verifiedBy": "pubmed+pmc"
   }
 }

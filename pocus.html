@@ -3932,7 +3932,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
           color: "green",
           title: "Hepatomegalia y Esteatosis",
           refId: "liver_gosink_1981",
-          refIds: ["liver_kratzer_2003"],
+          refIds: ["liver_kratzer_2003", "liver_patzak_2014", "liver_hernaez_2011", "liver_ferraioli_2019"],
           content: {
             // D-6 · Iconografía (tanda 4, 2026-11-26)
             media: [
@@ -3991,9 +3991,80 @@ CONCLUSIÓN / RECOMENDACIÓN:
             videos: [
               { id: "wXh4IVL9Qko", intro: "Bases de la ecografía del hígado", desc: "POCUS 101. Ventanas y estructura hepática normal, punto de partida para valorar tamaño y ecogenicidad. En inglés, con subtítulos automáticos en español." },
             ],
-            technique: `<ul><li><strong>Sonda:</strong> Convexa.</li><li><strong>Técnica:</strong> Medir la longitud craneocaudal del hígado en la línea medioclavicular. Comparar la ecogenicidad del hígado con la del riñón derecho.</li></ul>`,
-            findings: `<strong>Hepatomegalia:</strong> ≥ 15,5 cm sugiere hepatomegalia (lo estaba en el 75 % de los casos contrastados con autopsia); ≤ 13 cm es normal en el 93 %; entre 13 y 15,5 cm, zona dudosa (Gosink 1981). Media poblacional en la línea medioclavicular: 14,0 ± 1,7 cm, y solo el 11,5 % supera los 16 cm (Kratzer 2003). <strong>Esteatosis (hígado graso):</strong> Se manifiesta como un <strong>aumento de la ecogenicidad del parénquima hepático</strong>. El hígado aparece más "brillante" que la corteza renal adyacente (comparación hepatorrenal). En casos severos, hay una pobre visualización de las estructuras portales y del diafragma debido a la atenuación del sonido.`,
-            evidence: `<p>El POCUS es una excelente herramienta de cribado para la esteatosis hepática, con buena sensibilidad y especificidad, especialmente para la esteatosis moderada a severa.</p>`,
+            // Técnica guiada (tanda 2 de extensión, 02/12/2026). Fuentes: Gosink 1981, Kratzer 2003,
+            // Patzak 2014, Hernaez 2011 y Ferraioli 2019 (ver Evidencia).
+            esquemaSonda: "abdomen",
+            technique: `<ul>
+              <li><strong>Sonda:</strong> convexa.</li>
+              <li><strong>Dos preguntas distintas:</strong> el tamaño, que se mide en la línea medioclavicular, y la grasa, que se juzga comparando el hígado con la corteza del riñón derecho.</li>
+              <li><strong>El grado de esteatosis</strong> lo dan lo que el sonido deja ver detrás: la pared de la porta, el diafragma y el fondo del lóbulo derecho.</li>
+            </ul>`,
+            pasos: [
+              {
+                corte: "Tamaño · línea medioclavicular",
+                clave: "Eje largo en la medioclavicular: la longitud craneocaudal entera",
+                esquema: "higado_mcl",
+                paciente: `En supino.`,
+                sonda: `Convexa, longitudinal en la línea medioclavicular derecha. Medir la longitud craneocaudal del lóbulo derecho.`,
+                referencia: `La <strong>cúpula del diafragma</strong> arriba y la <strong>punta inferior del hígado</strong> abajo, las dos en la misma imagen.`,
+                normal: `13 cm o menos: normal en el 93 % de los casos.`,
+                error: `Leer la cifra sin mirar al paciente. La talla, el sexo, el IMC y la propia esteatosis se asocian a un hígado mayor: en dos poblaciones generales alemanas, entre el 11 % y el 24 % pasaba de 16 cm.`,
+              },
+              {
+                corte: "Grasa · comparación hepatorrenal",
+                clave: "Hígado y corteza del riñón derecho en la misma imagen",
+                esquema: "hepatorrenal",
+                paciente: `En supino.`,
+                sonda: `Longitudinal en el flanco derecho, subcostal o intercostal, hasta tener el hígado y el riñón derecho juntos en la pantalla.`,
+                referencia: `La <strong>corteza del riñón derecho</strong>.`,
+                normal: `Hígado de brillo parecido al de la corteza renal, sin contraste entre los dos.`,
+                error: `Juzgar el brillo del hígado sin compararlo: el contraste con el riñón fue, de los signos estudiados, el más sensible.`,
+              },
+              {
+                corte: "Lo que se ve detrás · porta y diafragma",
+                clave: "Pared de la porta, diafragma y fondo del lóbulo derecho",
+                esquema: "higado_mcl",
+                paciente: `En supino.`,
+                sonda: `En el mismo eje largo, o intercostal sobre el lóbulo derecho. Mirar hasta el fondo de la imagen.`,
+                referencia: `La <strong>pared brillante de las ramas portales</strong> y la línea del <strong>diafragma</strong>.`,
+                normal: `Pared portal y diafragma bien definidos; la imagen llega hasta el fondo del lóbulo derecho.`,
+                error: `Quedarse en «hígado brillante». El grado lo dan la pared de la porta, el diafragma y la parte posterior del lóbulo.`,
+              },
+            ],
+            escalera: {
+              peldanos: [
+                {
+                  nivel: "Sin esteatosis visible",
+                  clave: "Ecoestructura normal, sin contraste hepatorrenal",
+                  ve: `Hígado de brillo parecido al de la corteza renal, con la pared de la porta y el diafragma nítidos.`,
+                  lectura: `No descarta una esteatosis leve: el modo B la detecta mal, con una sensibilidad del 61-65 %.`,
+                },
+                {
+                  nivel: "Esteatosis leve",
+                  clave: "Algo más brillante; porta y diafragma bien vistos",
+                  ve: `Aumento ligero y difuso del brillo del hígado, con la pared de la porta y el diafragma bien visibles.`,
+                },
+                {
+                  nivel: "Esteatosis moderada",
+                  clave: "Más brillante; porta y diafragma algo borrosos",
+                  ve: `Aumento moderado del brillo, con la pared de la porta y el diafragma algo peor definidos.`,
+                  lectura: `A partir de aquí la ecografía es fiable: para la esteatosis moderada o grave, frente a la biopsia, S 84,8 % y E 93,6 %.`,
+                },
+                {
+                  nivel: "Esteatosis grave",
+                  clave: "Muy brillante; no se ven la porta, el diafragma ni el fondo",
+                  ve: `Aumento marcado del brillo; la pared de la porta, el diafragma y la parte posterior del lóbulo derecho se ven mal o no se ven.`,
+                },
+              ],
+              trampas: [
+                `<strong>Zonas respetadas por la grasa:</strong> áreas focales más oscuras dentro de un hígado graso. Son parte de la esteatosis, no lesiones.`,
+                `<strong>El hígado graso es más grande:</strong> la esteatosis se asocia a un hígado mayor, así que una medida alta en un paciente con esteatosis puede deberse a ella.`,
+                `<strong>La gradación es subjetiva:</strong> la concordancia entre exploradores va de moderada a perfecta según los estudios (kappa de 0,44 a 1,00).`,
+              ],
+            },
+            findings: `<strong>Hepatomegalia:</strong> ≥ 15,5 cm sugiere hepatomegalia (lo estaba en el 75 % de los casos contrastados con autopsia); ≤ 13 cm es normal en el 93 %; entre 13 y 15,5 cm, zona dudosa (Gosink 1981). Media poblacional en la línea medioclavicular: 14,0 ± 1,7 cm, y solo el 11,5 % supera los 16 cm (Kratzer 2003). <strong>Esteatosis:</strong> el grado se lee en la escalera de abajo, de normal a grave.`,
+            evidence: `<p>Para la esteatosis <strong>moderada o grave</strong>, la ecografía es fiable: en un metaanálisis de 49 estudios con biopsia (Hernaez et al., 2011), S 84,8 %, E 93,6 %, LR+ 13,3 y LR− 0,16, parecida a la TC y la RM. Para la <strong>leve</strong>, en cambio, la sensibilidad baja al 61-65 % (Ferraioli y Soares Monteiro, 2019). El tamaño en la línea medioclavicular es una medida sencilla, pero depende de la talla, el sexo, el IMC y la propia esteatosis (Kratzer 2003; Patzak 2014).</p>
+              <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <strong>Gosink y Leymaster (1981)</strong> y <strong>Kratzer et al. (2003)</strong>: cifras de tamaño en la línea medioclavicular. · <strong>Patzak et al. (2014, <em>J Clin Ultrasound</em>)</strong>: en 1.789 personas, el 24,3 % pasaba de 16 cm, y la esteatosis y el síndrome metabólico se asociaban a un hígado mayor. <a href="https://doi.org/10.1002/jcu.22151" target="_blank" rel="noopener">DOI</a> · <strong>Ferraioli y Soares Monteiro (2019, <em>World J Gastroenterol</em>)</strong>: gradación de 0 a 3 por el brillo, el contraste hepatorrenal, la pared de la porta, el diafragma y el lóbulo posterior, y las zonas respetadas como signo de esteatosis. <a href="https://doi.org/10.3748/wjg.v25.i40.6053" target="_blank" rel="noopener">DOI</a> · <strong>Hernaez et al. (2011, <em>Hepatology</em>)</strong>: rendimiento y concordancia; el contraste hígado-riñón tuvo una sensibilidad del 98 %, la pared vascular del 81 % y la atenuación del 59 %. <a href="https://doi.org/10.1002/hep.24452" target="_blank" rel="noopener">DOI</a></p>`,
             pearls: `<p>La comparación hepatorrenal es clave. Un hígado normal es isoecoico o ligeramente hiperecogénico respecto al riñón. Un hígado marcadamente más brillante es patológico.</p>`,
           },
         },
@@ -4002,14 +4073,82 @@ CONCLUSIÓN / RECOMENDACIÓN:
           system: "Abdominal",
           color: "green",
           title: "Esplenomegalia",
+          refIds: ["spleen_walczyk_2013", "spleen_chow_2016"],
           content: {
             videos: [
               { id: "xNK0_danX_s", intro: "Ecografía básica del bazo", desc: "POCUS 101. Cómo localizar el bazo en el hipocondrio izquierdo. En inglés, con subtítulos automáticos en español." },
             ],
-            technique: `<ul><li><strong>Sonda:</strong> Convexa.</li><li><strong>Técnica:</strong> Colocar la sonda en el espacio intercostal posterior izquierdo (línea axilar posterior), usando una vista coronal.</li></ul>`,
-            findings: `El bazo se visualiza craneal y posterior al riñón izquierdo. La esplenomegalia se define generalmente como una <strong>longitud máxima > 12-13 cm</strong>. También se puede comparar su ecogenicidad con la del riñón izquierdo; normalmente es isoecoico.`,
-            evidence: `<p>El POCUS es más preciso que la palpación para detectar esplenomegalia, especialmente en pacientes obesos.</p>`,
-            pearls: `<p>Pida al paciente que inspire profundamente para desplazar el bazo hacia abajo y mejorar la visualización. El bazo puede ser una ventana acústica difícil de obtener.</p>`,
+            // Técnica guiada (tanda 2 de extensión, 02/12/2026). Fuentes: estándares de la Sociedad
+            // Polaca de Ecografía (Walczyk 2013) y Chow 2016 (ver Evidencia). La perla anterior
+            // («inspire profundamente») contradecía a Walczyk y se reescribió.
+            esquemaSonda: "abdomen",
+            technique: `<ul>
+              <li><strong>Sonda:</strong> convexa.</li>
+              <li><strong>Entre las costillas:</strong> el bazo se ve por los espacios intercostales izquierdos, balanceando la sonda.</li>
+              <li><strong>Respiración tranquila:</strong> en inspiración profunda el pulmón baja y tapa el polo superior.</li>
+            </ul>`,
+            pasos: [
+              {
+                corte: "Bazo en eje largo · intercostal izquierdo",
+                clave: "Sonda oblicua en el 9.º-10.º espacio intercostal, balanceando",
+                esquema: "bazo",
+                paciente: `En supino, respirando con tranquilidad.`,
+                sonda: `Convexa, oblicua a lo largo del 9.º o 10.º espacio intercostal izquierdo, en la línea axilar anterior, media o, a veces, posterior. Balancear la sonda hasta tener cortes longitudinales.`,
+                referencia: `El bazo en forma de <strong>semiluna</strong>, con su <strong>hilio</strong> y los vasos esplénicos. En la misma ventana se ven el receso costofrénico y el espacio entre el bazo y el riñón izquierdo.`,
+                normal: `Parénquima homogéneo y de grano fino, en general algo más brillante que el hígado.`,
+                error: `Pedir una inspiración profunda: el pulmón tapa el polo superior.`,
+              },
+              {
+                corte: "Medir la longitud",
+                clave: "El corte con el bazo entero, de polo a polo, y el hilio",
+                esquema: "bazo",
+                paciente: `Igual.`,
+                sonda: `Buscar el corte longitudinal que enseña a la vez el polo superior, el polo inferior y el hilio, y medir la longitud mayor.`,
+                referencia: `Los <strong>dos polos</strong> y el <strong>hilio</strong> en la misma imagen.`,
+                normal: `Hasta 12 cm de longitud, 7 cm de ancho y 4 cm de grosor.`,
+                error: `Medir un corte que no llega a los dos polos: la longitud sale menor de la real.`,
+              },
+              {
+                corte: "Si no se ve",
+                clave: "Decúbito lateral derecho con el brazo tras la cabeza, o sentado",
+                esquema: "bazo",
+                paciente: `En decúbito lateral derecho, con el brazo izquierdo detrás de la cabeza, que abre los espacios intercostales. A veces se ve mejor sentado o de pie.`,
+                sonda: `Igual, completando con cortes transversales y oblicuos.`,
+                referencia: `Si no está en su sitio, buscarlo hacia atrás, junto al riñón izquierdo, o en la pelvis: es el bazo ectópico.`,
+                normal: `Bazo localizado y medido de polo a polo.`,
+                error: `Dar por normal un bazo que no se ha visto entero.`,
+              },
+            ],
+            escalera: {
+              peldanos: [
+                {
+                  nivel: "Normal",
+                  clave: "12 cm o menos, medido de polo a polo",
+                  ve: `Longitud de 12 cm o menos, con el bazo visto entero.`,
+                },
+                {
+                  nivel: "Más de 12 cm",
+                  clave: "Interpretar con la talla y el sexo antes de llamarlo esplenomegalia",
+                  ve: `Longitud mayor de 12 cm.`,
+                  lectura: `En 1.230 donantes sanos, pasaban de 12 cm el 26 % de los varones y el 6 % de las mujeres: el límite depende de la talla y el sexo, y los autores dan tablas para corregirlo. En un varón alto, un bazo algo mayor de 12 cm puede ser normal.`,
+                },
+                {
+                  nivel: "Esplenomegalia marcada",
+                  clave: "El polo inferior llega a la pala ilíaca: decir hasta dónde llega",
+                  ve: `Bazo que baja hasta el ala del ilíaco izquierdo y no cabe en un corte.`,
+                  lectura: `La medida exacta se vuelve poco fiable. Se suman cortes, se mide lo que asoma bajo el reborde costal o se describe hasta dónde llega el polo inferior.`,
+                },
+              ],
+              trampas: [
+                `<strong>Bazo accesorio:</strong> un nódulo de 1 a 4 cm, casi siempre en el hilio, con la misma ecogenicidad que el bazo. Aparece en el 0,1-11 % de la población. No es una adenopatía.`,
+                `<strong>Vasos del hilio:</strong> la vena esplénica normal no pasa de 10 mm. Estructuras tortuosas con flujo en el Doppler apuntan a circulación colateral por hipertensión portal.`,
+                `<strong>Forma variable:</strong> estrecho y largo o ancho y corto, con polos prominentes o lobulación fetal persistente. Son variantes de la normalidad.`,
+              ],
+            },
+            findings: `El bazo se ve por encima y por detrás del riñón izquierdo. Lo que hay que decidir es si se ha medido de polo a polo y en qué peldaño de la escalera está, teniendo en cuenta la talla y el sexo.`,
+            evidence: `<p>La longitud es la medida que se usa en la práctica para el tamaño del bazo, y la referencia habitual es de 12 cm (Walczyk y Walas, 2013). Pero en una cohorte de 1.230 adultos sanos (Chow et al., 2016), la longitud y el volumen dependían de forma independiente del sexo, la talla y el peso, y el límite de 12 cm lo superaban el 26 % de los varones y el 6 % de las mujeres. Las medidas repetidas fueron estables (diferencia mediana de 0,1 cm).</p>
+              <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <strong>Walczyk y Walas (2013, <em>J Ultrason</em>)</strong>, estándares de la Sociedad Polaca de Ecografía: posiciones, espacio intercostal y líneas axilares, respiración tranquila, corte de polo a polo con el hilio, dimensiones normales, esplenomegalia marcada, bazo ectópico, bazo accesorio y vasos del hilio. <a href="https://doi.org/10.15557/JoU.2013.0004" target="_blank" rel="noopener">DOI</a> · <strong>Chow et al. (2016, <em>Radiology</em>)</strong>: influencia de la talla y el sexo, citada del resumen. <a href="https://doi.org/10.1148/radiol.2015150887" target="_blank" rel="noopener">DOI</a></p>`,
+            pearls: `<p>Explore con el paciente respirando con tranquilidad: en inspiración profunda, el pulmón tapa el polo superior. Si el bazo no se ve bien, el decúbito lateral derecho con el brazo izquierdo detrás de la cabeza abre los espacios intercostales. El bazo puede ser una ventana acústica difícil de obtener.</p>`,
           },
         },
         {
@@ -4942,6 +5081,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
           color: "yellow",
           title: "Torsión Testicular",
           refId: "testicular_torsion_bandarkar_2019",
+          refIds: ["testicular_mcdowall_2018", "testicular_bertolotto_2023"],
           content: {
             // D-6 · Iconografía (tanda 4, 2026-11-26)
             media: [
@@ -4984,9 +5124,104 @@ CONCLUSIÓN / RECOMENDACIÓN:
             videos: [
               { id: "IQ5pUWIu6mI", intro: "Ecografía de la torsión testicular", desc: "EM:RAP. Hallazgos en escala de grises y Doppler color en la torsión. En inglés, con subtítulos automáticos en español." },
             ],
-            technique: `<ul><li><strong>Sonda:</strong> Lineal.</li><li><strong>Técnica:</strong> Colocar al paciente en supino. Comparar siempre ambos testículos. Evaluar la ecogenicidad, tamaño y, crucialmente, el flujo sanguíneo con Doppler color.</li></ul>`,
-            findings: `El hallazgo más importante y diagnóstico es la <strong>ausencia de flujo sanguíneo intratesticular en el testículo afectado</strong> al compararlo con el contralateral, que mostrará flujo normal. El testículo puede aparecer agrandado e hipoecoico en fases tardías. El "signo del remolino" (whirlpool sign) del cordón espermático es un hallazgo directo pero difícil de obtener.`,
-            evidence: `<p>El Doppler color tiene una sensibilidad y especificidad muy altas (cercanas al 100%) para la torsión testicular completa. Sin embargo, en torsiones intermitentes o parciales, puede haber flujo preservado.</p>`,
+            // Técnica guiada (tanda 2 de extensión, 02/12/2026): esquema + paso a paso + escalera.
+            // Fuentes de cada afirmación: ACEP Sonoguide, POCUS 101, Bandarkar 2018, McDowall 2018
+            // y Bertolotto 2023 (ver Evidencia y documentos/externos/pocus-trazabilidad-tanda2.md).
+            esquemaSonda: "escroto",
+            technique: `<ul>
+              <li><strong>Sonda:</strong> lineal de alta frecuencia, con Doppler color o de potencia y espectral.</li>
+              <li><strong>Lado sano primero:</strong> en él se ajusta el Doppler, y con esos mismos ajustes se explora el que duele.</li>
+              <li><strong>Las tres cosas que se miran:</strong> el testículo (forma, ecotextura y flujo), el epidídimo y el cordón espermático en todo su recorrido.</li>
+            </ul>`,
+            pasos: [
+              {
+                corte: "Preparación · lado sano primero",
+                clave: "Ajustar el Doppler en el testículo sano y no tocarlo después",
+                paciente: `En supino, con las piernas algo separadas, el escroto apoyado en una toalla doblada y otra toalla apartando el pene. Antes de empezar, preguntar qué lado duele.`,
+                sonda: `Lineal. Ajustes para flujo lento: filtro de pared al mínimo, PRF baja y ganancia de color subida con cuidado.`,
+                referencia: `El <strong>testículo sano</strong>: con esos ajustes tiene que verse flujo dentro. Si no se ve en el sano, el problema son los ajustes, no el testículo.`,
+                normal: `Flujo intratesticular en canales lineales, largos, rojos y azules.`,
+                error: `Empezar por el lado que duele. Sin la referencia del sano, una ganancia baja simula ausencia de flujo.`,
+              },
+              {
+                corte: "Los dos testículos a la vez · transversal",
+                clave: "Clip de color de 3 s, sin barrer y sin manipular: situación y flujo",
+                esquema: "ambos",
+                paciente: `Igual.`,
+                sonda: `Transversal en la línea media, en la parte inferior del escroto, con los dos testículos en la misma imagen. Sonda quieta: un clip de color de unos 3 segundos al principio, antes de manipular los testículos.`,
+                referencia: `El <strong>mediastino testicular</strong>, una línea brillante, dirigido hacia atrás y afuera en los dos lados.`,
+                normal: `Dos cortes redondos y simétricos: los testículos están en situación vertical. Mismo tamaño, misma ecotextura y flujo parecido.`,
+                error: `Comparar el flujo en imágenes separadas. La comparación es subjetiva y sale mejor viendo los dos a la vez y en tiempo real.`,
+              },
+              {
+                corte: "Cada testículo · ejes largo y corto con Doppler",
+                clave: "Forma, ecotextura y onda arterial y venosa, frente al sano",
+                esquema: "testiculo",
+                paciente: `Igual.`,
+                sonda: `Longitudinal por el centro, la parte medial y la lateral; transversal en los polos superior, medio e inferior. Doppler color o de potencia y, en varios puntos con flujo, espectral.`,
+                referencia: `El <strong>mediastino testicular</strong> como punto de referencia para enseñar el flujo de dentro del testículo.`,
+                normal: `Testículo ovalado y homogéneo, con onda arterial de baja resistencia y también onda venosa.`,
+                error: `Quedarse con el color. El color solo no asegura que haya flujo arterial y venoso, y el venoso es el primero que se pierde: sin onda venosa en el lado que duele, pensar en torsión precoz.`,
+              },
+              {
+                corte: "Epidídimo y cordón espermático",
+                clave: "Seguir el cordón hasta el conducto inguinal buscando el remolino",
+                esquema: "cordon",
+                paciente: `Igual.`,
+                sonda: `El epidídimo en longitudinal y transversal, con color. Después, el cordón a lo largo, desde el polo superior y posterior del testículo, siguiéndolo por el escroto y el conducto inguinal.`,
+                referencia: `La <strong>cabeza del epidídimo</strong>, encima del polo superior del testículo, y el cordón como un haz de estructuras lineales con flujo.`,
+                normal: `Cordón de trayecto recto, sin un tramo enrollado o sobrante dentro del escroto.`,
+                error: `Tomar el nudo de la torsión por un epidídimo inflamado o por una masa. El epidídimo hinchado y el cordón enrollado forman un conglomerado, el «complejo epidídimo-cordón».`,
+              },
+            ],
+            escalera: {
+              peldanos: [
+                {
+                  nivel: "Normal",
+                  clave: "Simétricos, situación vertical, flujo parecido, cordón recto",
+                  ve: `Los dos testículos iguales en tamaño, forma y ecotextura, con flujo arterial y venoso parecido y el cordón sin cambios bruscos de trayecto.`,
+                  lectura: `No descarta una torsión intermitente que ya se ha deshecho. Si la clínica es de torsión, decide urología.`,
+                },
+                {
+                  nivel: "Flujo conservado con signos de torsión",
+                  clave: "Hay flujo, pero el cordón gira o sobra, o el testículo está horizontal",
+                  ve: `Flujo presente, incluso simétrico, con alguno de estos signos: <strong>remolino</strong> (cambio brusco de trayecto del cordón con giro en espiral, en el anillo inguinal externo o en el escroto), cordón sobrante en el escroto, testículo en situación horizontal u oblicua, testículo globuloso y mayor que el sano, o epidídimo grande sin hiperemia.`,
+                  lectura: `Sospecha de torsión parcial o intermitente: derivación urgente a urología. El flujo dentro del testículo no descarta la torsión.`,
+                },
+                {
+                  nivel: "Flujo claramente disminuido",
+                  clave: "Puntos y rayas sueltos frente a canales largos en el sano",
+                  ve: `En el lado que duele, el flujo son señales sueltas en vasos finos, como puntos y rayas, mientras el sano muestra canales largos. A veces solo falta la onda venosa.`,
+                  lectura: `Cuanto mayor es la diferencia con el sano, más probable es la torsión. Si la diferencia es sutil, la ecografía no concluye y decide la clínica.`,
+                },
+                {
+                  nivel: "Torsión completa",
+                  clave: "Sin flujo dentro del testículo, con el sano bien visto",
+                  ve: `Sin flujo intratesticular en el lado afectado, con flujo bien visto en el sano con los mismos ajustes. El testículo puede estar agrandado e hipoecoico, con hidrocele reactivo y el epidídimo grande y sin flujo.`,
+                  lectura: `Urgencia quirúrgica, sin esperar por la hora de evolución. Aun así, un testículo sin flujo no basta por sí solo para probarla: se lee con el cordón y la clínica (ver Evidencia).`,
+                },
+                {
+                  nivel: "Torsión evolucionada",
+                  clave: "Ecotextura heterogénea · anillo de flujo alrededor del testículo",
+                  ve: `Pasadas unas 24 horas, además de la falta de flujo, aparece un anillo de flujo aumentado alrededor del testículo (signo del halo). Una heterogeneidad marcada del testículo indica que probablemente ya no es viable.`,
+                  lectura: `Sigue siendo urgente: la viabilidad es impredecible porque depende de lo apretado del giro.`,
+                },
+              ],
+              trampas: [
+                `<strong>Flujo presente no es «no torsión»:</strong> en la torsión parcial, en la intermitente o con un giro poco apretado, el flujo puede verse normal.`,
+                `<strong>Ajustes:</strong> una ganancia baja o un filtro alto simulan ausencia de flujo. Por eso se ajusta en el sano.`,
+                `<strong>Niños prepúberes y recién nacidos:</strong> el flujo del testículo sano puede ser muy difícil de detectar.`,
+                `<strong>El flujo de alrededor no cuenta:</strong> el que importa está dentro del testículo, con el mediastino como referencia.`,
+                `<strong>Hiperemia tras una detorsión espontánea:</strong> imita una orquiepididimitis.`,
+                `<strong>Torsión del apéndice testicular:</strong> un nódulo sin flujo junto al polo superior. Es la causa más frecuente de escroto agudo en niños, y también imita una epididimitis.`,
+                `<strong>Mediastino testicular en corte oblicuo:</strong> puede parecer una masa.`,
+              ],
+            },
+            findings: `Lo que hay que decidir es si el flujo y el cordón son normales, comparados con el lado sano, y en qué peldaño de la escalera está. Un flujo presente no basta para descartar la torsión.`,
+            evidence: `<p>Ni el Doppler color ni ningún signo aislado bastan. Un panel europeo de radiólogos y urólogos (ESUR-SPIWG y ESUI, Bertolotto et al., 2023) señala que la sensibilidad del Doppler para la torsión varía mucho entre estudios, en parte por falta de un método común, y que <strong>un testículo sin flujo no es suficiente para probar la torsión</strong>. Pide estudiar el cordón, el testículo y las estructuras de alrededor, en escala de grises, color y espectral, y con un explorador de competencia acreditada de segundo grado. En la torsión parcial o intermitente, el flujo puede estar conservado.</p>
+              <p class="mt-3">El <strong>signo del remolino</strong>, en un metaanálisis de 723 participantes (McDowall et al., 2018): S 0,73 y E 0,99; sin los recién nacidos, S 0,92 con E 0,99. Cuando se ve bien, es un signo muy fiable de torsión.</p>
+              <p class="mt-3"><strong>Aplicado a la consulta (inferencia):</strong> el POCUS sirve para orientar y no debe retrasar la derivación. Ante la sospecha clínica, urología decide aunque la ecografía no sea concluyente, y esa es también la indicación de Bandarkar.</p>
+              <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <a href="https://www.acep.org/sonoguide/advanced/testicular" target="_blank" rel="noopener">Sonoguide de ACEP</a>: posición, lado sano primero, ajustes del Doppler para flujo lento, espectral arterial y venoso, mediastino como referencia, hallazgos de torsión y orquiepididimitis, y las trampas de prepúberes, detorsión y mediastino oblicuo. · <a href="https://www.pocus101.com/testicular-ultrasound-made-easy-step-by-step-guide/" target="_blank" rel="noopener">POCUS 101</a>: vista de los dos testículos en la parte inferior del escroto, la onda venosa como la primera que se pierde y el recorrido del cordón. · <strong>Bandarkar y Blask (2018, <em>Pediatr Radiol</em>)</strong>: protocolo de exploración (clip de 3 s sin manipular, cortes por testículo, seguimiento del cordón hasta el conducto inguinal) y signos de torsión con flujo conservado: remolino, cordón sobrante, situación horizontal u oblicua, testículo globuloso, complejo epidídimo-cordón, signo del halo y heterogeneidad del testículo. <a href="https://doi.org/10.1007/s00247-018-4093-0" target="_blank" rel="noopener">DOI</a> · <strong>McDowall et al. (2018, <em>Emerg Radiol</em>)</strong>: rendimiento del remolino. <a href="https://doi.org/10.1007/s10140-018-1579-x" target="_blank" rel="noopener">DOI</a> · <strong>Bertolotto et al. (2023, <em>Minerva Urol Nephrol</em>)</strong>: recomendaciones del panel europeo, citadas del resumen. <a href="https://doi.org/10.23736/S2724-6051.23.04925-X" target="_blank" rel="noopener">DOI</a></p>`,
             pearls: `<div class="pearls-section"><h5>Errores Comunes</h5><p>Una ganancia de Doppler demasiado baja puede simular ausencia de flujo. Optimice los ajustes en el testículo sano primero. El flujo periférico en la pared escrotal puede estar aumentado y no debe confundirse con flujo intratesticular.</p><h5>Impacto Clínico</h5><p>Es una emergencia quirúrgica. Un diagnóstico rápido con POCUS es crucial para salvar el testículo.</p></div>`,
           },
         },
@@ -4995,6 +5230,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
           system: "Urogenital",
           color: "yellow",
           title: "Epididimitis y Orquitis",
+          refIds: ["testicular_torsion_bandarkar_2019"],
           content: {
             // D-6 · Iconografía (tanda 4, 2026-11-26)
             media: [
@@ -5037,10 +5273,94 @@ CONCLUSIÓN / RECOMENDACIÓN:
             videos: [
               { id: "xVgVavfHn7I", intro: "Ecografía de la epididimitis y la orquitis", desc: "Radquarters. Casos con hiperemia en Doppler y diferencias con la torsión. En inglés, con subtítulos automáticos en español." },
             ],
-            technique: `<ul><li><strong>Sonda:</strong> Lineal.</li><li><strong>Técnica:</strong> Evaluación comparativa de ambos testículos y epidídimos. Usar Doppler color para evaluar la vascularización.</li></ul>`,
-            findings: `La <strong>epididimitis</strong> se manifiesta como un epidídimo engrosado (>1.5 cm) e hipoecoico, con un <strong>marcado aumento del flujo sanguíneo (hiperemia)</strong> al Doppler color. A menudo se asocia con un hidrocele reactivo. La <strong>orquitis</strong> (inflamación del testículo) muestra un testículo hipoecoico y difusamente hiperémico.`,
-            evidence: `<p>El Doppler color es clave para diferenciar la epididimitis (hiperemia) de la torsión (ausencia de flujo).</p>`,
-            pearls: `<div class="pearls-section"><h5>Clave Diferencial</h5><p>La principal entidad a descartar es la torsión testicular. El dolor puede ser similar, pero el flujo Doppler es la clave: aumentado en la inflamación, ausente en la torsión.</p><h5>Impacto Clínico</h5><p>Confirma un diagnóstico inflamatorio, guiando el tratamiento antibiótico y evitando una exploración quirúrgica innecesaria.</p></div>`,
+            // Técnica guiada (tanda 2 de extensión, 02/12/2026). Fuentes: ACEP Sonoguide, POCUS 101
+            // y Bandarkar 2018 (ver Evidencia). Se retiró «epidídimo >1,5 cm»: sin fuente leída, y
+            // POCUS 101 da hasta 12 mm de ancho para la cabeza normal.
+            esquemaSonda: "escroto",
+            technique: `<ul>
+              <li><strong>Sonda:</strong> lineal de alta frecuencia, con Doppler color o de potencia.</li>
+              <li><strong>Todo se compara con el lado sano:</strong> «agrandado» y «más flujo» solo tienen sentido frente a él, con los mismos ajustes.</li>
+              <li><strong>Antes de etiquetar una epididimitis, mirar el cordón:</strong> la confusión que hay que evitar es con la torsión.</li>
+            </ul>`,
+            pasos: [
+              {
+                corte: "Preparación · lado sano primero",
+                clave: "Ajustar el Doppler en el lado sano y usar los mismos ajustes",
+                paciente: `En supino, con las piernas algo separadas, el escroto sobre una toalla doblada y otra toalla apartando el pene.`,
+                sonda: `Lineal. Filtro de pared bajo, PRF baja y ganancia de color subida con cuidado, en el lado que no duele.`,
+                referencia: `El epidídimo y el testículo <strong>sanos</strong>: dan la medida de lo normal en ese paciente.`,
+                normal: `Flujo visible en el testículo sano con esos ajustes.`,
+                error: `Cambiar los ajustes al pasar al lado enfermo: la diferencia de flujo que se vea ya no significa nada.`,
+              },
+              {
+                corte: "Cabeza del epidídimo",
+                clave: "Encima del polo superior: tamaño, ecogenicidad y flujo frente al sano",
+                esquema: "epididimo",
+                paciente: `Igual.`,
+                sonda: `Longitudinal sobre el polo superior del testículo y después transversal. Doppler color con los ajustes del lado sano.`,
+                referencia: `La <strong>cabeza del epidídimo</strong>, encima del polo superior. Mide unos 10-12 mm de largo y 5-12 mm de ancho. El cuerpo y la cola no suelen verse si no hay patología.`,
+                normal: `Cabeza igual que la del otro lado en tamaño, ecogenicidad y flujo.`,
+                error: `Llamar «aumentado» a un flujo sin haberlo comparado con el lado sano.`,
+              },
+              {
+                corte: "Testículo · ejes largo y corto",
+                clave: "¿Se ha extendido al testículo? Ecotextura y flujo frente al sano",
+                esquema: "testiculo",
+                paciente: `Igual.`,
+                sonda: `Longitudinal y transversal, con Doppler color. Mejor aún, una vista transversal con los dos testículos a la vez.`,
+                referencia: `El <strong>mediastino testicular</strong>, la línea brillante de referencia para el flujo de dentro del testículo.`,
+                normal: `Testículo homogéneo, con flujo parecido al del sano.`,
+                error: `Diagnosticar una orquitis solo con la escala de grises: el modo B no distingue la orquitis de la torsión.`,
+              },
+              {
+                corte: "Cordón, hidrocele y pared",
+                clave: "Cordón recto y sin remolino antes de llamarlo epididimitis",
+                esquema: "cordon",
+                paciente: `Igual.`,
+                sonda: `El cordón a lo largo, hasta el conducto inguinal. Después, mirar si hay líquido alrededor del testículo y si la pared del escroto está engrosada.`,
+                referencia: `Un cordón recto, de estructuras lineales con flujo.`,
+                normal: `Cordón recto, sin hidrocele ni engrosamiento de la pared.`,
+                error: `Tomar el remolino del cordón por un epidídimo agrandado. Para separarlos, localizar la cabeza del epidídimo.`,
+              },
+            ],
+            escalera: {
+              peldanos: [
+                {
+                  nivel: "Normal",
+                  clave: "Epidídimo y testículo iguales que los del lado sano",
+                  ve: `Epidídimo y testículo simétricos en tamaño, ecogenicidad y flujo, y cordón recto.`,
+                  lectura: `No descarta la epididimitis: en cerca del 20 % el epidídimo se ve normal en escala de grises. Cuentan el Doppler comparado y la clínica.`,
+                },
+                {
+                  nivel: "Epididimitis",
+                  clave: "Epidídimo grande, hipoecoico y con más flujo que el del sano",
+                  ve: `Epidídimo agrandado y más oscuro, sobre todo la cabeza, con más flujo que el del lado sano. El testículo mantiene un flujo normal o aumentado. A menudo, hidrocele reactivo.`,
+                  lectura: `Apoya el diagnóstico inflamatorio si el cordón es normal. Suman la disuria y un epidídimo doloroso a la palpación.`,
+                },
+                {
+                  nivel: "Orquiepididimitis",
+                  clave: "Además, testículo agrandado, heterogéneo y con más flujo",
+                  ve: `Además del epidídimo, el testículo está agrandado, con ecotextura heterogénea y más flujo que el sano. Puede haber hidrocele reactivo y la pared del escroto engrosada.`,
+                  lectura: `La escala de grises es inespecífica: lo que la separa de la torsión es el flujo comparado con el lado sano.`,
+                },
+                {
+                  nivel: "Parece epididimitis, pero…",
+                  clave: "Epidídimo grande sin hiperemia, cordón enrollado o episodios repetidos",
+                  ve: `Epidídimo agrandado pero sin hiperemia y con el testículo con flujo; cordón con remolino o sobrante; testículo horizontal o globuloso; o un niño con «epididimitis» de repetición, o con un dolor brusco que ya cedió.`,
+                  lectura: `Pensar en una torsión parcial o intermitente y derivar con urgencia. Es la confusión que más pesa: en una serie de reclamaciones por mala praxis que cita Bandarkar, el 61 % eran torsiones diagnosticadas como epididimitis.`,
+                },
+              ],
+              trampas: [
+                `<strong>Hiperemia tras una detorsión espontánea:</strong> imita una orquiepididimitis. Repetir la ecografía al poco tiempo ayuda, porque esa hiperemia mejora.`,
+                `<strong>Torsión del apéndice testicular:</strong> un nódulo sin flujo junto al polo superior, con reacción del epidídimo y del testículo de ese lado.`,
+                `<strong>El Doppler no distingue</strong> la hiperemia de un tumor de la de una inflamación.`,
+                `<strong>Rete testis dilatada:</strong> conductillos junto al mediastino que pueden tomarse por un tumor.`,
+              ],
+            },
+            findings: `Lo que hay que decidir es si el epidídimo y el testículo tienen más flujo que los del lado sano, y si el cordón es normal. Con un cordón anómalo, el peldaño es el último de la escalera, no la epididimitis.`,
+            evidence: `<p>El Doppler comparado con el lado sano es lo que orienta entre inflamación y torsión: en la epididimitis el testículo mantiene un flujo normal o aumentado. Pero el flujo conservado no descarta una torsión parcial o intermitente, y por eso el cordón forma parte de la exploración. La epididimitis es la entidad que más se confunde con la torsión (Bandarkar y Blask, 2018).</p>
+              <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <a href="https://www.acep.org/sonoguide/advanced/testicular" target="_blank" rel="noopener">Sonoguide de ACEP</a>: cabeza del epidídimo como la parte más afectada, hallazgos de epididimitis y orquitis, el modo B que no distingue orquitis de torsión, el 20 % con epidídimo normal en grises, y las trampas de detorsión, hiperemia tumoral y rete testis. · <a href="https://www.pocus101.com/testicular-ultrasound-made-easy-step-by-step-guide/" target="_blank" rel="noopener">POCUS 101</a>: tamaño normal de la cabeza del epidídimo, el remolino que imita un epidídimo agrandado y la repetición de la ecografía tras una posible detorsión. · <strong>Bandarkar y Blask (2018, <em>Pediatr Radiol</em>)</strong>: predictores clínicos, epidídimo grande sin hiperemia como signo de torsión, «epididimitis» de repetición como señal de torsión intermitente, la torsión del apéndice testicular y el dato de las reclamaciones. <a href="https://doi.org/10.1007/s00247-018-4093-0" target="_blank" rel="noopener">DOI</a></p>`,
+            pearls: `<div class="pearls-section"><h5>Clave Diferencial</h5><p>La principal entidad a descartar es la torsión testicular. El dolor puede ser similar y el flujo Doppler orienta: aumentado en la inflamación, ausente en la torsión completa. Pero un flujo conservado no descarta una torsión parcial o intermitente: mire siempre el cordón.</p><h5>Impacto Clínico</h5><p>Con el cordón normal y el flujo aumentado, apoya un diagnóstico inflamatorio y el tratamiento antibiótico. Si el cuadro no encaja o el cordón es dudoso, decide urología.</p></div>`,
           },
         },
         {
@@ -13073,6 +13393,36 @@ CONCLUSIÓN:
                   fid: { x: 112, y: 190, rot: 0, bx: 56, by: 214 },
                   fid_largo: { x: 112, y: 190, rot: 90, bx: 146, by: 222 },
                   fid_flanco: { x: 80, y: 162, rot: 90, bx: 36, by: 168 },
+                  // Tanda 2 (02/12/2026): hígado, hepatorrenal y bazo.
+                  higado_mcl: { x: 104, y: 84, rot: 90, bx: 40, by: 96 },
+                  hepatorrenal: { x: 78, y: 128, rot: 80, bx: 32, by: 136 },
+                  bazo: { x: 220, y: 96, rot: -35, bx: 266, by: 76 },
+                },
+              },
+            ],
+          },
+          // Escroto (tanda 2 de extensión, 02/12/2026): torsión y epididimitis. Vista anterior:
+          // el testículo derecho del paciente queda a la izquierda del dibujo.
+          escroto: {
+            vistas: [
+              {
+                titulo: 'Vista anterior · escroto',
+                fondo: `
+                  <path class="pe-hueso-trazo" d="M106 104 C102 80 94 52 80 26 M194 104 C198 80 206 52 220 26"/>
+                  <path class="pe-piel" d="M78 84 C64 140 74 196 150 214 C226 196 236 140 222 84"/>
+                  <path class="pe-surco" d="M150 92 L150 208"/>
+                  <ellipse class="pe-hueso" cx="112" cy="152" rx="24" ry="33"/>
+                  <ellipse class="pe-hueso" cx="188" cy="152" rx="24" ry="33"/>
+                  <ellipse class="pe-escapula" cx="106" cy="114" rx="15" ry="9"/>
+                  <ellipse class="pe-escapula" cx="194" cy="114" rx="15" ry="9"/>
+                  <text class="pe-rotulo" x="12" y="30">Cordón</text>
+                  <text class="pe-rotulo" x="232" y="118">Epidídimo</text>
+                  <text class="pe-rotulo" x="226" y="170">Testículo</text>`,
+                sondas: {
+                  ambos: { x: 150, y: 186, rot: 0, bx: 208, by: 216 },
+                  testiculo: { x: 112, y: 152, rot: 90, bx: 50, by: 176 },
+                  epididimo: { x: 104, y: 112, rot: 0, bx: 46, by: 124 },
+                  cordon: { x: 92, y: 56, rot: -68, bx: 140, by: 52 },
                 },
               },
             ],
