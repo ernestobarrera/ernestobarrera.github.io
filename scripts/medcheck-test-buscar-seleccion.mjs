@@ -150,5 +150,33 @@ ok(/\.sel-barra\[hidden\]\s*\{\s*display:\s*none/.test(CSS), 'css: [hidden] ocul
 ok(/prefers-reduced-motion: reduce\)\s*\{\s*\.sel-barra \{ animation: none; \}/.test(CSS), 'css: sin animación con movimiento reducido');
 ok(/var\(--bf, #f472b6\)/.test(CSS), 'css: el rosa de «En esta ficha» tiene respaldo fuera de #med-modal');
 
+// ---------- Atajos de teclado: un solo sitio (03/12) ----------
+ok(typeof A.ATAJOS === 'function' && typeof A.prototype.showAtajos === 'function' && typeof A.prototype.closeAtajos === 'function', 'atajos: existen ATAJOS, showAtajos y closeAtajos');
+const grupos = A.ATAJOS('Ctrl');
+const plano = grupos.flatMap(g => g.items.flatMap(it => it.teclas.map(t => t.join('+'))));
+for (const t of ['?', 'Esc', 'Ctrl+F', 'F3', 'Ctrl+G', 'J', 'K', '→', '←', 'Intro', 'Mayús+Intro', 'Ctrl+clic']) {
+    ok(plano.includes(t), `atajos: la lista incluye ${t}`);
+}
+ok(grupos.every(g => g.items.length >= 1 && g.items.length <= 5), 'atajos: cada grupo tiene de 1 a 5 (se leen de un vistazo)');
+ok(A.ATAJOS('⌘').flatMap(g => g.items.flatMap(it => it.teclas.flat())).includes('⌘') && !A.ATAJOS('⌘').flatMap(g => g.items.flatMap(it => it.teclas.flat())).includes('Ctrl'),
+    'atajos: en Mac dice ⌘, no Ctrl');
+// Cada atajo listado tiene quien lo atienda: la lista no puede prometer lo que no hace.
+ok(/e\.key === '\?'/.test(setup) && /e\.key\?\.toLowerCase\(\) === 'f'/.test(setup) && /e\.key === 'F3'/.test(setup) && /\{ j: 1, ArrowRight: 1, k: -1, ArrowLeft: -1 \}/.test(setup),
+    'atajos: ?, Ctrl+F, F3 y J/K/flechas tienen su manejador');
+const iAtajos = setup.indexOf('if (this._atajosAbierto)');
+ok(iAtajos > 0 && iAtajos < setup.indexOf("e.key === 'Escape' && !this.modal.classList.contains('hidden')") && /return;\s*\}/.test(setup.slice(iAtajos, iAtajos + 900)),
+    'atajos: con el panel abierto ninguna tecla llega a la ficha (Esc no la cierra, J/K no cambian de producto)');
+const iInterrog = setup.indexOf("if (e.key === '?'");
+ok(iInterrog > 0 && /input, textarea, select, \[contenteditable="true"\]/.test(setup.slice(iInterrog, iInterrog + 300)) && /this\.guideActive/.test(setup.slice(iInterrog, iInterrog + 300)),
+    'atajos: «?» no salta mientras se escribe ni con la guía en marcha');
+ok(/id="guide-menu-atajos"/.test(FUENTE) && /class="guide-btn guide-btn-ghost atajos-abrir"/.test(FUENTE), 'atajos: entrada visible al pie del menú del botón ?');
+ok(/class="bf-atajos-todos" onclick="app\.showAtajos\(\)"/.test(FUENTE), 'atajos: la línea del buscador de la ficha enlaza a todos');
+ok(/role="dialog" aria-modal="true" aria-labelledby="atajos-titulo"/.test(FUENTE), 'atajos: el panel es un diálogo con título');
+ok(/@media \(hover: none\), \(pointer: coarse\) \{\s*\.atajos-abrir \{\s*display: none;/.test(CSS), 'atajos: en táctil no se ofrece');
+const iCore = FUENTE.indexOf("title: '4. Abrir la ficha'");
+ok(iCore > 0 && /seleccionar una palabra/.test(FUENTE.slice(iCore, iCore + 2500)), 'guía inicial: el paso de la ficha presenta la selección');
+const iSub = FUENTE.indexOf("title: 'Subguías por área'");
+ok(iSub > 0 && /guide-key">Atajos<\/span>/.test(FUENTE.slice(iSub, iSub + 1500)), 'guía inicial: el último paso dice dónde están los atajos');
+
 console.log(fallos ? `\n${fallos} fallo(s)` : '\nTodo en verde');
 process.exit(fallos ? 1 : 0);

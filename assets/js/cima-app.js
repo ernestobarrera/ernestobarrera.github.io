@@ -10534,6 +10534,25 @@ class MedCheckApp {
 
         // ESC key to close
         document.addEventListener('keydown', (e) => {
+            // Panel de atajos abierto: es un diálogo. Esc o «?» lo cierran, el foco no sale de él y
+            // ninguna otra tecla llega a lo de detrás (Esc cerraría la ficha; J/K cambiarían de producto).
+            if (this._atajosAbierto) {
+                if (e.key === 'Escape' || e.key === '?') { e.preventDefault(); this.closeAtajos(); }
+                else if (e.key === 'Tab') {
+                    // Dos paradas: la lista (para desplazarla con las flechas si no cabe) y «Cerrar».
+                    e.preventDefault();
+                    const lista = document.querySelector('.atajos-lista');
+                    (document.activeElement === lista ? document.getElementById('atajos-cerrar') : lista)?.focus();
+                }
+                return;
+            }
+            // «?»: todos los atajos, en cualquier vista. No mientras se escribe ni con la guía en marcha.
+            if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey && !this.guideActive
+                && !e.target.closest?.('input, textarea, select, [contenteditable="true"]')) {
+                e.preventDefault();
+                this.showAtajos();
+                return;
+            }
             // Con la barra de la selección a la vista, Esc la quita a ella y la ficha sigue abierta.
             if (e.key === 'Escape' && this._sel && !this._sel.barra.hidden) {
                 e.preventDefault();
@@ -12890,7 +12909,7 @@ ${ftFechaDocsHtml}
                         </div>
                         <span class="bf-fuera-estado"></span>
                     </div>
-                    <p class="bf-atajos"><kbd>Intro</kbd> siguiente · <kbd>Mayús</kbd>+<kbd>Intro</kbd> anterior · <kbd>F3</kbd> siguiente desde cualquier sitio · <kbd>Esc</kbd> cerrar · con una palabra seleccionada, <kbd>${this._bfTeclaCtrl()} F</kbd> la busca</p>
+                    <p class="bf-atajos"><kbd>Intro</kbd> siguiente · <kbd>Mayús</kbd>+<kbd>Intro</kbd> anterior · <kbd>F3</kbd> siguiente desde cualquier sitio · <kbd>Esc</kbd> cerrar · con una palabra seleccionada, <kbd>${this._bfTeclaCtrl()} F</kbd> la busca · <button type="button" class="bf-atajos-todos" onclick="app.showAtajos()"><kbd>?</kbd> todos los atajos</button></p>
                 </div>`;
     }
 
@@ -24204,6 +24223,7 @@ ${ftFechaDocsHtml}
                             <p>Algunas pestañas <span class="guide-highlight">solo aparecen si hay algo que enseñar</span>: Alertas AEMPS, Farmacogenómica, Financiación, Utilización de este fármaco y QT. Que no estén significa que ese medicamento no tiene ese contenido; no hay que buscarlas.</p>
                             <p><span class="guide-key">Datos del medicamento</span> empieza por cómo se prescribe: financiación, receta, suministro y presentaciones. En escritorio, al bajar por el texto las pestañas se quedan arriba, con el nombre del medicamento.</p>
                             <p>En <span class="guide-key">Evidencia</span>, si PubMed no reconoce un término —pasa al escribirlo en español—, <span class="guide-highlight">lo avisa</span>: un recuento bajo puede ser de idioma, no de evidencia.</p>
+                            <p>Al <span class="guide-highlight">seleccionar una palabra</span> de la ficha aparece una barra para buscarla en MedCheck o dentro de la ficha.</p>
                             <p>La guía abre un medicamento de ejemplo para recorrer la ficha con datos reales.</p>
                         `,
                     },
@@ -24266,6 +24286,7 @@ ${ftFechaDocsHtml}
                         body: `
                             <p>El botón <span class="guide-key"><i class="fas fa-question" style="font-size:0.7rem"></i></span> abre una subguía breve por área: ficha/modal, Mi vademécum y cada eje clínico de la navegación (indicaciones, varias fichas, equivalencias, farmacogenómica, utilización, suministro, cambios en CIMA, materiales de seguridad).</p>
                             <p>Están pensadas para consultarse sueltas y en el momento, no para hacerlas del tirón.</p>
+                            <p>Al pie de ese menú, <span class="guide-key">Atajos</span> reúne los de teclado; también se abren pulsando <span class="guide-key">?</span>.</p>
                             <p>MedCheck consulta fuentes oficiales cuando puede y guarda Mi vademécum y las preferencias solo en este navegador.</p>
                         `,
                         position: 'bottom',
@@ -25184,6 +25205,7 @@ ${ftFechaDocsHtml}
                 </div>
                 <div class="guide-footer">
                     <span class="guide-menu-hint">Recorridos breves, contextuales y repetibles.</span>
+                    <button class="guide-btn guide-btn-ghost atajos-abrir" id="guide-menu-atajos" title="Todos los atajos de teclado (tecla ?)"><i class="fas fa-keyboard" aria-hidden="true"></i> Atajos <kbd>?</kbd></button>
                     <button class="guide-btn guide-btn-ghost" id="guide-menu-close">Cerrar</button>
                 </div>
             </div>
@@ -25195,6 +25217,10 @@ ${ftFechaDocsHtml}
             btn.addEventListener('click', () => this.startGuide(btn.dataset.guideTour));
         });
         document.getElementById('guide-menu-close')?.addEventListener('click', () => this.closeGuideMenu());
+        document.getElementById('guide-menu-atajos')?.addEventListener('click', () => {
+            this._atajosVolverA = document.getElementById('start-guide-btn');
+            this.showAtajos();
+        });
         overlay.querySelector('.guide-backdrop')?.addEventListener('click', () => this.closeGuideMenu());
         this._guideMenuKeyHandler = (e) => {
             if (e.key === 'Escape') this.closeGuideMenu();
@@ -25214,6 +25240,113 @@ ${ftFechaDocsHtml}
             document.removeEventListener('keydown', this._guideMenuKeyHandler);
             this._guideMenuKeyHandler = null;
         }
+    }
+
+    // ============================================
+    // ATAJOS DE TECLADO: un solo sitio que los reúne (03/12/2026)
+    // ============================================
+    //
+    // Los atajos se olvidan si no se usan (curva del olvido), y un atajo que hay que recordar que
+    // existe no existe (reconocer antes que recordar). Por eso viven en tres capas, y ninguna es un
+    // aviso que interrumpe:
+    //  1. Donde se usan: «Ctrl F» en el botón Buscar, la línea de atajos del buscador de la ficha y el
+    //     `title` de la barra de la selección. Es el recordatorio que vuelve cada vez.
+    //  2. Aquí, todos juntos: tecla «?» (la convención de Gmail, GitHub o YouTube) y una entrada
+    //     visible al pie del menú del botón «?», para quien no sabe que la tecla existe.
+    //  3. La guía, que los presenta una vez.
+    // Solo con teclado y ratón: en pantallas táctiles no hay atajos y la entrada no se enseña.
+    // La lista se pinta desde `ATAJOS`: un atajo nuevo (A11, P3) se añade ahí y aparece aquí solo.
+
+    /** Grupos de atajos por sitio. `teclas`: alternativas, cada una una lista de teclas que se pulsan juntas. */
+    static ATAJOS(ctrl = 'Ctrl') {
+        return [
+            {
+                donde: 'En cualquier sitio', items: [
+                    { teclas: [['?']], que: 'Ver estos atajos' },
+                    { teclas: [['Esc']], que: 'Cerrar lo último que se abrió: la barra de la selección, el buscador de la ficha o la ficha' },
+                ],
+            },
+            {
+                donde: 'Con una ficha abierta', items: [
+                    { teclas: [[ctrl, 'F']], que: 'Buscar en esta ficha; con una palabra seleccionada, la busca' },
+                    { teclas: [['F3'], [ctrl, 'G']], que: 'Siguiente aparición (con Mayús, la anterior)' },
+                    { teclas: [['→'], ['J']], que: 'Siguiente medicamento de la lista' },
+                    { teclas: [['←'], ['K']], que: 'Medicamento anterior de la lista' },
+                ],
+            },
+            {
+                donde: 'En el buscador de la ficha', items: [
+                    { teclas: [['Intro']], que: 'Siguiente aparición' },
+                    { teclas: [['Mayús', 'Intro']], que: 'Aparición anterior' },
+                    { teclas: [['Esc']], que: 'Borrar lo escrito; otra vez, cerrar el buscador' },
+                ],
+            },
+            {
+                donde: 'Con texto seleccionado en la ficha', items: [
+                    { teclas: [['Seleccionar']], que: 'Aparece una barra: «Buscar en MedCheck» o «En esta ficha»' },
+                    { teclas: [[ctrl, 'clic']], que: 'En «Buscar en MedCheck»: abrir la búsqueda en otra pestaña' },
+                ],
+            },
+        ];
+    }
+
+    _atajosHtml() {
+        const esc = s => this._escapeHtml(String(s));
+        const tecla = t => t === 'Seleccionar' ? `<span class="atajos-gesto">${esc(t)}</span>` : `<kbd>${esc(t)}</kbd>`;
+        return MedCheckApp.ATAJOS(this._bfTeclaCtrl()).map(g => `
+            <section class="atajos-grupo">
+                <h4>${esc(g.donde)}</h4>
+                <dl>${g.items.map(it => `
+                    <div class="atajos-fila">
+                        <dt>${it.teclas.map(alt => alt.map(tecla).join('<span class="atajos-mas">+</span>')).join('<span class="atajos-o">o</span>')}</dt>
+                        <dd>${esc(it.que)}</dd>
+                    </div>`).join('')}
+                </dl>
+            </section>`).join('');
+    }
+
+    showAtajos() {
+        if (this.guideActive) return;
+        const overlay = document.getElementById('guide-overlay');
+        if (!overlay) return;
+        if (this._guideMenuKeyHandler) { document.removeEventListener('keydown', this._guideMenuKeyHandler); this._guideMenuKeyHandler = null; }
+        this._atajosVolverA = this._atajosVolverA || document.activeElement;
+        overlay.innerHTML = `
+            <svg class="guide-backdrop" width="100%" height="100%">
+                <rect width="100%" height="100%" fill="rgba(0,0,0,0.72)"/>
+            </svg>
+            <div class="guide-card guide-menu-card atajos-card centered visible" id="guide-card" role="dialog" aria-modal="true" aria-labelledby="atajos-titulo">
+                <div class="guide-header">
+                    <div class="guide-step-label"><i class="fas fa-keyboard" aria-hidden="true"></i> Atajos de teclado</div>
+                    <h3 class="guide-title" id="atajos-titulo">Lo que se puede hacer sin ratón</h3>
+                </div>
+                <div class="guide-body atajos-lista" tabindex="0" aria-label="Lista de atajos">${this._atajosHtml()}</div>
+                <div class="guide-footer">
+                    <span class="guide-menu-hint">Pulsa <kbd>?</kbd> cuando quieras volver aquí.</span>
+                    <button class="guide-btn guide-btn-ghost" id="atajos-cerrar">Cerrar</button>
+                </div>
+            </div>
+        `;
+        overlay.classList.add('active');
+        this._atajosAbierto = true;
+        overlay.querySelector('#atajos-cerrar')?.addEventListener('click', () => this.closeAtajos());
+        overlay.querySelector('.guide-backdrop')?.addEventListener('click', () => this.closeAtajos());
+        overlay.querySelector('#atajos-cerrar')?.focus();
+    }
+
+    closeAtajos() {
+        if (!this._atajosAbierto) return;
+        this._atajosAbierto = false;
+        const overlay = document.getElementById('guide-overlay');
+        if (overlay) {
+            overlay.classList.remove('active');
+            setTimeout(() => {
+                if (!this.guideActive && !overlay.classList.contains('active')) overlay.innerHTML = '';
+            }, 250);
+        }
+        const volverA = this._atajosVolverA;
+        this._atajosVolverA = null;
+        if (volverA?.isConnected) { try { volverA.focus(); } catch (_) { /* no enfocable */ } }
     }
 
     async _prepareGuideTour(tourKey) {
