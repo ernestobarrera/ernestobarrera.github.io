@@ -4952,6 +4952,11 @@ class MedCheckApp {
         // un filtro: lo que se recortaba y lo que faltaba eran el mismo texto.
         const split = this._splitOfficialName(med);
         const dose = this._displayDose(med.dosis);
+        // En la propia tarjeta, para quien pase el ratón por un parche que no anota lo que libera
+        // (ver `_avisoDosisParchesHtml`, que lo dice a la vista en la banda y en Equivalencias).
+        if (dose.text && this._esParche(med) && !this._dosisDeParcheEsLiberacion(med.dosis)) {
+            dose.title += ' · En parches, CIMA anota a veces lo que contiene el parche y no lo que libera: la liberación figura en el nombre';
+        }
 
         // La dosis sale del título solo si el chip la cubre —mismas cifras—, y al bajar usa
         // la forma CANÓNICA, que es la que agrupan los chips de filtro: así la tarjeta y el
@@ -8935,6 +8940,7 @@ class MedCheckApp {
                 </p>
             </div>
             ${ntiBanner}
+            ${this._avisoDosisParchesHtml(results)}
             ${filtersHtml}
             <div id="equiv-filtered-results"></div>
         `;
@@ -11547,9 +11553,59 @@ class MedCheckApp {
         if (!this._doseFacetActiva || !dose?.text || !med?.dosis) return null;
         const clave = this.normalizeDosis(med.dosis);
         if (clave !== dose.text) return null;
-        const activa = !!this.filterState?.doses?.has(clave);
-        const accion = activa ? 'filtro activo, pulsa para quitarlo' : `pulsa para ver solo ${clave}`;
-        return { clave, activa, title: `${dose.title} · ${accion} (Ctrl+clic para varias)` };
+        const activas = this.filterState?.doses || new Set();
+        const activa = activas.has(clave);
+        // Sin «Ctrl+clic»: al filtrar desaparecen las tarjetas con otra dosis, así que en la
+        // tarjeta no hay otra que sumar. La selección múltiple vive solo en la banda.
+        const accion = activa && activas.size === 1 ? 'filtro activo, pulsa para quitarlo' : `pulsa para ver solo ${clave}`;
+        return { clave, activa, title: `${dose.title} · ${accion}` };
+    }
+
+    /** ¿Es un parche transdérmico? Por la forma farmacéutica de CIMA, sin acentos. */
+    _esParche(med) {
+        return /parche/i.test(String(med?.formaFarmaceutica?.nombre || '').normalize('NFD').replace(/[̀-ͯ]/g, ''));
+    }
+
+    /**
+     * ¿Expresa esta dosis lo que LIBERA el parche («5 mg/24 h», «35 mcg/h», «15 mg/16 horas»,
+     * «… liberando 13,3 mg en 24 h»)? Si no, CIMA está anotando otra magnitud —casi siempre el
+     * contenido total del parche—, y dos parches que liberan lo mismo no comparten dosis.
+     */
+    _dosisDeParcheEsLiberacion(dosis) {
+        return /\/\s*(\d+(?:[.,]\d+)?\s*)?h(?:oras?)?\b|\ben\s+\d+\s*h(?:oras?)?\b/i.test(String(dosis || ''));
+    }
+
+    /**
+     * Aviso de parches (03/12/2026, caso TRINIPATCH 5 mg/24 h desabastecido). En parches, el
+     * campo «Dosis» de CIMA mezcla dos magnitudes según el laboratorio: lo que contiene el parche
+     * (TRINIPATCH 5 → «22,4 mg», Cordiplast 5 → «18,7 mg») o lo que libera (Minitran 5 →
+     * «5 mg/24 h»). Medido ese día: fentanilo 15 de 56 parches, estradiol 11 de 20. Filtrar o
+     * agrupar por dosis no junta parches que liberan lo mismo, y sin decirlo el resultado engaña:
+     * pulsar «22,4 mg» deja solo TRINIPATCH y parece que no hay otro igual.
+     *
+     * Espejo, no juez: dice cómo anota la fuente, con un ejemplo de la propia lista, y dónde
+     * está la liberación. No empareja parches ni afirma que sean intercambiables.
+     *
+     * Sale solo si en la lista hay algún parche cuya dosis NO expresa liberación: si todos la
+     * expresan (p. ej. todos «mg/24 h»), agrupar por dosis sí los junta y el aviso sería ruido.
+     *
+     * @param {Array} meds
+     * @returns {string} HTML del aviso, o '' si no aplica
+     */
+    _avisoDosisParchesHtml(meds) {
+        const parches = (Array.isArray(meds) ? meds : []).filter(m => this._esParche(m) && m.dosis);
+        const otros = parches.filter(m => !this._dosisDeParcheEsLiberacion(m.dosis));
+        if (otros.length === 0) return '';
+        // El ejemplo más claro es uno cuyo NOMBRE sí declara la liberación: se ven las dos cifras.
+        const ej = otros.find(m => this._dosisDeParcheEsLiberacion(m.nombre)) || otros[0];
+        const ejDosis = this._displayDose(ej.dosis).text;
+        return `
+            <p class="dose-aviso-parches" role="note">
+                <i class="fas fa-circle-info" aria-hidden="true"></i>
+                <span><strong>Parches:</strong> en «Dosis», CIMA anota unas veces lo que contiene el parche y otras lo que libera
+                (${this._escapeHtml(ej.nombre)} figura con «${this._escapeHtml(ejDosis)}»). Parches que liberan lo mismo pueden
+                tener dosis distintas aquí y no se agrupan juntos: la liberación figura en el nombre.</span>
+            </p>`;
     }
 
     /**
@@ -18987,6 +19043,7 @@ ${ftFechaDocsHtml}
                 ${clearBtn}
                 ${hint}
             </div>
+            ${this._avisoDosisParchesHtml(source)}
         `;
     }
 
@@ -19045,14 +19102,17 @@ ${ftFechaDocsHtml}
         // se abre al pulsarla, así que el clic sobre su dosis no debe llegar a ella.
         root.querySelectorAll('.dose-chip[data-dose], .med-dose-filter[data-dose]').forEach(chip => {
             chip.addEventListener('click', (e) => {
-                if (chip.classList.contains('med-dose-filter')) e.stopPropagation();
+                const enTarjeta = chip.classList.contains('med-dose-filter');
+                if (enTarjeta) e.stopPropagation();
                 const dose = chip.dataset.dose;
                 if (!this.filterState.doses) this.filterState.doses = new Set();
                 const set = this.filterState.doses;
 
                 if (!dose) {
                     set.clear();
-                } else if (this._multiSeleccion(e)) {
+                } else if (!enTarjeta && this._multiSeleccion(e)) {
+                    // Sumar solo desde la banda: en las tarjetas, al filtrar, ya no queda otra dosis
+                    // que pulsar, y un Ctrl+clic ahí quitaría la única que se ve.
                     if (set.has(dose)) set.delete(dose); else set.add(dose);
                 } else if (set.size === 1 && set.has(dose)) {
                     set.clear();

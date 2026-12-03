@@ -7839,6 +7839,30 @@ div.section-text th .ft-tras-hueco {
     display: none;
 }
 
+/* Aviso de parches: bloque propio bajo la banda de dosis (y en Equivalencias, sobre los
+   filtros). Fuera de la banda a propósito: en el móvil la banda es una fila desplazable y,
+   dentro, el aviso quedaba al final, fuera de la vista. Informa de cómo anota la fuente;
+   por eso neutro, no ámbar de alerta. */
+.dose-aviso-parches {
+    display: flex;
+    gap: 0.45rem;
+    align-items: flex-start;
+    margin: 0 0 var(--space-sm);
+    padding: 0.45rem 0.65rem;
+    border-left: 3px solid var(--primary);
+    border-radius: var(--radius-sm);
+    background: var(--primary-light);
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    line-height: 1.4;
+}
+
+.dose-aviso-parches i {
+    color: var(--primary);
+    margin-top: 0.15rem;
+    flex-shrink: 0;
+}
+
 .dose-chip-more {
     background: transparent;
     border-style: dashed;

@@ -816,6 +816,33 @@ console.log('\n— Banda de dosis: ninguna dosis se pierde (caso nitroglicerina,
     check('«Dosis sin unificar» filtra con la misma clave que su chip de la banda',
         t._cardDoseFilter(revisar, dRev)?.clave, t.normalizeDosis(revisar.dosis));
 
+    check('la tarjeta no anuncia Ctrl+clic (al filtrar no queda otra dosis que sumar)', f.title.includes('Ctrl'), false);
+    check('el manejador ignora Ctrl+clic en la tarjeta y lo respeta en la banda',
+        /!enTarjeta && this\._multiSeleccion\(e\)/.test(cuerpoDe('    _wireDoseChips(container, onChange) {')), true);
+
+    // Aviso de parches: CIMA anota en «Dosis» unas veces el contenido y otras la liberación.
+    const P = 'PARCHE TRANSDÉRMICO';
+    const parches = [
+        med({ nr: 'TRINI-5', pa: 'nitroglicerina', forma: P, dosis: '22,4 mg nitroglicerina', nombre: 'TRINIPATCH 5 mg/24 HORAS PARCHES TRANSDÉRMICOS' }),
+        med({ nr: 'MINI-5', pa: 'nitroglicerina', forma: P, dosis: '5 mg nitroglicerina/ 24 h.', nombre: 'MINITRAN 5 mg/24 H PARCHES TRANSDÉRMICOS' }),
+    ];
+    const av = t._avisoDosisParchesHtml(parches);
+    check('con un parche que anota el contenido, sale el aviso con un ejemplo de la lista',
+        [av.includes('dose-aviso-parches'), av.includes('TRINIPATCH 5 mg/24 HORAS'), av.includes('«22,4 mg»')], [true, true, true]);
+    check('si todos los parches anotan lo que liberan, no hay aviso (sería ruido)',
+        t._avisoDosisParchesHtml([parches[1], med({ nr: 'BUP', pa: 'b', forma: P, dosis: '35 mcg/h' }),
+            med({ nr: 'NIC', pa: 'n', forma: P, dosis: '15 mg/16 horas' }),
+            med({ nr: 'EXE', pa: 'r', forma: P, dosis: '27MG RIVASTIGMINA/PARCHE LIBERANDO 13,3 MG EN 24 H' })]), '');
+    check('sin parches no hay aviso aunque las dosis sean absolutas', t._avisoDosisParchesHtml(UNIVERSO), '');
+    check('el aviso no empareja ni recomienda: dice cómo anota la fuente',
+        /intercambiable|sustitu|equivalente a|recomend/i.test(av), false);
+    const bandaParches = appWith().renderDoseFilterChips(parches, appWith()._filterSnapshot());
+    // Fuera de la banda: en el móvil la banda es una fila desplazable y, dentro, el aviso quedaba
+    // al final, fuera de la vista (visto en Chrome a 390 px el 03/12/2026).
+    check('el aviso va justo DEBAJO de la banda de dosis, no dentro',
+        /<\/div>\s*<p class="dose-aviso-parches"/.test(bandaParches), true);
+    check('…y en Equivalencias', cuerpoDe('    renderEquivResults(').includes('_avisoDosisParchesHtml(results)'), true);
+
     const fuente = src;
     check('la tarjeta pinta la dosis como filtro en sus dos sitios (subtítulo y etiqueta)',
         (cuerpoDe('    renderIndicationMedCard(med, searchQuery) {').match(/med-dose-filter/g) || []).length >= 2, true);
