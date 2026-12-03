@@ -800,5 +800,21 @@
     "pmid": "28431106",
     "verified": "2026-12-02",
     "verifiedBy": "pubmed-resumen"
+  },
+  "gca_mackie_bsr_2020": {
+    "citation": "Mackie SL, Dejaco C, Appenzeller S, et al. British Society for Rheumatology guideline on diagnosis and treatment of giant cell arteritis. Rheumatology (Oxford). 2020;59(3):e1-e23.",
+    "url": "https://doi.org/10.1093/rheumatology/kez672",
+    "doi": "10.1093/rheumatology/kez672",
+    "pmid": "31970405",
+    "verified": "2026-12-03",
+    "verifiedBy": "pubmed+texto-completo"
+  },
+  "gca_mukhtyar_eular_2025": {
+    "citation": "Mukhtyar CB, Nikiphorou E, Bartoletti A, et al. 2025 EULAR recommendations for the management of polymyalgia rheumatica and primary large vessel vasculitis. Ann Rheum Dis. 2026.",
+    "url": "https://doi.org/10.1016/j.ard.2026.06.009",
+    "doi": "10.1016/j.ard.2026.06.009",
+    "pmid": "42481270",
+    "verified": "2026-12-03",
+    "verifiedBy": "pubmed-resumen"
   }
 }
