@@ -1772,11 +1772,12 @@
       .vr-acceso { margin-top: 1.5rem; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.2rem; border-radius: 9999px; background: linear-gradient(90deg, #6366f1, #8b5cf6); color: #fff; font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer; }
       .vr-acceso:hover { opacity: 0.9; }
       /* Entrada por motivo de consulta en la bienvenida */
-      .consulta-entrada { margin: 0.5rem 0 1.5rem; text-align: left; }
-      .consulta-entrada-titulo { font-weight: 700; color: #4338ca; margin-bottom: 0.6rem; }
+      .consulta-entrada { margin-top: 1.5rem; padding: 0.75rem 1rem; text-align: left; border: 1px solid #e5e7eb; border-radius: 0.75rem; background: #f9fafb; }
+      .consulta-entrada-titulo { font-size: 0.9rem; font-weight: 600; color: #4b5563; cursor: pointer; }
+      .consulta-entrada[open] .consulta-entrada-titulo { margin-bottom: 0.6rem; }
       .consulta-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-      .consulta-chip { padding: 0.45rem 0.9rem; border-radius: 9999px; border: 1px solid #c7d2fe; background: #eef2ff; color: #3730a3; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
-      .consulta-chip:hover, .consulta-chip:focus-visible { background: #e0e7ff; border-color: #818cf8; outline: none; }
+      .consulta-chip { padding: 0.4rem 0.8rem; border-radius: 9999px; border: 1px solid #d1d5db; background: #fff; color: #374151; font-size: 0.85rem; font-weight: 500; cursor: pointer; }
+      .consulta-chip:hover, .consulta-chip:focus-visible { background: #eef2ff; border-color: #a5b4fc; outline: none; }
       .consulta-entrada-pie { font-size: 0.8rem; color: #6b7280; margin-top: 0.6rem; }
       .consulta-entrada-pie kbd { padding: 0 0.3rem; border: 1px solid #d1d5db; border-radius: 0.25rem; background: #f9fafb; }
     </style>
@@ -2252,13 +2253,21 @@
               <span class="text-sm align-top">(versión docente)</span>
             </h3>
 
-            <!-- Entrada por motivo de consulta (quick-win, 03/12/2026). Sustituye a tres tarjetas
-                 decorativas que no llevaban a ningún sitio. Va justo bajo el título para que en
-                 el móvil se vea sin desplazar. Cada botón lanza el buscador de la
-                 cabecera con esa consulta: la lista de fichas la decide el índice (keywords), no
-                 una tabla escrita aquí, así que no hay dos sitios que mantener. -->
-            <div class="consulta-entrada">
-              <h4 class="consulta-entrada-titulo">¿Qué trae el paciente?</h4>
+            <p class="text-gray-600 text-lg mb-6">
+              Seleccione una región anatómica para acceder a protocolos
+              ecográficos paso a paso, clips comentados y bibliografía, para el
+              autoaprendizaje de POCUS (Point-of-Care ultrasonography o
+              Ecografía Clínica).
+            </p>
+            <button type="button" class="vr-acceso" onclick="mostrarValoresReferencia()">
+              📏 Valores normales de referencia (adultos y pediatría)
+            </button>
+            <!-- Entrada por motivo de consulta (quick-win, 03/12/2026): SECUNDARIA y plegada por
+                 decisión suya. La navegación canónica es por aparatos y con el maniquí; esto es un
+                 atajo opcional. Cada botón lanza el buscador de la cabecera con esa consulta: la
+                 lista de fichas la decide el índice (keywords), no una tabla escrita aquí. -->
+            <details class="consulta-entrada">
+              <summary class="consulta-entrada-titulo">Buscar por motivo de consulta (opcional)</summary>
               <div class="consulta-chips">
                 <button type="button" class="consulta-chip" onclick="buscarDesdePortada('pierna hinchada', event)">Pierna hinchada</button>
                 <button type="button" class="consulta-chip" onclick="buscarDesdePortada('disnea', event)">Disnea</button>
@@ -2273,17 +2282,8 @@
                 <button type="button" class="consulta-chip" onclick="buscarDesdePortada('bulto bajo la piel', event)">Bulto bajo la piel</button>
                 <button type="button" class="consulta-chip" onclick="buscarDesdePortada('bulto en el cuello', event)">Bulto en el cuello</button>
               </div>
-              <p class="consulta-entrada-pie">O escribe el síntoma en el buscador de arriba (tecla <kbd>/</kbd>).</p>
-            </div>
-            <p class="text-gray-600 text-lg mb-6">
-              Seleccione una región anatómica para acceder a protocolos
-              ecográficos paso a paso, clips comentados y bibliografía, para el
-              autoaprendizaje de POCUS (Point-of-Care ultrasonography o
-              Ecografía Clínica).
-            </p>
-            <button type="button" class="vr-acceso" onclick="mostrarValoresReferencia()">
-              📏 Valores normales de referencia (adultos y pediatría)
-            </button>
+              <p class="consulta-entrada-pie">Atajo al buscador de arriba (tecla <kbd>/</kbd>). Lo canónico sigue siendo elegir la región en el maniquí o en la barra por aparatos.</p>
+            </details>
             <div
               class="mt-8 p-4 bg-gray-50 border border-gray-200 rounded-xl text-left"
             >

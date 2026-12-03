@@ -223,11 +223,20 @@ async function main() {
   const altoCabecera = await ev(`Math.round(document.querySelector('header').getBoundingClientRect().height)`);
   console.log(`  (informativo) cabecera completa: ${altoCabecera} px de 844`);
 
-  // «¿Qué trae el paciente?» con el dedo (03/12/2026): abre la lista del buscador sin enfocar el
+  // «Buscar por motivo de consulta» con el dedo (03/12/2026). Es un atajo SECUNDARIO, decisión
+  // suya: va plegado bajo el texto que invita a elegir región, porque lo canónico es navegar por
+  // aparatos y con el maniquí. Abierto, el botón despliega la lista del buscador sin enfocar el
   // campo, para que el teclado virtual no tape los resultados.
   await abrir(base, 390, 844, true);
+  const plegado = await ev(`(() => { const d = document.querySelector('details.consulta-entrada'); const p = [...document.querySelectorAll('#welcome-message p')].find(x => /Seleccione una región/.test(x.textContent)); return { existe: !!d, cerrado: !!d && !d.open, despuesDelTexto: !!d && !!p && (p.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING) > 0 }; })()`);
+  comprobar('el atajo por motivo de consulta llega plegado y después del texto «Seleccione una región»', plegado.existe && plegado.cerrado && plegado.despuesDelTexto, plegado);
+  await ev(`document.querySelector('details.consulta-entrada summary').scrollIntoView({ block: 'center' })`);
+  await espera(200);
+  const resumen = await centro(`document.querySelector('details.consulta-entrada summary')`);
+  await tocar(resumen.x, resumen.y);
+  await espera(200);
+  comprobar('tocar el título del atajo lo despliega', await ev(`document.querySelector('details.consulta-entrada').open`));
   const chipPierna = await centro(`[...document.querySelectorAll('.consulta-chip')].find(b => b.textContent.trim() === 'Pierna hinchada')`);
-  comprobar('en el móvil, el primer botón de motivo de consulta se ve sin desplazar', chipPierna.bottom <= 844, chipPierna);
   await tocar(chipPierna.x, chipPierna.y);
   await espera(400);
   const trasTocar = await ev(`({ abierta: !document.getElementById('atlas-search-results').hidden, tvp: [...document.querySelectorAll('.atlas-search-title')].some(t => /Trombosis Venosa/.test(t.textContent)), foco: document.activeElement === document.getElementById('atlas-search-input'), arriba: Math.round(document.getElementById('atlas-search-results').getBoundingClientRect().top) })`);
@@ -347,6 +356,8 @@ async function main() {
   comprobar('en escritorio no aparece el botón «Maniquí» (el panel ya está a la vista)', await ev(`(() => { const b = document.getElementById('abrir-maniqui'); return !!b && getComputedStyle(b).display === 'none'; })()`));
   // «¿Qué trae el paciente?» con ratón: la lista se abre, sobrevive al clic (el listener de
   // document la cerraría) y el foco queda en el campo para seguir con flechas e Intro.
+  await ev(`(() => { const d = document.querySelector('details.consulta-entrada'); d.open = true; d.scrollIntoView({ block: 'center' }); })()`);
+  await espera(200);
   const chipEscroto = await centro(`[...document.querySelectorAll('.consulta-chip')].find(b => b.textContent.trim() === 'Dolor escrotal')`);
   await clic(chipEscroto.x, chipEscroto.y);
   await espera(400);
