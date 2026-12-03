@@ -11599,12 +11599,14 @@ class MedCheckApp {
         // El ejemplo más claro es uno cuyo NOMBRE sí declara la liberación: se ven las dos cifras.
         const ej = otros.find(m => this._dosisDeParcheEsLiberacion(m.nombre)) || otros[0];
         const ejDosis = this._displayDose(ej.dosis).text;
+        // Una línea a pie de banda, no un recuadro: tiene que verse a la vez que los chips sin
+        // competir con los resultados (03/12, a petición suya: el recuadro era demasiado
+        // protagonista). El ejemplo concreto, con su cifra, va en el `title`.
+        const detalle = `${ej.nombre} figura con «${ejDosis}». Parches que liberan lo mismo pueden tener dosis distintas aquí y no se agrupan juntos.`;
         return `
-            <p class="dose-aviso-parches" role="note">
+            <p class="dose-aviso-parches" role="note" title="${this._escapeHtml(detalle)}">
                 <i class="fas fa-circle-info" aria-hidden="true"></i>
-                <span><strong>Parches:</strong> en «Dosis», CIMA anota unas veces lo que contiene el parche y otras lo que libera
-                (${this._escapeHtml(ej.nombre)} figura con «${this._escapeHtml(ejDosis)}»). Parches que liberan lo mismo pueden
-                tener dosis distintas aquí y no se agrupan juntos: la liberación figura en el nombre.</span>
+                <span>Parches: en «Dosis», CIMA anota a veces lo que contiene el parche y no lo que libera. La liberación figura en el nombre.</span>
             </p>`;
     }
 
