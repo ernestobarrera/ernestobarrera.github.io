@@ -1105,7 +1105,8 @@
 
   const FESTIVOS_MADRID_DECRETO = {
     2027: {
-      fuente: "Decreto 82/2026, de 30 de septiembre (BOCM del 1 de octubre de 2026)",
+      fuente: "Decreto 82/2026, de 30 de septiembre (BOCM n.º 234, de 1 de octubre de 2026)",
+      url: "https://www.bocm.es/boletin/CM_Orden_BOCM/2026/10/01/BOCM-20261001-19.PDF",
       fechas: [
         ["2027-01-01", "Año Nuevo"],
         ["2027-01-06", "Epifanía del Señor"],
@@ -1144,7 +1145,35 @@
   /** Regionales del decreto para los años que el portal aún no trae, o null. */
   const festivosMadridDecreto = (anio) => {
     const d = FESTIVOS_MADRID_DECRETO[anio];
-    return d ? { fuente: d.fuente, fechas: d.fechas.map(([fecha, nombre]) => ({ fecha, nombre })) } : null;
+    return d ? { fuente: d.fuente, url: d.url, fechas: d.fechas.map(([fecha, nombre]) => ({ fecha, nombre })) } : null;
+  };
+
+  /**
+   * Calendario laboral de la ciudad de Madrid (datos abiertos del Ayuntamiento, CSV
+   * «Dia;Dia_semana;laborable / festivo / domingo festivo;Tipo de Festivo;Festividad»,
+   * fechas dd/mm/aaaa). Devuelve los festivos de un año separados en locales y el resto
+   * (nacionales y autonómicos), o null si el texto no tiene esa forma.
+   */
+  const festivosAyuntamientoMadrid = (csv, anio) => {
+    const lineas = String(csv || "").replace(/^﻿/, "").split(/\r?\n/).filter((l) => l.trim());
+    if (!lineas.length) return null;
+    const cabecera = lineas[0].split(";").map((c) => c.trim().toLowerCase());
+    const iDia = cabecera.indexOf("dia");
+    const iTipo = cabecera.findIndex((c) => c.startsWith("tipo"));
+    const iNombre = cabecera.indexOf("festividad");
+    const iClase = cabecera.findIndex((c) => c.startsWith("laborable"));
+    if (iDia < 0 || iTipo < 0 || iNombre < 0) return null;
+    const salida = { locales: [], otros: [] };
+    lineas.slice(1).forEach((l) => {
+      const c = l.split(";").map((x) => x.trim());
+      const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(c[iDia] || "");
+      if (!m || Number(m[3]) !== Number(anio)) return;
+      if (iClase >= 0 && !/festivo/i.test(c[iClase] || "")) return;
+      const fecha = `${m[3]}-${m[2]}-${m[1]}`;
+      if (!desdeISO(fecha)) return;
+      (/local/i.test(c[iTipo] || "") ? salida.locales : salida.otros).push({ fecha, nombre: c[iNombre] || "" });
+    });
+    return salida;
   };
 
   // El año en curso trae los códigos como texto («079», «00») y el histórico a veces como
@@ -1235,6 +1264,7 @@
     aniosDeFestivos,
     festivosRegionalesMadrid,
     festivosMadridDecreto,
+    festivosAyuntamientoMadrid,
     entidadesFestivosLocales,
     festivosLocalesMadrid,
     planCargaFestivos,

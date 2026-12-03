@@ -769,5 +769,47 @@ prueba("festivos Madrid: el plan separa nuevos, ya puestos y fines de semana, si
   igual(p.finDeSemana.map((f) => f.fecha), ["2026-05-02"], "2/5/2026 es sábado");
 });
 
+prueba("festivos Madrid: el decreto lleva enlace al BOCM", () => {
+  cierto(/^https:\/\/www\.bocm\.es\/.+\.PDF$/.test(M.festivosMadridDecreto(2027).url), M.festivosMadridDecreto(2027).url);
+});
+prueba("festivos Madrid: CSV del Ayuntamiento, locales aparte, otros años y filas raras fuera", () => {
+  const csv = "﻿Dia;Dia_semana;laborable / festivo / domingo festivo;Tipo de Festivo;Festividad\r\n" +
+    "01/01/2027;viernes;festivo;Festivo nacional;Año Nuevo\r\n" +
+    "15/05/2027;sábado;festivo;Festivo local de la ciudad de Madrid;San Isidro Labrador\r\n" +
+    "04/05/2027;martes;laborable;;\r\n" +
+    "31/02/2027;x;festivo;Festivo nacional;imposible\r\n" +
+    "15/05/2026;viernes;festivo;Festivo local de la ciudad de Madrid;San Isidro Labrador\r\n";
+  const r = M.festivosAyuntamientoMadrid(csv, 2027);
+  igual(r.locales, [{ fecha: "2027-05-15", nombre: "San Isidro Labrador" }], "locales");
+  igual(r.otros.map((f) => f.fecha), ["2027-01-01"], "otros");
+  igual(M.festivosAyuntamientoMadrid("a;b;c\n1;2;3", 2027), null, "otra forma");
+});
+prueba("festivos Madrid: el fichero generado es coherente y cada bloque tiene fuente con enlace", () => {
+  const ctx = { window: {} };
+  new Function("window", readFileSync(join(raiz, "assets/js/guardias-festivos-madrid.js"), "utf8"))(ctx.window);
+  const d = ctx.window.GuardiasFestivosMadrid;
+  cierto(d && d.fuentes && d.regionales && d.locales && Array.isArray(d.entidades), "estructura");
+  const conFuente = (bloque, donde) => {
+    const f = d.fuentes[bloque.fuente];
+    cierto(f && f.texto && /^https:\/\//.test(f.url), `${donde}: fuente «${bloque.fuente}» sin texto o enlace`);
+  };
+  Object.entries(d.regionales).forEach(([anio, bloque]) => {
+    conFuente(bloque, `regionales ${anio}`);
+    cierto(bloque.fechas.length >= 8 && bloque.fechas.every((f) => M.desdeISO(f.fecha) && f.fecha.startsWith(`${anio}-`) && f.nombre), `regionales ${anio}: fechas`);
+  });
+  const claves = new Set(d.entidades.map((e) => e.clave));
+  Object.entries(d.locales).forEach(([anio, porEntidad]) =>
+    Object.entries(porEntidad).forEach(([clave, bloque]) => {
+      cierto(claves.has(clave), `locales ${anio}: entidad desconocida ${clave}`);
+      conFuente(bloque, `locales ${anio} ${clave}`);
+      cierto(bloque.fechas.length >= 1 && bloque.fechas.length <= 2 && bloque.fechas.every((f) => M.desdeISO(f.fecha) && f.fecha.startsWith(`${anio}-`)), `locales ${anio} ${clave}: fechas`);
+    })
+  );
+  // 2027: los regionales son los del decreto, y los locales de Madrid capital vienen del Ayuntamiento.
+  igual(d.regionales["2027"].fechas.map((f) => f.fecha), M.festivosMadridDecreto(2027).fechas.map((f) => f.fecha), "2027 = decreto");
+  const madrid = d.entidades.find((e) => e.nombre === "Madrid").clave;
+  igual(d.locales["2027"][madrid].fechas.map((f) => f.fecha), ["2027-05-15", "2027-11-09"], "Madrid 2027");
+});
+
 console.log(`\n${pasan} pasan, ${fallos} fallan`);
 process.exit(fallos ? 1 : 0);

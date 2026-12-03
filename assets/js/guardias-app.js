@@ -595,11 +595,50 @@
   // --- Festivos oficiales de la Comunidad de Madrid ------------------------------------------
   //
   // Vienen de guardias-festivos-madrid.js, generado con scripts/guardias-festivos-madrid.mjs a
-  // partir de los datos abiertos de la Comunidad. La página no consulta servidores ajenos: el
-  // navegador de quien la usa solo habla con este sitio.
+  // partir de fuentes oficiales; cada bloque de fechas lleva la suya (texto y enlace). La página
+  // no consulta servidores ajenos: el navegador de quien la usa solo habla con este sitio.
 
   const CLAVE_MUNICIPIO = "sistemaGuardias_municipioFestivos";
   const festivosMadrid = () => window.GuardiasFestivosMadrid || null;
+
+  const municipioElegido = () => {
+    const select = $("festivosMunicipio");
+    if (select.value) return select.value;
+    try {
+      return localStorage.getItem(CLAVE_MUNICIPIO) || "";
+    } catch (e) {
+      return "";
+    }
+  };
+
+  const nombreMunicipio = (clave) => festivosMadrid()?.entidades.find((e) => e.clave === clave)?.nombre || "";
+
+  /** Qué festivo oficial es una fecha (regional, o local del municipio elegido) y su fuente; null si no consta. */
+  const festivoOficial = (fecha) => {
+    const datos = festivosMadrid();
+    if (!datos) return null;
+    const anio = fecha.slice(0, 4);
+    const regional = datos.regionales[anio];
+    const r = regional?.fechas.find((f) => f.fecha === fecha);
+    if (r) return { nombre: r.nombre, fuente: datos.fuentes[regional.fuente] };
+    const clave = municipioElegido();
+    const local = clave ? datos.locales[anio]?.[clave] : null;
+    const l = local?.fechas.find((f) => f.fecha === fecha);
+    if (l) return { nombre: l.nombre || `Festivo local de ${nombreMunicipio(clave)}`, fuente: datos.fuentes[local.fuente] };
+    return null;
+  };
+
+  const enlaceFuente = (fuente, texto = fuente.texto) =>
+    crear("a", { href: fuente.url, target: "_blank", rel: "noopener noreferrer", title: fuente.texto, texto });
+
+  const guardarMunicipio = (clave) => {
+    try {
+      if (clave) localStorage.setItem(CLAVE_MUNICIPIO, clave);
+      else localStorage.removeItem(CLAVE_MUNICIPIO);
+    } catch (e) {
+      /* sin almacenamiento: se elige cada vez */
+    }
+  };
 
   const pintarOpcionesFestivos = () => {
     const datos = festivosMadrid();
@@ -617,46 +656,47 @@
     const preferido = hoy.getMonth() >= 9 ? hoy.getFullYear() + 1 : hoy.getFullYear();
     anio.value = String(anios.includes(preferido) ? preferido : anios[anios.length - 1]);
     datos.entidades.forEach((e) => select.append(crear("option", { value: e.clave, texto: e.nombre })));
-    try {
-      const guardado = localStorage.getItem(CLAVE_MUNICIPIO);
-      if (guardado && datos.entidades.some((e) => e.clave === guardado)) select.value = guardado;
-    } catch (e) {
-      /* sin almacenamiento: se elige cada vez */
-    }
+    const guardado = municipioElegido();
+    if (guardado && datos.entidades.some((e) => e.clave === guardado)) select.value = guardado;
+    // La lista de festivos dice qué es cada local según el municipio elegido.
+    select.addEventListener("change", () => {
+      guardarMunicipio(select.value);
+      pintarFestivos();
+    });
   };
 
   const cargarFestivosMadrid = async () => {
-    const anio = Number($("festivosAnio").value);
-    const select = $("festivosMunicipio");
-    const clave = select.value;
-    const municipio = clave ? select.options[select.selectedIndex].textContent : "";
-    try {
-      if (clave) localStorage.setItem(CLAVE_MUNICIPIO, clave);
-      else localStorage.removeItem(CLAVE_MUNICIPIO);
-    } catch (e) {
-      /* sin almacenamiento */
-    }
     const datos = festivosMadrid();
     if (!datos) return;
+    const anio = Number($("festivosAnio").value);
+    const clave = $("festivosMunicipio").value;
+    const municipio = nombreMunicipio(clave);
+    guardarMunicipio(clave);
+
+    const candidatos = [];
     const notas = [];
-    let candidatos = [];
-    const regionales = datos.regionales[anio];
-    if (regionales) {
-      candidatos = regionales.map((f) => ({ ...f, origen: "regional" }));
-      notas.push(`Nacionales y autonómicos: ${datos.origen[anio]}.`);
-    }
+    const regional = datos.regionales[anio];
+    if (regional) regional.fechas.forEach((f) => candidatos.push({ ...f, fuente: regional.fuente }));
     if (clave) {
-      const locales = datos.locales[anio]?.[clave];
-      if (locales && locales.length) candidatos = candidatos.concat(locales.map((fecha) => ({ fecha, nombre: `Festivo local de ${municipio}`, origen: "local" })));
-      else notas.push(`Los festivos locales de ${municipio} para ${anio} todavía no están en los datos abiertos de la Comunidad (suelen publicarse hacia enero). Añádelos a mano cuando los tengas.`);
+      const local = datos.locales[anio]?.[clave];
+      if (local) local.fechas.forEach((f) => candidatos.push({ fecha: f.fecha, nombre: f.nombre || `Festivo local de ${municipio}`, fuente: local.fuente }));
+      else if (anio > datos.anioPortal)
+        notas.push(`Los festivos locales de ${municipio} para ${anio} todavía no tienen fuente oficial publicada: la Comunidad de Madrid los publica para todos los municipios en el BOCM, normalmente en la primera quincena de diciembre, y esta página los incorporará entonces. Mientras, añádelos a mano.`);
+      else notas.push(`No constan festivos locales de ${municipio} para ${anio} en los datos abiertos de la Comunidad de Madrid. Añádelos a mano si los tiene.`);
     }
-    notas.push(`Datos revisados el ${formatearFecha(datos.generado)}.`);
 
     const plan = M.planCargaFestivos(estado.festivos, candidatos);
     const linea = (f) => crear("li", { texto: `${diaDeLaSemana(f.fecha)} ${formatearFecha(f.fecha)} · ${f.nombre}` });
     const cuerpoDialogo = crear("div");
     if (plan.nuevos.length) {
-      cuerpoDialogo.append(crear("p", { texto: `Se ${plan.nuevos.length === 1 ? "añadirá" : "añadirán"} ${plural(plan.nuevos.length, "festivo", "festivos")} de ${anio}:` }), crear("ul", {}, plan.nuevos.map(linea)));
+      cuerpoDialogo.append(crear("p", { texto: `Se ${plan.nuevos.length === 1 ? "añadirá" : "añadirán"} ${plural(plan.nuevos.length, "festivo", "festivos")} de ${anio}:` }));
+      // Agrupados por fuente, cada grupo con la suya enlazada.
+      [...new Set(plan.nuevos.map((f) => f.fuente))].forEach((id) => {
+        cuerpoDialogo.append(
+          crear("ul", {}, plan.nuevos.filter((f) => f.fuente === id).map(linea)),
+          crear("p", { class: "help-text" }, ["Fuente: ", enlaceFuente(datos.fuentes[id])])
+        );
+      });
     } else {
       cuerpoDialogo.append(crear("p", { texto: `No hay festivos de ${anio} que añadir.` }));
     }
@@ -665,6 +705,7 @@
     if (plan.finDeSemana.length) otros.push(`${plural(plan.finDeSemana.length, "cae", "caen")} en fin de semana y no hace${plan.finDeSemana.length === 1 ? "" : "n"} falta (${plan.finDeSemana.map((f) => f.nombre).join(", ")})`);
     if (otros.length) cuerpoDialogo.append(crear("p", { texto: `Del resto: ${otros.join("; ")}.` }));
     notas.forEach((n) => cuerpoDialogo.append(crear("p", { class: "help-text", texto: n })));
+    cuerpoDialogo.append(crear("p", { class: "help-text", texto: `Fuentes consultadas el ${formatearFecha(datos.generado)}.` }));
     if (!plan.nuevos.length) {
       await dialogo({ titulo: "Festivos oficiales", cuerpo: cuerpoDialogo, botones: [{ texto: "Entendido", valor: true, foco: true }] });
       return;
@@ -683,13 +724,17 @@
     const tbody = cuerpo("tablaFestivos");
     $("contadorFestivos").textContent = estado.festivos.length ? `(${estado.festivos.length})` : "";
     if (estado.festivos.length === 0) {
-      filaVacia(tbody, 3, "Sin festivos. Añade los nacionales, autonómicos y locales del año.");
+      filaVacia(tbody, 4, "Sin festivos. Añade los nacionales, autonómicos y locales del año.");
       return;
     }
     estado.festivos.forEach((fecha) => {
       const fila = tbody.insertRow();
       fila.insertCell().textContent = formatearFecha(fecha);
       fila.insertCell().textContent = diaDeLaSemana(fecha) || "";
+      const que = fila.insertCell();
+      const oficial = festivoOficial(fecha);
+      if (oficial) que.append(`${oficial.nombre} · `, enlaceFuente(oficial.fuente, "fuente"));
+      else que.append(crear("span", { class: "om-detalle", texto: "Añadido a mano" }));
       celdaEliminar(fila, `Eliminar el festivo del ${formatearFecha(fecha)}`, async () => {
         if (!(await confirmar({ titulo: "Eliminar festivo", mensaje: `¿Quitar el festivo del ${formatearFecha(fecha)}?`, aceptar: "Eliminar", peligro: true }))) return;
         estado.festivos = estado.festivos.filter((f) => f !== fecha);
@@ -2249,8 +2294,8 @@
     pintarMedicos();
     poblarSelects();
     pintarReducciones();
-    pintarFestivos();
     pintarOpcionesFestivos();
+    pintarFestivos();
     pintarAusencias();
     pintarExclusiones();
     pintarPlanes();
