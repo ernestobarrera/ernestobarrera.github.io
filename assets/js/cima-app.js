@@ -1662,6 +1662,7 @@ class MedCheckApp {
         this.filterState.form = null;
         this.filterState.lab = null;
         this.filterState.doses = new Set();
+        this._doseBandExpanded = false;
         this.filterState.galenics = new Set();
         //  NO se reinicia aquí: es ámbito de consulta, como Comercializado.
         this.groupingState?.routeFilters?.clear?.();
@@ -2780,7 +2781,7 @@ class MedCheckApp {
             card.addEventListener('click', (e) => {
                 const tabTarget = e.target.closest('[data-open-tab]');
                 if (tabTarget) { this.openMedDetails(card.dataset.nregistro, tabTarget.dataset.openTab); return; }
-                if (e.target.closest('.badge-clickable, .fav-star-btn, .med-detail-tag--clickable, .atc-clinical-chip--clickable, .med-icon-wrapper--filter, .card-act, .btn')) return;
+                if (e.target.closest('.badge-clickable, .fav-star-btn, .med-detail-tag--clickable, .atc-clinical-chip--clickable, .med-icon-wrapper--filter, .med-dose-filter, .card-act, .btn')) return;
                 this.openMedDetails(card.dataset.nregistro);
             });
         });
@@ -4965,8 +4966,15 @@ class MedCheckApp {
         // literales oficiales viven en el tooltip, sin canonicalizar.
         const subTip = [dose.title, split.formaDeclarada ? `Forma farmacéutica: ${split.formaDeclarada}` : '']
             .filter(Boolean).join(' · ');
+        // La dosis ES el filtro de dosis, como el icono lo es de la familia galénica: pulsarla
+        // deja solo las presentaciones con esa dosis canónica, que es la clave de la banda.
+        const doseFiltro = this._cardDoseFilter(med, dose);
         const subParts = [
-            subDose ? `<span class="med-sub-dose">${this._escapeHtml(subDose)}</span>` : '',
+            subDose
+                ? (doseFiltro
+                    ? `<button type="button" class="med-sub-dose med-dose-filter${doseFiltro.activa ? ' active' : ''}" data-dose="${this._escapeHtml(doseFiltro.clave)}" aria-pressed="${doseFiltro.activa}" title="${this._escapeHtml(doseFiltro.title)}">${this._escapeHtml(subDose)}</button>`
+                    : `<span class="med-sub-dose">${this._escapeHtml(subDose)}</span>`)
+                : '',
             formaTexto ? this._escapeHtml(formaTexto) : '',
         ].filter(Boolean);
         const subLine = subParts.length
@@ -4975,7 +4983,9 @@ class MedCheckApp {
 
         // El chip solo sobrevive cuando dice algo que el título ya no dice.
         const doseTag = (!doseBajaAlSubtitulo && dose.text)
-            ? `<span class="med-detail-tag med-detail-tag--dose" title="${this._escapeHtml(dose.title)}"><span class="med-detail-tag__text">${this._escapeHtml(dose.text)}</span></span>`
+            ? (doseFiltro
+                ? `<button type="button" class="med-detail-tag med-detail-tag--dose med-dose-filter${doseFiltro.activa ? ' active' : ''}" data-dose="${this._escapeHtml(doseFiltro.clave)}" aria-pressed="${doseFiltro.activa}" title="${this._escapeHtml(doseFiltro.title)}"><span class="med-detail-tag__text">${this._escapeHtml(dose.text)}</span></button>`
+                : `<span class="med-detail-tag med-detail-tag--dose" title="${this._escapeHtml(dose.title)}"><span class="med-detail-tag__text">${this._escapeHtml(dose.text)}</span></span>`)
             : '';
 
         // Icono por familia galénica sobre vocabulario cerrado (ver `_galenicFamily`). El
@@ -11523,6 +11533,23 @@ class MedCheckApp {
             };
         }
         return { text: this._canonicalDose(literal), title: `Dosis según CIMA: ${literal}` };
+    }
+
+    /**
+     * ¿Es la dosis de esta tarjeta un filtro? Solo si la banda de dosis está a la vista
+     * (`_doseFacetActiva`, que fija `renderDoseFilterChips` con SU regla: en Indicaciones, un
+     * único principio activo) y si lo pintado es la misma clave que agrupa la banda: así
+     * tarjeta y chip no pueden divergir (también «Dosis sin unificar», que la banda agrupa igual).
+     *
+     * @returns {null | {clave: string, activa: boolean, title: string}}
+     */
+    _cardDoseFilter(med, dose) {
+        if (!this._doseFacetActiva || !dose?.text || !med?.dosis) return null;
+        const clave = this.normalizeDosis(med.dosis);
+        if (clave !== dose.text) return null;
+        const activa = !!this.filterState?.doses?.has(clave);
+        const accion = activa ? 'filtro activo, pulsa para quitarlo' : `pulsa para ver solo ${clave}`;
+        return { clave, activa, title: `${dose.title} · ${accion} (Ctrl+clic para varias)` };
     }
 
     /**
@@ -18756,6 +18783,9 @@ ${ftFechaDocsHtml}
      *  unos 38 y desplegadas ocuparían media pantalla antes del primer resultado. */
     static get PA_SUBGRUPOS_ABIERTOS_MAX() { return 12; }
 
+    /** Chips de dosis a la vista antes de «+N más». Las demás se pliegan, no se pierden. */
+    static get DOSE_CHIPS_VISIBLES() { return 8; }
+
     /** Prefijo de la clave con la que una CAJA de subgrupo entra en la selección de la banda de
      *  PA (`activeIngredientFilters`). Compartir el conjunto le da gratis URL, «Limpiar N»,
      *  Ctrl+clic y el borrado al cambiar de búsqueda. Ningún nombre de PA empieza así. */
@@ -18895,6 +18925,10 @@ ${ftFechaDocsHtml}
      * @param {{requireSinglePA?: boolean, visibleResults?: Array}} options
      */
     renderDoseFilterChips(universe, snap = this._filterSnapshot(), options = {}) {
+        // La dosis de cada tarjeta es también superficie de este filtro (`_cardDoseFilterHtml`),
+        // y solo donde esta banda es legítima. Se decide aquí, que es donde vive la regla, y la
+        // tarjeta lo lee: la banda se pinta ANTES que las tarjetas en las dos vistas.
+        this._doseFacetActiva = false;
         const { requireSinglePA = false, visibleResults = null } = options;
         const source = Array.isArray(universe) ? universe : [];
         if (source.length === 0) return '';
@@ -18911,14 +18945,29 @@ ${ftFechaDocsHtml}
         if (doses.length <= 1) return '';
 
         const active = snap.doses || new Set();
-        const visible = doses.filter(d => d.count > 0 || active.has(d.name)).slice(0, 8);
-        if (visible.length === 0) return '';
+        const conValor = doses.filter(d => d.count > 0 || active.has(d.name));
+        if (conValor.length === 0) return '';
+        this._doseFacetActiva = true;
 
-        const chipsHtml = visible.map(d => `
-                <button class="dose-chip${active.has(d.name) ? ' active' : ''}" data-dose="${this._escapeHtml(d.name)}" title="Ctrl+clic para seleccionar varias dosis (OR)">
+        // Hasta el 03/12/2026 la banda pintaba las 8 dosis más frecuentes y el resto no existía:
+        // en «nitroglicerina» (23 dosis) TRINIPATCH 5 mg/24 h, «22,4 mg», era la 19.ª y no había
+        // forma de filtrarla. Ahora las que pasan de 8 se pliegan tras «+N más», nunca se pierden,
+        // y una dosis activa se ve siempre, aunque tenga pocos productos.
+        const MAX = MedCheckApp.DOSE_CHIPS_VISIBLES;
+        const desplegada = !!this._doseBandExpanded;
+        const extra = conValor.filter((d, i) => i >= MAX && !active.has(d.name)).length;
+
+        const chipsHtml = conValor.map((d, i) => {
+            const plegable = i >= MAX && !active.has(d.name);
+            return `
+                <button class="dose-chip${active.has(d.name) ? ' active' : ''}${plegable ? ' dose-chip--extra' : ''}" data-dose="${this._escapeHtml(d.name)}" title="Ctrl+clic para seleccionar varias dosis (OR)">
                     ${this._escapeHtml(d.name)}
                     <span class="route-count">${d.count}</span>
-                </button>`).join('');
+                </button>`;
+        }).join('');
+        const moreBtn = extra > 0
+            ? `<button type="button" class="dose-chip dose-chip-more" aria-expanded="${desplegada}" data-mas="+${extra} más" data-menos="Menos">${desplegada ? 'Menos' : `+${extra} más`}</button>`
+            : '';
 
         const clearBtn = active.size > 0
             ? `<button class="dose-chip dose-chip-clear" data-dose=""><i class="fas fa-times"></i> Limpiar${active.size > 1 ? ` (${active.size})` : ''}</button>`
@@ -18931,9 +18980,10 @@ ${ftFechaDocsHtml}
             : '';
 
         return `
-            <div class="route-filter-chips dose-filter-chips">
+            <div class="route-filter-chips dose-filter-chips${desplegada ? ' is-expanded' : ''}">
                 ${label}
                 ${chipsHtml}
+                ${moreBtn}
                 ${clearBtn}
                 ${hint}
             </div>
@@ -18978,8 +19028,24 @@ ${ftFechaDocsHtml}
     // la repetía además una banda «Forma:» propia; se quitó por decir dos veces lo mismo.
 
     _wireDoseChips(container, onChange) {
-        (container || document).querySelectorAll('.dose-chip[data-dose]').forEach(chip => {
+        const root = container || document;
+        // «+N más» despliega en el sitio, sin repintar: no cambia ningún filtro. Se recuerda para
+        // que facetar no vuelva a plegar lo que el usuario abrió; una búsqueda nueva la pliega.
+        root.querySelectorAll('.dose-chip-more').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const banda = btn.closest('.dose-filter-chips');
+                const abierta = !banda?.classList.contains('is-expanded');
+                banda?.classList.toggle('is-expanded', abierta);
+                btn.setAttribute('aria-expanded', String(abierta));
+                btn.textContent = abierta ? btn.dataset.menos : btn.dataset.mas;
+                this._doseBandExpanded = abierta;
+            });
+        });
+        // Chips de la banda y dosis de las tarjetas: mismo estado, misma semántica. La tarjeta
+        // se abre al pulsarla, así que el clic sobre su dosis no debe llegar a ella.
+        root.querySelectorAll('.dose-chip[data-dose], .med-dose-filter[data-dose]').forEach(chip => {
             chip.addEventListener('click', (e) => {
+                if (chip.classList.contains('med-dose-filter')) e.stopPropagation();
                 const dose = chip.dataset.dose;
                 if (!this.filterState.doses) this.filterState.doses = new Set();
                 const set = this.filterState.doses;
@@ -19277,7 +19343,7 @@ ${ftFechaDocsHtml}
             card.addEventListener('click', (e) => {
                 const tabTarget = e.target.closest('[data-open-tab]');
                 if (tabTarget) { this.openMedDetails(card.dataset.nregistro, tabTarget.dataset.openTab); return; }
-                if (e.target.closest('.badge-clickable, .fav-star-btn, .med-detail-tag--clickable, .atc-clinical-chip--clickable, .med-icon-wrapper--filter, .card-act, .btn')) return;
+                if (e.target.closest('.badge-clickable, .fav-star-btn, .med-detail-tag--clickable, .atc-clinical-chip--clickable, .med-icon-wrapper--filter, .med-dose-filter, .card-act, .btn')) return;
                 this.openMedDetails(card.dataset.nregistro);
             });
         });

@@ -5271,6 +5271,42 @@ div.section-text th .ft-tras-hueco {
     min-width: 0;
 }
 
+/* La dosis de la tarjeta ES el filtro de dosis, igual que el icono galénico lo es de la
+   familia: mismo aviso al pasar (borde del primario) y mismo estado activo. Solo es botón
+   donde la banda de dosis está a la vista; en el resto sigue siendo texto. */
+.med-dose-filter {
+    font-family: inherit;
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-align: left;
+    transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.med-sub-dose.med-dose-filter {
+    font-size: inherit;
+    line-height: inherit;
+    background: transparent;
+    padding: 0 0.2rem;
+    margin: 0 -0.2rem;
+    border-radius: var(--radius-sm);
+}
+
+.med-dose-filter:hover {
+    background: var(--primary-light);
+    border-color: var(--primary);
+}
+
+.med-dose-filter:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.med-dose-filter.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
 /* El icono nunca cede: lo que se ajusta es el texto. */
 .med-detail-tag--dose i,
 .med-detail-tag--packs i {
@@ -7796,6 +7832,17 @@ div.section-text th .ft-tras-hueco {
 
 .dose-chip.active .route-count {
     background: rgba(255, 255, 255, 0.2);
+}
+
+/* Las dosis que pasan de las 8 primeras se pliegan tras «+N más»; antes no se pintaban. */
+.dose-filter-chips:not(.is-expanded) .dose-chip--extra {
+    display: none;
+}
+
+.dose-chip-more {
+    background: transparent;
+    border-style: dashed;
+    color: var(--primary);
 }
 
 .dose-chip-clear {

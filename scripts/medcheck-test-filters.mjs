@@ -758,5 +758,70 @@ console.log('\n— Filtros puestos como etiquetas con × (P1) —');
          cuerpoDe('    setupGroupingEventListeners(data, searchQuery) {').includes('_wireFiltrosPuestos(')], [true, true]);
 }
 
+console.log('\n— Banda de dosis: ninguna dosis se pierde (caso nitroglicerina, 03/12/2026) —');
+{
+    // Las 23 dosis que daba «nitroglicerina» comercializada (CIMA, 03/12/2026). Hasta esa fecha
+    // la banda pintaba las 8 más frecuentes y TRINIPATCH 5 mg/24 h («22,4 mg», la 19.ª) no
+    // tenía chip: no se podía filtrar por ella. Repetidas las dos que tenían 2 productos.
+    const DOSIS_NTG = ['50 mg', '50 mg', '37,4 mg', '37,4 mg', '31,37 mg', '47,04 mg', '15,7 mg',
+        '18,7 mg', '5 mg nitroglicerina/ 24 h.', '10 mg nitroglicerina/ 24 h.', '15 mg nitroglicerina/ 24 h.',
+        '56,2 nitroglicerina', '4 mg/g', '0,8 mg', '44,8 mg', '67,2 mg', '22,4 mg nitroglicerina', '85 mg',
+        '10 mg', '15 mg', '5 mg', '1 mg nitroglicerina + 25 mg cafeina citrato', '15,70 mg de nitrogllicerina/6,38 cm2'];
+    const NTG = DOSIS_NTG.map((d, i) => med({ nr: `NTG-${i}`, pa: 'nitroglicerina', dosis: d }));
+    const distintas = new Set(NTG.map(m => Object.create(MedCheckApp.prototype).normalizeDosis(m.dosis))).size;
+
+    const banda = (doses = [], expandida = false) => {
+        const app = appWith({ doses });
+        app._doseBandExpanded = expandida;
+        const html = app.renderDoseFilterChips(NTG, app._filterSnapshot());
+        return { app, html };
+    };
+    const chips = (html) => [...html.matchAll(/class="dose-chip([^"]*)" data-dose="([^"]+)"/g)]
+        .map(m => ({ clases: m[1], dosis: m[2] }));
+
+    const { app: a0, html: h0 } = banda();
+    const c0 = chips(h0);
+    check('la banda pinta TODAS las dosis distintas, no las 8 primeras', c0.length, distintas);
+    check('…entre ellas la de TRINIPATCH 5 mg/24 h (22,4 mg)', c0.some(c => c.dosis === '22,4 mg'), true);
+    check('a la vista quedan 8; el resto, plegadas tras «+N más»',
+        [c0.filter(c => !c.clases.includes('dose-chip--extra')).length, h0.includes(`+${distintas - 8} más`)], [8, true]);
+    check('la banda marca la faceta como disponible para las tarjetas', a0._doseFacetActiva, true);
+
+    const c1 = chips(banda(['22,4 mg']).html);
+    const activa = c1.find(c => c.dosis === '22,4 mg');
+    check('una dosis activa más allá de la 8.ª nunca queda plegada',
+        [activa?.clases.includes('active'), activa?.clases.includes('dose-chip--extra')], [true, false]);
+
+    check('desplegada se recuerda en el repintado', banda([], true).html.includes('dose-filter-chips is-expanded'), true);
+    const pocas = appWith().renderDoseFilterChips(UNIVERSO, appWith()._filterSnapshot());
+    check('con 8 o menos dosis no hay «+N más»', pocas.includes('dose-chip-more'), false);
+
+    // Indicaciones: con varios principios activos la banda no sale y la tarjeta tampoco filtra.
+    const multi = appWith();
+    multi._doseFacetActiva = true;
+    multi.renderDoseFilterChips(UNIVERSO, multi._filterSnapshot(), { requireSinglePA: true, visibleResults: UNIVERSO });
+    check('sin banda (Indicaciones con varios PA), la faceta queda no disponible', multi._doseFacetActiva, false);
+
+    // La dosis de la tarjeta es superficie del mismo filtro.
+    const t = appWith({ doses: ['22,4 mg'] });
+    t._doseFacetActiva = true;
+    const trini = med({ nr: 'TRINI', pa: 'nitroglicerina', dosis: '22,4 mg nitroglicerina' });
+    const f = t._cardDoseFilter(trini, t._displayDose(trini.dosis));
+    check('la tarjeta filtra con la MISMA clave que la banda', [f?.clave, f?.activa], ['22,4 mg', true]);
+    t._doseFacetActiva = false;
+    check('sin banda a la vista, la dosis de la tarjeta no es filtro', t._cardDoseFilter(trini, t._displayDose(trini.dosis)), null);
+    t._doseFacetActiva = true;
+    const revisar = med({ nr: 'REV', pa: 'x', dosis: 'REVISAR' });
+    const dRev = t._displayDose(revisar.dosis);
+    check('«Dosis sin unificar» filtra con la misma clave que su chip de la banda',
+        t._cardDoseFilter(revisar, dRev)?.clave, t.normalizeDosis(revisar.dosis));
+
+    const fuente = src;
+    check('la tarjeta pinta la dosis como filtro en sus dos sitios (subtítulo y etiqueta)',
+        (cuerpoDe('    renderIndicationMedCard(med, searchQuery) {').match(/med-dose-filter/g) || []).length >= 2, true);
+    check('pulsar la dosis no abre la ficha, en Buscar e Indicaciones',
+        (fuente.match(/\.med-icon-wrapper--filter, \.med-dose-filter, \.card-act/g) || []).length, 2);
+}
+
 console.log(`\n${failures === 0 ? 'TODO OK' : `${failures} FALLO(S)`}`);
 process.exit(failures === 0 ? 0 : 1);
