@@ -816,5 +816,45 @@
     "pmid": "42481270",
     "verified": "2026-12-03",
     "verifiedBy": "pubmed-resumen"
+  },
+  "diverticulitis_celik_2025": {
+    "citation": "Çelik A, Topaloğlu E, Yazıcı MM. Diagnostic accuracy of point-of-care ultrasound for diverticulitis: a systematic review and meta-analysis. BMC Emerg Med. 2025 Dec 4;26(1):8.",
+    "url": "https://doi.org/10.1186/s12873-025-01431-5",
+    "doi": "10.1186/s12873-025-01431-5",
+    "pmid": "41345830",
+    "verified": "2026-12-03",
+    "verifiedBy": "pubmed+pmc"
+  },
+  "diverticulitis_wses_2020": {
+    "citation": "Sartelli M, Weber DG, Kluger Y, et al. 2020 update of the WSES guidelines for the management of acute colonic diverticulitis in the emergency setting. World J Emerg Surg. 2020;15(1):32.",
+    "url": "https://doi.org/10.1186/s13017-020-00313-4",
+    "doi": "10.1186/s13017-020-00313-4",
+    "pmid": "32381121",
+    "verified": "2026-12-03",
+    "verifiedBy": "pubmed+pmc"
+  },
+  "diverticulitis_vijfschagt_2024": {
+    "citation": "Vijfschagt ND, de Boer MR, Berger MY, Burger H, Holtman GA. Accuracy of diagnostic tests for acute diverticulitis that are feasible in primary care: a systematic review and meta-analysis. Fam Pract. 2024;41(1):1-8.",
+    "url": "https://doi.org/10.1093/fampra/cmad118",
+    "doi": "10.1093/fampra/cmad118",
+    "pmid": "38271592",
+    "verified": "2026-12-03",
+    "verifiedBy": "pubmed+pmc"
+  },
+  "iup_celik_2026": {
+    "citation": "Çelik A, Hamdioğlu E. Test characteristics of emergency physician-performed point-of-care ultrasound for the diagnosis of intrauterine pregnancy: a systematic review and meta-analysis. Intern Emerg Med. 2026.",
+    "url": "https://doi.org/10.1007/s11739-025-04255-0",
+    "doi": "10.1007/s11739-025-04255-0",
+    "pmid": "41535668",
+    "verified": "2026-12-03",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "pseudosac_lee_2022": {
+    "citation": "Lee IT, Rubin ES, Wu J, Koelper N, Barnhart KT. The incidence and importance of the pseudogestational sac revisited. Am J Obstet Gynecol. 2022;226(4):537.e1-537.e7.",
+    "url": "https://doi.org/10.1016/j.ajog.2021.10.033",
+    "doi": "10.1016/j.ajog.2021.10.033",
+    "pmid": "34736913",
+    "verified": "2026-12-03",
+    "verifiedBy": "pubmed-resumen"
   }
 }
