@@ -126,7 +126,8 @@
         pestana: "tabFestivos",
         texto:
           "Los fines de semana se excluyen solos, pero los festivos <b>nacionales, autonómicos y locales</b> " +
-          "hay que añadirlos. Si falta alguno, el calendario pondrá guardias ese día.",
+          "hay que añadirlos. Si falta alguno, el calendario pondrá guardias ese día. En la Comunidad de Madrid, " +
+          "<b>Cargar festivos oficiales</b> los trae de sus datos abiertos, con los locales de tu municipio.",
       },
       {
         titulo: "Genera el mes",

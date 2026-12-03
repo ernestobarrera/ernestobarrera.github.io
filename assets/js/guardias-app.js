@@ -592,6 +592,93 @@
     avisar(`Festivo del ${formatearFecha(fecha)} añadido.`, { tipo: "ok" });
   };
 
+  // --- Festivos oficiales de la Comunidad de Madrid ------------------------------------------
+  //
+  // Vienen de guardias-festivos-madrid.js, generado con scripts/guardias-festivos-madrid.mjs a
+  // partir de los datos abiertos de la Comunidad. La página no consulta servidores ajenos: el
+  // navegador de quien la usa solo habla con este sitio.
+
+  const CLAVE_MUNICIPIO = "sistemaGuardias_municipioFestivos";
+  const festivosMadrid = () => window.GuardiasFestivosMadrid || null;
+
+  const pintarOpcionesFestivos = () => {
+    const datos = festivosMadrid();
+    const anio = $("festivosAnio");
+    const select = $("festivosMunicipio");
+    if (!datos) {
+      $("festivosOficiales").hidden = true;
+      return;
+    }
+    if (anio.options.length) return;
+    const anios = Object.keys(datos.regionales).map(Number).sort((a, b) => a - b);
+    anios.forEach((a) => anio.append(crear("option", { value: a, texto: a })));
+    // En otoño ya se prepara el año siguiente.
+    const hoy = new Date();
+    const preferido = hoy.getMonth() >= 9 ? hoy.getFullYear() + 1 : hoy.getFullYear();
+    anio.value = String(anios.includes(preferido) ? preferido : anios[anios.length - 1]);
+    datos.entidades.forEach((e) => select.append(crear("option", { value: e.clave, texto: e.nombre })));
+    try {
+      const guardado = localStorage.getItem(CLAVE_MUNICIPIO);
+      if (guardado && datos.entidades.some((e) => e.clave === guardado)) select.value = guardado;
+    } catch (e) {
+      /* sin almacenamiento: se elige cada vez */
+    }
+  };
+
+  const cargarFestivosMadrid = async () => {
+    const anio = Number($("festivosAnio").value);
+    const select = $("festivosMunicipio");
+    const clave = select.value;
+    const municipio = clave ? select.options[select.selectedIndex].textContent : "";
+    try {
+      if (clave) localStorage.setItem(CLAVE_MUNICIPIO, clave);
+      else localStorage.removeItem(CLAVE_MUNICIPIO);
+    } catch (e) {
+      /* sin almacenamiento */
+    }
+    const datos = festivosMadrid();
+    if (!datos) return;
+    const notas = [];
+    let candidatos = [];
+    const regionales = datos.regionales[anio];
+    if (regionales) {
+      candidatos = regionales.map((f) => ({ ...f, origen: "regional" }));
+      notas.push(`Nacionales y autonómicos: ${datos.origen[anio]}.`);
+    }
+    if (clave) {
+      const locales = datos.locales[anio]?.[clave];
+      if (locales && locales.length) candidatos = candidatos.concat(locales.map((fecha) => ({ fecha, nombre: `Festivo local de ${municipio}`, origen: "local" })));
+      else notas.push(`Los festivos locales de ${municipio} para ${anio} todavía no están en los datos abiertos de la Comunidad (suelen publicarse hacia enero). Añádelos a mano cuando los tengas.`);
+    }
+    notas.push(`Datos revisados el ${formatearFecha(datos.generado)}.`);
+
+    const plan = M.planCargaFestivos(estado.festivos, candidatos);
+    const linea = (f) => crear("li", { texto: `${diaDeLaSemana(f.fecha)} ${formatearFecha(f.fecha)} · ${f.nombre}` });
+    const cuerpoDialogo = crear("div");
+    if (plan.nuevos.length) {
+      cuerpoDialogo.append(crear("p", { texto: `Se ${plan.nuevos.length === 1 ? "añadirá" : "añadirán"} ${plural(plan.nuevos.length, "festivo", "festivos")} de ${anio}:` }), crear("ul", {}, plan.nuevos.map(linea)));
+    } else {
+      cuerpoDialogo.append(crear("p", { texto: `No hay festivos de ${anio} que añadir.` }));
+    }
+    const otros = [];
+    if (plan.yaEstaban.length) otros.push(`${plural(plan.yaEstaban.length, "ya estaba", "ya estaban")} en la lista`);
+    if (plan.finDeSemana.length) otros.push(`${plural(plan.finDeSemana.length, "cae", "caen")} en fin de semana y no hace${plan.finDeSemana.length === 1 ? "" : "n"} falta (${plan.finDeSemana.map((f) => f.nombre).join(", ")})`);
+    if (otros.length) cuerpoDialogo.append(crear("p", { texto: `Del resto: ${otros.join("; ")}.` }));
+    notas.forEach((n) => cuerpoDialogo.append(crear("p", { class: "help-text", texto: n })));
+    if (!plan.nuevos.length) {
+      await dialogo({ titulo: "Festivos oficiales", cuerpo: cuerpoDialogo, botones: [{ texto: "Entendido", valor: true, foco: true }] });
+      return;
+    }
+    cuerpoDialogo.append(crear("p", { class: "help-text", texto: "Compruébalos antes de aceptar: un festivo que sobre quita guardias ese día, y uno que falte las pone." }));
+    if (!(await confirmar({ titulo: "Cargar festivos oficiales", mensaje: cuerpoDialogo, aceptar: `Añadir ${plural(plan.nuevos.length, "festivo", "festivos")}` }))) return;
+    estado.festivos.push(...plan.nuevos.map((f) => f.fecha));
+    estado.festivos.sort();
+    cambioConfiguracion();
+    pintarFestivos();
+    pintarAusencias();
+    avisar(`${plural(plan.nuevos.length, "festivo añadido", "festivos añadidos")}.`, { tipo: "ok" });
+  };
+
   const pintarFestivos = () => {
     const tbody = cuerpo("tablaFestivos");
     $("contadorFestivos").textContent = estado.festivos.length ? `(${estado.festivos.length})` : "";
@@ -1734,6 +1821,9 @@
     const aviso = (clase, texto) => items.push(crear("li", { class: clase, texto }));
     const cal = calendarioDelResultado();
     const coincide = historicoCoincide();
+    if (!estado.festivos.some((f) => f.startsWith(`${resultado.anio}-`))) {
+      aviso("aviso-atencion", `No hay ningún festivo de ${resultado.anio} en la lista, así que este mes se trata como si no tuviera ninguno: se ponen guardias esos días y cuentan como disponibles. Añádelos en la pestaña «Festivos» (en la Comunidad de Madrid, con «Cargar festivos oficiales»).`);
+    }
     if (cal?.firma && cal.firma !== firmaConfiguracion(resultado.anio, resultado.mes)) {
       aviso(
         "aviso-atencion",
@@ -2160,6 +2250,7 @@
     poblarSelects();
     pintarReducciones();
     pintarFestivos();
+    pintarOpcionesFestivos();
     pintarAusencias();
     pintarExclusiones();
     pintarPlanes();
@@ -2177,6 +2268,7 @@
     "importar-medicos": procesarImportacionMasiva,
     "guardar-reduccion": guardarReduccion,
     "agregar-festivo": agregarFestivo,
+    "cargar-festivos-madrid": cargarFestivosMadrid,
     "agregar-ausencia": agregarAusencia,
     "agregar-exclusion": agregarExclusionPuntual,
     "guardar-plan": guardarPlanTurno,

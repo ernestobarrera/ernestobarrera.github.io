@@ -711,5 +711,63 @@ prueba("rendimiento: 18 médicos en un mes largo tarda menos de 1 s", () => {
   cierto(Date.now() - t < 1000, `${Date.now() - t} ms`);
 });
 
+// --- Ausencias: solo cuentan los laborables (consulta de usuaria, 03/12/2026) -------------------
+const cfgAusencia = (ausencias) =>
+  M.normalizarEstado({ medicos: ["A", "B", "C", "D"].map((n, i) => ({ nombre: n, turno: i % 2 ? "TARDE" : "MAÑANA", activo: true })), festivos: ["2026-12-07", "2026-12-08", "2026-12-25"], ausencias });
+prueba("ausencias: del 21 al 28/12 resta 5 días disponibles (los laborables), no 8", () => {
+  const sin = M.evaluarCalendario(cfgAusencia([]), 2026, 12, []).resumen.diasDisponibles.A;
+  const con = M.evaluarCalendario(cfgAusencia([{ medico: "A", inicio: "2026-12-21", fin: "2026-12-28" }]), 2026, 12, []).resumen.diasDisponibles.A;
+  igual(sin - con, 5, "días que resta la ausencia");
+});
+prueba("ausencias: una que solo cubre festivo y fin de semana no cambia el objetivo", () => {
+  const sin = M.evaluarCalendario(cfgAusencia([]), 2026, 12, []).resumen.objetivos;
+  const con = M.evaluarCalendario(cfgAusencia([{ medico: "A", inicio: "2026-12-25", fin: "2026-12-27" }]), 2026, 12, []).resumen.objetivos;
+  igual(con, sin, "objetivos");
+});
+
+// --- Festivos oficiales de la Comunidad de Madrid ---------------------------------------------
+const REGIONALES = { data: [
+  { festividad: "Año Nuevo", "año": "2026", fecha_festivo: "2026-01-01" },
+  { festividad: "Fiesta Comunidad de Madrid", "año": "2026", fecha_festivo: "2026-05-02" },
+  { festividad: "Día de la Constitución Española", "año": "2026", fecha_festivo: "2026-12-07" },
+  { festividad: "Año Nuevo", "año": "2025", fecha_festivo: "2025-01-01" },
+  { festividad: "dañado", "año": "2026", fecha_festivo: "2026-02-30" },
+  null,
+] };
+const LOCALES = { data: [
+  { municipio_codigo: "079", entidad_codigo: "00", municipio_nombre: "Madrid", entidad_nombre: "Madrid", "año": "2026", fecha_festivo: "2026-11-09" },
+  { municipio_codigo: "079", entidad_codigo: "00", municipio_nombre: "Madrid", entidad_nombre: "Madrid", "año": "2026", fecha_festivo: "2026-05-15" },
+  { municipio_codigo: "023", entidad_codigo: "02", municipio_nombre: "El Boalo", entidad_nombre: "Cerceda", "año": "2026", fecha_festivo: "2026-05-04" },
+  { municipio_codigo: "023", entidad_codigo: "00", municipio_nombre: "El Boalo", entidad_nombre: "El Boalo", "año": "2026", fecha_festivo: "2026-06-24" },
+  { municipio_codigo: "079", entidad_codigo: 0, municipio_nombre: "Madrid", entidad_nombre: "Madrid", "año": 2025, fecha_festivo: "2025-05-15" },
+] };
+prueba("festivos Madrid: regionales del año pedido, ordenados, sin fechas imposibles ni otros años", () => {
+  igual(M.festivosRegionalesMadrid(REGIONALES, 2026).map((f) => f.fecha), ["2026-01-01", "2026-05-02", "2026-12-07"], "fechas");
+  igual(M.festivosRegionalesMadrid(REGIONALES, 2026)[2].nombre, "Día de la Constitución Española", "nombre");
+  igual(M.festivosRegionalesMadrid(REGIONALES, 2024), [], "año sin datos");
+  igual(M.aniosDeFestivos(REGIONALES), [2025, 2026], "años");
+  igual(M.festivosRegionalesMadrid({}, 2026), [], "fichero vacío");
+});
+prueba("festivos Madrid: municipios y entidades menores, y locales de cada uno", () => {
+  igual(M.entidadesFestivosLocales(LOCALES), [{ clave: "23-0", nombre: "El Boalo" }, { clave: "23-2", nombre: "El Boalo · Cerceda" }, { clave: "79-0", nombre: "Madrid" }], "entidades");
+  igual(M.festivosLocalesMadrid(LOCALES, 2026, "79-0"), ["2026-05-15", "2026-11-09"], "Madrid 2026");
+  igual(M.festivosLocalesMadrid(LOCALES, 2026, "23-2"), ["2026-05-04"], "Cerceda no hereda los de El Boalo");
+  igual(M.festivosLocalesMadrid(LOCALES, 2027, "79-0"), [], "año no publicado");
+  igual(M.festivosLocalesMadrid(LOCALES, 2025, "79-0"), ["2025-05-15"], "histórico con códigos y año numéricos");
+});
+prueba("festivos Madrid: el decreto de 2027 trae 12 fechas válidas de 2027 y ningún otro año tiene copia", () => {
+  const d = M.festivosMadridDecreto(2027);
+  igual(d.fechas.length, 12, "fechas");
+  cierto(d.fechas.every((f) => M.desdeISO(f.fecha) && f.fecha.startsWith("2027-") && f.nombre), "fechas válidas y con nombre");
+  igual(d.fechas.find((f) => f.fecha === "2027-03-19").nombre, "San José", "San José");
+  igual(M.festivosMadridDecreto(2028), null, "2028");
+});
+prueba("festivos Madrid: el plan separa nuevos, ya puestos y fines de semana, sin repetir", () => {
+  const p = M.planCargaFestivos(["2026-01-01"], [{ fecha: "2026-01-01" }, { fecha: "2026-05-02" }, { fecha: "2026-12-07" }, { fecha: "2026-12-07" }, { fecha: "basura" }]);
+  igual(p.nuevos.map((f) => f.fecha), ["2026-12-07"], "nuevos");
+  igual(p.yaEstaban.map((f) => f.fecha), ["2026-01-01"], "ya estaban");
+  igual(p.finDeSemana.map((f) => f.fecha), ["2026-05-02"], "2/5/2026 es sábado");
+});
+
 console.log(`\n${pasan} pasan, ${fallos} fallan`);
 process.exit(fallos ? 1 : 0);

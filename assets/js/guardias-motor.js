@@ -1092,6 +1092,109 @@
     return { filas, errores };
   };
 
+  // --- Festivos oficiales de la Comunidad de Madrid ------------------------------------
+  //
+  // Fuente: datos abiertos de la Comunidad de Madrid (datos.comunidad.madrid), conjuntos
+  // «Festivos regionales y locales» (año en curso) y su histórico. Cada fichero es
+  // { data: [filas] }: las regionales traen { festividad, año, fecha_festivo } y las
+  // locales { municipio_codigo, entidad_codigo, municipio_nombre, entidad_nombre, año,
+  // fecha_festivo }. Los regionales incluyen los nacionales que se celebran en Madrid.
+  //
+  // El portal publica el año nuevo hacia enero. Mientras, los regionales del año
+  // siguiente se toman del decreto, que ya está en el BOCM (los locales no tienen copia).
+
+  const FESTIVOS_MADRID_DECRETO = {
+    2027: {
+      fuente: "Decreto 82/2026, de 30 de septiembre (BOCM del 1 de octubre de 2026)",
+      fechas: [
+        ["2027-01-01", "Año Nuevo"],
+        ["2027-01-06", "Epifanía del Señor"],
+        ["2027-03-19", "San José"],
+        ["2027-03-25", "Jueves Santo"],
+        ["2027-03-26", "Viernes Santo"],
+        ["2027-05-01", "Fiesta del Trabajo"],
+        ["2027-08-16", "Traslado de la Asunción de la Virgen"],
+        ["2027-10-12", "Fiesta Nacional de España"],
+        ["2027-11-01", "Todos los Santos"],
+        ["2027-12-06", "Día de la Constitución Española"],
+        ["2027-12-08", "Inmaculada Concepción"],
+        ["2027-12-25", "Natividad del Señor"],
+      ],
+    },
+  };
+
+  const filasFestivos = (json) => lista(objeto(json).data).filter((f) => f && typeof f === "object");
+
+  const delAnio = (filas, anio) =>
+    filas.filter((f) => String(f["año"]) === String(anio) && desdeISO(f.fecha_festivo) && f.fecha_festivo.startsWith(`${anio}-`));
+
+  /** Años que trae un fichero, de menor a mayor. */
+  const aniosDeFestivos = (json) =>
+    [...new Set(filasFestivos(json).map((f) => Number(f["año"])).filter((a) => Number.isInteger(a)))].sort((a, b) => a - b);
+
+  /** Regionales (y nacionales) de un año: [{ fecha, nombre }] por fecha, sin repetir. */
+  const festivosRegionalesMadrid = (json, anio) => {
+    const vistos = new Map();
+    delAnio(filasFestivos(json), anio).forEach((f) => {
+      if (!vistos.has(f.fecha_festivo)) vistos.set(f.fecha_festivo, String(f.festividad || "").trim());
+    });
+    return [...vistos].sort(([a], [b]) => a.localeCompare(b)).map(([fecha, nombre]) => ({ fecha, nombre }));
+  };
+
+  /** Regionales del decreto para los años que el portal aún no trae, o null. */
+  const festivosMadridDecreto = (anio) => {
+    const d = FESTIVOS_MADRID_DECRETO[anio];
+    return d ? { fuente: d.fuente, fechas: d.fechas.map(([fecha, nombre]) => ({ fecha, nombre })) } : null;
+  };
+
+  // El año en curso trae los códigos como texto («079», «00») y el histórico a veces como
+  // número (0): se comparan sin ceros a la izquierda.
+  const codigo = (v) => {
+    const t = String(v ?? "").trim();
+    return /^\d+$/.test(t) ? String(Number(t)) : t;
+  };
+  const claveEntidad = (f) => `${codigo(f.municipio_codigo)}-${codigo(f.entidad_codigo)}`;
+
+  /**
+   * Municipios y entidades con festivos locales: [{ clave, nombre }] por orden alfabético.
+   * Una entidad menor con festivos propios sale como «Municipio · Entidad».
+   */
+  const entidadesFestivosLocales = (json) => {
+    const mapa = new Map();
+    filasFestivos(json).forEach((f) => {
+      const municipio = String(f.municipio_nombre || "").trim();
+      if (!municipio || !f.municipio_codigo) return;
+      const entidad = String(f.entidad_nombre || "").trim();
+      const nombre = entidad && entidad !== municipio ? `${municipio} · ${entidad}` : municipio;
+      if (!mapa.has(claveEntidad(f))) mapa.set(claveEntidad(f), nombre);
+    });
+    return [...mapa].map(([clave, nombre]) => ({ clave, nombre })).sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+  };
+
+  /** Fechas de los festivos locales de una entidad en un año, ordenadas y sin repetir. */
+  const festivosLocalesMadrid = (json, anio, clave) =>
+    [...new Set(delAnio(filasFestivos(json), anio).filter((f) => claveEntidad(f) === clave).map((f) => f.fecha_festivo))].sort();
+
+  /**
+   * Qué pasaría al añadir esos festivos a la lista actual: los que entran, los que ya
+   * estaban y los que caen en fin de semana (no hacen falta: ya no hay guardias).
+   */
+  const planCargaFestivos = (actuales, candidatos) => {
+    const ya = new Set(lista(actuales));
+    const plan = { nuevos: [], yaEstaban: [], finDeSemana: [] };
+    const vistos = new Set();
+    lista(candidatos).forEach((c) => {
+      const fecha = desdeISO(c && c.fecha);
+      if (!fecha || vistos.has(c.fecha)) return;
+      vistos.add(c.fecha);
+      const dia = fecha.getUTCDay();
+      if (dia === 0 || dia === 6) plan.finDeSemana.push(c);
+      else if (ya.has(c.fecha)) plan.yaEstaban.push(c);
+      else plan.nuevos.push(c);
+    });
+    return plan;
+  };
+
   return {
     TURNOS,
     FRANJAS,
@@ -1129,5 +1232,11 @@
     evaluarEquidad,
     parsearImportacionMedicos,
     leerTurno,
+    aniosDeFestivos,
+    festivosRegionalesMadrid,
+    festivosMadridDecreto,
+    entidadesFestivosLocales,
+    festivosLocalesMadrid,
+    planCargaFestivos,
   };
 });

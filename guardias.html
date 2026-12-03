@@ -197,6 +197,25 @@ SANZ GIL, EVA	Medicina de Familia	MIXTO	100"></textarea>
         <h3>Festivos</h3>
         <span class="help-text">Los fines de semana se excluyen solos. Añade aquí los festivos <b>nacionales,
             autonómicos y locales</b>. <b>Efecto:</b> ese día no se asigna ninguna guardia.</span>
+        <div class="bloque" id="festivosOficiales">
+          <h3>Cargar los oficiales de la Comunidad de Madrid</h3>
+          <span class="help-text">Se toman de los <b>datos abiertos de la Comunidad de Madrid</b>: los nacionales y
+            autonómicos y, si eliges municipio, sus dos locales. Antes de añadir nada verás la lista para comprobarla.
+            Para otra comunidad, añádelos a mano.</span>
+          <div class="fila-campos">
+            <div class="form-group">
+              <label for="festivosAnio">Año</label>
+              <select id="festivosAnio"></select>
+            </div>
+            <div class="form-group">
+              <label for="festivosMunicipio">Municipio (festivos locales)</label>
+              <select id="festivosMunicipio">
+                <option value="">Sin locales: solo nacionales y autonómicos</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" id="btnFestivosMadrid" data-accion="cargar-festivos-madrid">Cargar festivos oficiales</button>
+        </div>
         <div class="form-group">
           <label for="nuevoFestivo">Fecha del festivo</label>
           <input type="date" id="nuevoFestivo" />
@@ -624,7 +643,8 @@ SANZ GIL, EVA	Medicina de Familia	MIXTO	100"></textarea>
           </tr>
           <tr>
             <td><b>Festivos</b></td>
-            <td>Festivos nacionales, autonómicos y locales.</td>
+            <td>Festivos nacionales, autonómicos y locales. En la Comunidad de Madrid se pueden cargar de sus datos
+              abiertos eligiendo año y municipio.</td>
             <td>Ese día no hay guardias y baja el total del mes.</td>
           </tr>
           <tr>
@@ -764,7 +784,9 @@ SANZ GIL, EVA	Medicina de Familia	MIXTO	100"></textarea>
           calendario está guardado en esta página (generado con la v2.3 o posterior).</li>
         <li>Los calendarios se guardan en el navegador y en la copia exportada. Las copias de versiones anteriores
           no traen calendarios: el histórico sí se conserva.</li>
-        <li>Los festivos no se cargan solos: hay que añadirlos cada año.</li>
+        <li>Los festivos no se cargan solos: hay que añadirlos cada año. Para la Comunidad de Madrid hay un botón que
+          los trae de sus datos abiertos; los locales de un año nuevo no están hasta que el portal los publica
+          (hacia enero), y mientras hay que ponerlos a mano.</li>
         <li>Si varias pestañas tienen la página abierta, el último cambio manda; las demás se actualizan al detectarlo.</li>
         <li>Si los cambios de turno llevan a mucha gente a la misma franja un día, la otra puede quedarse sin nadie: la
           página no lo impide, lo enseña como puesto sin cubrir.</li>
@@ -838,9 +860,10 @@ SANZ GIL, EVA	Medicina de Familia	MIXTO	100"></textarea>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/guardias-motor.js?v=20261111b"></script>
-  <script src="assets/js/guardias-app.js?v=20261203a"></script>
-  <script src="assets/js/guardias-guia.js?v=20261111b"></script>
+  <script src="assets/js/guardias-motor.js?v=20261203a"></script>
+  <script src="assets/js/guardias-festivos-madrid.js?v=20261203a"></script>
+  <script src="assets/js/guardias-app.js?v=20261203b"></script>
+  <script src="assets/js/guardias-guia.js?v=20261203a"></script>
 </body>
 
 </html>
