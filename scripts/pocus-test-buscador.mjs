@@ -319,6 +319,13 @@ const enTres = (q, slug) => buscar(q).slice(0, 3).some((r) => r.slug === slug);
   ['hilos no visibles', 'localizacion-de-diu'],
 ].forEach(([q, slug]) => comprobar(`motivo de consulta «${q}» da ${slug} entre las tres primeras`, enTres(q, slug), true));
 
+// 12d. Botones «¿Qué trae el paciente?» de la portada: cada consulta escrita en el HTML tiene que
+//      dar al menos una ficha. Un botón que lleva a «ninguna ficha» es peor que no tenerlo.
+const consultasPortada = [...html.matchAll(/buscarDesdePortada\('([^']+)', event\)/g)].map((m) => m[1]);
+comprobar('la portada ofrece al menos ocho botones por motivo de consulta', consultasPortada.length >= 8, true);
+const portadaVacias = consultasPortada.filter((q) => buscar(q).length === 0);
+comprobar('ningún botón de la portada lleva a una búsqueda vacía', portadaVacias, []);
+
 // 13. Contrato de la página: la parte de DOM existe, arranca tras el gate y dice cuándo no hay nada
 comprobar('la página arranca el buscador', html.includes('iniciarBuscadorPocus();'), true);
 comprobar('el buscador arranca después del gate',

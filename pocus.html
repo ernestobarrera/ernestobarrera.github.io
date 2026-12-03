@@ -1771,6 +1771,14 @@
       .vr-pie { font-size: 0.78rem; color: #64748b; margin-top: 0.75rem; line-height: 1.5; }
       .vr-acceso { margin-top: 1.5rem; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.2rem; border-radius: 9999px; background: linear-gradient(90deg, #6366f1, #8b5cf6); color: #fff; font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer; }
       .vr-acceso:hover { opacity: 0.9; }
+      /* Entrada por motivo de consulta en la bienvenida */
+      .consulta-entrada { margin: 0.5rem 0 1.5rem; text-align: left; }
+      .consulta-entrada-titulo { font-weight: 700; color: #4338ca; margin-bottom: 0.6rem; }
+      .consulta-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+      .consulta-chip { padding: 0.45rem 0.9rem; border-radius: 9999px; border: 1px solid #c7d2fe; background: #eef2ff; color: #3730a3; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+      .consulta-chip:hover, .consulta-chip:focus-visible { background: #e0e7ff; border-color: #818cf8; outline: none; }
+      .consulta-entrada-pie { font-size: 0.8rem; color: #6b7280; margin-top: 0.6rem; }
+      .consulta-entrada-pie kbd { padding: 0 0.3rem; border: 1px solid #d1d5db; border-radius: 0.25rem; background: #f9fafb; }
     </style>
   </head>
   <body>
@@ -1817,7 +1825,7 @@
                 POCUS-Clínic Atlas
               </h1>
               <p class="text-sm text-gray-600">
-                Sistema Interactivo de Ultrasonido Point-of-Care
+                Atlas interactivo de ecografía clínica a pie de cama
               </p>
             </div>
           </div>
@@ -2244,44 +2252,35 @@
               <span class="text-sm align-top">(versión docente)</span>
             </h3>
 
+            <!-- Entrada por motivo de consulta (quick-win, 03/12/2026). Sustituye a tres tarjetas
+                 decorativas que no llevaban a ningún sitio. Va justo bajo el título para que en
+                 el móvil se vea sin desplazar. Cada botón lanza el buscador de la
+                 cabecera con esa consulta: la lista de fichas la decide el índice (keywords), no
+                 una tabla escrita aquí, así que no hay dos sitios que mantener. -->
+            <div class="consulta-entrada">
+              <h4 class="consulta-entrada-titulo">¿Qué trae el paciente?</h4>
+              <div class="consulta-chips">
+                <button type="button" class="consulta-chip" onclick="buscarDesdePortada('pierna hinchada', event)">Pierna hinchada</button>
+                <button type="button" class="consulta-chip" onclick="buscarDesdePortada('disnea', event)">Disnea</button>
+                <button type="button" class="consulta-chip" onclick="buscarDesdePortada('dolor abdominal', event)">Dolor abdominal</button>
+                <button type="button" class="consulta-chip" onclick="buscarDesdePortada('dolor escrotal', event)">Dolor escrotal</button>
+                <button type="button" class="consulta-chip" onclick="buscarDesdePortada('cólico renal', event)">Cólico renal</button>
+                <button type="button" class="consulta-chip" onclick="buscarDesdePortada('retención de orina', event)">Retención de orina</button>
+                <button type="button" class="consulta-chip" onclick="buscarDesdePortada('hombro doloroso', event)">Hombro doloroso</button>
+                <button type="button" class="consulta-chip" onclick="buscarDesdePortada('rodilla hinchada', event)">Rodilla hinchada</button>
+                <button type="button" class="consulta-chip" onclick="buscarDesdePortada('hormigueo en la mano', event)">Hormigueo en la mano</button>
+                <button type="button" class="consulta-chip" onclick="buscarDesdePortada('dolor de talón', event)">Dolor de talón</button>
+                <button type="button" class="consulta-chip" onclick="buscarDesdePortada('bulto bajo la piel', event)">Bulto bajo la piel</button>
+                <button type="button" class="consulta-chip" onclick="buscarDesdePortada('bulto en el cuello', event)">Bulto en el cuello</button>
+              </div>
+              <p class="consulta-entrada-pie">O escribe el síntoma en el buscador de arriba (tecla <kbd>/</kbd>).</p>
+            </div>
             <p class="text-gray-600 text-lg mb-6">
               Seleccione una región anatómica para acceder a protocolos
-              ecográficos paso a paso, clips comentados y bibliografía , para el
+              ecográficos paso a paso, clips comentados y bibliografía, para el
               autoaprendizaje de POCUS (Point-of-Care ultrasonography o
               Ecografía Clínica).
             </p>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
-              <div
-                class="p-4 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl"
-              >
-                <h4 class="font-semibold text-indigo-700 mb-2">
-                  🔍 Protocolos introductorios
-                </h4>
-                <p class="text-sm text-gray-600">
-                  Secuencias de exploración explicadas paso a paso
-                </p>
-              </div>
-              <div
-                class="p-4 bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl"
-              >
-                <h4 class="font-semibold text-purple-700 mb-2">
-                  🎥 Vídeos ilustrativos
-                </h4>
-                <p class="text-sm text-gray-600">
-                  Selección de videos POCUS con subtítulos en español
-                </p>
-              </div>
-              <div
-                class="p-4 bg-gradient-to-br from-green-50 to-teal-50 rounded-xl"
-              >
-                <h4 class="font-semibold text-green-700 mb-2">
-                  📖 Contenido estructurado
-                </h4>
-                <p class="text-sm text-gray-600">
-                  Guías básicas y secuencias para empezar en POCUS
-                </p>
-              </div>
-            </div>
             <button type="button" class="vr-acceso" onclick="mostrarValoresReferencia()">
               📏 Valores normales de referencia (adultos y pediatría)
             </button>
@@ -2304,7 +2303,7 @@
               ></p>
             </div>
             <p class="text-xs text-gray-500 mt-8">
-              Autor: Ernesto Barrera Linares. Médico de Familia · 2025
+              Autor: Ernesto Barrera Linares. Médico de Familia · 2025-2026
             </p>
             <p class="text-xs text-gray-500 mt-1">
               Las imágenes y los clips de terceros conservan su propia licencia, indicada al pie de cada uno.
@@ -6869,7 +6868,7 @@ distingue derrame séptico de no séptico]`,
           system: "Musculoesquelético",
           color: "indigo",
           title: "Quiste de Baker",
-          keywords: ["quiste poplíteo", "bulto detrás de la rodilla", "hueco poplíteo", "dolor de pantorrilla", "pierna hinchada", "rotura de quiste de Baker"],
+          keywords: ["quiste poplíteo", "bulto detrás de la rodilla", "hueco poplíteo", "rotura de quiste de Baker"],
           refIds: ["baker_ward_2001", "knee_guo_2026", "baker_frush_2015", "baker_tejero_2019"],
           content: {
             // D-6 · Iconografía (tanda 3, 2026-11-26)
@@ -13544,6 +13543,21 @@ CONCLUSIÓN:
           input.focus();
         });
       }
+
+      /* Botones «¿Qué trae el paciente?» de la bienvenida: escriben la consulta en el buscador y
+         lo despliegan. stopPropagation porque el listener de document cierra la lista ante
+         cualquier clic fuera de .atlas-search, y el botón lo está. En pantallas táctiles no se
+         enfoca el campo: el teclado virtual taparía justo la lista de resultados. */
+      function buscarDesdePortada(consulta, ev) {
+        if (ev) ev.stopPropagation();
+        var input = document.getElementById('atlas-search-input');
+        if (!input) return;
+        window.scrollTo(0, 0);
+        input.value = consulta;
+        if (window.matchMedia && window.matchMedia('(hover: hover)').matches) input.focus();
+        input.dispatchEvent(new Event('input'));
+      }
+      window.buscarDesdePortada = buscarDesdePortada;
 
       // === Gate de acceso (?code=…) — disuasorio, no seguridad real ===
       // GitHub Pages sirve el HTML entero; esto solo evita el acceso casual a una

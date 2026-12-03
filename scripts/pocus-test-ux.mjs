@@ -223,6 +223,18 @@ async function main() {
   const altoCabecera = await ev(`Math.round(document.querySelector('header').getBoundingClientRect().height)`);
   console.log(`  (informativo) cabecera completa: ${altoCabecera} px de 844`);
 
+  // «¿Qué trae el paciente?» con el dedo (03/12/2026): abre la lista del buscador sin enfocar el
+  // campo, para que el teclado virtual no tape los resultados.
+  await abrir(base, 390, 844, true);
+  const chipPierna = await centro(`[...document.querySelectorAll('.consulta-chip')].find(b => b.textContent.trim() === 'Pierna hinchada')`);
+  comprobar('en el móvil, el primer botón de motivo de consulta se ve sin desplazar', chipPierna.bottom <= 844, chipPierna);
+  await tocar(chipPierna.x, chipPierna.y);
+  await espera(400);
+  const trasTocar = await ev(`({ abierta: !document.getElementById('atlas-search-results').hidden, tvp: [...document.querySelectorAll('.atlas-search-title')].some(t => /Trombosis Venosa/.test(t.textContent)), foco: document.activeElement === document.getElementById('atlas-search-input'), arriba: Math.round(document.getElementById('atlas-search-results').getBoundingClientRect().top) })`);
+  comprobar('con el dedo, «Pierna hinchada» despliega resultados con la TVP', trasTocar.abierta && trasTocar.tvp, trasTocar);
+  comprobar('con el dedo, el botón no enfoca el campo (no saca el teclado)', !trasTocar.foco, trasTocar);
+  await captura('movil-motivo-consulta');
+
   // Maniquí a pantalla completa
   await abrir(base, 390, 844, true);
   const abierto = () => ev(`document.body.classList.contains('maniqui-abierto')`);
@@ -333,6 +345,16 @@ async function main() {
   console.log('\nEscritorio 1366×800, ratón');
   await abrir(base, 1366, 800, false);
   comprobar('en escritorio no aparece el botón «Maniquí» (el panel ya está a la vista)', await ev(`(() => { const b = document.getElementById('abrir-maniqui'); return !!b && getComputedStyle(b).display === 'none'; })()`));
+  // «¿Qué trae el paciente?» con ratón: la lista se abre, sobrevive al clic (el listener de
+  // document la cerraría) y el foco queda en el campo para seguir con flechas e Intro.
+  const chipEscroto = await centro(`[...document.querySelectorAll('.consulta-chip')].find(b => b.textContent.trim() === 'Dolor escrotal')`);
+  await clic(chipEscroto.x, chipEscroto.y);
+  await espera(400);
+  const trasClic = await ev(`({ abierta: !document.getElementById('atlas-search-results').hidden, torsion: [...document.querySelectorAll('.atlas-search-title')].some(t => /Torsión/.test(t.textContent)), foco: document.activeElement === document.getElementById('atlas-search-input'), valor: document.getElementById('atlas-search-input').value })`);
+  comprobar('con ratón, «Dolor escrotal» despliega resultados con la torsión', trasClic.abierta && trasClic.torsion, trasClic);
+  comprobar('con ratón, el foco queda en el buscador con la consulta escrita', trasClic.foco && trasClic.valor === 'dolor escrotal', trasClic);
+  await tecla('Escape', 'Escape', 27);
+  await espera(100);
   const chip = await centro(MSK);
   await raton('mouseMoved', chip.x, chip.y);
   await espera(150);
