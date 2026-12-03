@@ -15749,6 +15749,100 @@ a.ipt-item:hover {
     }
 }
 
+/* Buscar la selección: barra flotante junto al texto seleccionado en la ficha (ver `_selPreparar`).
+   Posición fija calculada en JS (--sel-top, --sel-left); por encima del panel y por debajo de los avisos. */
+.sel-barra {
+    position: fixed;
+    top: var(--sel-top, -9999px);
+    left: var(--sel-left, 0);
+    z-index: 1500;
+    display: flex;
+    align-items: stretch;
+    max-width: calc(100vw - 16px);
+    padding: 3px;
+    border: 1px solid var(--border-hover);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-lg);
+    animation: sel-aparece 120ms ease-out;
+}
+
+.sel-barra[hidden] {
+    display: none;
+}
+
+/* La selección se ha ido del panel al desplazar: la barra espera sin estorbar. */
+.sel-barra.sel-fuera {
+    visibility: hidden;
+}
+
+@keyframes sel-aparece {
+    from { opacity: 0; transform: translateY(3px); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sel-barra { animation: none; }
+}
+
+.sel-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.sel-btn:hover,
+.sel-btn:focus-visible {
+    background: var(--bg-surface-hover);
+    color: var(--text-primary);
+    text-decoration: none;
+}
+
+.sel-btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+}
+
+.sel-btn[hidden] {
+    display: none;
+}
+
+.sel-medcheck i {
+    color: var(--primary);
+}
+
+.sel-ficha {
+    border-left: 1px solid var(--border-hover);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    color: var(--text-secondary);
+}
+
+.sel-ficha i {
+    color: var(--bf, #f472b6); /* la barra cuelga de body, fuera de #med-modal, donde vive --bf */
+}
+
+.sel-term {
+    font-weight: 600;
+    quotes: "«" "»";
+}
+
+@media (hover: none), (pointer: coarse) {
+    .sel-btn {
+        min-height: 40px;
+    }
+}
+
 /* Al copiar con «Lo encontrado», los pliegues no entran en el texto (ver `copyTabContent`). */
 .bf-copiando .bf-plegado {
     display: none !important;

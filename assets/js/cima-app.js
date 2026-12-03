@@ -10530,8 +10530,16 @@ class MedCheckApp {
             if (e.target === this.modal && !this._flyoutJustResized) this.closeModal();
         });
 
+        this._selPreparar();
+
         // ESC key to close
         document.addEventListener('keydown', (e) => {
+            // Con la barra de la selección a la vista, Esc la quita a ella y la ficha sigue abierta.
+            if (e.key === 'Escape' && this._sel && !this._sel.barra.hidden) {
+                e.preventDefault();
+                this._selOcultar();
+                return;
+            }
             if (e.key === 'Escape' && !this.modal.classList.contains('hidden')) {
                 this.closeModal();
             }
@@ -12992,6 +13000,204 @@ ${ftFechaDocsHtml}
         const btn = this.modalBody.querySelector('.modal-tab-buscar');
         btn?.setAttribute('aria-expanded', 'false');
         btn?.focus();
+    }
+
+    // ============================================
+    // BUSCAR LA SELECCIÓN (prioridad 2b, 02/12/2026)
+    // ============================================
+    //
+    // Al seleccionar texto en la ficha aparece junto a la selección una barra con dos acciones:
+    // «Buscar «x» en MedCheck» y «En esta ficha». Es el patrón de los editores (Docs, Medium):
+    // la acción aparece donde está la atención, sin menú contextual propio, que en móvil no existe
+    // y en escritorio taparía el del navegador (copiar).
+    //
+    // Por qué contextual y no enlaces automáticos: medido sobre 202 fichas (sesión 123), el enlace
+    // automático exigía un índice nuevo, una lista de palabras ambiguas y limitar la densidad
+    // (Kaletra: 331 menciones), y aun así no cubría marcas, «insulina», variantes de grafía ni
+    // erratas de CIMA. La selección no necesita detectar nada: busca lo que el médico señala.
+    //
+    // Solo navega: no afirma que la pareja interaccione ni cruza fichas (B2, 14/11).
+
+    /**
+     * Término buscable a partir de una selección: una línea, sin la puntuación de los bordes, de 3 a
+     * 60 caracteres, con al menos 3 letras y 6 palabras como mucho. Si no vale, cadena vacía y no se
+     * ofrece nada: una frase entera o un número sueltos no son algo que buscar en MedCheck.
+     */
+    static selTermino(texto) {
+        const crudo = String(texto ?? '').trim();
+        if (!crudo || /[\r\n]/.test(crudo)) return '';
+        let t = crudo.replace(/\s+/g, ' ');
+        // Bordes: comas, puntos, comillas, viñetas… Un paréntesis de cierre se queda si abre dentro.
+        t = t.replace(/^[^\p{L}\p{N}(]+/u, '').replace(/[^\p{L}\p{N})]+$/u, '');
+        if (t.startsWith('(') && t.endsWith(')') && t.indexOf(')') === t.length - 1) t = t.slice(1, -1).trim(); // «(ritonavir)»
+        if (t.endsWith(')') && !t.includes('(')) t = t.slice(0, -1).trimEnd();
+        if (t.startsWith('(') && !t.includes(')')) t = t.slice(1).trimStart();
+        if (t.length < 3 || t.length > 60) return '';
+        if ((t.match(/\p{L}/gu) || []).length < 3) return '';
+        if (t.split(' ').length > 6) return '';
+        return t;
+    }
+
+    /** URL de la búsqueda de un término: la misma que deja la app al buscar, para abrirla en otra pestaña. */
+    static selHref(termino) {
+        return `${(typeof location !== 'undefined' && location.pathname) || 'medcheck.html'}?q=${encodeURIComponent(termino)}`;
+    }
+
+    /** Oyentes de la barra de selección (una vez, en `setupModal`). */
+    _selPreparar() {
+        if (this._sel) return;
+        const barra = document.createElement('div');
+        barra.id = 'sel-barra';
+        barra.className = 'sel-barra';
+        barra.setAttribute('role', 'toolbar');
+        barra.setAttribute('aria-label', 'Acciones con el texto seleccionado');
+        barra.hidden = true;
+        barra.innerHTML = `
+            <a class="sel-btn sel-medcheck" href="#"><i class="fas fa-search" aria-hidden="true"></i><span>Buscar <q class="sel-term"></q> en MedCheck</span></a>
+            <button type="button" class="sel-btn sel-ficha" title="Buscar en esta ficha (también en lo oculto, la 5.1 y el prospecto)"><i class="fas fa-file-lines" aria-hidden="true"></i><span>En esta ficha</span></button>`;
+        document.body.appendChild(barra);
+        this._sel = { barra, termino: '', pulsado: false, temp: null, tempPuntero: null, raf: 0 };
+
+        // Mientras se arrastra no se enseña: aparecería y se movería con el ratón.
+        this.modal.addEventListener('pointerdown', e => {
+            if (barra.contains(e.target)) return;
+            this._sel.pulsado = true;
+            this._selOcultar();
+        });
+        // Dos temporizadores y no uno: al soltar el ratón el navegador aún emite un último
+        // `selectionchange`, y con un temporizador compartido cancelaba la evaluación inmediata y la
+        // aplazaba 250 ms (la barra llegaba tarde, y a veces la prueba no la veía).
+        document.addEventListener('pointerup', () => {
+            if (!this._sel.pulsado) return;
+            this._sel.pulsado = false;
+            clearTimeout(this._sel.tempPuntero);
+            this._sel.tempPuntero = setTimeout(() => this._selEvaluar(), 10);
+        });
+        document.addEventListener('pointercancel', () => { this._sel.pulsado = false; });
+        // Táctil (las asas de la selección), doble clic y Mayús+flechas: se mira cuando la selección se queda quieta.
+        document.addEventListener('selectionchange', () => {
+            clearTimeout(this._sel.temp);
+            const sel = window.getSelection?.();
+            if (!sel || sel.isCollapsed) { this._selOcultar(); return; }
+            if (this._sel.pulsado) return;
+            this._sel.temp = setTimeout(() => this._selEvaluar(), 250);
+        });
+        // Sigue a la selección al desplazar el panel o cambiar el tamaño de la ventana.
+        const recolocar = () => {
+            if (barra.hidden || this._sel.raf) return;
+            this._sel.raf = requestAnimationFrame(() => { this._sel.raf = 0; this._selColocar(); });
+        };
+        document.addEventListener('scroll', recolocar, true);
+        window.addEventListener('resize', recolocar);
+
+        barra.addEventListener('pointerdown', e => e.preventDefault()); // no deshacer la selección al pulsar
+        barra.querySelector('.sel-medcheck').addEventListener('click', e => {
+            const termino = this._sel.termino;
+            if (!termino) { e.preventDefault(); return; }
+            // Ctrl/⌘, Mayús o clic central: el navegador abre el enlace donde se le pida y la ficha sigue aquí.
+            if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) { this._selOcultar(); return; }
+            e.preventDefault();
+            this.buscarSeleccionEnMedcheck(termino);
+        });
+        barra.querySelector('.sel-ficha').addEventListener('click', () => {
+            const termino = this._sel.termino;
+            this._selOcultar();
+            if (termino) this.bfAbrir({ termino });
+        });
+    }
+
+    /** Selección dentro de la ficha que vale como término, o cadena vacía. */
+    _selTerminoActual() {
+        const sel = window.getSelection?.();
+        if (!sel || sel.isCollapsed || !sel.rangeCount || this.modal.classList.contains('hidden') || this.guideActive) return '';
+        const nodo = sel.getRangeAt(0).commonAncestorContainer;
+        const el = nodo.nodeType === 1 ? nodo : nodo.parentElement;
+        if (!el || !this.modalBody?.contains(el)) return '';
+        if (el.closest('input, textarea, select, [contenteditable="true"], #bf-barra')) return '';
+        return MedCheckApp.selTermino(sel.toString());
+    }
+
+    _selEvaluar() {
+        const termino = this._selTerminoActual();
+        if (!termino) { this._selOcultar(); return; }
+        const { barra } = this._sel;
+        this._sel.termino = termino;
+        const corto = termino.length > 28 ? `${termino.slice(0, 27).trimEnd()}…` : termino;
+        barra.querySelector('.sel-term').textContent = corto;
+        const enlace = barra.querySelector('.sel-medcheck');
+        enlace.href = MedCheckApp.selHref(termino);
+        enlace.title = `Buscar «${termino}» en MedCheck (Ctrl+clic: en otra pestaña)`;
+        // «En esta ficha» solo si el buscador de la ficha está y acepta el término.
+        barra.querySelector('.sel-ficha').hidden = !this.modalBody?.querySelector('#bf-barra') || !MedCheckApp.bfTerminoDeSeleccion(termino);
+        barra.hidden = false;
+        this._selColocar();
+    }
+
+    /**
+     * Encima de la selección con ratón; debajo en pantallas táctiles, donde el sistema pone su
+     * menú (copiar, compartir) encima. Si no cabe, al otro lado. Si la selección sale del panel, se oculta.
+     */
+    _selColocar() {
+        const { barra } = this._sel;
+        const sel = window.getSelection?.();
+        if (barra.hidden || !sel || sel.isCollapsed || !sel.rangeCount) { this._selOcultar(); return; }
+        const rects = [...sel.getRangeAt(0).getClientRects()].filter(r => r.width || r.height);
+        if (!rects.length) { this._selOcultar(); return; }
+        const primero = rects[0];
+        const ultimo = rects[rects.length - 1];
+        const panel = this.modalBody.getBoundingClientRect();
+        if (ultimo.bottom < panel.top || primero.top > panel.bottom) { barra.classList.add('sel-fuera'); return; }
+        barra.classList.remove('sel-fuera');
+        const tactil = window.matchMedia?.('(hover: none), (pointer: coarse)').matches;
+        const alto = barra.offsetHeight;
+        const ancho = barra.offsetWidth;
+        const hueco = 8;
+        const asas = tactil ? 26 : 0; // las asas de selección del sistema cuelgan bajo el texto
+        const arriba = primero.top - alto - hueco;
+        const abajo = ultimo.bottom + hueco + asas;
+        let top = tactil ? abajo : arriba;
+        if (!tactil && arriba < Math.max(panel.top, 0) + 4) top = abajo;
+        if (tactil && abajo + alto > window.innerHeight - 4) top = arriba;
+        const centro = tactil ? (ultimo.left + ultimo.right) / 2 : (primero.left + primero.right) / 2;
+        // Dentro del panel: si no, con la palabra junto a su borde, la barra asoma sobre la lista de detrás.
+        const minX = Math.max(panel.left, 0) + 8;
+        const maxX = Math.min(panel.right, window.innerWidth) - ancho - 8;
+        const left = maxX < minX ? Math.max(8, window.innerWidth - ancho - 8) : Math.min(Math.max(centro - ancho / 2, minX), maxX);
+        barra.style.setProperty('--sel-top', `${Math.round(top)}px`);
+        barra.style.setProperty('--sel-left', `${Math.round(left)}px`);
+    }
+
+    _selOcultar() {
+        if (!this._sel || this._sel.barra.hidden) return;
+        this._sel.barra.hidden = true;
+        this._sel.termino = '';
+    }
+
+    /**
+     * Cierra la ficha y busca el término en Buscar. Sin pasar por `closeModal`, como
+     * `navigateToATCFromModal`: `closeModal` apila la lista de antes y Atrás llevaría a ella. Así,
+     * Atrás desde los resultados vuelve a la ficha, que es de donde se vino (su URL lleva `nregistro`).
+     */
+    async buscarSeleccionEnMedcheck(termino) {
+        const t = MedCheckApp.selTermino(termino);
+        if (!t) return;
+        this._selOcultar();
+        window.getSelection?.()?.removeAllRanges?.();
+        this.modal.classList.add('hidden');
+        this.currentMed = null;
+        if (this._bf) this._bf.abierto = false;
+        this._pendingFocusContext = null;
+        this._pestanaPreferida = null;
+        this._nregEnPanel = null;
+        this._modalReturnFocus = null;
+        this._marcarTarjetaEnPanel(null);
+        this._vigilarListaDelPanel(false);
+        document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.view === 'search'));
+        await this.loadView('search', false);
+        const input = document.getElementById('search-input');
+        if (!input) return;
+        input.value = t;
+        await this.performSearch();
     }
 
     /** Llega texto nuevo a una pestaña (carga diferida): si se está buscando, se vuelve a buscar. */
@@ -17042,6 +17248,7 @@ ${ftFechaDocsHtml}
         this.currentMed = null;
         // «Buscar en esta ficha»: el término sigue de ficha en ficha solo con el panel abierto.
         if (this._bf) this._bf.abierto = false;
+        this._selOcultar?.(); // ?.: algunos bancos ejecutan este cuerpo con un objeto falso
         this._pendingFocusContext = null;
         this._pestanaPreferida = null;
         this._nregEnPanel = null;
@@ -24190,6 +24397,7 @@ ${ftFechaDocsHtml}
                         body: `
                             <p><span class="guide-key">Buscar</span> (o <span class="guide-key">Ctrl+F</span> con la ficha abierta; con una palabra seleccionada, la busca) encuentra una palabra en <span class="guide-highlight">todas las pestañas a la vez</span>, también en lo que no se ve: el texto completo de 4.4, 4.6 y 4.7, la 5.1 de Evidencia (se despliega al llegar a ella), el resto de la ficha técnica y el prospecto.</p>
                             <p>Cada pestaña dice cuántas veces aparece, y las flechas (o <span class="guide-key">Intro</span> y <span class="guide-key">F3</span>) saltan de una a otra. En <span class="guide-key">Lo encontrado</span> se ven los párrafos con la palabra y su epígrafe, y lo demás queda plegado en su sitio; <span class="guide-key">Todo</span> enseña la sección entera. Al pasar a otra ficha de la lista, sigue buscando lo mismo. Lo que escribes no sale de tu navegador.</p>
+                            <p>Al <span class="guide-highlight">seleccionar una palabra</span> de la ficha aparece una barra junto a ella: <span class="guide-key">Buscar en MedCheck</span> abre sus medicamentos (Atrás vuelve a la ficha; con Ctrl+clic, en otra pestaña) y <span class="guide-key">En esta ficha</span> la busca aquí.</p>
                             <p class="guide-case"><strong>Caso</strong>¿Qué dice la ficha del potasio? Escribes «potasio» y ves sus párrafos en Posología, Interacciones y Seguridad; debajo, «hiperpotasemia», que la ficha usa en otros sitios.</p>
                         `,
                     },
