@@ -830,6 +830,26 @@
           "reviewedAt": "2026-10-03",
           "reviewedBy": "Ernesto Barrera"
         },
+        "1211608025": {
+          "status": "accepted",
+          "nombre": "WEGOVY 7,2 MG SOLUCION INYECTABLE EN PLUMA PRECARGADA",
+          "vtm": "semaglutida",
+          "reason": "Falso positivo por REMISIÓN A OTRA SECCIÓN, como Wegovy FlexTouch (1211608006): su 4.1 es idéntica byte a byte a la de esa presentación, y la insuficiencia cardiaca aparece solo en «Para resultados de ensayos relacionados con la reducción del riesgo cardiovascular, insuficiencia cardiaca relacionada con obesidad y las poblaciones estudiadas, ver sección 5.1». La clase «semaglutida-remision-5.1» no la cubre porque el auditor guarda como extracto el principio de la 4.1 y no la zona de la mención (defecto del extracto, anotado aparte). Leído en CIMA el 2026-12-03.",
+          "detectedAt": "2026-12-03",
+          "hash41": "051ae235",
+          "reviewedAt": "2026-12-03",
+          "reviewedBy": "Ernesto Barrera"
+        },
+        "86418": {
+          "status": "accepted",
+          "nombre": "APIXABAN TAD 5 MG COMPRIMIDOS RECUBIERTOS CON PELICULA EFG",
+          "vtm": "apixabán",
+          "reason": "La misma adjudicación que la clase «apixaban-criterio-riesgo-fa»: la insuficiencia cardiaca sintomática es un factor de riesgo dentro de la indicación de prevenir el ictus en la FA no valvular, no una indicación de tratar la IC. Va por registro porque su 4.1 escribe «( Clase ≥ 2 escala NYHA)», con un espacio que ninguna de las dos clases recoge.",
+          "detectedAt": "2026-12-03",
+          "hash41": "9868f05d",
+          "reviewedAt": "2026-12-03",
+          "reviewedBy": "Ernesto Barrera"
+        },
         "1211608007": {
           "status": "accepted",
           "nombre": "WEGOVY FLEXTOUCH SOLUCION INYECTABLE EN PLUMA PRECARGADA",
@@ -864,6 +884,24 @@
         }
       },
       "clases": {
+        "apixaban-criterio-riesgo-fa": {
+          "status": "accepted",
+          "categoria": "contextual",
+          "vtm": "apixabán",
+          "exige": "insuficiencia cardiaca sintomatica (≥ clase 2 escala nyha)",
+          "reason": "En apixabán la insuficiencia cardiaca sintomática (NYHA ≥ II) aparece solo como uno de los factores de riesgo que definen la indicación de prevenir el ictus y la embolia sistémica en la fibrilación auricular no valvular; no es una indicación de tratar la IC. Es la decisión clínica del responsable del 2026-07-19 para los anticoagulantes (Eliquis y demás, aceptados por registro); la clase evita que cada genérico nuevo de apixabán la reabra. Llegaron 45 el 2026-12-03.",
+          "reviewedAt": "2026-12-03",
+          "reviewedBy": "Ernesto Barrera"
+        },
+        "apixaban-criterio-riesgo-fa-variante": {
+          "status": "accepted",
+          "categoria": "contextual",
+          "vtm": "apixabán",
+          "exige": "insuficiencia cardiaca sintomatica (clase ≥ 2 escala nyha)",
+          "reason": "La misma adjudicación que «apixaban-criterio-riesgo-fa», para los genéricos que escriben el criterio como «(Clase ≥ 2 escala NYHA)». Va aparte y no con una frase más corta: «insuficiencia cardiaca sintomática (» cubriría también una futura indicación real del tipo «(con FEVI reducida)».",
+          "reviewedAt": "2026-12-03",
+          "reviewedBy": "Ernesto Barrera"
+        },
         "semaglutida-remision-5.1": {
           "status": "accepted",
           "categoria": "remision",
