@@ -588,6 +588,7 @@
     campo.value = "";
     cambioConfiguracion();
     pintarFestivos();
+    pintarAusencias();
     avisar(`Festivo del ${formatearFecha(fecha)} añadido.`, { tipo: "ok" });
   };
 
@@ -607,6 +608,7 @@
         estado.festivos = estado.festivos.filter((f) => f !== fecha);
         cambioConfiguracion();
         pintarFestivos();
+        pintarAusencias();
       });
     });
   };
@@ -657,8 +659,17 @@
         fila.insertCell().textContent = a.medico;
         fila.insertCell().textContent = formatearFecha(a.inicio);
         fila.insertCell().textContent = formatearFecha(a.fin);
-        const dias = Math.round((Date.parse(a.fin) - Date.parse(a.inicio)) / 86400000) + 1;
-        fila.insertCell().textContent = Number.isFinite(dias) ? dias : "";
+        // Laborables, como los cuenta el motor: los fines de semana y festivos no son de nadie.
+        const fechas = M.fechasEntre(a.inicio, a.fin);
+        const celdaDias = fila.insertCell();
+        if (fechas) {
+          const laborables = fechas.filter((iso) => {
+            const dia = new Date(`${iso}T00:00:00Z`).getUTCDay();
+            return dia !== 0 && dia !== 6 && !estado.festivos.includes(iso);
+          }).length;
+          celdaDias.textContent = laborables;
+          celdaDias.title = `${plural(laborables, "día laborable", "días laborables")} de ${plural(fechas.length, "día natural", "días naturales")}`;
+        }
         celdaEliminar(fila, `Eliminar la ausencia de ${a.medico}`, async () => {
           if (!(await confirmar({ titulo: "Eliminar ausencia", mensaje: `¿Quitar la ausencia de ${a.medico} del ${formatearFecha(a.inicio)} al ${formatearFecha(a.fin)}?`, aceptar: "Eliminar", peligro: true }))) return;
           estado.ausencias = estado.ausencias.filter((x) => x !== a);
