@@ -291,6 +291,34 @@ comprobar('«signo del cartílago»: lleva a la escalera de Manguito, en Hallazg
   [cartilago.slug, cartilago.pasajes?.[0]?.tab, cartilago.pasajes?.[0]?.contexto],
   ['manguito-rotador-hombro', 'findings', 'Rotura de espesor completo']);
 
+// 12c. Búsqueda con las palabras de la consulta (03/12/2026). Se buscaba por enfermedad o por
+//      estructura; con el motivo de consulta fallaba: «pierna hinchada» no llevaba a la TVP ni
+//      «dolor testículo» a la torsión. Lo arreglan las `keywords` de cada ficha. La ficha esperada
+//      tiene que salir entre las tres primeras: en consulta se mira el principio de la lista.
+const enTres = (q, slug) => buscar(q).slice(0, 3).some((r) => r.slug === slug);
+[
+  ['pierna hinchada', 'trombosis-venosa-profunda-tvp'],
+  ['dolor pantorrilla', 'trombosis-venosa-profunda-tvp'],
+  ['dolor testiculo', 'torsion-testicular'],
+  ['escroto agudo', 'torsion-testicular'],
+  ['claudicacion mandibular', 'arteritis-de-celulas-gigantes-acg'],
+  ['hormigueo mano', 'sindrome-del-tunel-carpiano'],
+  ['manos dormidas', 'sindrome-del-tunel-carpiano'],
+  ['dolor costado', 'hidronefrosis-colico-renal'],
+  ['colico nefritico', 'hidronefrosis-colico-renal'],
+  ['no puede orinar', 'evaluacion-ecografica-de-la-vejiga'],
+  ['sangrado vaginal', 'embarazo-intrauterino'],
+  ['test embarazo positivo', 'embarazo-intrauterino'],
+  ['codo de tenista', 'epicondilitis-lateral'],
+  ['dedo en resorte', 'dedo-en-gatillo-polea-a1'],
+  ['bulto ingle', 'hernia-inguinal'],
+  ['quiste sebaceo', 'quiste-epidermico-de-inclusion'],
+  ['dolor talon', 'fascitis-plantar'],
+  ['fiebre y tos', 'neumonia-consolidacion-pulmonar'],
+  ['rodilla hinchada', 'derrame-articular-de-rodilla'],
+  ['hilos no visibles', 'localizacion-de-diu'],
+].forEach(([q, slug]) => comprobar(`motivo de consulta «${q}» da ${slug} entre las tres primeras`, enTres(q, slug), true));
+
 // 13. Contrato de la página: la parte de DOM existe, arranca tras el gate y dice cuándo no hay nada
 comprobar('la página arranca el buscador', html.includes('iniciarBuscadorPocus();'), true);
 comprobar('el buscador arranca después del gate',
