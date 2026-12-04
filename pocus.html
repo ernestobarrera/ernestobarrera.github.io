@@ -5690,6 +5690,14 @@ CONCLUSIÓN / RECOMENDACIÓN:
           keywords: ["pierna hinchada", "hinchazón de pierna", "edema de una pierna", "dolor de pantorrilla", "dolor en la pantorrilla", "gemelo", "trombosis venosa", "trombo", "Wells", "compresión venosa", "vena femoral", "vena poplítea"],
           refId: "tvp_rioja_2024",
           content: {
+            // P-10, fila 5 (04/12/2026): cuándo no aporta buscar trombo residual. Matriz en
+            // documentos/externos/pocus-trazabilidad-p10.md.
+            cuandoNo: [
+              {
+                texto: `<strong>Para decidir cuánto tiempo anticoagular tras una TVP o un TEP no provocados:</strong> la guía sugiere no buscar de rutina el trombo residual con ecografía (ASH 2020; recomendación condicional, certeza muy baja). Admite usarla cuando el paciente está indeciso o el balance entre riesgos y beneficios es incierto.`,
+                refIds: ["tvp_duracion_ash_2020"],
+              },
+            ],
             // D-6 · Iconografía (tanda 1, 2026-11-25)
             media: [
               {
@@ -5830,7 +5838,8 @@ findings: `
         </div>
     </div>
 `,
- evidence: `<p>El criterio ecográfico más robusto sigue siendo la <strong>no compresibilidad completa</strong> de la vena. Los protocolos abreviados son útiles para TVP proximal, pero un estudio negativo de 2 puntos debe interpretarse junto con la probabilidad clínica porque puede no excluir por sí solo trombosis femoral aislada o distal.</p>`,
+ evidence: `<p>El criterio ecográfico más robusto sigue siendo la <strong>no compresibilidad completa</strong> de la vena. Los protocolos abreviados son útiles para TVP proximal, pero un estudio negativo de 2 puntos debe interpretarse junto con la probabilidad clínica porque puede no excluir por sí solo trombosis femoral aislada o distal.</p>
+<p><strong>ASH 2020 (<em>Blood Advances</em>), recomendación 17</strong> — en la TVP o el TEP no provocados, sugiere no usar de rutina la ecografía de trombo residual para guiar la duración de la anticoagulación (condicional, certeza muy baja). En el ensayo que la guía analiza, la ecografía alargó la anticoagulación 4 a 5 meses de media, sin reducción significativa de las recurrencias y con más sangrados, diferencia que tampoco fue significativa. <a href="https://doi.org/10.1182/bloodadvances.2020001830" target="_blank">DOI</a></p>`,
             pearls: `<p>Un POCUS negativo es más sólido cuando el protocolo se completa y la probabilidad clínica es baja. Si Wells es alto o la exploración es incompleta, conviene dejarlo explícito en el informe y escalar a ecografía reglada o seriada.</p>`,
             reportChecklist: [
               "Motivo y extremidad sintomática documentados",

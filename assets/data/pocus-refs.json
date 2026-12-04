@@ -464,6 +464,14 @@
     "verified": "2026-12-04",
     "verifiedBy": "pubmed+web-oficial"
   },
+  "tvp_duracion_ash_2020": {
+    "citation": "Ortel TL, Neumann I, Ageno W, et al. American Society of Hematology 2020 guidelines for management of venous thromboembolism: treatment of deep vein thrombosis and pulmonary embolism. Blood Adv. 2020;4(19):4693-4738.",
+    "url": "https://doi.org/10.1182/bloodadvances.2020001830",
+    "doi": "10.1182/bloodadvances.2020001830",
+    "pmid": "33007077",
+    "verified": "2026-12-04",
+    "verifiedBy": "pubmed+pmc"
+  },
   "neumonia_pediatrica_acr_2020": {
     "citation": "Expert Panel on Pediatric Imaging; Chan SS, Kotecha MK, Rigsby CK, et al. ACR Appropriateness Criteria® Pneumonia in the Immunocompetent Child. J Am Coll Radiol. 2020;17(5S):S215-S225.",
     "url": "https://doi.org/10.1016/j.jacr.2020.01.033",
