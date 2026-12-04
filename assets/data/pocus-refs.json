@@ -228,6 +228,14 @@
     "verified": "2026-12-04",
     "verifiedBy": "pubmed"
   },
+  "carotid_stenosis_uspstf_2021": {
+    "citation": "US Preventive Services Task Force, Krist AH, Davidson KW, et al. Screening for asymptomatic carotid artery stenosis: US Preventive Services Task Force recommendation statement. JAMA. 2021;325(5):476-481.",
+    "url": "https://doi.org/10.1001/jama.2020.26988",
+    "doi": "10.1001/jama.2020.26988",
+    "pmid": "33528542",
+    "verified": "2026-12-04",
+    "verifiedBy": "pubmed-resumen"
+  },
   "pocus_gp_guidelines_schneider_2026": {
     "citation": "Schneider C, et al. Clinical utility of ultrasound by general practitioners: a systematic review. BMC Prim Care. 2026;27:424.",
     "url": "https://doi.org/10.1186/s12875-026-03538-5",
