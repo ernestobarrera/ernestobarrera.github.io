@@ -621,12 +621,44 @@ if (nFichasGuiadas) {
     problemas.push('el índice del buscador ya no indexa `pasos` y `escalera`: la búsqueda no encontraría la técnica guiada');
 }
 
+/* ── «Antes de explorar: cuándo no aporta» (`cuandoNo`, P-10, 04/12/2026) ──────────────────
+   Una frase que dice «esto no aporta» sin fuente es exactamente el tipo de afirmación que el
+   atlas no puede permitirse: cada ítem lleva `texto` y al menos un `refId` existente y
+   VERIFICADO. Si hay fichas con el campo, la tarjeta y el índice del buscador tienen que
+   pasar por el constructor, o el recuadro no se pintaría o la búsqueda no lo encontraría. */
+let nFichasCuandoNo = 0;
+for (const app of data) {
+  const cn = (app.content || {}).cuandoNo;
+  if (cn === undefined) continue;
+  nFichasCuandoNo++;
+  const donde = `«${app.title}» › cuándo no aporta`;
+  if (!Array.isArray(cn) || !cn.length) { problemas.push(`${donde}: \`cuandoNo\` debe ser una lista con al menos un ítem`); continue; }
+  cn.forEach((it, i) => {
+    if (!String((it && it.texto) || '').trim()) problemas.push(`${donde} › ítem ${i + 1}: falta \`texto\``);
+    const ids = (it && it.refIds) || [];
+    if (!Array.isArray(ids) || !ids.length) problemas.push(`${donde} › ítem ${i + 1}: sin \`refIds\` (contrato: toda afirmación de bajo valor lleva fuente)`);
+    for (const id of Array.isArray(ids) ? ids : []) {
+      if (!refs[id]) problemas.push(`${donde} › ítem ${i + 1}: cita un refId que no existe en pocus-refs.json: ${id}`);
+      else if (!refs[id].verified) problemas.push(`${donde} › ítem ${i + 1}: cita ${id}, que no está verificada`);
+    }
+  });
+}
+if (nFichasCuandoNo) {
+  if (!/function construirCuandoNoHtml\s*\(/.test(html))
+    problemas.push('hay fichas con `cuandoNo` y pocus.html ya no define `construirCuandoNoHtml`');
+  if (!html.includes('construirCuandoNoHtml(app.content.cuandoNo, etiquetaRefCorta)'))
+    problemas.push('la tarjeta ya no llama a `construirCuandoNoHtml(app.content.cuandoNo, etiquetaRefCorta)`: el recuadro no se pintaría');
+  if (!html.includes('construirCuandoNoHtml(c.cuandoNo)'))
+    problemas.push('el índice del buscador ya no indexa `cuandoNo`: la búsqueda no encontraría el recuadro');
+}
+
 const verificadas = Object.values(refs).filter((r) => r.verified).length;
 
 console.log(`Atlas POCUS — ${data.length} fichas en ${conFicha.size} segmentos`);
 console.log(`Referencias: ${Object.keys(refs).length} (${verificadas} verificadas)`);
 console.log(`Iconografía: ${nMedia} medio(s) en ${fichasConMedia} ficha(s) · ${nEnlaces} enlace(s) «Para saber más»`);
 console.log(`Técnica guiada: ${nFichasGuiadas} ficha(s) con paso a paso, escalera o esquema de sonda`);
+console.log(`Cuándo no aporta: ${nFichasCuandoNo} ficha(s)`);
 console.log('');
 
 /* Con `--enlaces` sale el mapa completo de enlaces profundos, listo para pegar donde haga

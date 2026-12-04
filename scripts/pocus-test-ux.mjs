@@ -593,6 +593,33 @@ async function main() {
     await captura(`proc-${slug}-hallazgos`);
   }
 
+  // «Antes de explorar: cuándo no aporta» (P-10, 04/12/2026): cada ficha con `cuandoNo` pinta el
+  // recuadro como PRIMER bloque de «Técnica», con tantos ítems como datos, y cada fuente de su
+  // línea «Fuentes:» lleva a una entrada que existe en «Fuentes de Evidencia» del segmento.
+  // La lista sale de `pocusData`: una ficha nueva con el campo entra sola.
+  console.log('\nCuándo no aporta · recuadro arriba de Técnica y fuentes alcanzables, escritorio');
+  const conCuandoNo = await ev(`pocusData.filter(a => a.content && Array.isArray(a.content.cuandoNo)).map(a => ({ slug: pocusSlug(a.title), n: a.content.cuandoNo.length }))`);
+  comprobar('hay al menos una ficha con «cuándo no aporta»', conCuandoNo.length >= 1, conCuandoNo);
+  for (const f of conCuandoNo) {
+    await abrir(`${base}?ficha=${f.slug}`, 1366, 800, false);
+    const t = `document.querySelector('.content-card[data-ficha="${f.slug}"]')`;
+    for (let i = 0; i < 25 && !(await ev(`!!${t}`).catch(() => false)); i++) await espera(200);
+    const r = await ev(`(() => { const c = ${t}; if (!c) return null;
+      const tec = c.querySelector('[id^="technique-"]');
+      const caja = tec && tec.firstElementChild;
+      const esCaja = !!caja && caja.classList.contains('pocus-cuando-no');
+      const enlaces = esCaja ? [...caja.querySelectorAll('a.reference-link')] : [];
+      return { primero: esCaja, titulo: esCaja ? caja.querySelector('h4').textContent.trim() : null,
+        items: esCaja ? caja.querySelectorAll('li').length : 0, fuentes: enlaces.length,
+        rotas: enlaces.filter(a => !document.querySelector(a.getAttribute('href'))).map(a => a.getAttribute('href')) }; })()`);
+    comprobar(`«${f.slug}»: recuadro «cuándo no aporta» primero en Técnica, ${f.n} ítems y fuentes alcanzables`,
+      !!r && r.primero && /cuándo no aporta/.test(r.titulo || '') && r.items === f.n && r.fuentes >= 1 && !r.rotas.length, r);
+    await ev(`(() => { const c = ${t}; [...c.querySelectorAll('.tab-button')].find(b => b.textContent.trim() === 'Técnica').click();
+      c.querySelector('.pocus-cuando-no').scrollIntoView({ block: 'center' }); })()`).catch(() => {});
+    await espera(300);
+    await captura(`cuando-no-${f.slug}-tecnica`);
+  }
+
   // El control se elige de la propia página: el primer segmento en el que ninguna ficha tiene
   // medios ni enlaces. Antes era 'cardiac' fijo, y dejó de servir en cuanto FoCUS tuvo imágenes.
   const otraFicha = await ev(`(async () => {

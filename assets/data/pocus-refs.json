@@ -456,6 +456,14 @@
     "verified": "2026-11-25",
     "verifiedBy": "pubmed-resumen"
   },
+  "aaa_ctfphc_2017": {
+    "citation": "Canadian Task Force on Preventive Health Care. Recommendations on screening for abdominal aortic aneurysm in primary care. CMAJ. 2017;189(36):E1137-E1145.",
+    "url": "https://doi.org/10.1503/cmaj.170118",
+    "doi": "10.1503/cmaj.170118",
+    "pmid": "28893876",
+    "verified": "2026-12-04",
+    "verifiedBy": "pubmed+web-oficial"
+  },
   "aaa_uspstf_2019": {
     "citation": "US Preventive Services Task Force, Owens DK, Davidson KW, et al. Screening for abdominal aortic aneurysm: US Preventive Services Task Force recommendation statement. JAMA. 2019;322(22):2211-2218.",
     "url": "https://doi.org/10.1001/jama.2019.18928",

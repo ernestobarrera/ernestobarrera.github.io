@@ -4277,8 +4277,24 @@ CONCLUSIÓN / RECOMENDACIÓN:
           title: "Aneurisma de Aorta Abdominal (AAA)",
           keywords: ["aorta", "aneurisma", "AAA", "masa pulsátil", "dolor abdominal", "dolor lumbar", "cribado de aneurisma", "fumador"],
           refId: "aaa_rubano_2013",
-          refIds: ["cardiac_seif_2012"],
+          refIds: ["cardiac_seif_2012", "aaa_uspstf_2019", "aaa_ctfphc_2017"],
           content: {
+            // P-10, fila 3 (04/12/2026): cuándo el CRIBADO no aporta. Matriz en
+            // documentos/externos/pocus-trazabilidad-p10.md.
+            cuandoNo: [
+              {
+                texto: `<strong>Mujeres sin síntomas:</strong> ninguna de las dos guías recomienda el cribado. Si nunca han fumado y no tienen familiares con aneurisma, las dos lo desaconsejan (USPSTF 2019, recomendación D). Si han fumado o tienen antecedentes familiares, la USPSTF considera la evidencia insuficiente para decidir y la guía canadiense recomienda no cribar.`,
+                refIds: ["aaa_uspstf_2019", "aaa_ctfphc_2017"],
+              },
+              {
+                texto: `<strong>Varones de más de 80 años sin síntomas:</strong> la guía canadiense recomienda no cribar (recomendación débil, evidencia de baja calidad). La USPSTF solo se pronuncia sobre los varones de 65 a 75 años.`,
+                refIds: ["aaa_ctfphc_2017", "aaa_uspstf_2019"],
+              },
+              {
+                texto: `<strong>Esto es el cribado, no la clínica:</strong> las dos guías hablan de personas sin síntomas. Ante una masa pulsátil o dolor abdominal o lumbar, la pregunta es otra y este recuadro no se aplica.`,
+                refIds: ["aaa_uspstf_2019"],
+              },
+            ],
             // D-6 · Iconografía (tanda 1, 2026-11-25)
             media: [
               {
@@ -4432,7 +4448,8 @@ CONCLUSIÓN / RECOMENDACIÓN:
         <p class="mt-1 font-bold text-sm">Punto de corte diagnóstico: 3.0 cm</p>
       </div>
     </div>`,
-            evidence: `<p>Excelente para cribado. Sensibilidad: <strong>99%</strong>, Especificidad: <strong>98%</strong>. Sigue las guías de cribado de la USPSTF.</p>
+            evidence: `<p>Excelente para cribado. Sensibilidad: <strong>99%</strong>, Especificidad: <strong>98%</strong>. </p>
+              <p><strong>A quién se criba.</strong> La <strong>USPSTF 2019</strong> recomienda una ecografía única en varones de 65 a 75 años que han fumado alguna vez (recomendación B) y ofrecerla de forma selectiva a los que nunca han fumado (C). La <strong>guía canadiense (CTFPHC 2017)</strong> la recomienda en varones de 65 a 80 años (recomendación débil, evidencia de calidad moderada). Cuándo no aporta: recuadro rojo al principio de la pestaña Técnica. <a href="https://doi.org/10.1001/jama.2019.18928" target="_blank" rel="noopener">DOI USPSTF</a> · <a href="https://doi.org/10.1503/cmaj.170118" target="_blank" rel="noopener">DOI CTFPHC</a></p>
               <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <a href="https://www.acep.org/sonoguide/basic/aorta" target="_blank" rel="noopener">Sonoguide de ACEP</a>: inicio en el epigastrio, referencias, bifurcación en L4-L5, medida de pared externa a pared externa, 90 % de aneurismas infrarrenales y trampas. · <strong>Seif et al. (2012, <em>Crit Care Res Pract</em>)</strong>: la rotura suele ir al retroperitoneo, difícil de ver con ecografía; en el paciente inestable con aneurisma hay que asumir la rotura. <a href="https://doi.org/10.1155/2012/503254" target="_blank" rel="noopener">DOI</a></p>`,
             pearls: `<div class="pearls-section"><h5>Errores Comunes</h5><p>Confundir la VCI con la aorta. La aorta tiene paredes más gruesas e hiperecogénicas, es pulsátil y no se comprime. La VCI tiene paredes finas, varía con la respiración y se comprime.</p><h5>Impacto Clínico</h5><p>El gas intestinal es el enemigo. Use compresión graduada para desplazarlo. Si la aorta no se ve bien, coloque al paciente en decúbito lateral izquierdo.</p></div>`,
           },
@@ -13573,6 +13590,29 @@ CONCLUSIÓN / PLAN:
           '<ol class="pocus-pasos-lista">' + items + '</ol></div>';
       }
 
+      /* «Antes de explorar: cuándo no aporta» (P-10, D-10 del 04/12/2026). Habla de la
+         INDICACIÓN de la técnica, no del manejo del paciente (D-9). Va arriba de la pestaña
+         Técnica porque es donde se decide explorar. Mismo recuadro rojo que los «Cuándo NO…» de
+         los procedimientos, para que el patrón sea uno solo.
+         `CONTRATO:` cada ítem trae `texto` y `refIds` con al menos una fuente verificada; lo
+         vigila scripts/pocus-audit.mjs. `etiquetaRef` solo lo pasa la tarjeta: el índice del
+         buscador no lo pasa, para no indexar la línea de fuentes como pasaje. */
+      function construirCuandoNoHtml(cuandoNo, etiquetaRef) {
+        if (!Array.isArray(cuandoNo) || !cuandoNo.length) return '';
+        var items = cuandoNo.map(function(it) { return '<li>• ' + it.texto + '</li>'; }).join('');
+        var fuentes = '';
+        if (typeof etiquetaRef === 'function') {
+          var ids = [];
+          cuandoNo.forEach(function(it) {
+            (it.refIds || []).forEach(function(id) { if (ids.indexOf(id) === -1) ids.push(id); });
+          });
+          if (ids.length) fuentes = '<p class="text-xs text-gray-600 mt-2">Fuentes: ' + ids.map(etiquetaRef).join(' · ') + '</p>';
+        }
+        return '<div class="pocus-cuando-no mb-4 p-4 bg-red-50 rounded-lg border border-red-300">' +
+          '<h4 class="text-base font-bold text-red-700 mb-2">Antes de explorar: cuándo no aporta</h4>' +
+          '<ul class="text-sm space-y-1">' + items + '</ul>' + fuentes + '</div>';
+      }
+
       // El tono de cada peldaño va de 0 (normal) a 5 (lo más grave) repartido sobre los que haya,
       // para que una escalera de cuatro y otra de seis se lean con la misma gama.
       function construirEscaleraHtml(escalera) {
@@ -13608,7 +13648,7 @@ CONCLUSIÓN / PLAN:
         // tarjeta (el esquema SVG no, porque solo lleva rótulos de dibujo).
         var html = {
           findings: (c.findings || '') + construirEscaleraHtml(c.escalera),
-          technique: (c.technique || '') + construirPasosHtml(c.pasos),
+          technique: construirCuandoNoHtml(c.cuandoNo) + (c.technique || '') + construirPasosHtml(c.pasos),
           evidence: c.evidence,
           pearls: c.pearls,
         };
@@ -14329,6 +14369,8 @@ CONCLUSIÓN / PLAN:
             if (app.refId) usedRefs.add(app.refId);
             // Fuentes adicionales de una ficha que cita más de una cifra con autor distinto.
             (app.refIds || []).forEach((id) => usedRefs.add(id));
+            // Las fuentes de «cuándo no aporta» entran solas en la lista del segmento.
+            ((app.content && app.content.cuandoNo) || []).forEach((it) => (it.refIds || []).forEach((id) => usedRefs.add(id)));
             const card = createContentCard(app, index, segmentId);
             contentArea.appendChild(card);
             initializeReportCard(card.id);
@@ -15235,7 +15277,7 @@ CONCLUSIÓN / PLAN:
                                           ${reportTabButton}
                                       </div>
                                       <div>
-                                          <div id="technique-${cardId}" class="tab-content prose prose-sm max-w-none">${construirEsquemaSondaHtml(app.content.esquemaSonda, app.content.pasos)}${app.content.technique}${construirPasosHtml(app.content.pasos)}</div>
+                                          <div id="technique-${cardId}" class="tab-content prose prose-sm max-w-none">${construirCuandoNoHtml(app.content.cuandoNo, etiquetaRefCorta)}${construirEsquemaSondaHtml(app.content.esquemaSonda, app.content.pasos)}${app.content.technique}${construirPasosHtml(app.content.pasos)}</div>
                                           <div id="findings-${cardId}" class="tab-content active prose prose-sm max-w-none">${construirSaltoMediaHtml(app.content.media)}<div class="findings-description">${app.content.findings}</div>${construirEscaleraHtml(app.content.escalera)}${construirMediaHtml(app.content.media)}</div>
                                           <div id="evidence-${cardId}" class="tab-content prose prose-sm max-w-none"><div class="evidence">${evidenceHtml}</div>${construirEnlacesHtml(app.content.enlaces)}</div>
                                           <div id="pearls-${cardId}" class="tab-content prose prose-sm max-w-none"><div class="bg-blue-50 border-l-4 border-blue-500 text-blue-800 p-4 rounded-r-lg">${app.content.pearls}</div></div>
@@ -15245,6 +15287,14 @@ CONCLUSIÓN / PLAN:
                                   </div>`;
 
           return card;
+        }
+
+        // Etiqueta corta de una fuente («US Preventive Services Task Force 2019») con enlace a su
+        // entrada en «Fuentes de Evidencia». Misma regla que `cita` de Valores de referencia.
+        function etiquetaRefCorta(id) {
+          const ref = references[id];
+          const corta = ref ? ref.citation.split('.')[0].replace(/,.*$/, '') + ' ' + ((ref.citation.match(/\b(19|20)\d{2}\b/) || [''])[0]) : id;
+          return `<a href="#ref-${id}" class="reference-link">${corta}</a>`;
         }
 
         // Función para renderizar referencias
