@@ -472,6 +472,14 @@
     "verified": "2026-12-04",
     "verifiedBy": "pubmed+pmc"
   },
+  "hidronefrosis_acr_2024": {
+    "citation": "Expert Panel on Urological Imaging; Whitworth P, Courtney KG, Oto A, et al. ACR Appropriateness Criteria® Hydronephrosis on Prior Imaging-Unknown Cause. J Am Coll Radiol. 2024;21(6S):S144-S167.",
+    "url": "https://doi.org/10.1016/j.jacr.2024.02.020",
+    "doi": "10.1016/j.jacr.2024.02.020",
+    "pmid": "38823942",
+    "verified": "2026-12-04",
+    "verifiedBy": "pubmed-resumen"
+  },
   "neumonia_pediatrica_acr_2020": {
     "citation": "Expert Panel on Pediatric Imaging; Chan SS, Kotecha MK, Rigsby CK, et al. ACR Appropriateness Criteria® Pneumonia in the Immunocompetent Child. J Am Coll Radiol. 2020;17(5S):S215-S225.",
     "url": "https://doi.org/10.1016/j.jacr.2020.01.033",
