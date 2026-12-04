@@ -9017,13 +9017,21 @@ CONCLUSIÓN:`,
           title: "Neumonía / Consolidación Pulmonar",
           keywords: ["neumonía", "tos", "fiebre", "fiebre y tos", "infección respiratoria", "consolidación", "broncograma", "crepitantes", "derrame pleural"],
           content: {
+            // P-10, fila 4 (04/12/2026): cuándo no aporta en el niño. Matriz en
+            // documentos/externos/pocus-trazabilidad-p10.md.
+            cuandoNo: [
+              {
+                texto: `<strong>Niño inmunocompetente con neumonía adquirida en la comunidad no complicada:</strong> el diagnóstico es clínico y la prueba de imagen no tiene papel (ACR 2020). La guía reserva la imagen para buscar complicaciones, como el derrame pleural o el absceso, y ahí la ecografía sirve para confirmarlas.`,
+                refIds: ["neumonia_pediatrica_acr_2020"],
+              },
+            ],
             technique: `<ul>
               <li><strong>Sonda:</strong> Lineal o convexa según edad/IMC.</li>
               <li><strong>Protocolo de 8–12 zonas</strong> (protocolo BLUE simplificado o adaptado): dividir cada hemitórax en anterior, lateral y posterior.</li>
               <li><strong>Buscar consolidación subpleural</strong> (imagen hepatizada) → Si presente, caracterizar el broncograma aéreo.</li>
               <li><strong>Broncograma aéreo dinámico</strong> (se mueve con la respiración) → diferencia neumonía de atelectasia.</li>
               <li><strong>El signo de deslizamiento pleural descarta neumotórax</strong> en la zona explorada.</li>
-              <li><strong>En niños:</strong> Primera elección frente a Rx (sin radiación ionizante, mayor sensibilidad).</li>
+              <li><strong>En niños, cuando sí hace falta imagen:</strong> la ecografía tiene más sensibilidad que la Rx y no irradia.</li>
             </ul>`,
             findings: `<ul>
               <li><strong>Consolidación subpleural:</strong> Imagen hipoecogénica con estructura hepatizada (aspecto similar al parénquima hepático).</li>
@@ -9038,6 +9046,7 @@ CONCLUSIÓN:`,
             </ul>`,
             evidence: `<p><strong>Gentilotti et al. (2021, <em>Clin Microbiol Infect</em>)</strong> — MA, 421 estudios POC en infección respiratoria baja comunitaria: <strong>POCUS S 90%, E 90% para neumonía bacteriana</strong>, superando a la Rx de tórax en sensibilidad en urgencias. <a href="https://doi.org/10.1016/j.cmi.2021.09.025" target="_blank">DOI</a></p>
               <p><strong>Shi et al. (2024, <em>Pediatric Pulmonology</em>)</strong> — MA, 30 estudios, 4.546 niños: S 94%, E 86%, AUC 0,97. Supera a la Rx en sensibilidad, sin radiación ionizante. <a href="https://doi.org/10.1002/ppul.27221" target="_blank">DOI</a></p>
+              <p><strong>ACR Appropriateness Criteria (2020, <em>J Am Coll Radiol</em>)</strong> — en el niño inmunocompetente con neumonía adquirida en la comunidad no complicada, el diagnóstico es clínico y la imagen no tiene papel. La imagen se reserva para las complicaciones: la radiografía para buscarlas y la ecografía o la TC para confirmarlas. La precisión de Shi 2024 responde a cómo de bien ve la ecografía, no a cuándo hay que pedirla. <a href="https://doi.org/10.1016/j.jacr.2020.01.033" target="_blank">DOI</a></p>
               <p><strong>Blazic et al. (2023, <em>ERJ Open Research</em>)</strong> — POCUS pulmonar aplicable en AP, urgencias, planta y UCI con dispositivos portátiles. Los patrones de COVID son los mismos que en otras neumonías virales — aprendizaje transferible. <a href="https://doi.org/10.1183/23120541.00196-2022" target="_blank">DOI</a></p>
               <p><strong>Certeza: Alta</strong> (múltiples MA concordantes para diagnóstico de consolidación neumónica)</p>`,
             pearls: `<div class="pearls-section">

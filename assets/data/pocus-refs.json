@@ -464,6 +464,14 @@
     "verified": "2026-12-04",
     "verifiedBy": "pubmed+web-oficial"
   },
+  "neumonia_pediatrica_acr_2020": {
+    "citation": "Expert Panel on Pediatric Imaging; Chan SS, Kotecha MK, Rigsby CK, et al. ACR Appropriateness Criteria® Pneumonia in the Immunocompetent Child. J Am Coll Radiol. 2020;17(5S):S215-S225.",
+    "url": "https://doi.org/10.1016/j.jacr.2020.01.033",
+    "doi": "10.1016/j.jacr.2020.01.033",
+    "pmid": "32370966",
+    "verified": "2026-12-04",
+    "verifiedBy": "pubmed+crossref"
+  },
   "aaa_uspstf_2019": {
     "citation": "US Preventive Services Task Force, Owens DK, Davidson KW, et al. Screening for abdominal aortic aneurysm: US Preventive Services Task Force recommendation statement. JAMA. 2019;322(22):2211-2218.",
     "url": "https://doi.org/10.1001/jama.2019.18928",
