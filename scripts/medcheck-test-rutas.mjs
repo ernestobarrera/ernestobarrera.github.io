@@ -3,7 +3,7 @@
  * MedCheck — guarda contra la salida escrita fuera del repo
  *
  * Origen (2026-08-26): `gen-materiales-catalog.mjs` escribía su salida en una ruta
- * ABSOLUTA a `C:\Users\ebarr\Documentos\GitHub\...`, el árbol paralelo. El catálogo de
+ * ABSOLUTA a `C:\Users\<usuario>\Documentos\GitHub\...`, el árbol paralelo. El catálogo de
  * materiales informativos se quedó en marzo sin que nada avisara.
  *
  * Lo que hace invisible a este fallo NO es la ruta: es que **el destino equivocado era
