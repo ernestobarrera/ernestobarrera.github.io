@@ -1923,6 +1923,9 @@ class MedCheckApp {
 
             // Búsqueda inteligente: número por identificador, texto usa búsqueda combinada
             let rawData = await this._buscarConsulta(query, filters);
+            // Lo que dijo la consulta con el ámbito pedido: el estado vacío explica ESTA (sus
+            // cifras son las que verá el médico al pulsar), no la del reintento sin «Comercializado».
+            const primera = rawData;
 
             // Si no hay resultados y el filtro comerc estaba activo, reintentar sin él
             // Cubre medicamentos retirados del mercado (ej: Robaxisal, fármacos descatalogados)
@@ -1947,13 +1950,8 @@ class MedCheckApp {
             if (!rawData.resultados || rawData.resultados.length === 0) {
                 this.lastSearchResults = null;
                 this._casillasBuscador(true);
-                resultsContainer.innerHTML = `
-                    <div class="empty-state">
-                        <i class="fas fa-search-minus"></i>
-                        <h3>Sin resultados</h3>
-                        <p>No se encontraron medicamentos para "${this._escapeHtml(query)}"</p>
-                    </div>
-                `;
+                resultsContainer.innerHTML = this._htmlSinResultados(query, primera?.ampliada);
+                if (!/^\d+$/.test(query)) this._pintarSugerenciasErrata(query, primera?.ampliada, filters);
                 return;
             }
 
@@ -1976,6 +1974,7 @@ class MedCheckApp {
 
             this.displaySearchResults(this.lastSearchResults);
             this._marcarEstadoApi(!rawData.incompleta);
+            if (rawData.ampliada?.sinUsar?.length) this._pintarSugerenciasErrata(query, rawData.ampliada, filters);
 
             // Avisar si los resultados son de medicamentos no comercializados
             if (retiradosAviso) {
@@ -2140,33 +2139,296 @@ class MedCheckApp {
         // Si hay resultados de fase 1, usarlos (son los más relevantes)
         if (allResults.length > 0) return cierre(allResults);
 
-        // FASE 2: Fallback a palabras individuales solo si fase 1 no encuentra nada
-        const expandedWords = new Set(words);
-        for (const word of words) {
-            if (synonyms[word]) {
-                expandedWords.add(synonyms[word]);
+        // FASE 2: la frase no da nada → palabra a palabra, por INTERSECCIÓN y dicho en pantalla.
+        // Hasta el 04/12/2026 aquí se UNÍAN las listas de cada palabra sin avisar: «atorvastatina
+        // ezetimiba» pintaba 297 + 256 medicamentos mezclados en vez de las 87 asociaciones, y en
+        // «ibuprofeno 600» el «600» traía HIBOR. Decisión de Ernesto (punto 3 de la cola,
+        // sesión 126): lo que contiene TODOS los principios activos escritos, y las palabras que
+        // no lo son filtran por nombre o se dice que no se han usado.
+        const ampliada = await this._buscarPorPalabras(query, filters, noTrack, contar);
+        if (!ampliada) return cierre(allResults);
+        return { ...cierre(ampliada.lista), ampliada: ampliada.meta };
+    }
+
+    /**
+     * Palabras de una consulta para la fase 2 de `_performSmartSearch`. Pura.
+     * Separa por espacios, «/», «+», «;» y «,» (salvo la coma decimal: «12,5» es un número); aplica los sinónimos de `_paSynonyms`; un número
+     * (con o sin unidad pegada: «600mg») queda como número; se descartan conectores y palabras de
+     * menos de 3 letras, como hacía la fase 2 anterior. Sin repetidos.
+     * @returns {Array<{texto: string, consulta: string, numero: boolean}>}
+     */
+    _tokensBusqueda(query) {
+        const VACIAS = new Set(['con', 'del', 'las', 'los', 'por', 'para', 'mas', 'más', 'sin', 'mcg']);
+        const synonyms = this._paSynonyms;
+        const vistos = new Set();
+        const out = [];
+        for (const crudo of String(query || '').toLowerCase().split(/[\s/+;]+|(?<!\d),|,(?!\d)/)) {
+            let t = crudo.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}%]+$/gu, '');
+            const conUnidad = t.match(/^(\d+(?:[.,]\d+)?)(?:mg|g|ml|mcg|µg|ui|%)$/);
+            if (conUnidad) t = conUnidad[1];
+            if (!t) continue;
+            const numero = /^\d+(?:[.,]\d+)?$/.test(t);
+            if (!numero && (t.length < 3 || VACIAS.has(t))) continue;
+            const consulta = numero ? t : (synonyms[t] || t);
+            if (vistos.has(consulta)) continue;
+            vistos.add(consulta);
+            out.push({ texto: t, consulta, numero });
+        }
+        return out;
+    }
+
+    /** Minúsculas, sin acentos y sin el punto de los miles («1.000 mg» → «1000 mg»). Pura. */
+    static normBusqueda(s) {
+        return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+            .replace(/(\d)\.(?=\d{3}(?!\d))/g, '$1');
+    }
+
+    /**
+     * Fase 2 de Buscar: la frase entera no ha dado nada.
+     *
+     * 1. Cada palabra (no número) se pregunta como principio activo (`practiv1`).
+     * 2. Las que dan algo son principios activos y se cruzan: `practiv1` = la más selectiva y
+     *    `practiv2` = cada una de las demás, intersecando por número de registro. CIMA casa
+     *    `practiv2` por subcadena en cualquier principio activo del medicamento (medido el
+     *    04/12/2026: atorvastatina + ezetimiba = 87; hierro + sulfato = 2; atorvastatina +
+     *    metformina = 0), que es exactamente «contiene las dos».
+     * 3. Los números y las palabras que no son principio activo filtran por el NOMBRE de lo que
+     *    queda («ibuprofeno 600» → los de 600). Si un filtro deja la lista a cero, no se aplica y la
+     *    palabra se dice como no usada: nunca se convierte una palabra suelta en un vacío.
+     *
+     * La lista sobre la que se filtra por nombre se pide entera (`searchMedicamentosAll`): filtrar
+     * una primera página de 200 escondería lo que está detrás (familia de la COLA 21).
+     *
+     * @returns {Promise<null|{lista: Array, meta: Object}>} null si no hay nada que ampliar (una
+     *   sola palabra que ya es la frase: la fase 1 ya la preguntó tal cual).
+     */
+    async _buscarPorPalabras(query, filters, noTrack, contar) {
+        const norm = MedCheckApp.normBusqueda;
+        const tokens = this._tokensBusqueda(query);
+        if (!tokens.length) return null;
+        if (tokens.length === 1 && !tokens[0].numero && norm(tokens[0].consulta) === norm(String(query).trim())) return null;
+
+        const pedirTodo = (p) => this.api.searchMedicamentosAll({ ...p, ...filters }, { analyticsOptions: noTrack });
+        const palabras = tokens.filter(t => !t.numero);
+        const porPalabra = await Promise.allSettled(palabras.map(t => this.api.searchMedicamentos({ practiv1: t.consulta, ...filters }, noTrack)));
+        contar(porPalabra);
+        palabras.forEach((t, i) => {
+            const r = porPalabra[i];
+            t.leida = r.status === 'fulfilled' || r.reason?.code === 'NO_CONTENT';
+            t.lista = r.status === 'fulfilled' ? (r.value?.resultados || []) : [];
+            t.total = Number.isInteger(r.value?.totalFilas) ? r.value.totalFilas : t.lista.length;
+        });
+
+        // Principios activos, de más a menos selectivo: el primero va en `practiv1` de cada cruce.
+        const pas = palabras.filter(t => t.total > 0).sort((a, b) => a.total - b.total);
+        const resto = tokens.filter(t => !pas.includes(t));
+        let base = [];
+        if (pas.length) {
+            const [a, ...otras] = pas;
+            const consultas = otras.length
+                ? otras.map(b => pedirTodo({ practiv1: a.consulta, practiv2: b.consulta }))
+                : (resto.length && a.total > a.lista.length ? [pedirTodo({ practiv1: a.consulta })] : []);
+            const listas = await Promise.allSettled(consultas);
+            contar(listas);
+            if (!consultas.length) {
+                base = a.lista;
+            } else {
+                const leidas = listas.map(r => (r.status === 'fulfilled' ? (r.value?.resultados || []) : []));
+                const enTodas = leidas.slice(1).map(l => new Set(l.map(m => m.nregistro)));
+                base = leidas[0].filter(m => enTodas.every(s => s.has(m.nregistro)));
             }
         }
 
-        const fallbackSearches = [];
-        for (const word of expandedWords) {
-            fallbackSearches.push(this.api.searchMedicamentos({ practiv1: word, ...filters }, noTrack));
+        const enNombre = [], sinUsar = [];
+        for (const t of resto) {
+            const n = norm(t.texto).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const re = t.numero ? new RegExp(`(^|[^\\d.,])${n}(?![\\d]|[.,]\\d)`) : new RegExp(`(^|[^a-z0-9])${n}`);
+            const filtrada = base.filter(m => re.test(norm(m.nombre)));
+            if (filtrada.length) { base = filtrada; enNombre.push(t.texto); }
+            else if (t.numero || t.leida) sinUsar.push(t.texto);
         }
 
-        const fallbackResults = await Promise.allSettled(fallbackSearches);
-        contar(fallbackResults);
+        const enOrden = tokens.filter(t => pas.includes(t));
+        return {
+            lista: base,
+            meta: {
+                frase: String(query).trim(),
+                pa: enOrden.map(t => t.consulta),
+                enNombre,
+                sinUsar,
+                porSeparado: enOrden.map(t => ({ termino: t.consulta, total: t.total })),
+            },
+        };
+    }
 
-        for (const result of fallbackResults) {
-            if (result.status !== 'fulfilled') continue;
-            for (const med of (result.value?.resultados || [])) {
-                if (!seen.has(med.nregistro)) {
-                    seen.add(med.nregistro);
-                    allResults.push(med);
-                }
+    /**
+     * Franja que dice qué se ha buscado de verdad cuando la frase no dio nada y la lista es de la
+     * fase 2. Va DENTRO del render (como la de lista incompleta): un toast se pierde al facetar.
+     */
+    _franjaBusquedaAmpliada(amp) {
+        if (!amp) return '';
+        const e = (s) => this._escapeHtml(s);
+        const y = (arr, fmt) => {
+            const p = arr.map(fmt);
+            return p.length < 2 ? p.join('') : `${p.slice(0, -1).join(', ')} y ${p[p.length - 1]}`;
+        };
+        const partes = [];
+        if (amp.pa.length) partes.push(`los que contienen ${y(amp.pa, s => `<strong>${e(s)}</strong>`)}`);
+        if (amp.enNombre.length) partes.push(`con ${y(amp.enNombre, s => `«${e(s)}»`)} en el nombre`);
+        const sinUsar = amp.sinUsar.length
+            ? ` No se ha usado ${y(amp.sinUsar, s => `«${e(s)}»`)}: no es principio activo ni está en el nombre de ninguno de estos.`
+            : '';
+        return `
+            <div class="busqueda-ampliada" role="status">
+                <p><i class="fas fa-circle-info"></i> <strong>Nada con la frase «${e(amp.frase)}».</strong>
+                Se muestran ${partes.join(', ')}.${sinUsar}</p>
+                <div class="busqueda-sugerencias" id="search-sugerencias">${this._sugerenciasGuardadas(amp.frase)}</div>
+            </div>`;
+    }
+
+    /** Estado vacío de Buscar: «Sin resultados» y, si la frase tenía varios principios activos, por qué. */
+    _htmlSinResultados(query, amp) {
+        const e = (s) => this._escapeHtml(s);
+        let porque = '';
+        if (amp?.pa.length >= 2) {
+            const nombres = amp.pa.map(s => `<strong>${e(s)}</strong>`);
+            const botones = amp.porSeparado.map(p => `<button type="button" class="btn btn-sm btn-secondary" onclick="app.buscarTerminoSugerido(${e(JSON.stringify(p.termino))})">Buscar solo ${e(p.termino)} (${p.total.toLocaleString('es-ES')})</button>`).join(' ');
+            porque = `<p>Ningún medicamento contiene a la vez ${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]}.</p><p class="busqueda-por-separado">${botones}</p>`;
+        }
+        return `
+            <div class="empty-state">
+                <i class="fas fa-search-minus"></i>
+                <h3>Sin resultados</h3>
+                <p>No se encontraron medicamentos para "${this._escapeHtml(query)}"</p>
+                ${porque}
+                <div class="busqueda-sugerencias" id="search-sugerencias"></div>
+            </div>
+        `;
+    }
+
+    /** Lanza en Buscar un término propuesto por la propia pantalla (sugerencia o «Buscar solo…»). */
+    async buscarTerminoSugerido(termino) {
+        const input = document.getElementById('search-input');
+        if (!input || !termino) return;
+        input.value = termino;
+        await this.performSearch();
+    }
+
+    /**
+     * Distancia de edición con transposición de dos letras contiguas (Damerau restringida, OSA):
+     * «metfromina» → «metformina» es 1, no 2. Corta en cuanto supera `max`. Pura.
+     */
+    static distanciaErrata(a, b, max = 2) {
+        if (Math.abs(a.length - b.length) > max) return max + 1;
+        const m = a.length, n = b.length;
+        let prev2 = null, prev = Array.from({ length: n + 1 }, (_, j) => j);
+        for (let i = 1; i <= m; i++) {
+            const cur = [i];
+            let minFila = i;
+            for (let j = 1; j <= n; j++) {
+                const coste = a[i - 1] === b[j - 1] ? 0 : 1;
+                let v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + coste);
+                if (prev2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, prev2[j - 2] + 1);
+                cur.push(v);
+                if (v < minFila) minFila = v;
             }
+            if (minFila > max) return max + 1;
+            prev2 = prev; prev = cur;
         }
+        return prev[n];
+    }
 
-        return cierre(allResults);
+    /**
+     * Candidatos de corrección de UNA palabra contra un vocabulario. Pura.
+     * Errata de una letra en palabras de 4 a 6; de una o dos desde 7. Devuelve los de distancia
+     * mínima (como mucho 3), o [] si la palabra ya está en el vocabulario.
+     */
+    static candidatosErrata(palabra, vocabulario) {
+        const p = MedCheckApp.normBusqueda(palabra);
+        if (p.length < 4 || !/^[a-z]+$/.test(p) || vocabulario.has(p)) return [];
+        const max = p.length >= 7 ? 2 : 1;
+        let mejor = max + 1, out = [];
+        for (const v of vocabulario) {
+            const d = MedCheckApp.distanciaErrata(p, v, max);
+            if (d > max) continue;
+            if (d < mejor) { mejor = d; out = [v]; } else if (d === mejor) out.push(v);
+        }
+        return out.sort().slice(0, 3);
+    }
+
+    /** Vocabulario de principios activos en español: las palabras de las claves del diccionario INN. */
+    _vocabularioPA() {
+        if (this._vocabPA) return this._vocabPA;
+        const dict = window.innDict;
+        if (!dict?.loaded) return null;
+        const v = new Set();
+        for (const k of Object.keys(dict.map || {})) {
+            for (const w of k.split(/[\s\-/]+/)) if (w.length >= 4 && /^[a-z]+$/.test(w)) v.add(w);
+        }
+        this._vocabPA = v;
+        return v;
+    }
+
+    /**
+     * «¿Quisiste decir…?» (P2). Para las palabras de la consulta que no dieron nada como principio
+     * activo, busca en el vocabulario del diccionario INN la más parecida (errata de una o dos
+     * letras), comprueba en CIMA que esa palabra da algo y PROPONE la consulta corregida. Nunca
+     * busca sola: la pantalla ofrece, el médico decide.
+     * @returns {Promise<Array<{consulta: string, cambios: Array<{de, a}>, total: (number|null)}>>}
+     */
+    async _sugerenciasErrata(query, amp, filters = {}) {
+        if (window.innDict && !window.innDict.loaded) await window.innDict.load();
+        const vocab = this._vocabularioPA();
+        if (!vocab) return [];
+        const sinDar = amp ? amp.sinUsar : this._tokensBusqueda(query).filter(t => !t.numero).map(t => t.texto);
+        const noTrack = { headers: { 'X-MC-Autocomplete': '1' } };
+        const totalDe = async (pa) => {
+            try {
+                const r = await this.api.searchMedicamentos({ practiv1: pa, ...filters }, noTrack);
+                return Number.isInteger(r?.totalFilas) ? r.totalFilas : (r?.resultados || []).length;
+            } catch (_) { return 0; }
+        };
+        const cambios = [];
+        let alternativas = [];
+        for (const palabra of sinDar) {
+            const cands = MedCheckApp.candidatosErrata(palabra, vocab);
+            if (!cands.length) continue;
+            const conTotal = (await Promise.all(cands.map(async c => ({ c, total: await totalDe(c) })))).filter(x => x.total > 0)
+                .sort((x, y) => y.total - x.total);
+            if (!conTotal.length) continue;
+            cambios.push({ de: palabra, a: conTotal[0].c, total: conTotal[0].total });
+            if (sinDar.length === 1) alternativas = conTotal;
+        }
+        if (!cambios.length) return [];
+        const corregir = (sust) => String(query).trim().split(/(\s+)/).map(w => {
+            const c = sust.find(x => MedCheckApp.normBusqueda(w) === MedCheckApp.normBusqueda(x.de));
+            return c ? c.a : w;
+        }).join('');
+        const unaPalabra = String(query).trim().split(/\s+/).length === 1;
+        if (alternativas.length > 1) {
+            return alternativas.map(x => ({ consulta: corregir([{ de: cambios[0].de, a: x.c }]), cambios: [{ de: cambios[0].de, a: x.c }], total: unaPalabra ? x.total : null }));
+        }
+        return [{ consulta: corregir(cambios), cambios, total: unaPalabra ? cambios[0].total : null }];
+    }
+
+    /** Pinta las sugerencias en `#search-sugerencias` si la búsqueda sigue siendo la misma. */
+    async _pintarSugerenciasErrata(query, amp, filters) {
+        let sugerencias = [];
+        try { sugerencias = await this._sugerenciasErrata(query, amp, filters); } catch (_) { return; }
+        const destino = document.getElementById('search-sugerencias');
+        if (!sugerencias.length || !destino || this.lastSearchQuery !== query) return;
+        const e = (s) => this._escapeHtml(s);
+        const botones = sugerencias.map(s => `<button type="button" class="btn-link-sugerencia" onclick="app.buscarTerminoSugerido(${e(JSON.stringify(s.consulta))})">${e(s.consulta)}</button>${s.total != null ? ` <span class="sugerencia-total">(${s.total.toLocaleString('es-ES')})</span>` : ''}`);
+        const html = `<p><i class="fas fa-spell-check"></i> ¿Quisiste decir ${botones.length < 2 ? botones.join('') : `${botones.slice(0, -1).join(', ')} o ${botones[botones.length - 1]}`}?</p>`;
+        // Se guarda para la franja: facetar repinta la lista entera y la borraría.
+        this._sugerenciasErrataHtml = { query, html };
+        destino.innerHTML = html;
+    }
+
+    /** La sugerencia ya calculada para esta consulta, o '' (ver `_pintarSugerenciasErrata`). */
+    _sugerenciasGuardadas(query) {
+        const g = this._sugerenciasErrataHtml;
+        return g && g.query === query ? g.html : '';
     }
 
     /**
@@ -2747,6 +3009,7 @@ class MedCheckApp {
         this._casillasBuscador(false);
         resultsContainer.innerHTML = `
             ${franjaIncompleta}
+            ${this._franjaBusquedaAmpliada(data.ampliada)}
             ${this.renderResultsControlBar(filteredResults.length, { resultados: filteredResults }, data, {
                 showEFG: true,
                 // Vía, dentro. Fuera se quedan los principios activos (desambiguan la consulta)

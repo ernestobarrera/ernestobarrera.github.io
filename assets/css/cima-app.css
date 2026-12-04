@@ -6512,6 +6512,65 @@ div.section-text th .ft-tras-hueco {
     color: var(--warning);
 }
 
+/* Buscar: la frase no dio nada y la lista es de la búsqueda por palabras (sesión 126).
+   Informativa, no de alerta: dice qué se ha buscado de verdad. */
+.busqueda-ampliada {
+    margin: 0.5rem 0;
+    padding: 0.6rem 0.8rem;
+    background: var(--info-light);
+    border-left: 3px solid var(--info);
+    border-radius: var(--radius-md);
+    font-size: 0.85rem;
+    text-align: left;
+}
+
+.busqueda-ampliada p {
+    margin: 0;
+}
+
+.busqueda-ampliada .fa-circle-info,
+.busqueda-sugerencias .fa-spell-check {
+    color: var(--info);
+}
+
+.busqueda-sugerencias:empty {
+    display: none;
+}
+
+.busqueda-ampliada .busqueda-sugerencias {
+    margin-top: 0.4rem;
+}
+
+.empty-state .busqueda-sugerencias,
+.empty-state .busqueda-por-separado {
+    margin-top: var(--space-sm);
+}
+
+.empty-state .busqueda-sugerencias i {
+    font-size: 1em;
+    margin: 0;
+}
+
+.btn-link-sugerencia {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    font-weight: 600;
+    color: var(--primary);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.btn-link-sugerencia:hover,
+.btn-link-sugerencia:focus-visible {
+    color: var(--info);
+}
+
+.sugerencia-total {
+    color: var(--text-muted);
+}
+
 .results-count-parcial {
     color: var(--warning);
     font-weight: 600;
