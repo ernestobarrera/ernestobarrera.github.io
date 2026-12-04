@@ -16884,6 +16884,54 @@ ${ftFechaDocsHtml}
     }
 
     /**
+     * Qué se le pide a CIMA para las «Alternativas de suministro» de un medicamento.
+     *
+     * Con ATC de nivel 5, se busca por ese código (`atc=A10AB05`): un código de 7 caracteres
+     * solo coincide consigo mismo, así que CIMA devuelve exactamente ese grupo, combinaciones
+     * incluidas cuando el medicamento lo es (tienen su propio ATC 5). Sin él, por nombre del
+     * principio activo, como antes.
+     *
+     * Hasta el 04/12/2026 se tomaba `atcs[0]`, que es el nivel 3 (`A10A`), y el «filtro
+     * estricto» exigía 7 caracteres: no corría nunca. Y aunque corriera, dejaba pasar los
+     * resultados sin `atcs`, que son todos los de un listado. Con `practiv1`, que CIMA casa
+     * por subcadena, FIASP PUMPCART (desabastecido) ofrecía NOVOMIX 30 (insulina asparta
+     * bifásica, A10AD05) junto a las rápidas, y amlodipino ofrecía sus asociaciones. Lo
+     * encontró la calibración forense de la sesión 125.
+     */
+    _planAlternativasSuministro(detalle) {
+        const atc5 = this._atc5DeDetalle(detalle)?.[0]?.codigo || '';
+        const vtm = detalle?.vtm?.nombre || '';
+        if (atc5) return { atc5, vtm, params: { atc: atc5, comerc: 1 } };
+
+        const pas = Array.isArray(detalle?.principiosActivos) ? detalle.principiosActivos : [];
+        const params = { comerc: 1 };
+        if (pas.length >= 2 && pas[0]?.nombre && pas[1]?.nombre) {
+            // Nombre base sin la sal («TRAMADOL HIDROCLORURO» → «tramadol»)
+            params.practiv1 = pas[0].nombre.split(' ')[0].toLowerCase();
+            params.practiv2 = pas[1].nombre.split(' ')[0].toLowerCase();
+        } else {
+            params.practiv1 = vtm || detalle?.pactivos || '';
+        }
+        return { atc5: '', vtm, params };
+    }
+
+    /**
+     * Deja solo los que tienen el MISMO principio activo (VTM de CIMA, que viene en cada fila del
+     * listado) que el medicamento de partida. Por ATC 5 casi siempre ya lo son; esto cubre los
+     * códigos de «combinaciones» que juntan varias, y es el único filtro cuando no hay ATC 5
+     * (ahí `practiv1` casa por subcadena: omeprazol traía esomeprazol). Sin VTM de partida no
+     * hay con qué comparar y se devuelve la lista tal cual.
+     */
+    _filtrarAlternativasSuministro(resultados, { vtm } = {}) {
+        const lista = Array.isArray(resultados) ? resultados : [];
+        const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase().replace(/\s+/g, ' ').trim();
+        const ref = norm(vtm);
+        if (!ref) return lista;
+        return lista.filter(m => norm(m?.vtm?.nombre) === ref);
+    }
+
+    /**
      * Shows supply alternatives using nregistro to first fetch ATC code
      * Used when search results don't include ATC data
      * @param {string} nregistro - Registration number of the medication
@@ -16914,7 +16962,8 @@ ${ftFechaDocsHtml}
 
             // Get display name for the active ingredient(s)
             const pactivos = medDetails?.vtm?.nombre || medDetails?.pactivos || '';
-            const atcCode = medDetails?.atcs?.[0]?.codigo || '';
+            const plan = this._planAlternativasSuministro(medDetails);
+            const atcCode = plan.atc5;
 
             if (!pactivos && principiosActivos.length === 0) {
                 this.modalBody.innerHTML = `
@@ -16943,26 +16992,9 @@ ${ftFechaDocsHtml}
                 </div>
             `;
 
-            // Build search parameters based on whether it's a combination or single ingredient
-            let searchParams = { comerc: 1 };
-
-            if (isCombination && principiosActivos.length >= 2) {
-                // For combinations, use practiv1 and practiv2 separately
-                // Extract base name without salt form (e.g., "TRAMADOL HIDROCLORURO" -> "tramadol")
-                const pa1 = principiosActivos[0].nombre.split(' ')[0].toLowerCase();
-                const pa2 = principiosActivos[1].nombre.split(' ')[0].toLowerCase();
-                searchParams.practiv1 = pa1;
-                searchParams.practiv2 = pa2;
-                console.log(`🔍 Buscando combinación: practiv1=${pa1}, practiv2=${pa2}`);
-            } else {
-                // For single ingredients, use practiv1 with vtm.nombre
-                searchParams.practiv1 = pactivos;
-                console.log(`🔍 Buscando monocomponente: practiv1=${pactivos}`);
-            }
-
             // Búsqueda de alternativas — searchMedicamentosAll pagina de verdad (ver nota en
             // performEquivSearch); follow-up derivado, no registrar
-            const results = await this.api.searchMedicamentosAll(searchParams, { analyticsOptions: noTrack });
+            const results = await this.api.searchMedicamentosAll(plan.params, { analyticsOptions: noTrack });
 
             if (!results.resultados || results.resultados.length === 0) {
                 this.modalBody.innerHTML = `
@@ -16979,19 +17011,8 @@ ${ftFechaDocsHtml}
                 return;
             }
 
-            // STRICT FILTER: Only show medications with EXACT same ATC code if available
-            // This ensures we don't mix different insulins, etc.
-            let filteredResults = results.resultados;
-            if (atcCode && atcCode.length >= 7) {
-                filteredResults = results.resultados.filter(m => {
-                    // If result has ATC info, it must match exactly
-                    if (m.atcs && Array.isArray(m.atcs) && m.atcs.length > 0) {
-                        return m.atcs.some(atc => atc.codigo && atc.codigo.toUpperCase() === atcCode.toUpperCase());
-                    }
-                    // If no ATC in result, include but we'll verify the name matches closely
-                    return true;
-                });
-            }
+            // Solo el mismo principio activo (ver _planAlternativasSuministro).
+            const filteredResults = this._filtrarAlternativasSuministro(results.resultados, plan);
 
             // Agrupación por dosis con el canonicalizador compartido. Antes había aquí una
             // copia local que unía TODOS los números con "/" y, si no encontraba unidad,
@@ -17023,9 +17044,6 @@ ${ftFechaDocsHtml}
                 const lab = m.labtitular || m.labcomercializador || '';
                 return lab.split(' ')[0]; // First word only
             }).filter(Boolean))].slice(0, 10); // Limit to 10
-
-            // Get ATC name from API or fallback
-            const atcName = atcCode ? (this.api.getATCCategoryName(atcCode) || pactivos) : pactivos;
 
             this.modalBody.innerHTML = `
                 <div class="modal-header">
