@@ -317,6 +317,10 @@ const enTres = (q, slug) => buscar(q).slice(0, 3).some((r) => r.slug === slug);
   ['fiebre y tos', 'neumonia-consolidacion-pulmonar'],
   ['rodilla hinchada', 'derrame-articular-de-rodilla'],
   ['hilos no visibles', 'localizacion-de-diu'],
+  // Fase 3 (04/12/2026): los tres procedimientos nuevos se encuentran por lo que se quiere hacer.
+  ['infiltrar rodilla', 'artrocentesis-e-infiltracion-ecoguiada-de-rodilla'],
+  ['paracentesis', 'paracentesis-ecoguiada'],
+  ['extirpar lipoma', 'antes-de-extirpar-una-masa-de-partes-blandas-mapeo-ecografico'],
 ].forEach(([q, slug]) => comprobar(`motivo de consulta «${q}» da ${slug} entre las tres primeras`, enTres(q, slug), true));
 
 // 12d. Botones «¿Qué trae el paciente?» de la portada: cada consulta escrita en el HTML tiene que

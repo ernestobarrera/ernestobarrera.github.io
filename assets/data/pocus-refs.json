@@ -872,5 +872,93 @@
     "pmid": "22572692",
     "verified": "2026-12-03",
     "verifiedBy": "pubmed"
+  },
+  "knee_arthrocentesis_sibbitt_2012": {
+    "citation": "Sibbitt WL Jr, Kettwich LG, Band PA, et al. Does ultrasound guidance improve the outcomes of arthrocentesis and corticosteroid injection of the knee? Scand J Rheumatol. 2012;41(1):66-72.",
+    "url": "https://doi.org/10.3109/03009742.2011.599071",
+    "doi": "10.3109/03009742.2011.599071",
+    "pmid": "22103390",
+    "verified": "2026-12-04",
+    "verifiedBy": "pubmed+crossref"
+  },
+  "knee_arthrocentesis_shah_2023": {
+    "citation": "Shah A, Barnes RM, Rocco LE, et al. Measuring success: A comparison of ultrasound and landmark guidance for knee arthrocentesis in a cadaver model. Am J Emerg Med. 2023;71:157-162.",
+    "url": "https://doi.org/10.1016/j.ajem.2023.06.044",
+    "doi": "10.1016/j.ajem.2023.06.044",
+    "pmid": "37406477",
+    "verified": "2026-12-04",
+    "verifiedBy": "pubmed+crossref"
+  },
+  "iat_eular_uson_2021": {
+    "citation": "Uson J, Rodriguez-García SC, Castellanos-Moreira R, et al. EULAR recommendations for intra-articular therapies. Ann Rheum Dis. 2021;80(10):1299-1305.",
+    "url": "https://doi.org/10.1136/annrheumdis-2021-220266",
+    "doi": "10.1136/annrheumdis-2021-220266",
+    "pmid": "34035002",
+    "verified": "2026-12-04",
+    "verifiedBy": "pubmed+crossref"
+  },
+  "arthrocentesis_doac_yui_2017": {
+    "citation": "Yui JC, Preskill C, Greenlund LS. Arthrocentesis and Joint Injection in Patients Receiving Direct Oral Anticoagulants. Mayo Clin Proc. 2017;92(8):1223-1226.",
+    "url": "https://doi.org/10.1016/j.mayocp.2017.04.007",
+    "doi": "10.1016/j.mayocp.2017.04.007",
+    "pmid": "28778256",
+    "verified": "2026-12-04",
+    "verifiedBy": "pubmed+crossref"
+  },
+  "soft_tissue_essr_2024": {
+    "citation": "Noebauer-Huhmann IM, Vanhoenacker FM, Vilanova JC, et al. Soft tissue tumor imaging in adults: European Society of Musculoskeletal Radiology-Guidelines 2023-overview, and primary local imaging: how and where? Eur Radiol. 2024;34(7):4427-4437.",
+    "url": "https://doi.org/10.1007/s00330-023-10425-5",
+    "doi": "10.1007/s00330-023-10425-5",
+    "pmid": "38062268",
+    "verified": "2026-12-04",
+    "verifiedBy": "pubmed+crossref"
+  },
+  "lipoma_johnson_2018": {
+    "citation": "Johnson CN, Ha AS, Chen E, Davidson D. Lipomatous Soft-tissue Tumors. J Am Acad Orthop Surg. 2018;26(22):779-788.",
+    "url": "https://doi.org/10.5435/JAAOS-D-17-00045",
+    "doi": "10.5435/JAAOS-D-17-00045",
+    "pmid": "30192249",
+    "verified": "2026-12-04",
+    "verifiedBy": "pubmed+crossref"
+  },
+  "paracentesis_cho_2019": {
+    "citation": "Cho J, Jensen TP, Reierson K, et al. Recommendations on the Use of Ultrasound Guidance for Adult Abdominal Paracentesis: A Position Statement of the Society of Hospital Medicine. J Hosp Med. 2019;14:E7-E15.",
+    "url": "https://doi.org/10.12788/jhm.3095",
+    "doi": "10.12788/jhm.3095",
+    "pmid": "30604780",
+    "verified": "2026-12-04",
+    "verifiedBy": "pubmed+crossref"
+  },
+  "paracentesis_aithal_2021": {
+    "citation": "Aithal GP, Palaniyappan N, China L, et al. Guidelines on the management of ascites in cirrhosis. Gut. 2021;70(1):9-29.",
+    "url": "https://doi.org/10.1136/gutjnl-2020-321790",
+    "doi": "10.1136/gutjnl-2020-321790",
+    "pmid": "33067334",
+    "verified": "2026-12-04",
+    "verifiedBy": "pubmed+crossref"
+  },
+  "paracentesis_mercaldi_2013": {
+    "citation": "Mercaldi CJ, Lanes SF. Ultrasound guidance decreases complications and improves the cost of care among patients undergoing thoracentesis and paracentesis. Chest. 2013;143(2):532-538.",
+    "url": "https://doi.org/10.1378/chest.12-0447",
+    "doi": "10.1378/chest.12-0447",
+    "pmid": "23381318",
+    "verified": "2026-12-04",
+    "verifiedBy": "pubmed+crossref"
+  },
+  "paracentesis_nazeer_2005": {
+    "citation": "Nazeer SR, Dewbre H, Miller AH. Ultrasound-assisted paracentesis performed by emergency physicians vs the traditional technique: a prospective, randomized study. Am J Emerg Med. 2005;23(3):363-367.",
+    "url": "https://doi.org/10.1016/j.ajem.2004.11.001",
+    "doi": "10.1016/j.ajem.2004.11.001",
+    "pmid": "15915415",
+    "verified": "2026-12-04",
+    "verifiedBy": "pubmed+crossref"
+  },
+  "paracentesis_sekiguchi_2013": {
+    "citation": "Sekiguchi H, Suzuki J, Daniels CE. Making paracentesis safer: a proposal for the use of bedside abdominal and vascular ultrasonography to prevent a fatal complication. Chest. 2013;143(4):1136-1139.",
+    "url": "https://doi.org/10.1378/chest.12-0871",
+    "doi": "10.1378/chest.12-0871",
+    "pmid": "23546486",
+    "verified": "2026-12-04",
+    "verifiedBy": "pubmed+crossref"
   }
 }

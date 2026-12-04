@@ -572,6 +572,27 @@ async function main() {
       !!r && r.figs === f.n && r.cargan === f.n && r.pies === f.n && r.salto && r.enlaces === f.e, r);
   }
 
+  // Procedimientos ecoguiados (fase 3, 04/12/2026): cada ficha del sistema «Procedimientos» abre
+  // por enlace, pinta el bloque común de la constante en «Técnica» y su recuadro rojo de cuándo NO
+  // hacerlo en «Hallazgos». La lista sale de `pocusData`: una ficha procedimental nueva entra sola.
+  console.log('\nProcedimientos ecoguiados · bloque común y recuadro de cuándo no hacerlo, escritorio');
+  const procs = await ev(`pocusData.filter(a => a.system === 'Procedimientos').map(a => pocusSlug(a.title))`);
+  comprobar('hay al menos cuatro fichas de procedimientos ecoguiados', procs.length >= 4, procs);
+  for (const slug of procs) {
+    await abrir(`${base}?ficha=${slug}`, 1366, 800, false);
+    const t = `document.querySelector('.content-card[data-ficha="${slug}"]')`;
+    for (let i = 0; i < 25 && !(await ev(`!!${t}`).catch(() => false)); i++) await espera(200);
+    const r = await ev(`(() => { const c = ${t}; if (!c) return null;
+      const tec = c.querySelector('[id^="technique-"]'), hz = c.querySelector('[id^="findings-"]');
+      const rojo = hz && hz.querySelector('.bg-red-50 h4');
+      return { comun: !!tec && /Antes de la aguja/.test(tec.textContent), rojo: rojo ? rojo.textContent.trim() : null }; })()`);
+    comprobar(`«${slug}»: bloque común en Técnica y recuadro «Cuándo NO…» en Hallazgos`,
+      !!r && r.comun && !!r.rojo && /^Cuándo NO/.test(r.rojo), r);
+    await ev(`${t}.querySelector('.bg-red-50').scrollIntoView({ block: 'center' })`).catch(() => {});
+    await espera(300);
+    await captura(`proc-${slug}-hallazgos`);
+  }
+
   // El control se elige de la propia página: el primer segmento en el que ninguna ficha tiene
   // medios ni enlaces. Antes era 'cardiac' fijo, y dejó de servir en cuanto FoCUS tuvo imágenes.
   const otraFicha = await ev(`(async () => {

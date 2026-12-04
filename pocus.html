@@ -11059,6 +11059,477 @@ CONCLUSIÓN:
           },
         },
 
+        // ── Fase 3 · procedimientos ecoguiados (N4, N6, N7), 04/12/2026 ──────────────────────
+        // Clonan el patrón de «Drenaje Ecoguiado de Absceso» tras su revisión del 04/12: bloque
+        // común en la constante, lo específico después y un recuadro rojo de cuándo no hacerlo.
+        // D-9: técnica e interpretación; sin fármacos, dosis ni pautas de manejo.
+        {
+          segment: "knee",
+          system: "Procedimientos",
+          color: "orange",
+          title: "Artrocentesis e Infiltración Ecoguiada de Rodilla",
+          keywords: ["artrocentesis ecoguiada", "punción de rodilla", "infiltración de rodilla", "infiltrar rodilla", "aspirar rodilla", "aspiración articular", "procedimiento ecoguiado", "aguja", "receso suprarrotuliano", "abordaje suprarrotuliano"],
+          refId: "knee_arthrocentesis_sibbitt_2012",
+          refIds: ["knee_guo_2026", "knee_arthrocentesis_shah_2023", "iat_eular_uson_2021", "arthrocentesis_doac_yui_2017"],
+          content: {
+            enlaces: [
+              {
+                titulo: "Sonoguide: artrocentesis ecoguiada (ACEP)",
+                url: "https://www.acep.org/sonoguide/procedures/arthrocentesis",
+                tipo: "Tutorial",
+                idioma: "inglés",
+                acceso: "gratuito",
+                comprobado: "2026-12-04",
+              },
+            ],
+            technique: `${TECNICA_PROCEDIMIENTO_ECOGUIADO}
+            <h4 class="text-base font-bold text-orange-700 mb-2">Específico de la rodilla</h4>
+            <ul>
+              <li><strong>Sonda:</strong> Lineal de alta frecuencia.</li>
+              <li><strong>Posición:</strong> Decúbito supino con la rodilla en <strong>ligera flexión</strong>. La flexión parcial ayuda a ver los recesos pequeños.</li>
+              <li><strong>Diana: el receso suprarrotuliano</strong>, con la sonda en <strong>transversal</strong> por encima de la rótula, profundo al tendón del cuádriceps y superficial a la grasa prefemoral.</li>
+              <li><strong>Antes de pinchar, confirmar que hay líquido:</strong> solo el derrame se comprime y se desplaza. La sinovitis y la grasa no. Una presión suave con el dedo, profunda al tendón del cuádriceps, mueve la grasa prefemoral y dibuja el borde inferior del receso.</li>
+              <li><strong>Abordaje en plano, de lateral a medial</strong> (o de medial a lateral): la aguja se ve entera mientras avanza hasta el receso.</li>
+              <li><strong>Aspirar</strong> hasta vaciar el receso y comprobarlo con la sonda.</li>
+              <li><strong>Si después se infiltra</strong>, con la misma aguja y otra jeringa. Una colocación correcta <strong>distiende poco el receso</strong> y el líquido inyectado pasa hacia la articulación femororrotuliana en el corte sagital. <strong>Si el receso se distiende mucho, la punta está probablemente en la grasa prefemoral</strong>, no en la sinovial.</li>
+            </ul>`,
+            findings: `<ul>
+              <li><strong>Diana válida:</strong> colección anecoica o hipoecoica en el receso, que se comprime y se desplaza. Su lectura completa está en la ficha <strong>Derrame Articular de Rodilla</strong>.</li>
+              <li><strong>Sinovitis sin derrame:</strong> engrosamiento que no se comprime ni se desplaza y puede captar Doppler. <em>No hay nada que aspirar</em>: pinchar ahí da una punción seca.</li>
+              <li><strong>Contenido ecogénico o detritos:</strong> la imagen <strong>no distingue</strong> un derrame séptico de uno que no lo es. Lo decide el análisis del líquido.</li>
+              <li><strong>La aguja:</strong> línea hiperecogénica que se ve entera en plano. Si solo se ve un fragmento, se ha salido del plano: no avanzar hasta reencontrar la punta.</li>
+              <li><strong>Al terminar:</strong> receso colapsado tras aspirar. Tras infiltrar, distensión mínima y paso del líquido a la femororrotuliana.</li>
+            </ul>
+            <div class="mt-4 p-4 bg-red-50 rounded-lg border border-red-300">
+              <h4 class="text-base font-bold text-red-700 mb-2">Cuándo NO puncionar o infiltrar en consulta</h4>
+              <ul class="text-sm space-y-1">
+                <li>• <strong>Prótesis de rodilla:</strong> la infiltración no es de práctica habitual. La valora el equipo quirúrgico tras descartar una infección protésica.</li>
+                <li>• <strong>Prótesis programada en los próximos 3 meses:</strong> no infiltrar.</li>
+                <li>• <strong>Sin diagnóstico no se infiltra.</strong> Ante una sospecha de artritis séptica, el procedimiento es la aspiración para analizar el líquido, no la infiltración.</li>
+                <li>• <strong>Infección de la piel o de los tejidos blandos</strong> en el punto de entrada.</li>
+                <li>• <strong>Riesgo hemorrágico alto.</strong> En cambio, tomar anticoagulantes o antiagregantes <strong>no es por sí solo una contraindicación</strong> (ver Evidencia).</li>
+              </ul>
+            </div>`,
+            evidence: `<p><strong>Sibbitt et al. (2012, <em>Scand J Rheumatol</em>)</strong> — Ensayo aleatorizado, 64 rodillas con derrame palpable: punción por palpación frente a ecoguiada, seguida de infiltración. La ecografía redujo el dolor del procedimiento un 48% (EVA 5,8 frente a 3,0 cm), aumentó el volumen aspirado un 183% (12 frente a 34 mL) y mejoró el dolor a las 2 semanas (EVA 2,8 frente a 1,5 cm). <a href="https://doi.org/10.3109/03009742.2011.599071" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Lo que conviene saber de ese ensayo:</strong> es pequeño y de un solo centro, y los dos brazos ecoguiados usaron además <strong>jeringas de aspiración distintas</strong> de la convencional, así que mezcla dos efectos.</p>
+              <p><strong>Shah et al. (2023, <em>Am J Emerg Med</em>)</strong> — Ensayo cruzado en cadáver: 61 participantes, 122 punciones. Éxito al primer intento sin tocar hueso: <strong>84% con ecografía frente a 64% por referencias anatómicas</strong>, a costa de más tiempo (39 frente a 26 s). Es un modelo de aprendizaje, no de pacientes. <a href="https://doi.org/10.1016/j.ajem.2023.06.044" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>EULAR (Uson et al., 2021, <em>Ann Rheum Dis</em>)</strong> — Recomendaciones sobre terapias intraarticulares. La ecografía <strong>mejora la precisión</strong>, pero en revisiones sistemáticas y ensayos <strong>el resultado clínico es similar</strong> al de la técnica por referencias anatómicas; por eso la recomiendan como opción «si está disponible». El riesgo de sangrado con antitrombóticos osciló entre el 0% y el 2% en siete estudios observacionales. <a href="https://doi.org/10.1136/annrheumdis-2021-220266" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Yui et al. (2017, <em>Mayo Clin Proc</em>)</strong> — 1.050 artrocentesis e infiltraciones consecutivas en pacientes con anticoagulantes orales directos, <strong>sin ninguna complicación hemorrágica</strong>. Retrospectivo. <a href="https://doi.org/10.1016/j.mayocp.2017.04.007" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Guo et al. (2026, <em>J Med Ultrasound</em>)</strong> — Guía de ecografía diagnóstica e intervencionista de rodilla: abordaje suprarrotuliano en plano y signos de colocación correcta. <a href="https://doi.org/10.4103/jmu.JMU-D-26-00013" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Certeza: Moderada</strong> para que la ecografía mejore la precisión y el volumen aspirado · <strong>Baja</strong> para que mejore el resultado clínico: los datos se contradicen · <strong>Moderada</strong> para la seguridad con anticoagulantes</p>`,
+            pearls: `<div class="pearls-section">
+              <h5>Primero, ¿hay líquido?</h5>
+              <p>Lo que se comprime y se desplaza es derrame; lo que no, es sinovitis o grasa. Este paso de diez segundos evita pinchar una sinovitis donde no hay nada que aspirar.</p>
+              <h5>El receso que se hincha avisa</h5>
+              <p>Al infiltrar, una distensión marcada del receso indica que la punta está en la grasa prefemoral. Lo correcto es una distensión mínima, con el líquido que se escapa hacia la femororrotuliana.</p>
+              <h5>El anticoagulante no es el problema</h5>
+              <p>En más de mil procedimientos con anticoagulantes orales directos no hubo ningún sangrado. Lo que obliga a parar es una prótesis, una infección en la piel o una artritis séptica posible.</p>
+              <h5>Precisión no es lo mismo que resultado</h5>
+              <p>La ecografía coloca mejor la aguja. Que eso alivie más al paciente está menos claro: un ensayo dice que sí y la revisión de EULAR, que el resultado es similar. Conviene decirlo así.</p>
+            </div>`,
+            reportChecklist: [
+              'Indicación anotada y consentimiento informado registrado',
+              'Prótesis de rodilla y cirugía programada descartadas',
+              'Alergias, anticoagulación y coagulopatía comprobadas',
+              'Estudio previo sin aguja: derrame compresible y desplazable confirmado',
+              'Piel del punto de entrada sin infección',
+              'Asepsia con funda y gel estériles',
+              'Aguja visualizada en plano hasta el receso',
+              'Comprobación final con la sonda',
+              'Muestra enviada para análisis si procede',
+              'Instrucciones de alarma y revisión entregadas'
+            ],
+            reportFields: [
+              {
+                id: 'lado', label: 'Rodilla', type: 'select',
+                options: [
+                  { value: 'dcha', label: 'Derecha', cls: 'badge-empty', badge: 'Derecha' },
+                  { value: 'izda', label: 'Izquierda', cls: 'badge-empty', badge: 'Izquierda' }
+                ]
+              },
+              {
+                // Sin umbral a propósito, igual que en la ficha de derrame: no hay un corte validado
+                // en milímetros que decida la punción.
+                id: 'profundidad', label: 'Profundidad máx. del receso', type: 'number', unit: 'mm', step: 0.5, min: 0, max: 60
+              },
+              {
+                id: 'diana', label: 'Contenido del receso', type: 'select',
+                options: [
+                  { value: 'anecoico', label: 'Derrame anecoico, compresible', cls: 'badge-normal', badge: 'Derrame', interpretation: 'Diana válida para aspirar' },
+                  { value: 'ecogenico', label: 'Derrame con ecos o detritos', cls: 'badge-warn', badge: 'Derrame complejo', interpretation: 'La imagen no distingue séptico de no séptico: analizar el líquido' },
+                  { value: 'sinovitis', label: 'Sinovitis sin derrame', cls: 'badge-alert', badge: 'SIN LÍQUIDO', interpretation: 'No hay nada que aspirar' }
+                ]
+              },
+              {
+                id: 'procedimiento', label: 'Procedimiento realizado', type: 'select',
+                options: [
+                  { value: 'aspiracion', label: 'Aspiración', cls: 'badge-normal', badge: 'Aspiración', interpretation: 'Artrocentesis realizada' },
+                  { value: 'asp_inf', label: 'Aspiración e infiltración', cls: 'badge-normal', badge: 'Aspiración + infiltración', interpretation: 'Misma aguja, otra jeringa' },
+                  { value: 'infiltracion', label: 'Infiltración sin aspiración', cls: 'badge-normal', badge: 'Infiltración', interpretation: 'Infiltración realizada' },
+                  { value: 'no_realizado', label: 'No realizado', cls: 'badge-warn', badge: 'No realizado', interpretation: 'Registrar el motivo en la conclusión' }
+                ]
+              },
+              {
+                id: 'abordaje', label: 'Abordaje', type: 'select',
+                options: [
+                  { value: 'lat_med', label: 'Suprarrotuliano, en plano, lateral a medial', cls: 'badge-normal', badge: 'Lateral → medial' },
+                  { value: 'med_lat', label: 'Suprarrotuliano, en plano, medial a lateral', cls: 'badge-normal', badge: 'Medial → lateral' },
+                  { value: 'otro', label: 'Otro (detallar en la conclusión)', cls: 'badge-empty', badge: 'Otro' }
+                ]
+              },
+              { id: 'volumen', label: 'Volumen aspirado', type: 'number', unit: 'mL', step: 1, min: 0, max: 300 },
+              {
+                id: 'aspecto', label: 'Aspecto del líquido', type: 'select',
+                options: [
+                  { value: 'claro', label: 'Claro, amarillo', cls: 'badge-normal', badge: 'Claro' },
+                  { value: 'turbio', label: 'Turbio o purulento', cls: 'badge-alert', badge: 'TURBIO', interpretation: 'Enviar a análisis: la imagen no descarta artritis séptica' },
+                  { value: 'hematico', label: 'Hemático', cls: 'badge-warn', badge: 'Hemartros', interpretation: 'Registrar traumatismo y tratamiento antitrombótico' }
+                ]
+              },
+              {
+                id: 'final', label: 'Comprobación final con la sonda', type: 'boolean',
+                yesLabel: 'Receso vaciado / distensión mínima', noLabel: 'Resto o distensión marcada',
+                yesInterpretation: 'Procedimiento comprobado',
+                noInterpretation: 'Aspiración incompleta, o infiltración probablemente fuera de la sinovial'
+              },
+              {
+                id: 'muestra', label: 'Muestra para análisis', type: 'boolean',
+                yesLabel: 'Enviada', noLabel: 'No enviada',
+                yesInterpretation: 'Pendiente de resultado', noInterpretation: 'Sin muestra'
+              }
+            ],
+            reportTemplate: `PROCEDIMIENTO — ARTROCENTESIS / INFILTRACIÓN ECOGUIADA DE RODILLA
+Fecha: ${new Date().toLocaleDateString('es-ES')}    Explorador: ____________________
+
+INDICACIÓN:
+[Derrame a estudio / infiltración indicada por: ...]
+
+CONSENTIMIENTO: Informado y aceptado por el paciente.
+Prótesis o cirugía programada: [no / texto libre]
+Alergias / anticoagulación / coagulopatía: [texto libre]
+
+TÉCNICA:
+Sonda lineal alta frecuencia. Rodilla en ligera flexión.
+Estudio previo sin aguja del receso suprarrotuliano.
+Asepsia con funda y gel estériles. Anestesia local infiltrada.
+
+HALLAZGOS:
+Rodilla: [[lado]]
+Profundidad máx. del receso: [[profundidad]]
+Contenido: [[diana]]
+
+PROCEDIMIENTO:
+Realizado: [[procedimiento]]
+Abordaje: [[abordaje]]
+Volumen aspirado: [[volumen]]
+Aspecto del líquido: [[aspecto]]
+Muestra para análisis: [[muestra]]
+Incidencias: [ninguna / texto libre]
+
+COMPROBACIÓN ECOGRÁFICA FINAL:
+[[final]]
+
+CONCLUSIÓN / PLAN:
+[Resultado, revisión y signos de alarma entregados]`,
+          },
+        },
+        {
+          segment: "soft_tissue",
+          system: "Procedimientos",
+          color: "orange",
+          title: "Antes de Extirpar una Masa de Partes Blandas: Mapeo Ecográfico",
+          keywords: ["extirpar", "extirpación", "extirpar lipoma", "quitar un bulto", "cirugía menor", "biopsia escisional", "mapeo prequirúrgico", "marcar los bordes", "procedimiento ecoguiado", "sarcoma"],
+          refId: "soft_tissue_essr_2024",
+          refIds: ["lipoma_johnson_2018"],
+          content: {
+            technique: `${TECNICA_PROCEDIMIENTO_ECOGUIADO}
+            <h4 class="text-base font-bold text-orange-700 mb-2">Específico de la extirpación</h4>
+            <p class="text-sm text-gray-600 mb-2">Aquí la ecografía no guía una aguja: <strong>decide si la lesión se extirpa en consulta</strong> y dibuja sus límites antes de la incisión.</p>
+            <ul>
+              <li><strong>Sonda:</strong> Lineal de alta frecuencia. Mucho gel y poca presión, para no deformar una lesión blanda.</li>
+              <li><strong>Antes de la sonda, la historia:</strong> desde cuándo está, si ha crecido y a qué ritmo, si duele, si hubo un traumatismo, si toma anticoagulantes y si tiene antecedentes oncológicos.</li>
+              <li><strong>Reconocer el patrón:</strong> ¿es un lipoma típico o un quiste epidérmico típico? Sus criterios están en las fichas <strong>Lipoma</strong> y <strong>Quiste Epidérmico de Inclusión</strong>. Si el patrón no es típico, el resto de esta ficha no se aplica.</li>
+              <li><strong>Medir en tres ejes</strong> y anotar el diámetro mayor.</li>
+              <li><strong>Profundidad: la fascia es la frontera.</strong> Buscar la línea ecogénica de la fascia muscular y ver si la lesión queda por encima, la toca o la atraviesa.</li>
+              <li><strong>Doppler color:</strong> flujo dentro de la lesión, y vasos y nervios en su contorno.</li>
+              <li><strong>Marcar en la piel</strong> los bordes de la lesión y la proyección de cualquier vaso que haya que evitar.</li>
+            </ul>`,
+            findings: `<ul>
+              <li><strong>Lipoma superficial que se puede dar por diagnosticado con ecografía</strong> (consenso ESSR): homogéneo, bien definido, a menudo encapsulado y compresible, sin sospecha clínica, <strong>menor de 10 cm</strong> y con <strong>estabilidad documentada en ecografía durante al menos 6 meses</strong>.</li>
+              <li><strong>Quiste simple, bursa o ganglión:</strong> lesión puramente quística, anecoica, con refuerzo posterior, sin componente sólido y sin flujo interno.</li>
+              <li><strong>Lesión pequeña y superficial, probablemente benigna, que ha crecido:</strong> necesita biopsia. Si mide menos de 2–3 cm, la biopsia puede ser la propia extirpación.</li>
+              <li><strong>Lo que la saca de la consulta:</strong> patrón no típico, flujo interno, situación subfascial, tamaño de 5 cm o más, o crecimiento rápido. El catálogo completo está en <strong>Red Flags: Cuándo Derivar una Masa Subcutánea</strong>.</li>
+            </ul>
+            <div class="mt-4 p-4 bg-red-50 rounded-lg border border-red-300">
+              <h4 class="text-base font-bold text-red-700 mb-2">Cuándo NO extirpar en consulta</h4>
+              <ul class="text-sm space-y-1">
+                <li>• <strong>5 cm o más</strong>, hallazgos ecográficos dudosos o sospechosos, o sospecha clínica de malignidad: contactar con un centro de referencia de sarcomas <strong>antes de cualquier biopsia</strong>.</li>
+                <li>• <strong>Masa profunda (subfascial), que crece deprisa o que afecta al hueso o a la articulación:</strong> la prueba inicial debería ser una RM, no la ecografía.</li>
+                <li>• <strong>Patrón ecográfico que no es típico</strong> de una lesión benigna concreta: RM o biopsia, no extirpación.</li>
+                <li>• <strong>Flujo Doppler dentro</strong> de lo que se suponía un lipoma o un quiste.</li>
+                <li>• <strong>Vaso o nervio en contacto</strong> que no se pueda separar con seguridad.</li>
+              </ul>
+            </div>`,
+            evidence: `<p><strong>ESSR (Noebauer-Huhmann et al., 2024, <em>Eur Radiol</em>)</strong> — Consenso europeo sobre imagen de tumores de partes blandas, de 46 radiólogos musculoesqueléticos de 12 países: 145 enunciados, con consenso en el 95,9%. La ecografía es la prueba inicial para las lesiones accesibles y menores de 5 cm, y la RM, para las grandes, profundas, de crecimiento rápido o de ecografía dudosa. Fija los criterios del lipoma superficial que se puede dar por diagnosticado con ecografía y obliga a contactar con un centro de referencia antes de biopsiar cualquier tumor grande, dudoso o sospechoso, «sin excepción». <a href="https://doi.org/10.1007/s00330-023-10425-5" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Johnson et al. (2018, <em>J Am Acad Orthop Surg</em>)</strong> — Revisión de los tumores lipomatosos. Las extirpaciones no planificadas de sarcomas se deben con frecuencia a haberlos tomado por lipomas, y se recomienda RM en toda masa profunda a la fascia o mayor de 5 cm en el tejido subcutáneo. <a href="https://doi.org/10.5435/JAAOS-D-17-00045" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>El daño que se quiere evitar</strong> tiene nombre en el consenso ESSR: la cirugía no planificada de un sarcoma (<em>whoops procedure</em>), que puede empeorar el pronóstico. La exactitud de la ecografía para caracterizar las masas superficiales está desarrollada en la ficha <strong>Red Flags: Cuándo Derivar una Masa Subcutánea</strong>.</p>
+              <p><strong>Certeza: Moderada</strong> para las reglas de derivación, que vienen de un consenso de expertos amplio y no de ensayos · <strong>Sin datos</strong> sobre el resultado de la extirpación en consulta guiada por este mapeo</p>`,
+            pearls: `<div class="pearls-section">
+              <h5>La pregunta no es cómo extirparlo</h5>
+              <p>Es si esto se extirpa aquí. La ecografía sirve sobre todo para contestar eso antes de coger el bisturí, y la respuesta «no» es la que evita el daño.</p>
+              <h5>La fascia es la frontera</h5>
+              <p>Lo que queda por encima de la fascia y tiene un patrón típico puede ser de la consulta. Lo que la toca o la cruza, no, aunque se palpe blando y móvil.</p>
+              <h5>La ecografía de hoy es la referencia de mañana</h5>
+              <p>El consenso pide estabilidad documentada al menos 6 meses para dar un lipoma por diagnosticado con ecografía. Guardar las medidas de hoy convierte la próxima ecografía en una comparación.</p>
+              <h5>Antes de biopsiar, el centro de referencia</h5>
+              <p>Si la lesión es sospechosa, se contacta con el centro de referencia antes de biopsiar, «sin excepción», y la RM va antes que la biopsia. Extirparla «por si acaso» es justo la cirugía no planificada que el consenso quiere evitar.</p>
+            </div>`,
+            reportChecklist: [
+              'Historia: tiempo de evolución, crecimiento, dolor, traumatismo, anticoagulación, antecedentes oncológicos',
+              'Medida en tres ejes',
+              'Relación con la fascia muscular valorada',
+              'Doppler color aplicado: flujo interno y vasos o nervios del contorno',
+              'Patrón comparado con el lipoma y el quiste epidérmico típicos',
+              'Bordes y vasos marcados en la piel',
+              'Decisión documentada: extirpar en consulta, RM o centro de referencia'
+            ],
+            reportFields: [
+              { id: 'localizacion', label: 'Localización', type: 'select',
+                options: [
+                  { value: 'tronco', label: 'Tronco', cls: 'badge-empty', badge: 'Tronco' },
+                  { value: 'extremidad', label: 'Extremidad', cls: 'badge-empty', badge: 'Extremidad' },
+                  { value: 'cabeza_cuello', label: 'Cabeza o cuello', cls: 'badge-warn', badge: 'Cabeza / cuello', interpretation: 'Zona con estructuras nobles superficiales' }
+                ]
+              },
+              { id: 'diametro', label: 'Diámetro mayor', type: 'number', unit: 'mm', step: 1, min: 0, max: 300 },
+              { id: 'tamano', label: 'Tamaño frente a 5 cm', type: 'select',
+                options: [
+                  { value: 'menor', label: 'Menor de 5 cm', cls: 'badge-normal', badge: '< 5 cm' },
+                  { value: 'mayor', label: '5 cm o más', cls: 'badge-alert', badge: '≥ 5 cm', interpretation: 'Centro de referencia de sarcomas antes de biopsiar' }
+                ]
+              },
+              { id: 'fascia', label: 'Relación con la fascia', type: 'select',
+                options: [
+                  { value: 'subcutanea', label: 'Subcutánea, sin contacto con la fascia', cls: 'badge-normal', badge: 'Subcutánea' },
+                  { value: 'contacto', label: 'Contacta con la fascia', cls: 'badge-warn', badge: 'Contacta la fascia', interpretation: 'Valorar RM antes de extirpar' },
+                  { value: 'subfascial', label: 'Subfascial o la atraviesa', cls: 'badge-alert', badge: 'SUBFASCIAL', interpretation: 'RM; no extirpar en consulta' }
+                ]
+              },
+              { id: 'patron', label: 'Patrón ecográfico', type: 'select',
+                options: [
+                  { value: 'lipoma', label: 'Lipoma típico', cls: 'badge-normal', badge: 'Lipoma típico' },
+                  { value: 'quiste', label: 'Quiste epidérmico típico', cls: 'badge-normal', badge: 'Quiste típico' },
+                  { value: 'atipico', label: 'No típico', cls: 'badge-alert', badge: 'NO TÍPICO', interpretation: 'RM o biopsia; no extirpar en consulta' }
+                ]
+              },
+              {
+                id: 'doppler', label: 'Doppler: flujo interno', type: 'boolean', yesIsAlert: true,
+                yesLabel: 'PRESENTE', noLabel: 'Ausente',
+                yesInterpretation: 'No esperable en un lipoma ni en un quiste intacto: derivar',
+                noInterpretation: 'Sin flujo interno'
+              },
+              { id: 'estabilidad', label: 'Estabilidad', type: 'select',
+                options: [
+                  { value: 'estable', label: 'Estable documentada 6 meses o más', cls: 'badge-normal', badge: 'Estable' },
+                  { value: 'sin_dato', label: 'Sin control previo', cls: 'badge-warn', badge: 'Sin control previo', interpretation: 'Esta medida sirve de referencia' },
+                  { value: 'crece', label: 'Ha crecido', cls: 'badge-alert', badge: 'CRECE', interpretation: 'Biopsia; escisional solo si es pequeña, superficial y de aspecto benigno' }
+                ]
+              },
+              { id: 'decision', label: 'Decisión', type: 'select',
+                options: [
+                  { value: 'consulta', label: 'Extirpar en consulta', cls: 'badge-normal', badge: 'Consulta' },
+                  { value: 'rm', label: 'RM antes de decidir', cls: 'badge-warn', badge: 'RM' },
+                  { value: 'centro', label: 'Centro de referencia de sarcomas', cls: 'badge-alert', badge: 'CENTRO DE REFERENCIA' }
+                ]
+              }
+            ],
+            reportTemplate: `POCUS — MAPEO ANTES DE EXTIRPAR UNA MASA DE PARTES BLANDAS
+Fecha: ${new Date().toLocaleDateString('es-ES')}    Explorador: ____________________
+
+HISTORIA:
+[Tiempo de evolución, crecimiento, dolor, traumatismo, anticoagulación, antecedentes oncológicos]
+
+TÉCNICA:
+Sonda lineal alta frecuencia, poca presión. Medida en tres ejes. Doppler color.
+
+HALLAZGOS:
+Localización: [[localizacion]]
+Diámetro mayor: [[diametro]]
+Tamaño: [[tamano]]
+Relación con la fascia: [[fascia]]
+Patrón: [[patron]]
+Flujo interno en Doppler: [[doppler]]
+Estabilidad: [[estabilidad]]
+
+DECISIÓN:
+[[decision]]
+
+CONCLUSIÓN / PLAN:
+[Bordes marcados en piel; si se deriva, motivo]`,
+          },
+        },
+        {
+          segment: "llq",
+          system: "Procedimientos",
+          color: "orange",
+          title: "Paracentesis Ecoguiada",
+          keywords: ["paracentesis", "ascitis", "líquido libre", "evacuar ascitis", "paracentesis evacuadora", "paracentesis diagnóstica", "arteria epigástrica", "barriga hinchada", "procedimiento ecoguiado", "aguja"],
+          refId: "paracentesis_cho_2019",
+          refIds: ["paracentesis_aithal_2021", "paracentesis_mercaldi_2013", "paracentesis_nazeer_2005", "paracentesis_sekiguchi_2013"],
+          content: {
+            enlaces: [
+              {
+                titulo: "Sonoguide: paracentesis ecoguiada (ACEP)",
+                url: "https://www.acep.org/sonoguide/procedures/paracentesis",
+                tipo: "Tutorial",
+                idioma: "inglés",
+                acceso: "gratuito",
+                comprobado: "2026-12-04",
+              },
+            ],
+            technique: `${TECNICA_PROCEDIMIENTO_ECOGUIADO}
+            <h4 class="text-base font-bold text-orange-700 mb-2">Específico de la paracentesis</h4>
+            <ul>
+              <li><strong>Sondas:</strong> Convexa para encontrar y medir la ascitis. Lineal con <strong>Doppler color</strong> para estudiar la pared en el punto elegido.</li>
+              <li><strong>Buscar la bolsa mayor:</strong> volumen y localización del líquido libre, y el punto con más líquido, pared más fina y órganos más lejos.</li>
+              <li><strong>Fosa ilíaca izquierda, de entrada:</strong> en cirróticos, la ecografía la mostró con pared más fina y mayor profundidad de ascitis.</li>
+              <li><strong>Lejos de la arteria epigástrica inferior:</strong> pinchar <strong>al menos a 8 cm de la línea media y a 5 cm por encima de la sínfisis</strong>, lo que también aleja del hígado y del bazo.</li>
+              <li><strong>Doppler color en el trayecto previsto</strong>, para ver y evitar los vasos de la pared en la línea de la aguja.</li>
+              <li><strong>Explorar el punto en varios planos</strong> para asegurar que no hay asas ni otros órganos debajo.</li>
+              <li><strong>Marcar justo antes de pinchar, sin mover al paciente</strong> entre el marcado y la punción: al cambiar de postura, el líquido y las asas se desplazan.</li>
+              <li><strong>Guía en tiempo real</strong> si la bolsa es pequeña o de acceso difícil.</li>
+            </ul>
+            <p class="text-xs text-gray-600 mt-2">La paracentesis evacuadora tiene su propio protocolo de volumen y de reposición, recogido en las guías de ascitis. Esta ficha cubre la parte ecográfica.</p>`,
+            findings: `<ul>
+              <li><strong>Ascitis:</strong> líquido anecoico libre en las zonas declives, entre las asas, que flotan en él.</li>
+              <li><strong>Líquido insuficiente:</strong> si no hay una bolsa que se pueda puncionar con seguridad, no se pincha. En el ensayo de Nazeer, la ecografía evitó la punción en un 25% de los pacientes por no haber ascitis o ser escasa.</li>
+              <li><strong>Lo que cambia el punto:</strong> asas pegadas a la pared, vejiga llena, hígado o bazo grandes, una hernia o una masa quística. En el mismo ensayo, la ecografía encontró una gran masa quística en la fosa ilíaca izquierda y una hernia ventral.</li>
+              <li><strong>Vaso en el trayecto:</strong> señal Doppler en la pared, en la línea de la aguja. Obliga a buscar otro punto.</li>
+            </ul>
+            <div class="mt-4 p-4 bg-red-50 rounded-lg border border-red-300">
+              <h4 class="text-base font-bold text-red-700 mb-2">Cuándo NO puncionar en consulta</h4>
+              <ul class="text-sm space-y-1">
+                <li>• <strong>No hay una bolsa accesible</strong>, lejos de asas y órganos, o no se encuentra un trayecto sin vasos en el Doppler.</li>
+                <li>• <strong>Fiebre, dolor abdominal, encefalopatía, hemorragia digestiva, shock o empeoramiento de la función hepática o renal:</strong> la guía indica una paracentesis diagnóstica, pero el lugar es el hospital, no la consulta.</li>
+                <li>• <strong>Más riesgo de sangrado:</strong> enfermedad hepática muy avanzada (MELD o Child-Pugh altos) o insuficiencia renal, sobre todo una lesión renal aguda.</li>
+                <li>• En cambio, <strong>no hace falta pedir INR ni plaquetas</strong> de rutina, ni corregirlos con hemoderivados (ver Evidencia).</li>
+              </ul>
+            </div>`,
+            evidence: `<p><strong>Mercaldi y Lanes (2013, <em>Chest</em>)</strong> — Cohorte con datos administrativos de 69.859 paracentesis: el 0,8% tuvo complicaciones hemorrágicas. Tras ajustar, la ecografía se asoció a <strong>un 68% menos de sangrado</strong> (OR 0,32; IC 95% 0,25–0,41). Es observacional: muestra asociación, no causalidad. <a href="https://doi.org/10.1378/chest.12-0447" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Nazeer et al. (2005, <em>Am J Emerg Med</em>)</strong> — Ensayo aleatorizado en urgencias, 100 pacientes. Se obtuvo líquido en el <strong>95% con ecografía frente al 61% con la técnica tradicional</strong>. Además, la ecografía evitó la punción en el 25% del grupo ecográfico porque no había ascitis o era escasa. <a href="https://doi.org/10.1016/j.ajem.2004.11.001" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>BSG/BASL (Aithal et al., 2021, <em>Gut</em>)</strong> — Guía británica de ascitis en la cirrosis. Recomienda considerar la ecografía en la paracentesis evacuadora para reducir los efectos adversos (calidad baja, recomendación débil). <strong>No recomienda medir INR y plaquetas de rutina ni transfundir</strong> antes de la paracentesis (calidad moderada, recomendación fuerte). Fija el punto de punción a 8 cm de la línea media y 5 cm por encima de la sínfisis. En una revisión sistemática, el sangrado significativo osciló entre el 0% y el 2,7%. <a href="https://doi.org/10.1136/gutjnl-2020-321790" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Society of Hospital Medicine (Cho et al., 2019, <em>J Hosp Med</em>)</strong> — Posicionamiento: recomienda la ecografía para reducir el sangrado, evitar la punción sin líquido suficiente y elegir el punto. Pide Doppler color en el trayecto, exploración en varios planos y marcar el punto sin mover al paciente. <a href="https://doi.org/10.12788/jhm.3095" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Certeza: Moderada</strong> para encontrar líquido y evitar punciones inútiles (un ensayo aleatorizado) · <strong>Baja</strong> para la reducción del sangrado, que viene de estudios observacionales · Ambos datos son <strong>hospitalarios</strong>: no hay estudios en la consulta de atención primaria</p>`,
+            pearls: `<div class="pearls-section">
+              <h5>La epigástrica no está donde dice el libro</h5>
+              <p>Está publicado al menos un caso mortal de laceración de la arteria epigástrica inferior por paracentesis, en un paciente con coagulopatía. Dos segundos de Doppler sobre el punto marcado son la medida de seguridad más barata de la ficha.</p>
+              <h5>El valor está también en el negativo</h5>
+              <p>En uno de cada cuatro pacientes con sospecha de ascitis, la ecografía mostró que no había líquido que sacar. Esa punción ahorrada es el beneficio más frecuente y el menos contado.</p>
+              <h5>Marcar y pinchar en la misma postura</h5>
+              <p>Si el paciente se incorpora o se gira entre el marcado y la punción, el líquido y las asas se mueven y la marca ya no vale.</p>
+              <h5>El INR no decide</h5>
+              <p>La guía británica desaconseja pedir INR y plaquetas de rutina y corregirlos. El sangrado se asoció más a una enfermedad avanzada y a la insuficiencia renal que a esas cifras.</p>
+            </div>`,
+            reportChecklist: [
+              'Indicación anotada y consentimiento informado registrado',
+              'Signos de infección, encefalopatía o hemorragia descartados',
+              'Volumen y localización de la ascitis valorados con sonda convexa',
+              'Punto a 8 cm o más de la línea media y 5 cm o más por encima de la sínfisis',
+              'Doppler color en el trayecto: sin vasos en la pared',
+              'Punto explorado en varios planos: sin asas ni órganos debajo',
+              'Marcado inmediato, sin cambiar de postura',
+              'Asepsia con funda y gel estériles',
+              'Muestra enviada para análisis si procede',
+              'Instrucciones de alarma y revisión entregadas'
+            ],
+            reportFields: [
+              { id: 'tipo', label: 'Tipo de paracentesis', type: 'select',
+                options: [
+                  { value: 'diagnostica', label: 'Diagnóstica', cls: 'badge-empty', badge: 'Diagnóstica' },
+                  { value: 'evacuadora', label: 'Evacuadora', cls: 'badge-empty', badge: 'Evacuadora', interpretation: 'Seguir el protocolo de volumen y reposición de la guía' }
+                ]
+              },
+              {
+                // Sin umbral a propósito: las guías leídas no fijan una profundidad mínima.
+                id: 'bolsa', label: 'Profundidad de la bolsa en el punto', type: 'number', unit: 'mm', step: 1, min: 0, max: 200
+              },
+              { id: 'punto', label: 'Punto de punción', type: 'select',
+                options: [
+                  { value: 'fii', label: 'Fosa ilíaca izquierda', cls: 'badge-normal', badge: 'FII' },
+                  { value: 'fid', label: 'Fosa ilíaca derecha', cls: 'badge-normal', badge: 'FID' },
+                  { value: 'otro', label: 'Otro (detallar)', cls: 'badge-warn', badge: 'Otro', interpretation: 'Justificar en la conclusión' }
+                ]
+              },
+              {
+                id: 'distancias', label: 'A 8 cm o más de la línea media y 5 cm o más sobre la sínfisis', type: 'boolean',
+                yesLabel: 'Sí', noLabel: 'No',
+                yesInterpretation: 'Fuera del trayecto habitual de la epigástrica inferior',
+                noInterpretation: 'Comprobar con especial cuidado el Doppler del trayecto'
+              },
+              {
+                id: 'vaso', label: 'Vaso en el trayecto (Doppler)', type: 'boolean', yesIsAlert: true,
+                yesLabel: 'PRESENTE — CAMBIAR PUNTO', noLabel: 'Ausente',
+                yesInterpretation: 'No puncionar por este trayecto',
+                noInterpretation: 'Trayecto sin vasos visibles'
+              },
+              {
+                id: 'organos', label: 'Asas u órganos bajo el punto', type: 'boolean', yesIsAlert: true,
+                yesLabel: 'PRESENTES — CAMBIAR PUNTO', noLabel: 'Libre',
+                yesInterpretation: 'Buscar otra bolsa',
+                noInterpretation: 'Comprobado en varios planos'
+              },
+              { id: 'guia', label: 'Guía ecográfica', type: 'select',
+                options: [
+                  { value: 'marcado', label: 'Marcado previo inmediato', cls: 'badge-normal', badge: 'Marcado' },
+                  { value: 'tiempo_real', label: 'Tiempo real', cls: 'badge-normal', badge: 'Tiempo real' }
+                ]
+              },
+              { id: 'volumen', label: 'Volumen extraído', type: 'number', unit: 'mL', step: 10, min: 0, max: 15000 },
+              { id: 'aspecto', label: 'Aspecto del líquido', type: 'select',
+                options: [
+                  { value: 'claro', label: 'Claro, amarillo', cls: 'badge-normal', badge: 'Claro' },
+                  { value: 'turbio', label: 'Turbio', cls: 'badge-alert', badge: 'TURBIO', interpretation: 'Enviar a análisis urgente' },
+                  { value: 'hematico', label: 'Hemático', cls: 'badge-alert', badge: 'HEMÁTICO', interpretation: 'Valorar punción traumática o hemoperitoneo' },
+                  { value: 'lechoso', label: 'Lechoso', cls: 'badge-warn', badge: 'Lechoso', interpretation: 'Enviar a análisis' }
+                ]
+              },
+              {
+                id: 'muestra', label: 'Muestra para análisis', type: 'boolean',
+                yesLabel: 'Enviada', noLabel: 'No enviada',
+                yesInterpretation: 'Pendiente de resultado', noInterpretation: 'Sin muestra'
+              }
+            ],
+            reportTemplate: `PROCEDIMIENTO — PARACENTESIS ECOGUIADA
+Fecha: ${new Date().toLocaleDateString('es-ES')}    Explorador: ____________________
+
+INDICACIÓN:
+[[tipo]]  [motivo: ...]
+
+CONSENTIMIENTO: Informado y aceptado por el paciente.
+Signos de infección, encefalopatía o hemorragia: [no / texto libre]
+
+TÉCNICA:
+Sonda convexa para localizar la ascitis; lineal con Doppler color para la pared.
+Punto explorado en varios planos. Asepsia con funda y gel estériles. Anestesia local.
+
+HALLAZGOS:
+Punto: [[punto]]
+Profundidad de la bolsa: [[bolsa]]
+Distancias de seguridad: [[distancias]]
+Vaso en el trayecto: [[vaso]]
+Asas u órganos bajo el punto: [[organos]]
+Guía: [[guia]]
+
+PROCEDIMIENTO:
+Volumen extraído: [[volumen]]
+Aspecto: [[aspecto]]
+Muestra para análisis: [[muestra]]
+Incidencias: [ninguna / texto libre]
+
+CONCLUSIÓN / PLAN:
+[Resultado, revisión y signos de alarma entregados]`,
+          },
+        },
       ];
 
       /* ── Valores de referencia (vista propia, no una ficha) ────────────────────────────
