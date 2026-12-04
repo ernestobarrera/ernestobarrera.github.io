@@ -9999,6 +9999,12 @@ CONCLUSIÓN:`,
           color: "teal",
           title: "Grosor Íntima-Media Carotídea (IMT)",
           keywords: ["riesgo cardiovascular", "placa de ateroma", "aterosclerosis", "carótida", "íntima-media", "estratificación del riesgo"],
+          // Corregido el 04/12/2026: la ficha atribuía a la ESC 2021 una clase IIb B para el IMT.
+          // La guía dice lo contrario («Systematic use of IMT to improve risk assessment is not
+          // recommended», §3.3.3.3); lo que admite es la PLACA como modificador en riesgo intermedio
+          // si no hay calcio coronario. La ficha se reorienta a buscar placa.
+          refId: "cvd_prevention_esc_2021",
+          refIds: ["cvd_prevention_esc_2021", "pocus_gp_guidelines_schneider_2026", "imt_willeit_2020"],
           content: {
             technique: `<ul>
               <li><strong>Sonda:</strong> Lineal ≥ 7,5 MHz.</li>
@@ -10006,25 +10012,27 @@ CONCLUSIÓN:`,
               <li><strong>Medir en la pared posterior</strong> de la arteria carótida común, 1 cm proximal a la bifurcación, en plano longitudinal.</li>
               <li><strong>IMT</strong> = distancia entre interfaz luz-íntima y interfaz media-adventicia.</li>
               <li><strong>Medición en telediástole</strong> (máximo engrosamiento, si es posible sincronizado con ECG).</li>
-              <li><strong>Primero buscar placa</strong> (mayor peso clínico que el IMT difuso). Si no hay placa, medir el IMT medio de la pared posterior.</li>
+              <li><strong>Lo que se busca es placa</strong>, en ambas carótidas y en la bifurcación. El IMT difuso de la carótida común se mide solo como dato descriptivo: la ESC 2021 no lo recomienda para estimar el riesgo.</li>
             </ul>`,
-            findings: `<ul>
-              <li><strong>IMT normal:</strong> &lt; 0,9 mm.</li>
-              <li><strong>Engrosamiento:</strong> ≥ 0,9 mm (clase IIb, evidencia B — ESC 2021).</li>
-              <li><strong>Placa aterosclerótica:</strong> &gt; 1,5 mm — hallazgo cualitativamente diferente y de mayor peso clínico.</li>
-              <li><strong>Utilidad principal en AP:</strong> Reclasificación de pacientes de <em>riesgo cardiovascular intermedio</em> (SCORE2 2,5–10%) — un IMT ≥ 0,9 mm o placa puede decantarse por inicio de estatinas.</li>
-              <li><strong>Datos de ensayos:</strong> Cada reducción de 10 µm/año en progresión de IMT → RR cardiovascular 0,91 (IC 0,87–0,94), Willeit 2020.</li>
+            findings: `<div class="mb-3 p-3 bg-red-50 rounded-lg border border-red-200 text-sm">
+              <strong>El IMT difuso no se usa para decidir.</strong> La guía ESC 2021 de prevención cardiovascular no recomienda el uso sistemático del IMT para afinar la estimación del riesgo: le falta estandarización y no mejora la predicción de eventos, tampoco en el riesgo intermedio. Lo que puede cambiar una decisión es la <strong>placa</strong>.
+            </div>
+            <ul>
+              <li><strong>Placa carotídea</strong> (definición ESC 2021): engrosamiento focal de la pared al menos un 50 % mayor que la pared vecina, o una zona focal con IMT ≥ 1,5 mm que protruye hacia la luz.</li>
+              <li><strong>Cuándo cuenta la placa:</strong> la ESC 2021 la admite como modificador del riesgo en pacientes de <em>riesgo intermedio</em>, cerca del umbral de tratamiento, <strong>cuando no se puede medir el calcio coronario</strong>, que es la prueba de imagen preferida para reclasificar.</li>
+              <li><strong>IMT difuso sin placa:</strong> un valor ≥ 0,9 mm (umbral clásico) describe engrosamiento, pero no reclasifica el riesgo ni justifica por sí solo iniciar estatinas.</li>
             </ul>`,
-            evidence: `<p><strong>Willeit et al. (2020, <em>Circulation</em>)</strong> — MA, 119 ECA, 100.667 pacientes, seguimiento medio 3,7 años: cada reducción de 10 µm/año en progresión de IMT → RR cardiovascular 0,91 (IC 0,87–0,94). Valida el IMT como marcador subrogado en ensayos. <a href="https://doi.org/10.1161/CIRCULATIONAHA.120.046361" target="_blank">DOI</a></p>
-              <p><strong>Guía ESC 2021:</strong> IMT como marcador de riesgo cardiovascular solo opcional (clase IIb, evidencia B). La reclasificación incremental más allá de SCORE2/Framingham es modesta en práctica habitual. La <em>placa carotídea</em> tiene mayor peso en las guías que el IMT difuso.</p>
-              <p><strong>Certeza: Alta</strong> (validez como marcador subrogado en ensayos) · <strong>Moderada</strong> (utilidad clínica incremental en AP)</p>`,
+            evidence: `<p><strong>Guía ESC 2021 de prevención cardiovascular (Visseren et al., <em>Eur Heart J</em>), §3.3.3.3:</strong> «Systematic use of intima-media thickness (IMT) to improve risk assessment is not recommended», por falta de estandarización metodológica y por no aportar valor predictivo de eventos, incluso en riesgo intermedio. La placa carotídea por ecografía probablemente reclasifica el riesgo y puede considerarse como modificador en riesgo intermedio cuando no es factible medir el calcio coronario. <a href="https://doi.org/10.1093/eurheartj/ehab484" target="_blank" rel="noopener">DOI</a></p>
+              <p><strong>Schneider et al. (2026, <em>BMC Prim Care</em>)</strong>, revisión sistemática de 108 guías sobre ecografía en medicina de familia, recoge esta recomendación entre las de bajo valor, con evidencia alta. <a href="https://doi.org/10.1186/s12875-026-03538-5" target="_blank" rel="noopener">DOI</a></p>
+              <p><strong>Willeit et al. (2020, <em>Circulation</em>)</strong>: metaanálisis de 119 ECA y 100.667 pacientes; cada reducción de 10 µm/año en la progresión del IMT se asocia a un RR cardiovascular de 0,91 (IC 0,87–0,94). Valida el IMT como <em>marcador subrogado en ensayos</em>, no como herramienta para decidir en un paciente concreto. <a href="https://doi.org/10.1161/CIRCULATIONAHA.120.046361" target="_blank" rel="noopener">DOI</a></p>
+              <p><strong>Certeza: Alta</strong> para no usar el IMT difuso en la estimación del riesgo · <strong>Moderada</strong> para la placa como modificador en riesgo intermedio.</p>`,
             pearls: `<div class="pearls-section">
-              <h5>Placa &gt; IMT Difuso</h5>
-              <p>La medición de placa carotídea tiene mayor peso en las guías ESC 2021 que el IMT difuso. <strong>Primero buscar placa</strong> — si se encuentra, la decisión clínica es directa. El IMT difuso aporta valor principalmente en pacientes sin placa visible.</p>
-              <h5>Uso Selectivo — Riesgo Intermedio</h5>
-              <p>Indicado principalmente en pacientes de <strong>riesgo intermedio</strong> (SCORE2 2,5–10%) donde la decisión de estatinas es incierta. Un IMT ≥ 0,9 mm o placa en este grupo puede cambiar la decisión terapéutica.</p>
-              <h5>No Sustituye SCORE2</h5>
-              <p>La capacidad de reclasificación del IMT más allá de los scores clásicos es modesta. No está justificado como cribado universal.</p>
+              <h5>Se busca placa, no se mide IMT</h5>
+              <p>La pregunta clínica es si hay placa. El IMT difuso de la carótida común no reclasifica el riesgo según la ESC 2021, aunque mida 0,9 mm o más.</p>
+              <h5>Solo en riesgo intermedio y cerca del umbral</h5>
+              <p>Tiene sentido cuando la decisión de tratar es dudosa y no hay acceso al calcio coronario. En riesgo bajo o alto, el resultado no cambia la conducta.</p>
+              <h5>No es un cribado</h5>
+              <p>No sustituye a SCORE2 y no se hace en población general ni en asintomáticos fuera de esa decisión concreta. El cribado de estenosis carotídea en asintomáticos tampoco está indicado (USPSTF 2021).</p>
             </div>`,
             videos: [
               {
@@ -10035,8 +10043,8 @@ CONCLUSIÓN:`,
             ],
             reportChecklist: [
               'Sonda lineal ≥ 7,5 MHz, decúbito supino, cuello en extensión',
-              'Placa carotídea buscada en ambas carótidas (mayor peso clínico)',
-              'IMT medido en pared posterior 1 cm proximal a bifurcación',
+              'Placa carotídea buscada en ambas carótidas y bifurcaciones (es la pregunta clínica)',
+              'IMT medido en pared posterior 1 cm proximal a bifurcación (dato descriptivo)',
               'Medición en telediástole',
               'Ambas carótidas evaluadas'
             ],
@@ -10045,14 +10053,14 @@ CONCLUSIÓN:`,
                 id: 'imt_valor', label: 'IMT carótida común (media pared posterior)', type: 'number', unit: 'mm', step: 0.01, min: 0, max: 3,
                 thresholds: [
                   { min: 0,    max: 0.89, cls: 'badge-normal', label: 'Normal (< 0,9 mm)' },
-                  { min: 0.90, max: 1.49, cls: 'badge-warn',   label: 'Engrosamiento IMT (0,9–1,49 mm) — clase IIb ESC' },
-                  { min: 1.5,  max: 999,  cls: 'badge-alert',  label: 'PLACA (≥ 1,5 mm)' }
+                  { min: 0.90, max: 1.49, cls: 'badge-warn',   label: 'IMT engrosado (0,9–1,49 mm) — no reclasifica el riesgo (ESC 2021)' },
+                  { min: 1.5,  max: 999,  cls: 'badge-alert',  label: 'IMT ≥ 1,5 mm — confirmar si es placa focal' }
                 ]
               },
               {
                 id: 'imt_placa', label: 'Placa carotídea', type: 'boolean', yesIsAlert: true,
                 yesLabel: 'PRESENTE — placa aterosclerótica', noLabel: 'Ausente',
-                yesInterpretation: 'Mayor peso clínico — valorar inicio estatinas en riesgo intermedio', noInterpretation: 'Sin placa visible'
+                yesInterpretation: 'Modificador del riesgo en riesgo intermedio cuando no se puede medir el calcio coronario (ESC 2021)', noInterpretation: 'Sin placa visible'
               }
             ],
             reportTemplate: `POCUS CARÓTIDA — GROSOR ÍNTIMA-MEDIA (IMT)

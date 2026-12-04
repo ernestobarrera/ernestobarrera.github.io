@@ -220,6 +220,21 @@
     "verified": "2026-06-02",
     "verifiedBy": "pubmed+crossref"
   },
+  "cvd_prevention_esc_2021": {
+    "citation": "Visseren FLJ, et al. 2021 ESC Guidelines on cardiovascular disease prevention in clinical practice. Eur Heart J. 2021;42(34):3227-3337.",
+    "url": "https://doi.org/10.1093/eurheartj/ehab484",
+    "doi": "10.1093/eurheartj/ehab484",
+    "pmid": "34458905",
+    "verified": "2026-12-04",
+    "verifiedBy": "pubmed"
+  },
+  "pocus_gp_guidelines_schneider_2026": {
+    "citation": "Schneider C, et al. Clinical utility of ultrasound by general practitioners: a systematic review. BMC Prim Care. 2026;27:424.",
+    "url": "https://doi.org/10.1186/s12875-026-03538-5",
+    "doi": "10.1186/s12875-026-03538-5",
+    "verified": "2026-12-04",
+    "verifiedBy": "crossref"
+  },
   "morton_mak_2020": {
     "citation": "Mak SM, et al. Morton's neuroma: ultrasound-guided management. Clin Radiol. 2021;76(1):76.e1-76.e8.",
     "url": "https://doi.org/10.1016/j.crad.2020.10.006",
