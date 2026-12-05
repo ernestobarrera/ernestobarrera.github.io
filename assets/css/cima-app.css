@@ -4463,6 +4463,30 @@ body.med-panel-resizing {
     border-left: 4px solid var(--warning);
 }
 
+/* «Deshacer» tras «Limpiar» (P5): el botón es la acción del aviso, a la derecha del texto. */
+.toast-deshacer {
+    transition: opacity 0.3s ease;
+}
+
+.toast-deshacer__btn {
+    margin-left: auto;
+    padding: 0.25rem 0.6rem;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--primary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.toast-deshacer__btn:hover,
+.toast-deshacer__btn:focus-visible {
+    background: var(--bg-hover, rgba(0, 0, 0, 0.05));
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+}
+
 /* ============================================
    Loading States
    ============================================ */

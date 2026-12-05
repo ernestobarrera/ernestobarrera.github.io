@@ -3263,10 +3263,7 @@ class MedCheckApp {
         // Clear filters button — limpia exactamente lo que cuenta "Limpiar N".
         const clearBtn = document.getElementById('clear-filters-btn');
         if (clearBtn) {
-            clearBtn.addEventListener('click', () => {
-                this._clearAllResultFilters();
-                applyFacet();
-            });
+            clearBtn.addEventListener('click', () => this._limpiarConDeshacer(applyFacet));
         }
         this._wireFiltrosPuestos(applyFacet);
         this._wireListaCero(document.getElementById('search-results'), applyFacet);
@@ -10914,6 +10911,32 @@ class MedCheckApp {
                 && !e.target.closest?.('input, textarea, select, [contenteditable="true"]')) {
                 e.preventDefault();
                 this.showAtajos();
+                return;
+            }
+            // Ctrl+Z con el aviso «Deshacer» a la vista: lo pulsa (P5). Dentro de un campo de texto
+            // es el deshacer del propio campo y no se toca.
+            if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key?.toLowerCase() === 'z'
+                && this._toastDeshacerActual
+                && !e.target.closest?.('input, textarea, select, [contenteditable="true"]')) {
+                e.preventDefault();
+                this._toastDeshacerActual.deshacer();
+                return;
+            }
+            // «/»: a la caja de búsqueda de la vista (P3, como GitHub o Gmail). Las mismas guardas
+            // que «?», y además ninguna ventana abierta: la ficha tiene su propio buscador (Ctrl+F)
+            // y mandar el foco detrás de un diálogo lo dejaría donde no se ve. AltGr llega como
+            // Ctrl+Alt: en los teclados que escriben «/» con AltGr también vale.
+            const altGr = e.ctrlKey && e.altKey;
+            if (e.key === '/' && !e.metaKey && (altGr || (!e.ctrlKey && !e.altKey)) && !this.guideActive
+                && !e.target.closest?.('input, textarea, select, [contenteditable="true"]')
+                && !document.querySelector('.modal-overlay:not(.hidden)')
+                && !document.getElementById('guide-overlay')?.classList.contains('active')) {
+                const caja = this._cajaBusquedaVista();
+                if (caja) {
+                    e.preventDefault();
+                    caja.focus();
+                    caja.select?.();
+                }
                 return;
             }
             // Con la barra de la selección a la vista, Esc la quita a ella y la ficha sigue abierta.
@@ -18859,8 +18882,8 @@ ${conFT ? this._capitulo5Html() : ''}
     _wireListaCero(root, onChange) {
         root?.querySelectorAll('.lista-cero__op').forEach((b) => b.addEventListener('click', (ev) => {
             ev.stopPropagation();
-            if (b.dataset.limpiar) this._clearAllResultFilters();
-            else if (!this._quitarFiltroPuesto(b.dataset.quitar, b.dataset.valor)) return;
+            if (b.dataset.limpiar) { this._limpiarConDeshacer(onChange); return; }
+            if (!this._quitarFiltroPuesto(b.dataset.quitar, b.dataset.valor)) return;
             onChange();
         }));
     }
@@ -18926,6 +18949,105 @@ ${conFT ? this._capitulo5Html() : ''}
         // mentido. Es la contrapartida de que sean memoria y no faceta de una búsqueda.
         this._hospPrefWrite();
         this._syncTopFilterCheckboxes();
+    }
+
+    /**
+     * Foto de TODO lo que borra `_clearAllResultFilters`, para poder deshacerlo (P5): las facetas
+     * de cliente, las vías, los principios activos y la preferencia H/DH tal como estaba guardada
+     * (también su ausencia: «no había nada escrito» no es lo mismo que «mostrar todo» escrito).
+     * Copia los Set: compartirlos haría que limpiar vaciara también la foto.
+     */
+    _fotoFiltros() {
+        const copia = v => (v instanceof Set ? new Set(v) : Array.isArray(v) ? [...v] : v);
+        let hospPref = null;
+        try { hospPref = localStorage.getItem('medcheck:hosp-pref'); } catch { /* sin almacenamiento */ }
+        return {
+            filterState: Object.fromEntries(Object.entries(this.filterState || {}).map(([k, v]) => [k, copia(v)])),
+            rutas: [...(this.groupingState?.routeFilters || [])],
+            pas: [...(this.groupingState?.activeIngredientFilters || [])],
+            hospPref,
+        };
+    }
+
+    /** Devuelve los filtros a una foto de `_fotoFiltros`. Quien llama repinta (y con eso, la URL). */
+    _restaurarFiltros(foto) {
+        const copia = v => (v instanceof Set ? new Set(v) : Array.isArray(v) ? [...v] : v);
+        this.filterState = Object.fromEntries(Object.entries(foto.filterState).map(([k, v]) => [k, copia(v)]));
+        const g = this.groupingState;
+        if (g?.routeFilters) { g.routeFilters.clear(); foto.rutas.forEach(r => g.routeFilters.add(r)); }
+        if (g?.activeIngredientFilters) { g.activeIngredientFilters.clear(); foto.pas.forEach(p => g.activeIngredientFilters.add(p)); }
+        try {
+            if (foto.hospPref == null) localStorage.removeItem('medcheck:hosp-pref');
+            else localStorage.setItem('medcheck:hosp-pref', foto.hospPref);
+        } catch { /* sin almacenamiento */ }
+        this._syncTopFilterCheckboxes();
+    }
+
+    /**
+     * «Limpiar N» con «Deshacer» en el aviso inferior (P5, como Gmail al borrar). Limpiar quita de
+     * golpe varias decisiones; rehacerlas a mano son varios clics y hay que acordarse de cuáles eran.
+     *
+     * Deshacer solo vale si desde entonces no ha cambiado nada: misma vista, misma lista de
+     * resultados y ningún filtro nuevo. Si no, devolver la foto pisaría lo que se hizo después, así
+     * que se dice y no se toca nada. `onChange` es el repintado de la vista, el mismo que usa
+     * Limpiar; repintar reescribe la URL desde el estado, así que la URL vuelve con los filtros.
+     */
+    _limpiarConDeshacer(onChange) {
+        const foto = this._fotoFiltros();
+        const n = this._activeFilterCount();
+        const vista = this.currentView;
+        const lista = vista === 'indications' ? this.lastIndicationResults : this.lastSearchResults;
+        this._clearAllResultFilters();
+        onChange();
+        if (!n) return;
+        this._toastDeshacer(`${n === 1 ? 'Quitado 1 filtro' : `Quitados ${n} filtros`}.`, () => {
+            const listaAhora = vista === 'indications' ? this.lastIndicationResults : this.lastSearchResults;
+            if (this.currentView !== vista || listaAhora !== lista || this._activeFilterCount() > 0) {
+                this.showToast('Ya has cambiado la búsqueda o los filtros: no se puede deshacer', 'warning');
+                return;
+            }
+            this._restaurarFiltros(foto);
+            onChange();
+        });
+    }
+
+    /**
+     * Aviso inferior con un botón «Deshacer». Dura más que un aviso normal (8 s frente a 3) y no
+     * se va mientras el ratón está encima o el foco dentro, para que dé tiempo a pulsarlo. Solo
+     * hay uno a la vez: el nuevo sustituye al anterior. Ctrl+Z también lo pulsa mientras se ve
+     * (lo cablea el manejador de teclado de la ficha, `_toastDeshacerActual`).
+     */
+    _toastDeshacer(texto, alDeshacer, ms = 8000) {
+        this._toastDeshacerActual?.cerrar();
+        if (!this.toastContainer) return;
+        const toast = document.createElement('div');
+        toast.className = 'toast toast-deshacer';
+        toast.setAttribute('role', 'status');
+        toast.innerHTML = `
+            <i class="fas fa-info-circle" aria-hidden="true"></i>
+            <span>${this._escapeHtml(texto)}</span>
+            <button type="button" class="toast-deshacer__btn" title="Deshacer (${this._bfTeclaCtrl()}+Z)">Deshacer</button>
+        `;
+        let reloj = null;
+        const asa = {
+            cerrar: () => {
+                clearTimeout(reloj);
+                if (this._toastDeshacerActual === asa) this._toastDeshacerActual = null;
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            },
+            deshacer: () => { asa.cerrar(); alDeshacer(); },
+        };
+        const programar = () => { clearTimeout(reloj); reloj = setTimeout(asa.cerrar, ms); };
+        const pausar = () => clearTimeout(reloj);
+        toast.querySelector('.toast-deshacer__btn').addEventListener('click', asa.deshacer);
+        toast.addEventListener('mouseenter', pausar);
+        toast.addEventListener('mouseleave', programar);
+        toast.addEventListener('focusin', pausar);
+        toast.addEventListener('focusout', programar);
+        this.toastContainer.appendChild(toast);
+        this._toastDeshacerActual = asa;
+        programar();
     }
 
     /**
@@ -20154,10 +20276,7 @@ ${conFT ? this._capitulo5Html() : ''}
         // Clear filters button — limpia exactamente lo que cuenta "Limpiar N".
         const clearBtn = document.getElementById('clear-filters-btn');
         if (clearBtn) {
-            clearBtn.addEventListener('click', () => {
-                this._clearAllResultFilters();
-                this._applyIndicationFacet(data, searchQuery);
-            });
+            clearBtn.addEventListener('click', () => this._limpiarConDeshacer(() => this._applyIndicationFacet(data, searchQuery)));
         }
         this._wireFiltrosPuestos(() => this._applyIndicationFacet(data, searchQuery));
         this._wireListaCero(document.getElementById('indication-results'), () => this._applyIndicationFacet(data, searchQuery));
@@ -24932,6 +25051,7 @@ ${conFT ? this._capitulo5Html() : ''}
                         body: `
                             <p>Escribe un nombre comercial, principio activo, código nacional o número de registro CIMA. El <span class="guide-highlight">autocompletado</span> ayuda a elegir el término; confirma la búsqueda para ver el listado.</p>
                             <p>La <span class="guide-key">×</span> borra el término y reinicia la búsqueda. El logo <span class="guide-key">MedCheck</span> vuelve a Buscar limpio desde cualquier vista.</p>
+                            <p>Con el teclado, <span class="guide-key">/</span> lleva a la caja de búsqueda de la vista en la que estés.</p>
                             <p class="guide-case"><strong>Caso</strong>Te traen una caja: busca su nombre y abre <span class="guide-key">Indicaciones</span> para consultar el uso autorizado.</p>
                         `,
                         position: 'bottom',
@@ -26032,6 +26152,8 @@ ${conFT ? this._capitulo5Html() : ''}
             {
                 donde: 'En cualquier sitio', items: [
                     { teclas: [['?']], que: 'Ver estos atajos' },
+                    { teclas: [['/']], que: 'Ir a la caja de búsqueda de la vista en la que estás' },
+                    { teclas: [[ctrl, 'Z']], que: 'Tras «Limpiar» los filtros, deshacerlo (mientras se ve el aviso)' },
                     { teclas: [['Esc']], que: 'Cerrar lo último que se abrió: la barra de la selección, el buscador de la ficha o la ficha' },
                 ],
             },
@@ -26057,6 +26179,24 @@ ${conFT ? this._capitulo5Html() : ''}
                 ],
             },
         ];
+    }
+
+    /**
+     * La caja de búsqueda de la vista en la que se está, para la tecla «/» (P3). Primero la que
+     * cada vista declara; si no está a la vista (o la vista no tiene una propia), la primera caja
+     * de texto visible del contenido. Sin ninguna, `null`: la tecla no hace nada.
+     */
+    _cajaBusquedaVista() {
+        const CAJAS = {
+            search: '#search-input', indications: '#indication-input', combo: '#combo-drug-search',
+            interactions: '#interaction-search', adverse: '#adverse-drug-search', equivalences: '#equiv-input',
+            pharmacogenomics: '#pgx-search', supply: '#supply-search', profile: '#fav-search-input',
+        };
+        const usable = el => !!el && !el.disabled && !el.readOnly && el.getClientRects().length > 0;
+        const propia = CAJAS[this.currentView] ? document.querySelector(CAJAS[this.currentView]) : null;
+        if (usable(propia)) return propia;
+        const cajas = this.content?.querySelectorAll('input[type="search"], input[type="text"], input:not([type])') || [];
+        return [...cajas].find(usable) || null;
     }
 
     _atajosHtml() {
