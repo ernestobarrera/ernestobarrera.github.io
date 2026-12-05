@@ -15,14 +15,14 @@
       name="description"
       content="Atlas interactivo de ecografía clínica (POCUS) para médicos de familia. Recurso educativo de acceso restringido."
     />
-    <meta name="theme-color" content="#667eea" />
+    <meta name="theme-color" content="#edf3f1" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="POCUS Atlas" />
     <!-- Icono propio de esta página: el resto del sitio usa /assets/images/icon.webp -->
     <link rel="icon" href="assets/icons/pocus-favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/pocus-apple-touch-icon-180.png" />
-    <title>POCUS-Clínic: Atlas Anatómico Interactivo Avanzado</title>
+    <title>Atlas POCUS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
@@ -1790,6 +1790,114 @@
       .consulta-chip:hover, .consulta-chip:focus-visible { background: #eef2ff; border-color: #a5b4fc; outline: none; }
       .consulta-entrada-pie { font-size: 0.8rem; color: #6b7280; margin-top: 0.6rem; }
       .consulta-entrada-pie kbd { padding: 0 0.3rem; border: 1px solid #d1d5db; border-radius: 0.25rem; background: #f9fafb; }
+      /* ══ Etapa A del diseño (05/12/2026) ══════════════════════════════════════════════════
+         Decidida por él: «lo de la cabecera compacta con Atlas POCUS, seguro». Propuesta y
+         medida por Codex en su revisión 2 (`pocus-revision-codex/prototipo-etapa-a/etapa-a.css`).
+         `CONTRATO:` este bloque SOLO recolorea y compacta: no cambia el DOM, las rutas ni los
+         controles (mismo maniquí SVG, seis pestañas, buscador y Valores normales). Por eso va
+         junto y al final, para que la etapa se deshaga quitándolo. Los colores con significado
+         clínico (badges de Informe, avisos) y la ilustración de las fichas no se tocan.
+         Presupuesto de altura a 390 px que vigila el banco UX: cabecera ≤ 235 px en portada y
+         ficha, ≤ 275 px con cualquier subzona abierta. */
+      :root {
+        --atlas-bg: #edf3f1;
+        --atlas-paper: #ffffff;
+        --atlas-ink: #172a2a;
+        --atlas-muted: #435b59;
+        --atlas-accent: #126258;
+        --atlas-deep: #103f3b;
+        --atlas-selection: #def0e9;
+        --atlas-border: #b6c8c3;
+        --atlas-control: #627d75;
+        --atlas-focus: #116d62;
+        --atlas-radius: 12px;
+        --primary-gradient: linear-gradient(135deg, #126258, #103f3b);
+      }
+      body { background: var(--atlas-bg); color: var(--atlas-ink); }
+      body::before { background: none; }
+      header.header-gradient {
+        background: var(--atlas-paper);
+        border-bottom-color: var(--atlas-border);
+        backdrop-filter: none;
+      }
+      header.header-gradient > .container { padding-block: 9px; }
+      .header-row { gap: 8px; }
+      .header-row > [role=button] { column-gap: 10px; }
+      .header-row > [role=button] > * + * { margin-inline-start: 0; }
+      .header-row > [role=button] > :first-child {
+        width: 38px; height: 38px; flex: 0 0 38px;
+        border-radius: var(--atlas-radius);
+        background: var(--atlas-deep);
+      }
+      .header-row h1, #welcome-message h3 {
+        background: none;
+        color: var(--atlas-ink);
+        letter-spacing: -.025em;
+      }
+      .header-row h1 { font-size: clamp(1.35rem, 3.5vw, 1.65rem); line-height: 1.15; }
+      .header-row p { color: var(--atlas-muted); font-size: .79rem; }
+      .atlas-search-input {
+        border-radius: var(--atlas-radius);
+        color: var(--atlas-ink);
+        border-color: var(--atlas-control);
+        min-height: 42px;
+      }
+      .atlas-search-input::placeholder { color: var(--atlas-muted); opacity: 1; }
+      .atlas-search-icon { color: var(--atlas-accent); }
+      .atlas-search-input:focus { border-color: var(--atlas-accent); box-shadow: none; }
+      #system-nav {
+        padding: 4px 0 5px;
+        border-top: 1px solid var(--atlas-border);
+        background: #e4efeb;
+        backdrop-filter: none;
+      }
+      .system-nav-scroll { gap: 4px; padding: 1px 0; }
+      .nav-chip, .nav-chip-vr {
+        background: var(--atlas-paper);
+        color: var(--atlas-deep);
+        border-color: var(--atlas-control);
+        border-radius: 9px;
+        min-height: 38px;
+        padding: 5px 9px;
+        font-size: .77rem;
+        font-weight: 600;
+      }
+      .nav-chip:is(:hover, .active), .nav-chip-dropdown button:is(:hover, .active) {
+        background: var(--atlas-selection);
+        color: var(--atlas-deep);
+        border-color: var(--atlas-accent);
+      }
+      .nav-chip.active { box-shadow: inset 0 -3px var(--atlas-accent); }
+      .nav-chip-dropdown { background: var(--atlas-paper); border-color: var(--atlas-control); }
+      .nav-chip-dropdown button { color: var(--atlas-ink); min-height: 38px; }
+      .maniqui-fab, .vr-acceso { background: var(--atlas-accent); color: var(--atlas-paper); }
+      .anatomy-container .glass-morphism {
+        background: var(--atlas-deep);
+        border-color: var(--atlas-deep);
+        box-shadow: 0 6px 24px #163c3510;
+      }
+      .anatomy-container .vista-btn { background: #335f58; color: #fff; }
+      .anatomy-container .vista-btn.activa { background: #def0e9; color: #103f3b; }
+      #anatomy-toggle-labels { background: #335f58; color: #fff; }
+      .content-card { box-shadow: 0 6px 24px #163c3510; }
+      .tab-button.active { background: var(--atlas-deep); color: #fff; }
+      .card-permalink { background: #def0e9; color: #103f3b; border-color: #627d75; }
+      .badge-empty { background: #f1f5f9; color: #435b59; }
+      .content-card > div:first-child h3 + p { color: var(--atlas-accent); }
+      :where(header, main) :is(button, a, input, select, [role=button], summary):focus-visible {
+        outline: 3px solid var(--atlas-focus);
+        outline-offset: 2px;
+      }
+      .anatomy-container :is(button, [role=button]):focus-visible { outline-color: #aff5dc; }
+      @media (max-width: 640px) {
+        header.header-gradient > .container { padding: 7px 12px; }
+        #system-nav > .container { padding-inline: 8px; }
+        .header-row > [role=button] > :first-child { width: 32px; height: 32px; flex-basis: 32px; }
+        .header-row > [role=button] > :first-child svg { width: 19px; height: 19px; }
+        .header-row p { display: none; }
+        body.maniqui-abierto .anatomy-container { background: var(--atlas-bg); }
+        .nav-chip { min-height: 38px; }
+      }
     </style>
   </head>
   <body>
@@ -1833,7 +1941,7 @@
               <h1
                 class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent"
               >
-                POCUS-Clínic Atlas
+                Atlas POCUS
               </h1>
               <p class="text-sm text-gray-600">
                 Atlas interactivo de ecografía clínica a pie de cama
@@ -14329,7 +14437,7 @@ CONCLUSIÓN / PLAN:
           '<div style="max-width:460px;text-align:center;">' +
           '<div style="font-size:3rem;margin-bottom:1rem;">&#x1F512;</div>' +
           '<h1 style="color:#f1f5f9;font-size:1.4rem;margin:0 0 .75rem;">Acceso restringido</h1>' +
-          '<p style="margin:0 0 1.5rem;line-height:1.6;">POCUS-Clínic Atlas es un recurso educativo en acceso restringido.<br>Entra con el enlace personalizado que te ha facilitado el autor.</p>' +
+          '<p style="margin:0 0 1.5rem;line-height:1.6;">Atlas POCUS es un recurso educativo en acceso restringido.<br>Entra con el enlace personalizado que te ha facilitado el autor.</p>' +
           '<p style="font-size:.8rem;color:#475569;">&#x26A0;&#xFE0F; Material formativo sobre ecografía clínica.<br>No sustituye el juicio clínico profesional ni la formación reglada.</p>' +
           "</div></div>";
       }

@@ -797,6 +797,33 @@ async function main() {
   })()`);
   comprobar(`abrir una ficha por enlace no reinicia su animación de entrada al apagarse el destello («${reinicio && reinicio.slug}»)`, !!reinicio && reinicio.ok && reinicio.tardios.length === 0 && !reinicio.sigueClase, reinicio);
 
+  // ── Etapa A del diseño: presupuesto de altura de la cabecera (05/12/2026) ──────────────────
+  // Criterio de hecho de Codex (revisión 2): a 390 px, ≤ 235 px en portada y ficha, y ≤ 275 px
+  // con CUALQUIER subzona abierta, porque el rótulo largo («MSK/Reuma · Hombro») puede empujar
+  // una fila más de chips. Se recorren todas las zonas, no una de muestra. A 320 px se informa.
+  console.log('\nCabecera compacta (etapa A): presupuesto de altura');
+  const alturas = async () => ev(`(async () => {
+    const h = () => Math.round(document.querySelector('header').getBoundingClientRect().height);
+    window.scrollTo(0, 0); document.querySelector('header').classList.remove('cabecera-retirada');
+    const portada = h();
+    const zonas = [...new Set(pocusData.map(a => a.segment))];
+    const porZona = zonas.map(z => { window.marcarZonaEnBarra(z); return { z, alto: h() }; });
+    window.marcarZonaEnBarra(null);
+    await window.abrirFicha('trombosis-venosa-profunda-tvp', { escribirUrl: false, suave: false });
+    window.scrollTo(0, 0); document.querySelector('header').classList.remove('cabecera-retirada');
+    const ficha = h();
+    porZona.sort((a, b) => b.alto - a.alto);
+    return { portada, ficha, peor: porZona[0], zonas: porZona.length, titulo: document.title, h1: document.querySelector('header h1').textContent.trim() };
+  })()`);
+  await abrir(base, 390, 844, true);
+  let alt = await alturas();
+  comprobar('etapa A · título «Atlas POCUS» en la pestaña y en la cabecera', alt.titulo === 'Atlas POCUS' && alt.h1 === 'Atlas POCUS', { titulo: alt.titulo, h1: alt.h1 });
+  comprobar('etapa A · a 390 px la cabecera mide ≤ 235 px en portada y en la ficha de TVP', alt.portada <= 235 && alt.ficha <= 235, alt);
+  comprobar(`etapa A · a 390 px ninguna de las ${alt.zonas} zonas abiertas lleva la cabecera por encima de 275 px`, alt.peor.alto <= 275, alt.peor);
+  await abrir(base, 320, 700, true);
+  alt = await alturas();
+  console.log(`  (informativo) a 320 px: portada ${alt.portada}, TVP ${alt.ficha}, peor zona ${alt.peor.z} ${alt.peor.alto} px`);
+
   // ── Referencias fuera del camino crítico (05/12/2026, revisión 1 de Codex, hallazgo 6) ────
   // La zona se pinta sin esperar a pocus-refs.json; la lista de fuentes y las etiquetas cortas
   // se completan al llegar; si el fichero falla (404, JSON inválido) se avisa en pantalla. La
