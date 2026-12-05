@@ -776,6 +776,14 @@
     "verified": "2026-12-02",
     "verifiedBy": "pubmed-resumen"
   },
+  "thyroid_tessler_2017": {
+    "citation": "Tessler FN, Middleton WD, Grant EG, et al. ACR Thyroid Imaging, Reporting and Data System (TI-RADS): White Paper of the ACR TI-RADS Committee. J Am Coll Radiol. 2017;14(5):587-595.",
+    "url": "https://doi.org/10.1016/j.jacr.2017.01.046",
+    "doi": "10.1016/j.jacr.2017.01.046",
+    "pmid": "28372962",
+    "verified": "2026-12-05",
+    "verifiedBy": "pubmed+crossref"
+  },
   "ra_dagostino_2017": {
     "citation": "D'Agostino MA, Terslev L, Aegerter P, et al. Scoring ultrasound synovitis in rheumatoid arthritis: a EULAR-OMERACT ultrasound taskforce-Part 1: definition and development of a standardised, consensus-based scoring system. RMD Open. 2017;3(1):e000428.",
     "url": "https://doi.org/10.1136/rmdopen-2016-000428",

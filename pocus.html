@@ -2716,7 +2716,7 @@ CONCLUSIÓN / IMPRESIÓN DIAGNÓSTICA:
   color: "teal",
   title: "Nódulo Tiroideo",
   keywords: ["tiroides", "bulto en el cuello", "nódulo en el cuello", "TI-RADS", "EU-TIRADS", "PAAF", "punción tiroidea", "incidentaloma"],
-  refIds: ["thyroid_durante_2023", "thyroid_moon_2011"],
+  refIds: ["thyroid_durante_2023", "thyroid_moon_2011", "thyroid_tessler_2017"],
   content: {
     // Técnica guiada (tanda 2 de extensión, 02/12/2026). Fuentes: guía de la ETA 2023 y Moon
     // 2011 (ver Evidencia). La ficha puntúa con ACR TI-RADS (tabla de abajo y panel Informe); la
@@ -2844,7 +2844,7 @@ CONCLUSIÓN / IMPRESIÓN DIAGNÓSTICA:
         </div>
         
         <div class="bg-white p-3 rounded border border-teal-100">
-          <strong>Márgenes (0-2 ptos)</strong>
+          <strong>Márgenes (0-3 ptos)</strong>
           <ul class="text-xs mt-1 space-y-1">
             <li>• Lisos: 0</li>
             <li>• Mal definidos: 0</li>
@@ -2873,11 +2873,12 @@ CONCLUSIÓN / IMPRESIÓN DIAGNÓSTICA:
           <li><strong>TR4 (4-6 puntos):</strong> Moderadamente sospechoso - PAAF si ≥1.5 cm, seguimiento si ≥1 cm</li>
           <li><strong>TR5 (≥7 puntos):</strong> Altamente sospechoso - PAAF si ≥1 cm, seguimiento si ≥0.5 cm</li>
         </ul>
+        <p class="text-xs text-gray-600 mt-2">Puntos y tamaños: white paper del Comité ACR TI-RADS (Tessler et al., 2017). En la guía europea (EU-TIRADS) los tamaños de punción son otros: ver la trampa «Dos sistemas, dos resultados».</p>
       </div>
     </div>`,
     evidence: `<p>La ecografía es más sensible y específica que la palpación para el nódulo tiroideo, y la guía de la Asociación Europea de Tiroides (Durante et al., 2023) la indica ante cualquier sospecha de nódulo y ante el hallado por casualidad en otra prueba. La misma guía advierte del sobrediagnóstico: más diagnósticos de nódulos y cánceres sin que baje la mortalidad. De ahí que se describan solo los nódulos que cuentan y que la punción dependa del patrón y del tamaño. El sistema TI-RADS del American College of Radiology, el de la tabla de abajo, estandariza esa estratificación por puntos.</p>
       <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <strong>Durante et al. (2023, <em>Eur Thyroid J</em>)</strong>, guía de la ETA: sonda y regiones que explorar, niveles ganglionares, qué nódulos describir y cómo medirlos, signos de sospecha del nódulo y del ganglio, categorías EU-TIRADS con su riesgo y tamaño de punción, y la indicación de punción ante un ganglio sospechoso. <a href="https://doi.org/10.1530/ETJ-23-0067" target="_blank" rel="noopener">DOI</a> · <strong>Moon et al. (2011, <em>Thyroid</em>)</strong>: el signo «más alto que ancho» en uno u otro plano, citado del resumen. <a href="https://doi.org/10.1089/thy.2010.0372" target="_blank" rel="noopener">DOI</a></p>`,
-    pearls: `<div class="pearls-section"><h5>Errores Comunes</h5><p>Confundir vasos sanguíneos con nódulos. Use Doppler color para confirmar la ausencia de flujo en un nódulo verdadero.</p><h5>Impacto Clínico</h5><p>El objetivo en AP es identificar nódulos de alto riesgo (>1 cm con características sospechosas) que requieran derivación para una evaluación especializada y posible BAAF, evitando estudios innecesarios en nódulos de bajo riesgo. Recuerde que un nódulo espongiforme tiene <1% de riesgo de malignidad independientemente de su tamaño.</p></div>`,
+    pearls: `<div class="pearls-section"><h5>Errores Comunes</h5><p>Confundir vasos sanguíneos con nódulos: el Doppler color muestra el flujo que recorre el vaso. Ojo, un nódulo verdadero también puede tener flujo. En sus partes sólidas, el flujo indica tejido y no detritos ni sangre, pero el Doppler no distingue por sí solo un nódulo benigno de uno maligno (ACR TI-RADS).</p><h5>Impacto Clínico</h5><p>El objetivo en AP es identificar los nódulos que, por su categoría y su tamaño, entran en el umbral de punción del sistema que se use, y derivarlos para una evaluación especializada, evitando estudios innecesarios en los de bajo riesgo. No hay un tamaño único: en ACR TI-RADS, 1 cm en TR5, 1,5 en TR4 y 2,5 en TR3; en la guía europea, más de 10, 15 y 20 mm según el riesgo, con excepciones como los ganglios sospechosos o la extensión extratiroidea. Recuerde que un nódulo espongiforme tiene <1% de riesgo de malignidad independientemente de su tamaño.</p></div>`,
             // D-6 · Iconografía (tanda 4, 2026-11-26)
             media: [
               {
@@ -7745,7 +7746,7 @@ distingue derrame séptico de no séptico]`,
               },
             ],
             technique: `<ul>
-      <li><strong>Sonda:</strong> Lineal de alta frecuencia (≥12 MHz). Usar almohadilla de interposición (standoff pad) o abundante gel para lesiones muy superficiales.</li>
+      <li><strong>Sonda:</strong> Lineal de alta frecuencia. Usar almohadilla de interposición (standoff pad) o abundante gel para lesiones muy superficiales.</li>
       <li><strong>Técnica:</strong> Exploración en dos planos ortogonales (longitudinal y transversal). Evaluar ecogenicidad comparándola con la grasa subcutánea adyacente. Aplicar compresión suave para valorar deformabilidad. Completar con Doppler color.</li>
     </ul>`,
             findings: `El lipoma típico presenta un patrón ecográfico muy reconocible:
@@ -7758,9 +7759,9 @@ distingue derrame séptico de no séptico]`,
           <ul class="text-xs mt-1 space-y-1">
             <li>• <strong>Ecogenicidad:</strong> Isoecogénico o ligeramente hiperecogénico respecto a la grasa circundante</li>
             <li>• <strong>Forma:</strong> Ovoide/elíptica, eje mayor paralelo a la piel</li>
-            <li>• <strong>Estrías internas:</strong> Líneas hiperecogénicas longitudinales (septos fibrosos) → aspecto <strong>"en pluma"</strong> patognomónico</li>
+            <li>• <strong>Estrías internas:</strong> Líneas hiperecogénicas longitudinales (septos fibrosos) → aspecto <strong>"en pluma"</strong>, típico (orienta, no es exclusivo)</li>
             <li>• <strong>Bordes:</strong> Bien definidos pero cápsula sutil, se "funde" con la grasa adyacente</li>
-            <li>• <strong>Localización:</strong> Exclusivamente subcutáneo (no contacta con dermis)</li>
+            <li>• <strong>Localización:</strong> Lo habitual, en el tejido subcutáneo, sin contacto con la dermis. También los hay intramusculares (ver Perlas), y ahí el patrón es menos claro</li>
           </ul>
         </div>
         <div class="bg-white p-3 rounded border border-orange-100">
@@ -7768,7 +7769,7 @@ distingue derrame séptico de no séptico]`,
           <ul class="text-xs mt-1 space-y-1">
             <li>• <strong>Doppler color:</strong> Avascular o mínima vascularización periférica</li>
             <li>• <strong>Compresión:</strong> Blando, se deforma fácilmente</li>
-            <li>• <strong>Elastografía:</strong> Blandura característica (9,2 kPa; strain ratio 0,83)</li>
+            <li>• <strong>Elastografía</strong> (si se dispone): solo hay series pequeñas, con técnicas distintas y sin umbral diagnóstico. Valores descriptivos: mediana de 9,2 kPa en tumores lipomatosos (onda de corte; los gangliones salieron más blandos) e índice de deformación de 0,83 en 19 lipomas</li>
             <li>• <strong>Acústica:</strong> Sin refuerzo ni sombra posterior</li>
           </ul>
         </div>
@@ -7787,18 +7788,19 @@ distingue derrame séptico de no séptico]`,
           <line x1="85" y1="65" x2="175" y2="65" stroke="#eab308" stroke-width="0.8" opacity="0.5"/>
           <text x="130" y="43" text-anchor="middle" font-size="8" fill="#92400e" font-weight="bold">LIPOMA</text>
           <text x="130" y="75" text-anchor="middle" font-size="7" fill="#92400e">Estrías hiperecogénicas "en pluma"</text>
-          <text x="130" y="100" text-anchor="middle" font-size="9" fill="#b45309" font-weight="bold">No contacta con dermis · Avascular · Compresible</text>
+          <text x="130" y="100" text-anchor="middle" font-size="9" fill="#b45309" font-weight="bold">Subcutáneo típico · Avascular · Compresible</text>
         </svg>
       </div>
     </div>`,
-            evidence: `<p>Los lipomas son los tumores benignos de partes blandas más frecuentes (prevalencia ~1%). La ecografía permite su diagnóstico con una <strong>precisión del 81-95%</strong> cuando el operador reconoce el patrón (Hung et al., 2020). La ausencia de vascularización interna en Doppler y la blandura en elastografía (9,2 kPa) refuerzan el diagnóstico.</p>`,
+            evidence: `<p><strong>Hung et al. (2020, <em>Skeletal Radiol</em>)</strong> — Serie prospectiva de 823 masas superficiales de todo tipo, exploradas por radiólogos musculoesqueléticos expertos; 219 con histología. Frente a la histología, la ecografía acertó el tipo concreto de tumor en el <strong>81,2 %</strong> contando hasta tres diagnósticos diferenciales, y en el <strong>95,5 %</strong> cuando el radiólogo estaba «plenamente seguro» (el 71 % de las masas). Para distinguir benigno de maligno: S 93,3 %, E 97,9 %, VPP 45,2 % y <strong>VPN 99,9 %</strong>. Son cifras del conjunto de masas y de operadores expertos, no una precisión específica del lipoma.</p>
+              <p><strong>Elastografía</strong> — Dos series pequeñas y con técnicas distintas: mediana de 9,2 kPa en tumores lipomatosos frente a 5,8 en gangliones y 23,7 en quistes epidermoides (Yeoh 2019, onda de corte, 48 masas; <a href="https://doi.org/10.14366/usg.17059" target="_blank" rel="noopener noreferrer">DOI</a>) e índice de deformación de 0,83 en 19 lipomas (Lee 2014; <a href="https://doi.org/10.1007/s10396-014-0528-x" target="_blank" rel="noopener noreferrer">DOI</a>). Sirven para describir; no hay un umbral validado.</p>`,
             pearls: `<div class="pearls-section">
       <h5>Variantes a Conocer</h5>
       <p><strong>Angiolipoma:</strong> puede mostrar flujo Doppler interno. <strong>Lipoma intramuscular:</strong> se extiende bajo la fascia, más difícil de delimitar. <strong>Hibernoma:</strong> hipervascularización llamativa (grasa parda).</p>
       <h5>Errores Comunes</h5>
       <p>La interfase sutil del lipoma con la grasa adyacente puede hacer que se "pierda" ecográficamente. Compare siempre la ecogenicidad con el tejido circundante y busque las estrías internas.</p>
       <h5>Impacto Clínico</h5>
-      <p>Un lipoma con patrón ecográfico típico tiene una probabilidad de malignidad prácticamente nula (VPN 99,9%). Permite tranquilizar al paciente sin necesidad de biopsia.</p>
+      <p>Un lipoma superficial con patrón típico, reconocido con seguridad, hace muy improbable la malignidad: en la serie de Hung, con radiólogos expertos, el VPN para malignidad fue del 99,9 %. No es una conclusión automática: si la masa no cumple el patrón, es profunda o intramuscular, crece o duele, la ecografía queda indeterminada y se aplican las señales de alarma de la ficha «Red Flags».</p>
     </div>`,
           },
         },
@@ -7881,7 +7883,7 @@ distingue derrame séptico de no séptico]`,
           refId: "soft_tissue_wang_2024",
           content: {
             technique: `<ul>
-      <li><strong>Principio fundamental:</strong> La ecografía tiene un <strong>VPN del 99,9%</strong> para malignidad en masas superficiales (Hung et al., 2020). Si la lesión cumple criterios ecográficos de benignidad, la probabilidad de malignidad es prácticamente nula.</li>
+      <li><strong>Principio fundamental:</strong> La ecografía tiene un <strong>VPN del 99,9%</strong> para malignidad en masas superficiales (Hung et al., 2020), en manos de radiólogos musculoesqueléticos expertos. Si la lesión cumple con seguridad un patrón benigno reconocido, la malignidad es muy improbable; la cifra no se traslada sin más a otros operadores.</li>
       <li><strong>Pero:</strong> El 44,4% de los sarcomas subcutáneos miden ≤5 cm (De Marchi et al., 2020). <strong>"Lo pequeño NO garantiza benigno."</strong></li>
     </ul>`,
             findings: `<div class="p-4 bg-red-50 rounded-lg border-2 border-red-300">
@@ -7937,7 +7939,7 @@ distingue derrame séptico de no séptico]`,
             evidence: `<p>Wang et al. (2024) alcanzaron un AUC de 0,946 combinando criterios clínicos y ecográficos para diferenciar lesiones benignas de malignas en 1.422 lesiones. La sensibilidad de la ecografía para malignidad fue del 93,3% y la especificidad del 97,9%. La elastografía NO diferencia fiablemente lipoma de liposarcoma de bajo grado (Ooi et al., 2025; AUROC 0,57).</p>`,
             pearls: `<div class="pearls-section">
       <h5>Regla de Oro</h5>
-      <p>Si reconoces el patrón con confianza → aciertas en >95% de los casos. Si NO reconoces el patrón → el VPN del 99,9% NO aplica. Ante la duda, la actitud correcta es SIEMPRE derivar.</p>
+      <p>Si el patrón se reconoce con plena seguridad, los radiólogos expertos de la serie de Hung acertaron el tipo de masa en el 95,5 %. Si NO reconoces el patrón → el VPN del 99,9% NO aplica. Ante la duda, la actitud correcta es SIEMPRE derivar.</p>
       <h5>Lipoma vs. Liposarcoma</h5>
       <p>La diferenciación es el mayor desafío. Sospecha de liposarcoma: masa lipomatosa >5 cm, septos gruesos o nodulares, zonas sólidas no grasas, flujo Doppler interno. La elastografía NO ayuda en esta diferenciación específica.</p>
       <h5>Secuencia de Aprendizaje Recomendada</h5>
@@ -11321,11 +11323,11 @@ CONCLUSIÓN:
               <p><strong>Certeza: Moderada</strong> para que la ecografía mejore la precisión y el volumen aspirado · <strong>Baja</strong> para que mejore el resultado clínico: los datos se contradicen · <strong>Moderada</strong> para la seguridad con anticoagulantes</p>`,
             pearls: `<div class="pearls-section">
               <h5>Primero, ¿hay líquido?</h5>
-              <p>Lo que se comprime y se desplaza es derrame; lo que no, es sinovitis o grasa. Este paso de diez segundos evita pinchar una sinovitis donde no hay nada que aspirar.</p>
+              <p>Lo que se comprime y se desplaza es derrame; lo que no, es sinovitis o grasa. Comprobarlo antes de pinchar evita buscar líquido en una sinovitis donde no hay nada que aspirar.</p>
               <h5>El receso que se hincha avisa</h5>
               <p>Al infiltrar, una distensión marcada del receso indica que la punta está en la grasa prefemoral. Lo correcto es una distensión mínima, con el líquido que se escapa hacia la femororrotuliana.</p>
-              <h5>El anticoagulante no es el problema</h5>
-              <p>En más de mil procedimientos con anticoagulantes orales directos no hubo ningún sangrado. Lo que obliga a parar es una prótesis, una infección en la piel o una artritis séptica posible.</p>
+              <h5>Anticoagulado: no contraindica, salvo riesgo hemorrágico alto</h5>
+              <p>Para la EULAR, tomar antitrombóticos o tener un trastorno de la coagulación no contraindica el procedimiento, <strong>salvo que el riesgo de sangrado sea alto</strong>. En siete estudios observacionales el sangrado fue del 0 al 2 %, y en 1.050 procedimientos con anticoagulantes orales directos no hubo ninguno (serie retrospectiva). Si hay que suspender o no el anticoagulante no lo decide esta ficha. Lo que sí cambia el plan es una prótesis, una infección en la piel del punto de entrada o la sospecha de artritis séptica.</p>
               <h5>Precisión no es lo mismo que resultado</h5>
               <p>La ecografía coloca mejor la aguja. Que eso alivie más al paciente está menos claro: un ensayo dice que sí y la revisión de EULAR, que el resultado es similar. Conviene decirlo así.</p>
             </div>`,
@@ -11604,7 +11606,7 @@ CONCLUSIÓN / PLAN:
             <p class="text-xs text-gray-600 mt-2">La paracentesis evacuadora tiene su propio protocolo de volumen y de reposición, recogido en las guías de ascitis. Esta ficha cubre la parte ecográfica.</p>`,
             findings: `<ul>
               <li><strong>Ascitis:</strong> líquido anecoico libre en las zonas declives, entre las asas, que flotan en él.</li>
-              <li><strong>Líquido insuficiente:</strong> si no hay una bolsa que se pueda puncionar con seguridad, no se pincha. En el ensayo de Nazeer, la ecografía evitó la punción en un 25% de los pacientes por no haber ascitis o ser escasa.</li>
+              <li><strong>Líquido insuficiente:</strong> si no hay una bolsa que se pueda puncionar con seguridad, no se pincha. En el ensayo de Nazeer, 14 de los 56 pacientes del grupo ecográfico (25 %) no llegaron a puncionarse porque no había ascitis o era escasa.</li>
               <li><strong>Lo que cambia el punto:</strong> asas pegadas a la pared, vejiga llena, hígado o bazo grandes, una hernia o una masa quística. En el mismo ensayo, la ecografía encontró una gran masa quística en la fosa ilíaca izquierda y una hernia ventral.</li>
               <li><strong>Vaso en el trayecto:</strong> señal Doppler en la pared, en la línea de la aguja. Obliga a buscar otro punto.</li>
             </ul>
@@ -11614,23 +11616,23 @@ CONCLUSIÓN / PLAN:
                 <li>• <strong>No hay una bolsa accesible</strong>, lejos de asas y órganos, o no se encuentra un trayecto sin vasos en el Doppler.</li>
                 <li>• <strong>Fiebre, dolor abdominal, encefalopatía, hemorragia digestiva, shock o empeoramiento de la función hepática o renal:</strong> la guía indica una paracentesis diagnóstica, pero el lugar es el hospital, no la consulta.</li>
                 <li>• <strong>Más riesgo de sangrado:</strong> enfermedad hepática muy avanzada (MELD o Child-Pugh altos) o insuficiencia renal, sobre todo una lesión renal aguda.</li>
-                <li>• En cambio, <strong>no hace falta pedir INR ni plaquetas</strong> de rutina, ni corregirlos con hemoderivados (ver Evidencia).</li>
+                <li>• En cambio, <strong>en la ascitis por cirrosis</strong>, la guía británica no recomienda pedir INR ni plaquetas de rutina, ni transfundir hemoderivados antes de la punción (ver Evidencia). Es una recomendación para ese contexto; no se extiende a otras causas de ascitis.</li>
               </ul>
             </div>`,
             evidence: `<p><strong>Mercaldi y Lanes (2013, <em>Chest</em>)</strong> — Cohorte con datos administrativos de 69.859 paracentesis: el 0,8% tuvo complicaciones hemorrágicas. Tras ajustar, la ecografía se asoció a <strong>un 68% menos de sangrado</strong> (OR 0,32; IC 95% 0,25–0,41). Es observacional: muestra asociación, no causalidad. <a href="https://doi.org/10.1378/chest.12-0447" target="_blank" rel="noopener noreferrer">DOI</a></p>
-              <p><strong>Nazeer et al. (2005, <em>Am J Emerg Med</em>)</strong> — Ensayo aleatorizado en urgencias, 100 pacientes. Se obtuvo líquido en el <strong>95% con ecografía frente al 61% con la técnica tradicional</strong>. Además, la ecografía evitó la punción en el 25% del grupo ecográfico porque no había ascitis o era escasa. <a href="https://doi.org/10.1016/j.ajem.2004.11.001" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Nazeer et al. (2005, <em>Am J Emerg Med</em>)</strong> — Ensayo aleatorizado en urgencias, 100 pacientes con sospecha de ascitis. En el grupo ecográfico (56), la ecografía descartó la punción en 14 (25 %) por no haber ascitis o ser escasa; de los 42 con ascitis visible, se obtuvo líquido en <strong>40 (95 %)</strong>. Con la técnica tradicional se obtuvo en <strong>27 de 44 (61 %)</strong>. Los dos porcentajes no tienen el mismo denominador: el 95 % cuenta solo a quienes la ecografía ya había seleccionado; sobre todos los asignados, 40 de 56. <a href="https://doi.org/10.1016/j.ajem.2004.11.001" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>BSG/BASL (Aithal et al., 2021, <em>Gut</em>)</strong> — Guía británica de ascitis en la cirrosis. Recomienda considerar la ecografía en la paracentesis evacuadora para reducir los efectos adversos (calidad baja, recomendación débil). <strong>No recomienda medir INR y plaquetas de rutina ni transfundir</strong> antes de la paracentesis (calidad moderada, recomendación fuerte). Fija el punto de punción a 8 cm de la línea media y 5 cm por encima de la sínfisis. En una revisión sistemática, el sangrado significativo osciló entre el 0% y el 2,7%. <a href="https://doi.org/10.1136/gutjnl-2020-321790" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>Society of Hospital Medicine (Cho et al., 2019, <em>J Hosp Med</em>)</strong> — Posicionamiento: recomienda la ecografía para reducir el sangrado, evitar la punción sin líquido suficiente y elegir el punto. Pide Doppler color en el trayecto, exploración en varios planos y marcar el punto sin mover al paciente. <a href="https://doi.org/10.12788/jhm.3095" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>Certeza: Moderada</strong> para encontrar líquido y evitar punciones inútiles (un ensayo aleatorizado) · <strong>Baja</strong> para la reducción del sangrado, que viene de estudios observacionales · Ambos datos son <strong>hospitalarios</strong>: no hay estudios en la consulta de atención primaria</p>`,
             pearls: `<div class="pearls-section">
               <h5>La epigástrica no está donde dice el libro</h5>
-              <p>Está publicado al menos un caso mortal de laceración de la arteria epigástrica inferior por paracentesis, en un paciente con coagulopatía. Dos segundos de Doppler sobre el punto marcado son la medida de seguridad más barata de la ficha.</p>
+              <p>Está publicado al menos un caso mortal de laceración de la arteria epigástrica inferior por paracentesis, en un paciente con coagulopatía. Un barrido Doppler sobre el punto marcado es la medida de seguridad más barata de la ficha.</p>
               <h5>El valor está también en el negativo</h5>
-              <p>En uno de cada cuatro pacientes con sospecha de ascitis, la ecografía mostró que no había líquido que sacar. Esa punción ahorrada es el beneficio más frecuente y el menos contado.</p>
+              <p>En el ensayo de urgencias, en uno de cada cuatro pacientes con sospecha de ascitis (14 de 56), la ecografía mostró que no había líquido que sacar. Esa punción ahorrada es el beneficio más frecuente y el menos contado.</p>
               <h5>Marcar y pinchar en la misma postura</h5>
               <p>Si el paciente se incorpora o se gira entre el marcado y la punción, el líquido y las asas se mueven y la marca ya no vale.</p>
-              <h5>El INR no decide</h5>
-              <p>La guía británica desaconseja pedir INR y plaquetas de rutina y corregirlos. El sangrado se asoció más a una enfermedad avanzada y a la insuficiencia renal que a esas cifras.</p>
+              <h5>En la cirrosis, el INR no decide</h5>
+              <p>La guía británica de ascitis en la cirrosis desaconseja pedir INR y plaquetas de rutina y corregirlos. Los sangrados que recoge se acompañaban casi siempre de una enfermedad muy avanzada (MELD alto) o de insuficiencia renal, más que de esas cifras.</p>
             </div>`,
             reportChecklist: [
               'Indicación anotada y consentimiento informado registrado',
