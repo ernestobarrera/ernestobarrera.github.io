@@ -23,7 +23,6 @@
     <link rel="icon" href="assets/icons/pocus-favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/pocus-apple-touch-icon-180.png" />
     <title>Atlas POCUS</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
       rel="stylesheet"
@@ -1899,6 +1898,9 @@
         .nav-chip { min-height: 38px; }
       }
     </style>
+    <!-- Tailwind compilado (v3.4.17), ya no el Play CDN. Va al final del <head>, donde el CDN
+         ponía su hoja, para conservar la cascada. Regenerar: node scripts/pocus-tailwind.mjs --escribir -->
+    <link rel="stylesheet" href="assets/css/pocus-tailwind.css" />
   </head>
   <body>
     <header
