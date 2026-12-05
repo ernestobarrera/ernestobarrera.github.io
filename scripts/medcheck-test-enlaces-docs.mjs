@@ -154,9 +154,25 @@ console.log('\n7) la pestaña se llama como lo que hay dentro');
     // «Documentos» describía el continente. En consulta lo que se busca es la ficha.
     ok('la pestaña ya no se llama «Documentos»', !/>Documentos\$\{hasMateriales/.test(APP));
     // 19/11/2026 (mejora 8): «Ficha y prospecto» → «Índice de la ficha», que es lo que hay dentro.
-    ok('se llama «Índice de la ficha»', /data-tab="docs">Índice de la ficha\$\{ftRecentDot\}/.test(APP));
+    // 05/12/2026 (mejora 9): lleva `title` (ahora también contiene la 5.1); el rótulo no cambia.
+    ok('se llama «Índice de la ficha»', /data-tab="docs"[^>]*>Índice de la ficha\$\{ftRecentDot\}/.test(APP));
     // El `data-tab` NO cambia: lo usan la URL del modal, la analítica y la guía.
     ok('el identificador interno sigue siendo `docs`', /data-tab="docs"/.test(APP));
+}
+
+console.log('\n7e) orden estable de las pestañas (mejora 9, 05/12/2026)');
+{
+    // Las que tiene toda ficha van primero; las que dependen del medicamento, detrás. Antes Alertas y
+    // Farmacogenómica salían entre «Otros documentos» y «Evidencia» y movían Evidencia y Consultar IA
+    // hasta 373 y 456 px de una ficha a otra (medido el 05/12 a 1280 px).
+    const barra = APP.slice(APP.indexOf('<div class="modal-tabs">'), APP.indexOf('${this._bfBotonHtml()}', APP.indexOf('<div class="modal-tabs">')));
+    const orden = [...barra.matchAll(/data-tab="([a-z]+)"/g)].map(m => m[1]);
+    const esperado = ['info', 'indications', 'posology', 'interactions', 'adverse', 'safety', 'docs', 'documentacion',
+        'evidence', 'consult', 'financing', 'utilizacion', 'alerts', 'pgx'];
+    ok('fijas primero y condicionales detrás, en este orden', JSON.stringify(orden) === JSON.stringify(esperado), orden.join(' '));
+    ok('QT, que llega después, se inserta al final (antes de «Buscar»)',
+        /tabsBar\.insertBefore\(qtBtn, tabsBar\.querySelector\('\.modal-tab-buscar'\)\)/.test(APP));
+    ok('sin el parpadeo de Alertas', !/alert-pulse/.test(APP));
 }
 
 console.log('\n7b) ficha y prospecto por un lado, documentación complementaria por otro');

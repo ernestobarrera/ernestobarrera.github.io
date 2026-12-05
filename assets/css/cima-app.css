@@ -4168,6 +4168,29 @@ body.med-panel-resizing {
     color: var(--text-primary);
 }
 
+/* Marcas de una pestaña (ficha actualizada hace poco, materiales informativos) en su esquina y
+   fuera del flujo (mejora 9, 05/12/2026). Dentro del rótulo la ensanchaban en unas fichas sí y en
+   otras no, y todo lo de detrás cambiaba de sitio. */
+.modal-tab {
+    position: relative;
+}
+
+.modal-tab .modal-tab-marca {
+    position: absolute;
+    top: 2px;
+    right: 1px;
+    font-size: 0.6rem;
+    line-height: 1;
+    pointer-events: none;
+}
+
+.modal-tab .modal-tab-marca--punto {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--primary);
+}
+
 .modal-tab.active {
     color: var(--primary);
     border-bottom-color: var(--primary);
@@ -9382,32 +9405,14 @@ code {
     transform: scale(1.05);
 }
 
-/* Animated alert tab - golden pulse for AEMPS alerts */
-.modal-tab.alert-pulse {
-    position: relative;
-    animation: goldenPulse 3s ease-in-out infinite;
-}
-
-@keyframes goldenPulse {
-
-    0%,
-    100% {
-        background: linear-gradient(135deg, rgba(217, 164, 6, 0.1), rgba(245, 158, 11, 0.05));
-        box-shadow: none;
-    }
-
-    50% {
-        background: linear-gradient(135deg, rgba(217, 164, 6, 0.25), rgba(245, 158, 11, 0.15));
-        box-shadow: 0 0 12px rgba(217, 164, 6, 0.3);
-    }
-}
-
-.modal-tab.alert-pulse:not(.active) {
+/* Pestaña «Alertas AEMPS»: ámbar e icono, sin parpadeo (mejora 9, 05/12/2026). El parpadeo
+   (`goldenPulse`) era el cuarto estilo de la barra y una animación sin fin; la alerta se reconoce por
+   su rótulo y su color, y ya no se mueve de sitio (va tras las pestañas fijas). */
+.modal-tab.modal-tab-alerts:not(.active) {
     color: #d9a406;
-    border-color: rgba(217, 164, 6, 0.3);
 }
 
-.modal-tab.alert-pulse i {
+.modal-tab.modal-tab-alerts i {
     color: #d9a406;
 }
 
@@ -13697,9 +13702,7 @@ mark.ecg-highlight {
 /* ============================================================
    Pestaña Financiación SNS — modal del medicamento
    ============================================================ */
-.modal-tab-financing { color: var(--text-muted); }
-.modal-tab-financing.active,
-.modal-tab-financing:hover { color: var(--primary); }
+/* Sin gris (mejora 9, 05/12/2026): parecía desactivada y funciona; mismo estilo que las demás. */
 
 .fin-container { padding: 0.75rem 1rem 1.5rem; }
 
@@ -14246,9 +14249,7 @@ a.ipt-item:hover {
    Deliberadamente sobria: es la única capa de MedCheck sin fuente normativa
    detrás. Ni color semántico ni iconos de alerta — el reparto se lee por
    longitud de barra, no por escala de mérito. */
-.modal-tab-util { color: var(--text-muted); }
-.modal-tab-util.active,
-.modal-tab-util:hover { color: var(--primary); }
+/* Sin gris (mejora 9, 05/12/2026): parecía desactivada y funciona; mismo estilo que las demás. */
 
 .util-tab { padding: 0.25rem 0 0.5rem; }
 
@@ -15321,8 +15322,12 @@ a.ipt-item:hover {
            barra fina del apartado (`setupMovil`). */
         position: static;
         box-shadow: none;
-        flex-wrap: wrap;
-        justify-content: flex-start;
+        /* REJILLA de celdas iguales (mejora 9, 05/12/2026), no botones que se estiran: con `flex: 1`
+           el ancho de cada uno dependía de quién caía en su fila, y una pestaña que aparecía al
+           final (Farmacogenómica, Alertas, QT) movía hasta «Índice de la ficha» de fila (medido a
+           390 px). En la rejilla cada pestaña fija ocupa siempre la misma celda. */
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
         gap: 3px;
         margin: 0 0 var(--space-md);
         padding: 0 0 var(--space-sm);
@@ -15337,13 +15342,22 @@ a.ipt-item:hover {
     }
 
     #med-modal .modal-tab {
-        flex: 1 1 auto;
+        min-width: 0;
         min-height: 28px;
-        padding: 0 0.35rem;
+        padding: 0 0.2rem;
+        white-space: normal;
+        text-align: center;
+        hyphens: auto;
         border: 1px solid var(--border-default);
         border-radius: var(--radius-md);
         font-size: 0.72rem;
         line-height: 1.1;
+    }
+
+    /* La única palabra que no cabe en una celda (15 letras sin partir): ocupa dos. Va al final de
+       la barra, así que no mueve a ninguna fija. */
+    #med-modal .modal-tab-pgx {
+        grid-column: span 2;
     }
 
     #med-modal .modal-tab.active {
@@ -16316,7 +16330,7 @@ tr.bf-plegado button::after {
     }
 
     .modal-tab-buscar {
-        flex: 1 1 auto;
+        margin-left: 0;
         justify-content: center;
         min-height: 28px;
         font-size: 0.72rem;

@@ -11361,7 +11361,9 @@ class MedCheckApp {
                     const oneYearAgo = new Date();
                     oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
                     if (new Date(ftDoc.fecha) > oneYearAgo) {
-                        ftRecentDot = ' <span style="display:inline-block;width:6px;height:6px;background:var(--primary);border-radius:50%;vertical-align:middle;margin-left:3px;" title="Ficha Técnica actualizada en el último año"></span>';
+                        // Marca en la esquina, fuera del flujo (mejora 9, 05/12/2026): dentro del rótulo
+                        // ensanchaba la pestaña en unas fichas sí y en otras no, y movía las de detrás.
+                        ftRecentDot = '<span class="modal-tab-marca modal-tab-marca--punto" title="Ficha Técnica actualizada en el último año"></span>';
                     }
                 }
             }
@@ -11409,13 +11411,20 @@ class MedCheckApp {
                     <button class="modal-tab ${isAdverseActive ? 'active' : ''}" data-tab="adverse" title="Ficha técnica, sección 4.8: reacciones adversas">Reacciones</button>
                     <button class="modal-tab ${isSafetyActive ? 'active' : ''}" data-tab="safety">Seguridad</button>
                     <button class="modal-tab ${isDocsActive ? 'active' : ''}" data-tab="docs">Índice de la ficha${ftRecentDot}</button>
-                    <button class="modal-tab ${isDocumentacionActive ? 'active' : ''} ${hasMateriales ? 'modal-tab-materials' : ''}" data-tab="documentacion" title="IPT, materiales informativos de la AEMPS, informe de evaluación y plan de riesgos">Otros documentos${hasMateriales ? ' <i class="fas fa-file-medical-alt"></i>' : ''}</button>
-                    ${hasAempsAlerts ? `<button class="modal-tab alert-pulse ${isAlertsActive ? 'active' : ''}" data-tab="alerts"><i class="fas fa-exclamation-triangle"></i> Alertas AEMPS</button>` : ''}
-                    ${hasPgx ? `<button class="modal-tab modal-tab-pgx ${isPgxActive ? 'active' : ''}" data-tab="pgx" title="Biomarcador farmacogenómico (AEMPS)"><i class="fas fa-dna"></i> Farmacogenómica</button>` : ''}
+                    <button class="modal-tab ${isDocumentacionActive ? 'active' : ''} ${hasMateriales ? 'modal-tab-materials' : ''}" data-tab="documentacion" title="IPT, materiales informativos de la AEMPS, informe de evaluación y plan de riesgos">Otros documentos${hasMateriales ? '<i class="fas fa-file-medical-alt modal-tab-marca" title="Tiene materiales informativos de la AEMPS"></i>' : ''}</button>
+                    ${/*
+                        ORDEN ESTABLE (mejora 9, 05/12/2026, contraste con Codex): primero las pestañas que
+                        tiene toda ficha, y DESPUÉS las que dependen del medicamento. Antes Alertas y
+                        Farmacogenómica salían en medio y empujaban Evidencia y Consultar IA hasta 373 y
+                        456 px (y de fila) de una ficha a otra; ahora lo que aparece o falta solo mueve lo
+                        que va detrás. QT se inyecta luego, también al final (`injectQTTab`).
+                    */''}
                     <button class="modal-tab modal-tab-evidence ${isEvidenceActive ? 'active' : ''}" data-tab="evidence" title="Evidencia científica: PubMed y registros de ensayos clínicos"><i class="fas fa-book-medical"></i> Evidencia</button>
                     <button class="modal-tab modal-tab-consult ${isConsultActive ? 'active' : ''}" data-tab="consult" title="Preparar una consulta a una IA externa (fuera de ficha técnica)"><i class="fas fa-robot"></i> Consultar IA</button>
                     ${hasCns ? `<button class="modal-tab modal-tab-financing ${isFinancingActive ? 'active' : ''}" data-tab="financing" title="Financiación SNS: aportación, estado, precio"><i class="fas fa-receipt"></i> Financiación</button>` : ''}
                     ${hasUtil ? `<button class="modal-tab modal-tab-util ${isUtilActive ? 'active' : ''}" data-tab="utilizacion" title="Utilización observada en recetas del SNS dispensadas en oficina de farmacia"><i class="fas fa-chart-column"></i> Utilización de este fármaco</button>` : ''}
+                    ${hasAempsAlerts ? `<button class="modal-tab modal-tab-alerts ${isAlertsActive ? 'active' : ''}" data-tab="alerts" title="Notas de seguridad de la AEMPS sobre este medicamento"><i class="fas fa-exclamation-triangle"></i> Alertas AEMPS</button>` : ''}
+                    ${hasPgx ? `<button class="modal-tab modal-tab-pgx ${isPgxActive ? 'active' : ''}" data-tab="pgx" title="Biomarcador farmacogenómico (AEMPS)"><i class="fas fa-dna"></i> Farmacogenómica</button>` : ''}
                     ${this._bfBotonHtml()}
                 </div>
                 ${this._bfBarraHtml()}
