@@ -59,6 +59,9 @@ const CHROME = candidatos.find((c) => fs.existsSync(c));
 // ── Servidor local: el repo tal cual, con el gate desactivado en memoria ────────────────────
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
 const GATE = 'async function checkPocusGate() {';
+// Cómo sirve el servidor pocus-refs.json: 'normal' | '404' | 'invalido' | 'lento'.
+let modoRefs = 'normal';
+const REFS_LENTO_MS = 4000;
 let servidor, chrome, perfil, ws;
 
 function limpiar() {
@@ -97,6 +100,15 @@ async function main() {
     if (!f.startsWith(RAIZ) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) {
       res.writeHead(404);
       return res.end();
+    }
+    // Caminos de fallo de las referencias (ver el bloque «Referencias fuera del camino crítico»).
+    if (ruta === '/assets/data/pocus-refs.json' && modoRefs !== 'normal') {
+      if (modoRefs === '404') { res.writeHead(404); return res.end(); }
+      if (modoRefs === 'invalido') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{"roto": '); }
+      if (modoRefs === 'lento') {
+        const cuerpoRefs = fs.readFileSync(f);
+        return setTimeout(() => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(cuerpoRefs); }, REFS_LENTO_MS);
+      }
     }
     let cuerpo = fs.readFileSync(f);
     if (ruta === '/pocus.html') cuerpo = original.replace(GATE, GATE + ' return true;');
@@ -784,6 +796,73 @@ async function main() {
     return { slug, ok, tardios, sigueClase: !!document.querySelector('.deeplink-target') };
   })()`);
   comprobar(`abrir una ficha por enlace no reinicia su animación de entrada al apagarse el destello («${reinicio && reinicio.slug}»)`, !!reinicio && reinicio.ok && reinicio.tardios.length === 0 && !reinicio.sigueClase, reinicio);
+
+  // ── Referencias fuera del camino crítico (05/12/2026, revisión 1 de Codex, hallazgo 6) ────
+  // La zona se pinta sin esperar a pocus-refs.json; la lista de fuentes y las etiquetas cortas
+  // se completan al llegar; si el fichero falla (404, JSON inválido) se avisa en pantalla. La
+  // zona epigástrica tiene la ficha del AAA, con «cuándo no aporta» y sus etiquetas de fuente.
+  // Caché desactivada: si no, el navegador podría servir el JSON bueno de una carga anterior.
+  console.log('\nReferencias: 200, 404, JSON inválido y lento');
+  await send('Network.enable');
+  await send('Network.setCacheDisabled', { cacheDisabled: true });
+  const ZONA_REFS = base + '?zona=epigastric';
+  const estadoRefs = () => ev(`(() => {
+    const sec = document.getElementById('references-section');
+    // Etiquetas de fuente del recuadro «cuándo no aporta» (pestaña Técnica). Se buscan por su
+    // lugar y no por el atributo nuevo, para que el banco también pueda medir el código anterior.
+    const etiquetas = [...document.querySelectorAll('#content-area [id^="technique-"] a.reference-link')].map(a => a.textContent.trim());
+    return { estado: (typeof _refsEstado === 'undefined' ? 'sin-estado' : _refsEstado), tarjetas: document.querySelectorAll('.content-card').length,
+      cargando: !!sec.querySelector('[data-refs-turno]'), error: !!sec.querySelector('[data-refs-error]'),
+      errorVisible: !!sec.querySelector('[data-refs-error]') && sec.querySelector('[data-refs-error]').getBoundingClientRect().height > 0,
+      items: sec.querySelectorAll('li[id^="ref-"]').length, etiquetas,
+      idCrudo: /\\b[a-z]+_[a-z0-9_]+_(19|20)\\d{2}\\b/.test(document.getElementById('content-area').innerText) };
+  })()`);
+  const etiquetasReales = (r) => r.etiquetas.length > 0 && r.etiquetas.every((t) => t !== 'fuente' && /(19|20)\d{2}$/.test(t));
+
+  modoRefs = 'normal';
+  await abrir(ZONA_REFS, 1366, 800, false);
+  await espera(300);
+  let r = await estadoRefs();
+  comprobar('refs 200 · lista de fuentes con entradas, etiquetas con autor y año, sin aviso de error', r.items > 0 && !r.error && !r.cargando && etiquetasReales(r) && !r.idCrudo, r);
+
+  for (const modo of ['404', 'invalido']) {
+    modoRefs = modo;
+    await abrir(ZONA_REFS, 1366, 800, false);
+    await espera(500);
+    r = await estadoRefs();
+    comprobar(`refs ${modo} · la zona se pinta entera y el fallo se avisa en pantalla, sin identificadores internos`,
+      r.estado === 'error' && r.tarjetas > 0 && r.errorVisible && r.items === 0 && r.etiquetas.length > 0 && r.etiquetas.every((t) => t === 'fuente') && !r.idCrudo, r);
+  }
+
+  modoRefs = 'lento';
+  await abrir(ZONA_REFS, 1366, 800, false);
+  r = await estadoRefs();
+  comprobar(`refs lento (${REFS_LENTO_MS} ms) · las fichas están pintadas antes de que lleguen las fuentes, con «Cargando»`, r.estado === 'cargando' && r.tarjetas > 0 && r.cargando && r.items === 0 && !r.idCrudo, r);
+  await espera(REFS_LENTO_MS + 500);
+  r = await estadoRefs();
+  comprobar('refs lento · al llegar, la lista se completa y las etiquetas pasan a autor y año', r.estado === 'ok' && !r.cargando && r.items > 0 && etiquetasReales(r), r);
+
+  // Si se vuelve al inicio antes de que lleguen, la lista no reaparece sobre la portada.
+  await abrir(ZONA_REFS, 1366, 800, false);
+  await ev(`resetToWelcome({ escribirUrl: false })`);
+  await espera(REFS_LENTO_MS + 500);
+  r = await ev(`({ estado: (typeof _refsEstado === 'undefined' ? 'sin-estado' : _refsEstado), html: document.getElementById('references-section').innerHTML.trim().length, tarjetas: document.querySelectorAll('.content-card').length })`);
+  comprobar('refs lento · volver al inicio antes de que lleguen deja la portada sin lista de fuentes', r.estado === 'ok' && r.html === 0 && r.tarjetas === 0, r);
+
+  // Valores de referencia tampoco espera: se pinta y sus citas se completan al llegar.
+  await abrir(base, 1366, 800, false);
+  // `void`: `ev` espera las promesas, y esperar aquí escondería justo la espera que se mide.
+  await ev(`void window.mostrarValoresReferencia({ escribirUrl: false })`);
+  await espera(300);
+  const vr = () => ev(`({ estado: (typeof _refsEstado === 'undefined' ? 'sin-estado' : _refsEstado), tablas: document.querySelectorAll('#content-area .vr-tabla').length,
+    citas: [...document.querySelectorAll('#content-area .vr-cita')].map(a => a.textContent.trim()),
+    items: document.querySelectorAll('#references-section li[id^="ref-"]').length })`);
+  r = await vr();
+  comprobar('refs lento · Valores de referencia se pinta sin esperar, con citas provisionales', r.estado === 'cargando' && r.tablas > 0 && r.citas.length > 0 && r.citas.every((t) => t === 'fuente') && r.items === 0, r);
+  await espera(REFS_LENTO_MS + 500);
+  r = await vr();
+  comprobar('refs lento · Valores de referencia completa citas y lista al llegar', r.estado === 'ok' && r.items > 0 && r.citas.every((t) => /(19|20)\d{2}$/.test(t)), r);
+  modoRefs = 'normal';
 }
 
 main()
