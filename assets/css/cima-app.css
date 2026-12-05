@@ -16695,6 +16695,20 @@ body:has(#med-modal:not(.hidden)) .app-nav {
 
 .atajo-ayuda:hover { color: var(--text-primary); }
 
+/* Ya instalado en este navegador: sigue ahí (otro perfil, reinstalar), pero se retira a segundo plano. */
+.atajo-hecho { display: none; }
+.atajo-cabecera.instalado .atajo-pendiente,
+.atajo-cabecera.instalado .atajo-flecha { display: none; }
+.atajo-cabecera.instalado .atajo-hecho { display: inline; }
+.atajo-cabecera.instalado .atajo-hecho .fa-check { color: var(--success, #10b981); }
+.atajo-cabecera.instalado .atajo-marcador {
+    border-color: var(--border-default);
+    color: var(--text-muted);
+    opacity: 0.75;
+}
+.atajo-cabecera.instalado .atajo-ayuda { color: var(--text-muted); }
+.atajo-cabecera.instalado .atajo-marcador:hover { opacity: 1; color: var(--text-secondary); background: transparent; }
+
 /* Solo escritorio: en táctil un bookmarklet no se arrastra. Con la ficha abierta tampoco: el panel
    tapa la derecha de la cabecera y el atajo bajaría a una segunda fila (ver «contexto baja a su fila»). */
 @media (max-width: 1023px), (hover: none) and (pointer: coarse) {

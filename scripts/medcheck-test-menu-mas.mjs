@@ -92,6 +92,10 @@ ok('la cabecera lleva el marcador arrastrable, rotulado como bookmarklet, y su �
   /<a class="atajo-marcador" id="atajo-marcador" draggable="true"/.test(HTML) && /class="atajo-tipo">Bookmarklet</.test(HTML) && /id="atajo-ayuda"/.test(HTML));
 ok('el marcador lleva el mismo código que la ventana, y pulsarlo abre la ayuda en vez de ejecutarlo',
   /marcador\.setAttribute\('href', this\.getBookmarkletCode\(\)\);/.test(APP) && /marcador\.addEventListener\('click', \(e\) => \{\s*e\.preventDefault\(\);\s*this\.openBookmarkletModal\(\);/.test(APP));
+ok('una vez instalado, el atajo se atenúa en ese navegador (huella local, solo una fecha)',
+  /const CLAVE = 'medcheck_atajo_instalado_v1';/.test(APP) && /\.atajo-cabecera\.instalado \.atajo-marcador \{/.test(CSS) && /class="atajo-hecho"/.test(HTML));
+ok('la huella la dejan soltarlo fuera de la página o llegar desde el atajo nuevo, nunca desde el antiguo',
+  /e\.dataTransfer\.dropEffect !== 'none'\) marcar\(\);/.test(APP) && /window\._mcSource === 'bookmarklet' && !this\._atajoAntiguo\) marcar\(\);/.test(APP));
 ok('el atajo de la cabecera no sale en táctil ni con la ficha abierta',
   /\(hover: none\) and \(pointer: coarse\) \{\s*\.atajo-cabecera \{ display: none; \}/.test(CSS) && /body:has\(#med-modal:not\(\.hidden\)\) \.atajo-cabecera \{ display: none; \}/.test(CSS));
 ok('el paso de la guía del atajo seguro señala el marcador de la cabecera',
