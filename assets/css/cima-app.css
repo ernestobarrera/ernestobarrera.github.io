@@ -731,6 +731,19 @@ body {
     color: var(--text-primary);
 }
 
+/* 6b: casilla que restringe con recuento 0. Se queda en su sitio, atenuada y sin poder marcarse;
+   el motivo va en el title de la etiqueta. */
+.search-option--cero,
+.search-option--cero:hover {
+    opacity: 0.45;
+    color: var(--text-secondary);
+    cursor: not-allowed;
+}
+
+.search-option--cero input[type="checkbox"] {
+    cursor: not-allowed;
+}
+
 .search-option:has(input:checked) {
     color: var(--primary);
     font-weight: 500;

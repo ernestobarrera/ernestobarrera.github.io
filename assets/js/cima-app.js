@@ -16113,6 +16113,15 @@ ${conFT ? this._capitulo5Html() : ''}
             const poner = (clave, n) => {
                 const el = wrap.querySelector(`[data-fin-count="${clave}"]`);
                 if (el) el.textContent = n;
+                // El recuento llega después del pintado: el estado «a cero» se recalcula aquí.
+                const label = el?.closest('label');
+                const input = label?.querySelector('input');
+                if (!label || !input) return;
+                const c = this._casillaCero(n, snap.financiacion.has(clave), snap, label.dataset.tip || '', label.dataset.motivoCero || '');
+                label.classList.toggle('search-option--cero', !!c.cls);
+                label.title = c.texto;
+                input.disabled = !!c.dis;
+                if (c.dis) input.setAttribute('aria-disabled', 'true'); else input.removeAttribute('aria-disabled');
             };
             poner('fin', cuenta(this._financingRowHasCoverage));
             poner('nofin', cuenta(this._financingRowHasNoCoverage));
@@ -18991,6 +19000,30 @@ ${conFT ? this._capitulo5Html() : ''}
     }
 
     /**
+     * Casilla de filtro a cero (6b, 05/12/2026). Las casillas que RESTRINGEN (tipo de producto,
+     * receta, financiación) ya no desaparecen cuando su recuento es 0: se quedan en su sitio,
+     * atenuadas y sin poder marcarse, y el title dice por qué. Desaparecer movía las de al lado y
+     * enseñaba que «a veces no existe»; dejarla marcable llevaba a una lista vacía.
+     *
+     * Marcada no se bloquea NUNCA, tenga el recuento que tenga: tiene que poder desmarcarse.
+     * El title va en la etiqueta y no en el input porque el navegador no enseña el de un control
+     * desactivado; en el móvil, sin hover, lo explica el «0» visible.
+     *
+     * @returns {{cls: string, dis: string, title: string, texto: string}} `title` ya escapado.
+     */
+    _casillaCero(n, marcada, snap, tip = '', motivo = '') {
+        const cero = !marcada && n === 0;
+        const otros = cero && this._activeFilterCount(snap) > 0 ? ' con los filtros puestos' : '';
+        const texto = cero ? `Ninguno de estos resultados ${motivo}${otros}.` : tip;
+        return {
+            cls: cero ? ' search-option--cero' : '',
+            dis: cero ? ' disabled aria-disabled="true"' : '',
+            title: this._escapeHtml(texto),
+            texto,
+        };
+    }
+
+    /**
      * Renders the results control bar with faceted filters
      */
     renderResultsControlBar(totalResults, filteredData = null, originalData = null, options = {}) {
@@ -19193,12 +19226,12 @@ ${conFT ? this._capitulo5Html() : ''}
                         más falta hace: en un universo pequeño y aparentemente completo.
                     */''}
                     <div class="control-section" style="gap:var(--space-md);">
-                        ${showEFG && (efgCount > 0 || snap.generic) ? `<label class="search-option" title="Solo genéricos">
-                            <input type="checkbox" id="efg-filter" ${snap.generic ? 'checked' : ''}>
+                        ${showEFG ? `<label class="search-option${this._casillaCero(efgCount, snap.generic, snap).cls}" title="${this._casillaCero(efgCount, snap.generic, snap, 'Solo genéricos', 'es genérico').title}">
+                            <input type="checkbox" id="efg-filter" ${snap.generic ? 'checked' : ''}${this._casillaCero(efgCount, snap.generic, snap).dis}>
                             <span>Genérico <span class="chip-count" style="font-size:0.7rem;opacity:0.7;">${efgCount}</span></span>
                         </label>` : ''}
-                        ${showEFG && (recetaCount > 0 || snap.receta) ? `<label class="search-option" title="Solo con receta">
-                            <input type="checkbox" id="receta-filter" ${snap.receta ? 'checked' : ''}>
+                        ${showEFG ? `<label class="search-option${this._casillaCero(recetaCount, snap.receta, snap).cls}" title="${this._casillaCero(recetaCount, snap.receta, snap, 'Solo con receta', 'necesita receta').title}">
+                            <input type="checkbox" id="receta-filter" ${snap.receta ? 'checked' : ''}${this._casillaCero(recetaCount, snap.receta, snap).dis}>
                             <span>Con receta <span class="chip-count" style="font-size:0.7rem;opacity:0.7;">${recetaCount}</span></span>
                         </label>` : ''}
                         ${/*
@@ -19207,12 +19240,12 @@ ${conFT ? this._capitulo5Html() : ''}
                             patrón de la financiación: dos valores con su recuento, no una casilla de
                             tres estados, que no se lee a simple vista.
                         */''}
-                        ${showEFG && (sinRecetaCount > 0 || snap.sinReceta) ? `<label class="search-option" title="Solo sin receta (de venta libre en farmacia)">
-                            <input type="checkbox" id="sin-receta-filter" ${snap.sinReceta ? 'checked' : ''}>
+                        ${showEFG ? `<label class="search-option${this._casillaCero(sinRecetaCount, snap.sinReceta, snap).cls}" title="${this._casillaCero(sinRecetaCount, snap.sinReceta, snap, 'Solo sin receta (de venta libre en farmacia)', 'se dispensa sin receta').title}">
+                            <input type="checkbox" id="sin-receta-filter" ${snap.sinReceta ? 'checked' : ''}${this._casillaCero(sinRecetaCount, snap.sinReceta, snap).dis}>
                             <span>Sin receta <span class="chip-count" style="font-size:0.7rem;opacity:0.7;">${sinRecetaCount}</span></span>
                         </label>` : ''}
-                        ${showEFG && (biosimilarCount > 0 || snap.biosimilar) ? `<label class="search-option" title="Solo biosimilares">
-                            <input type="checkbox" id="biosimilar-filter" ${snap.biosimilar ? 'checked' : ''}>
+                        ${showEFG ? `<label class="search-option${this._casillaCero(biosimilarCount, snap.biosimilar, snap).cls}" title="${this._casillaCero(biosimilarCount, snap.biosimilar, snap, 'Solo biosimilares', 'es biosimilar').title}">
+                            <input type="checkbox" id="biosimilar-filter" ${snap.biosimilar ? 'checked' : ''}${this._casillaCero(biosimilarCount, snap.biosimilar, snap).dis}>
                             <span>Biosimilar <span class="chip-count" style="font-size:0.7rem;opacity:0.7;">${biosimilarCount}</span></span>
                         </label>` : ''}
                         ${showEFG && paralelasEnUniverso > 0 ? `<label class="search-option${soloQuedanParalelas ? ' search-option--alerta' : ''}" title="${this._escapeHtml(tipParalelas)}">
@@ -19247,12 +19280,12 @@ ${conFT ? this._capitulo5Html() : ''}
                             grupo del que el Ministerio no publica situación.
                         */''}
                         <span class="fin-filter-group" id="financiacion-filter-wrap" ${this._financingIndexUsable ? '' : 'hidden'}>
-                            <label class="search-option" title="${this._escapeHtml(tipFinanciado)}">
-                                <input type="checkbox" class="financiacion-filter" value="fin" ${snap.financiacion.has('fin') ? 'checked' : ''}>
+                            <label class="search-option${this._casillaCero(financiadoCount, snap.financiacion.has('fin'), snap).cls}" data-tip="${this._escapeHtml(tipFinanciado)}" data-motivo-cero="consta como financiado por el SNS" title="${this._casillaCero(financiadoCount, snap.financiacion.has('fin'), snap, tipFinanciado, 'consta como financiado por el SNS').title}">
+                                <input type="checkbox" class="financiacion-filter" value="fin" ${snap.financiacion.has('fin') ? 'checked' : ''}${this._casillaCero(financiadoCount, snap.financiacion.has('fin'), snap).dis}>
                                 <span>Financiado <span class="chip-count" data-fin-count="fin" style="font-size:0.7rem;opacity:0.7;">${financiadoCount}</span></span>
                             </label>
-                            <label class="search-option" title="${this._escapeHtml(tipFinanciado)}">
-                                <input type="checkbox" class="financiacion-filter" value="nofin" ${snap.financiacion.has('nofin') ? 'checked' : ''}>
+                            <label class="search-option${this._casillaCero(sinCoberturaCount, snap.financiacion.has('nofin'), snap).cls}" data-tip="${this._escapeHtml(tipFinanciado)}" data-motivo-cero="consta sin cobertura del SNS" title="${this._casillaCero(sinCoberturaCount, snap.financiacion.has('nofin'), snap, tipFinanciado, 'consta sin cobertura del SNS').title}">
+                                <input type="checkbox" class="financiacion-filter" value="nofin" ${snap.financiacion.has('nofin') ? 'checked' : ''}${this._casillaCero(sinCoberturaCount, snap.financiacion.has('nofin'), snap).dis}>
                                 <span>Sin cobertura SNS <span class="chip-count" data-fin-count="nofin" style="font-size:0.7rem;opacity:0.7;">${sinCoberturaCount}</span></span>
                             </label>
                         </span>

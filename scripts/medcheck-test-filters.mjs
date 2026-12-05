@@ -921,5 +921,32 @@ console.log('\n— Lista a cero por filtros: qué quitar y cuántos volverían (
          cuerpoDe('    setupGroupingEventListeners(data, searchQuery) {').includes('_wireListaCero(')], [2, true, true]);
 }
 
+console.log('\n— Casillas que restringen, a cero: atenuadas y no marcables (6b) —');
+{
+    const barraDe = (a) => {
+        Object.assign(a, { _financingIndex: {}, _financingIndexUsable: false, _medRenderCache: new Map() });
+        return a.renderResultsControlBar(UNIVERSO.length, { resultados: UNIVERSO }, { resultados: UNIVERSO }, { showEFG: true });
+    };
+    const casilla = (html, id) => html.match(new RegExp(`<label class="([^"]*)"[^>]*title="([^"]*)">\\s*<input type="checkbox" id="${id}"([^>]*)>`));
+    // Con «Lab E» quedan GEN-1 y ORAL-1: hay genérico, pero ningún biosimilar.
+    const html = barraDe(appWith({ lab: 'Lab E' }));
+    const bio = casilla(html, 'biosimilar-filter');
+    check('a cero no desaparece: sigue en su sitio, atenuada y desactivada',
+        [!!bio, /search-option--cero/.test(bio?.[1]), /disabled/.test(bio?.[3])], [true, true, true]);
+    check('el title de la etiqueta dice el motivo, y que hay filtros puestos',
+        bio?.[2], 'Ninguno de estos resultados es biosimilar con los filtros puestos.');
+    const gen = casilla(html, 'efg-filter');
+    check('con recuento, normal y marcable', [/search-option--cero/.test(gen?.[1]), /disabled/.test(gen?.[3]), gen?.[2]], [false, false, 'Solo genéricos']);
+    // Marcada con 0 (viene de otra búsqueda): nunca se bloquea, tiene que poder desmarcarse.
+    const marcada = casilla(barraDe(appWith({ generic: true, lab: 'Lab C' })), 'efg-filter');
+    check('marcada a cero sigue marcable', [/checked/.test(marcada?.[3]), /disabled/.test(marcada?.[3]), /search-option--cero/.test(marcada?.[1])], [true, false, false]);
+    check('sin filtros, el motivo no habla de filtros',
+        appWith()._casillaCero(0, false, appWith()._filterSnapshot(), 'x', 'es genérico').texto, 'Ninguno de estos resultados es genérico.');
+    check('ya no queda ninguna casilla que se esconda por recuento 0',
+        /(efgCount|recetaCount|sinRecetaCount|biosimilarCount) > 0 \|\|/.test(src), false);
+    check('la financiación recalcula el estado cuando llega su recuento',
+        cuerpoDe('    _revelarFiltroFinanciacion(').includes('_casillaCero('), true);
+}
+
 console.log(`\n${failures === 0 ? 'TODO OK' : `${failures} FALLO(S)`}`);
 process.exit(failures === 0 ? 0 : 1);
