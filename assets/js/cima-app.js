@@ -11547,6 +11547,10 @@ class MedCheckApp {
             }
             // Detect QT information in section 4.4 silently — injects tab only if found
             this.loadQTDetection(med.nregistro, med.nombre);
+            // La 5.1 en «Índice de la ficha»: el texto se pide al desplegarla.
+            this._conectarFT51(med, this.modalBody.querySelector('#tab-docs #ev51'));
+            this._conectarFTSeccion(med, this.modalBody.querySelector('#tab-docs #ft52'), '5.2');
+            this._conectarFTSeccion(med, this.modalBody.querySelector('#tab-docs #ft53'), '5.3');
 
             // Tab switching
             this.modalBody.querySelectorAll('.modal-tab').forEach(tab => {
@@ -12499,12 +12503,18 @@ class MedCheckApp {
             return `${ftFechaDocsHtml}<p class="text-muted">CIMA no publica ficha técnica ni prospecto para este registro.</p>`;
         }
 
+        // El capítulo 5 se lee aquí desde el 05/12/2026 (mejora 9, opción B): es texto de la ficha
+        // técnica, y Evidencia es búsqueda externa. Se pinta detrás del índice y, cuando el índice
+        // llega, `loadIndiceFT` lo coloca justo debajo del de la ficha técnica, antes del prospecto.
+        // Tres acordeones cerrados que se cargan al abrirlos.
+        const conFT = fichaYProspecto.some(d => d.tipo === 1);
         return `
 ${ftFechaDocsHtml}
 <div class="detail-list">
     ${fichaYProspecto.map(doc => this._renderDocLink(med, doc)).join('')}
 </div>
 <div id="docs-indice"></div>
+${conFT ? this._capitulo5Html() : ''}
 `;
     }
 
@@ -12817,9 +12827,14 @@ ${ftFechaDocsHtml}
             const enlace = (s, clase, hijas = []) => {
                 const ancla = this._anclaEpigrafe(s.seccion, s.titulo, hijas, contenidoDe.get(String(s.seccion)) ?? null);
                 const url = this._urlEpigrafe(doc.urlHtml, s.seccion, ancla);
-                return `<a href="${this._escapeHtml(url)}" ${this._destinoCima(url)} class="docs-idx-link ${clase}"
+                const a = `<a href="${this._escapeHtml(url)}" ${this._destinoCima(url)} class="docs-idx-link ${clase}"
                             title="Abrir «${this._escapeHtml(s.titulo)}» en ${this._escapeHtml(ROTULO[doc.tipo].toLowerCase())} de CIMA${ancla ? ', con el epígrafe resaltado' : ''}">
                             <span class="docs-idx-num">${this._escapeHtml(s.seccion)}</span><span class="docs-idx-tit">${this._escapeHtml(s.titulo)}</span></a>`;
+                // Mejora 9: el capítulo 5 también se lee aquí mismo, debajo del índice.
+                const sec = String(s.seccion);
+                if (doc.tipo !== 1 || !MedCheckApp.FT_CAP5.some(c => c.seccion === sec)) return a;
+                return `<span class="docs-idx-fila">${a}<button type="button" class="docs-idx-leer" onclick="app.leerFTAqui('${sec}')"
+                            title="Leer la ${sec} aquí, sin salir de MedCheck">Leer aquí</button></span>`;
             };
 
             const lista = grupos.map(g => `<div class="docs-idx-grupo">
@@ -12832,7 +12847,7 @@ ${ftFechaDocsHtml}
             // cosa, y separarlos obligaba a mirar en dos sitios para decidir si entrabas al todo o
             // a una parte.
             bloques.push(`
-                <section class="docs-idx-doc">
+                <section class="docs-idx-doc" data-tipo="${doc.tipo}">
                     <div class="docs-idx-cab">
                         <span class="docs-idx-cab-tit"><i class="fas fa-list-ul"></i> ${this._escapeHtml(ROTULO[doc.tipo])}</span>
                         <a class="docs-idx-abrir" href="${this._escapeHtml(doc.urlHtml)}" target="_blank" rel="noopener"
@@ -12859,6 +12874,12 @@ ${ftFechaDocsHtml}
         for (const tipo of hechos) {
             document.querySelector(`.detail-list [data-doc-tipo="${tipo}"]`)?.remove();
         }
+
+        // El capítulo 5 (mejora 9) pasa a ir justo debajo del índice de la ficha técnica. Se MUEVE el
+        // nodo, no se repinta: conserva lo ya cargado y sus escuchas. Sin índice, se queda donde está.
+        const cap5 = cont.parentElement?.querySelector('#ft-cap5');
+        const ftIdx = cont.querySelector('.docs-idx-doc[data-tipo="1"]');
+        if (cap5 && ftIdx) ftIdx.after(cap5);
 
         // Y si no queda ningún documento suelto, la lista vacía tampoco se enseña: un contenedor
         // sin contenido deja un borde y un hueco que el usuario lee como un error de carga.
@@ -13149,8 +13170,11 @@ ${ftFechaDocsHtml}
     /** Secciones cuyo texto completo va en el bloque de Seguridad. */
     static get BF_SEGURIDAD() { return ['4.4', '4.6', '4.7']; }
 
-    /** ¿Es la 5.1 o una subsección suya? (la 5.1 se lee en Evidencia). */
+    /** ¿Es la 5.1 o una subsección suya? (la 5.1 se lee en «Índice de la ficha»). */
     static _bfEs51(s) { return s?.seccion === '5.1' || String(s?.seccion || '').startsWith('5.1.'); }
+
+    /** ¿Es la 4.3? Se lee entera en Seguridad (mejora 9): cuenta allí, no en «resto de la ficha». */
+    static _bfEs43(s) { return s?.seccion === '4.3' || String(s?.seccion || '').startsWith('4.3.'); }
 
     /**
      * Texto plegado para comparar sin mayúsculas ni tildes. Devuelve `f` (el texto plegado) y `pos`
@@ -13587,18 +13611,19 @@ ${ftFechaDocsHtml}
         for (const { tab } of MedCheckApp.BF_PESTANAS) {
             const div = this.modalBody?.querySelector(`#tab-${tab}`);
             if (!div) continue;
-            const sel = tab === 'safety' ? '.bf-seguridad .section-text' : '.section-text';
+            // En Seguridad: el bloque del buscador (4.4, 4.6, 4.7) y la 4.3, que se lee ahí desde la mejora 9.
+            const sel = tab === 'safety' ? '.bf-seguridad .section-text, #seg-43-texto' : '.section-text';
             div.querySelectorAll(sel).forEach(el => out.push({ tab, el }));
         }
-        // La 5.1 vive en Evidencia (acordeón que se carga al abrirlo). Si ya está en la página, se
-        // busca en su sitio como una pestaña más; si no, sale en «resto de la ficha» con «Ver en Evidencia».
-        const ev51 = this.modalBody?.querySelector('#tab-evidence #ev51-texto');
-        if (ev51) out.push({ tab: 'evidence', el: ev51 });
+        // La 5.1 vive en «Índice de la ficha» (acordeón que se carga al abrirlo; en Evidencia hasta
+        // el 05/12/2026). Si ya está en la página, se busca en su sitio como una pestaña más.
+        const ev51 = this.modalBody?.querySelector('#tab-docs #ev51-texto');
+        if (ev51) out.push({ tab: 'docs', el: ev51 });
         return out;
     }
 
     _bfRotulo(tab) {
-        if (tab === 'evidence') return 'Evidencia · 5.1';
+        if (tab === 'docs') return 'Índice de la ficha · 5.1';
         return MedCheckApp.BF_PESTANAS.find(p => p.tab === tab)?.rotulo || '';
     }
 
@@ -13688,11 +13713,11 @@ ${ftFechaDocsHtml}
         for (const { tab, el } of this._bfContenedores()) {
             this._bfEnvolver(el, re).forEach(marks => st.hits.push({ tab, marks }));
         }
-        // La 5.1 descargada pero aún no desplegada en Evidencia: cuenta igual, y al llegar a una de
-        // sus apariciones con ↑ ↓ se despliega (`_bfIr` → `_bfDesplegar51`).
+        // La 5.1 descargada pero aún no desplegada en «Índice de la ficha»: cuenta igual, y al llegar
+        // a una de sus apariciones con ↑ ↓ se despliega (`_bfIr` → `_bfDesplegar51`).
         const s51 = st.fuentes?.s51;
-        if (s51?.estado === 'listo' && !this.modalBody.querySelector('#tab-evidence #ev51-texto')) {
-            MedCheckApp.bfCoincidencias(s51.texto, re).forEach((_, n) => st.hits.push({ tab: 'evidence', virtual: true, n, marks: [] }));
+        if (s51?.estado === 'listo' && !this.modalBody.querySelector('#tab-docs #ev51-texto')) {
+            MedCheckApp.bfCoincidencias(s51.texto, re).forEach((_, n) => st.hits.push({ tab: 'docs', virtual: true, n, marks: [] }));
         }
         // En el bloque de Seguridad solo se ven las secciones que tienen el término.
         const bloque = this.modalBody.querySelector('.bf-seguridad');
@@ -13745,6 +13770,8 @@ ${ftFechaDocsHtml}
         this.modalBody.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
         btn.classList.add('active');
         div.classList.add('active');
+        // La 5.1 está en «Índice de la ficha»: al llegar a ella buscando, que el índice no quede vacío.
+        if (tab === 'docs' && this._bf?.med) this.loadIndiceFT(this._bf.med);
         if (this._esMovil()) this._pintarBarraApartado(btn);
     }
 
@@ -13917,8 +13944,8 @@ ${ftFechaDocsHtml}
             return t;
         };
         for (const { tab, el } of this._bfContenedores()) if (tab !== 'safety') partes.push(soloFicha(el));
-        // Con la 5.1 ya en la página (Evidencia), su copia descargada no se cuenta dos veces.
-        const ev51EnPagina = !!this.modalBody?.querySelector('#tab-evidence #ev51-texto');
+        // Con la 5.1 ya en la página («Índice de la ficha»), su copia descargada no se cuenta dos veces.
+        const ev51EnPagina = !!this.modalBody?.querySelector('#tab-docs #ev51-texto');
         (st.fuentes?.ft || []).filter(s => !MedCheckApp._bfEs51(s)).forEach(s => partes.push(s.texto));
         if (!ev51EnPagina && st.fuentes?.s51?.estado === 'listo') partes.push(st.fuentes.s51.texto);
         return partes.join(' ');
@@ -14031,7 +14058,7 @@ ${ftFechaDocsHtml}
 
     /**
      * La 5.1 entra en la búsqueda como una pestaña más (petición de Ernesto, 02/12: si no, «es
-     * confuso»). Se cuenta en la pestaña Evidencia, que es donde vive, y al llegar a ella con ↑ ↓
+     * confuso»). Se cuenta en «Índice de la ficha», que es donde vive, y al llegar a ella con ↑ ↓
      * se despliega su acordeón con este mismo HTML (`_bfDesplegar51`), sin pedirlo otra vez.
      */
     async _bfCargar51() {
@@ -14054,23 +14081,22 @@ ${ftFechaDocsHtml}
     }
 
     /**
-     * Lleva a una aparición de la 5.1 que aún no está en la página: pinta Evidencia si no lo estaba,
+     * Lleva a una aparición de la 5.1 que aún no está en la página: abre «Índice de la ficha»,
      * despliega su acordeón con el HTML ya descargado y, cuando llega, salta a esa aparición.
-     * Evidencia se monta en el acto si el diccionario y la ontología están cargados (lo normal); si
-     * no, se reintenta un momento hasta que exista el acordeón.
+     * El acordeón se pinta con la ficha, así que existe desde el principio; el reintento queda por
+     * si la pestaña se estuviera repintando.
      */
     _bfDesplegar51(n = 0, intentos = 0) {
         const st = this._bf;
         const html = st?.fuentes?.s51?.html;
         if (!st || !html) return;
-        this._bfActivarPestana('evidence');
-        if (!document.getElementById('evidence-content')?.dataset.loaded) this.renderEvidenceTab(st.med);
-        const det = this.modalBody.querySelector('#tab-evidence #ev51');
+        this._bfActivarPestana('docs');
+        const det = this.modalBody.querySelector('#tab-docs #ev51');
         if (!det) {
             if (intentos < 20) setTimeout(() => { if (this._bf === st) this._bfDesplegar51(n, intentos + 1); }, 150);
             return;
         }
-        st.irA = { tab: 'evidence', n };
+        st.irA = { tab: 'docs', n };
         if (det.dataset.estado !== 'listo' && det.dataset.estado !== 'cargando') this._cargarFT51(st.med, det, html);
         det.open = true;
         if (det.dataset.estado === 'listo') this._bfAlLlegarTexto();
@@ -14128,10 +14154,10 @@ ${ftFechaDocsHtml}
         }
         const seg = MedCheckApp.BF_SEGURIDAD;
         const esSeg = s => seg.some(r => s.seccion === r || s.seccion.startsWith(`${r}.`));
-        // La 5.1 no va aquí: cuenta en su pestaña (Evidencia) y se despliega al llegar a ella.
+        // La 5.1 no va aquí: cuenta en su pestaña («Índice de la ficha») y se despliega al llegar a ella.
         const grupos = [
             { titulo: 'En el resto de la ficha técnica', sub: 'Secciones que MedCheck no muestra en pestañas. Se abren en CIMA con la frase señalada.',
-              secs: f.ft.filter(s => !esSeg(s) && !MedCheckApp._bfEs51(s)), url: f.urlFt, sin: f.sinFt, clave: 'ft' },
+              secs: f.ft.filter(s => !esSeg(s) && !MedCheckApp._bfEs51(s) && !MedCheckApp._bfEs43(s)), url: f.urlFt, sin: f.sinFt, clave: 'ft' },
             { titulo: 'En el prospecto (texto para el paciente)', sub: 'El texto oficial que se entrega con el medicamento. Se abre en CIMA con la frase señalada.',
               secs: f.p, url: f.urlP, sin: f.sinP, clave: 'p' },
         ];
@@ -14243,10 +14269,15 @@ ${ftFechaDocsHtml}
         Sin sección recuperable en CIMA para: ${unknownChecks.map(c => `${c.label}${c.section ? ` (${c.section})` : ''}`).join(' · ')} — verificar la ficha técnica completa desde «Índice de la ficha».
     </div>` : '';
 
+        // Mejora 9 (05/12/2026, opción B del contraste con Codex): las contraindicaciones (4.3) no se
+        // leían en ninguna pestaña. Van aquí, enteras y como primer epígrafe de lectura, después del
+        // aviso regulatorio y de los atajos; las advertencias siguen debajo con su propio rótulo.
+        const cabecera = `${avisoSA}${atajos}${this._contraindicacionesHtml(med)}`;
+        const tituloAdv = `<h4 class="seg-adv-tit" title="Ficha técnica, secciones 4.4, 4.6 y 4.7">Advertencias y precauciones</h4>`;
         if (allChecks.length === 0) {
             // Hasta el 15/11/2026 decía «No se detectaron alertas de seguridad» con un check
             // verde: un veredicto, y además falso cuando la causa es que CIMA no sirvió nada.
-            return `${avisoSA}${atajos}
+            return `${cabecera}${tituloAdv}
     <div class="safety-unknown-note">
         <i class="fas fa-question-circle"></i>
         No hay texto de las secciones 4.4, 4.6 y 4.7 que mostrar para este medicamento. Eso no significa que la ficha no tenga advertencias: revisar la ficha técnica completa desde «Índice de la ficha».
@@ -14254,15 +14285,78 @@ ${ftFechaDocsHtml}
         }
 
         if (checks.length === 0) {
-            return `${avisoSA}${atajos}<div class="safety-panel">${unknownNote}</div>`;
+            return `${cabecera}${tituloAdv}<div class="safety-panel">${unknownNote}</div>`;
         }
 
-        return `${avisoSA}${atajos}
+        return `${cabecera}${tituloAdv}
     <div class="safety-panel">
         ${checks.map(check => this._renderSafetyCheckItem(med, check)).join('')}
             ${unknownNote}
             </div>
     `;
+    }
+
+    /**
+     * Contraindicaciones (4.3) en Seguridad, mejora 9 (05/12/2026). Se pinta el hueco con la pestaña
+     * y el texto se pide en seguida, como el de las otras pestañas de la ficha (4.1, 4.2, 4.5, 4.8).
+     * Espejo, no juez: si CIMA no da texto, se dice y se enlaza la ficha; nunca un «sin
+     * contraindicaciones». Lleva además el acceso a Sobredosis (4.9), que es rara y urgente.
+     */
+    _contraindicacionesHtml(med) {
+        const conFT = (med?.docs || []).some(d => d.tipo === 1);
+        if (!conFT) return '';
+        setTimeout(() => this.loadContraindicaciones(med), 100);
+        const url49 = this._ftUrlSeccion(med, '4.9');
+        const sobredosis = url49
+            ? `<p class="seg-49"><i class="fas fa-first-aid" aria-hidden="true"></i>
+                <a href="${this._escapeHtml(url49)}" ${this._destinoCima(url49)} title="Ficha técnica, sección 4.9, en CIMA">Sobredosis · lo que dice la ficha técnica ↗</a></p>`
+            : '';
+        return `${sobredosis}
+    <section id="seg-43" class="seg-43" aria-labelledby="seg-43-tit">
+        <div class="section-header section-header-split">
+            <h4 id="seg-43-tit" title="Ficha técnica, sección 4.3"><i class="fas fa-ban" aria-hidden="true"></i> Contraindicaciones</h4>
+            <span class="section-header-actions seg-43-acciones"></span>
+        </div>
+        <div class="seg-43-cuerpo"><div class="loading-spinner"></div></div>
+    </section>`;
+    }
+
+    async loadContraindicaciones(med) {
+        const caja = this.modalBody?.querySelector('#seg-43');
+        if (!caja || caja.dataset.estado === 'cargando' || caja.dataset.estado === 'listo') return;
+        const cuerpo = caja.querySelector('.seg-43-cuerpo');
+        const acciones = caja.querySelector('.seg-43-acciones');
+        const panel = this._nregEnPanel;
+        const vigente = () => caja.isConnected && this._nregEnPanel === panel;
+        const enlaceCima = this._enlaceSeccionCima(med, '4.3');
+        caja.dataset.estado = 'cargando';
+        let html = '';
+        let error = null;
+        try { html = await this.api.getDocSeccion(med.nregistro, '4.3'); } catch (e) { error = e; }
+        if (!vigente()) return;
+        if (error && error.status !== 204) {
+            caja.dataset.estado = 'error';
+            cuerpo.innerHTML = `<p class="seg-43-estado"><i class="fas fa-exclamation-triangle"></i>
+                No se ha podido cargar la 4.3 desde CIMA. Léela en la ficha antes de prescribir.
+                <button type="button" class="btn btn-sm btn-secondary seg-43-reintentar">Reintentar</button> ${enlaceCima}</p>`;
+            cuerpo.querySelector('.seg-43-reintentar')?.addEventListener('click', () => this.loadContraindicaciones(med));
+            return;
+        }
+        const contenido = String(html || '').normalize('NFC');
+        caja.dataset.estado = 'listo';
+        if (error || CimaAPI.textoFT(contenido).trim().length < 20) {
+            cuerpo.innerHTML = `<p class="seg-43-estado"><i class="fas fa-info-circle"></i>
+                CIMA no devuelve texto para la 4.3 de esta ficha. Eso no significa que no tenga contraindicaciones: léela en la ficha completa. ${enlaceCima}</p>`;
+            return;
+        }
+        const medNombre = (med?.nombre || '').replace(/'/g, "\\'");
+        acciones.innerHTML = `${enlaceCima}
+            <button class="btn btn-sm btn-secondary" onclick="app.copyTabContent('seg-43-texto', '${medNombre}', 'Contraindicaciones', '4.3')" title="Copiar a la historia clínica: lo seleccionado o la sección entera, con su fuente">
+                <i class="fas fa-copy"></i>
+            </button>${this._botonCompartir('seg-43-texto', 'Contraindicaciones (4.3)', '4.3')}`;
+        cuerpo.innerHTML = `<div id="seg-43-texto" class="section-text">${contenido}</div>`;
+        this._compactarTextoFT(cuerpo.querySelector('.section-text'));
+        this._bfAlLlegarTexto();
     }
 
     /**
@@ -24812,7 +24906,7 @@ ${ftFechaDocsHtml}
                         icon: 'fa-shield-alt',
                         action: { type: 'modalTab', tab: 'safety' },
                         body: `
-                            <p>Seguridad enseña las secciones 4.4, 4.6 y 4.7 y, con sus atajos, los pasajes que la ficha dedica a embarazo, lactancia, edad avanzada, conducción, insuficiencia renal o hepática, y disfagia o sonda.</p>
+                            <p>Seguridad empieza por las <strong>contraindicaciones (4.3)</strong> completas, con un acceso a la 4.9 (sobredosis), y sigue con las secciones 4.4, 4.6 y 4.7 y, con sus atajos, los pasajes que la ficha dedica a embarazo, lactancia, edad avanzada, conducción, insuficiencia renal o hepática, y disfagia o sonda.</p>
                             <p>El texto es el de la ficha, sin valoración propia. Debajo de cada extracto, <span class="guide-key">Leer la 4.x aquí</span> despliega el apartado entero en su propia tarjeta, y <span class="guide-key">Ver sección en CIMA ↗</span> lo abre en la fuente y señala el pasaje cuando se puede localizar.</p>
                             <p class="guide-case"><strong>Caso</strong>Duda sobre si un hipnótico lleva advertencias para la edad avanzada: pulsas «Edad avanzada» y lees los pasajes de su 4.2 y su 4.4.</p>
                         `,
@@ -24834,7 +24928,7 @@ ${ftFechaDocsHtml}
                         icon: 'fa-search',
                         action: { type: 'modalTab', tab: 'interactions' },
                         body: `
-                            <p><span class="guide-key">Buscar</span> (o <span class="guide-key">Ctrl+F</span> con la ficha abierta; con una palabra seleccionada, la busca) encuentra una palabra en <span class="guide-highlight">todas las pestañas a la vez</span>, también en lo que no se ve: el texto completo de 4.4, 4.6 y 4.7, la 5.1 de Evidencia (se despliega al llegar a ella), el resto de la ficha técnica y el prospecto.</p>
+                            <p><span class="guide-key">Buscar</span> (o <span class="guide-key">Ctrl+F</span> con la ficha abierta; con una palabra seleccionada, la busca) encuentra una palabra en <span class="guide-highlight">todas las pestañas a la vez</span>, también en lo que no se ve: el texto completo de 4.4, 4.6 y 4.7, la 5.1 de Índice de la ficha (se despliega al llegar a ella), el resto de la ficha técnica y el prospecto.</p>
                             <p>Cada pestaña dice cuántas veces aparece, y las flechas (o <span class="guide-key">Intro</span> y <span class="guide-key">F3</span>) saltan de una a otra. En <span class="guide-key">Lo encontrado</span> se ven los párrafos con la palabra y su epígrafe, y lo demás queda plegado en su sitio; <span class="guide-key">Todo</span> enseña la sección entera. Al pasar a otra ficha de la lista, sigue buscando lo mismo. Lo que escribes no sale de tu navegador.</p>
                             <p>Al <span class="guide-highlight">seleccionar una palabra</span> de la ficha aparece una barra junto a ella: <span class="guide-key">Buscar en MedCheck</span> abre sus medicamentos (Atrás vuelve a la ficha; con Ctrl+clic, en otra pestaña) y <span class="guide-key">En esta ficha</span> la busca aquí.</p>
                             <p class="guide-case"><strong>Caso</strong>¿Qué dice la ficha del potasio? Escribes «potasio» y ves sus párrafos en Posología, Interacciones y Seguridad; debajo, «hiperpotasemia», que la ficha usa en otros sitios.</p>
@@ -24847,6 +24941,7 @@ ${ftFechaDocsHtml}
                         action: { type: 'modalTab', tab: 'docs' },
                         body: `
                             <p><span class="guide-key">Índice de la ficha</span> enlaza la ficha técnica y el prospecto y <span class="guide-highlight">cada una de sus secciones</span>, con la numeración y los títulos de CIMA, para saltar directamente a la 4.8 o a la 6.1 sin buscar dentro del documento.</p>
+                            <p>El capítulo 5 se lee aquí mismo, debajo del índice de la ficha (<span class="guide-key">Leer aquí</span>): la <strong>5.1</strong>, con el mecanismo y los resultados de los estudios y las medidas resaltadas, la 5.2 (farmacocinética) y la 5.3 (datos preclínicos).</p>
                             <p class="guide-case"><strong>Caso</strong>Dudas si un comprimido se puede partir. Saltas a la 4.2 de la ficha, o al apartado 3 del prospecto si quieres el texto que leerá el paciente.</p>
                         `,
                     },
@@ -24867,7 +24962,7 @@ ${ftFechaDocsHtml}
                         icon: 'fa-book-medical',
                         action: { type: 'modalTab', tab: 'evidence' },
                         body: `
-                            <p>Evidencia empieza por el apartado oficial <strong>5.1</strong>, con medidas y términos resaltados para leer los resultados en contexto. Después prepara búsquedas y accesos a fuentes externas:</p>
+                            <p>Evidencia sale de la ficha: prepara búsquedas y accesos a fuentes externas. Los resultados de los estudios que recoge la propia ficha (5.1) están en Índice de la ficha.</p>
                             <ul class="guide-features">
                                 <li><i class="fas fa-database"></i> PubMed con filtros de la literatura y de elaboración propia</li>
                                 <li><i class="fas fa-compass"></i> consulta clínica de referencia</li>
@@ -25044,9 +25139,9 @@ ${ftFechaDocsHtml}
                         target: '#ev51 .ev51-summary',
                         title: 'Leer primero los estudios de la ficha técnica',
                         icon: 'fa-file-medical',
-                        action: { type: 'modalTab', tab: 'evidence' },
+                        action: { type: 'modalTab', tab: 'docs' },
                         body: `
-                            <p>Este acordeón abre el apartado <strong>5.1 «Propiedades farmacodinámicas»</strong> completo, tal como lo publica CIMA. Se carga al abrirlo; un fallo de carga no impide usar PubMed ni los registros.</p>
+                            <p>Antes de salir a PubMed, en <span class="guide-key">Índice de la ficha</span>, debajo del índice, este acordeón abre el apartado <strong>5.1 «Propiedades farmacodinámicas»</strong> completo, tal como lo publica CIMA. Se carga al abrirlo; un fallo de carga no impide usar PubMed ni los registros.</p>
                             <p>Al desplegarlo aparecen medidas relativas, diferencias, cifras por grupo, intervalos de confianza y otros términos. Pulsa una marca para leer su explicación y conserva población, comparador y plazo al interpretar el resultado.</p>
                             <p>El resaltado no estima beneficio absoluto ni NNT a partir de cifras insuficientes, y no es una evaluación de calidad del estudio.</p>
                         `,
@@ -25876,7 +25971,8 @@ ${ftFechaDocsHtml}
         if (!action) return;
 
         if (action.type === 'evidence51') {
-            await this._runGuideStepAction({ action: { type: 'modalTab', tab: 'evidence' } });
+            // La 5.1 está en «Índice de la ficha» desde el 05/12/2026 (mejora 9).
+            await this._runGuideStepAction({ action: { type: 'modalTab', tab: 'docs' } });
             if (this._guideStepNotice) return;
             const details = document.getElementById('ev51');
             if (!details) {
@@ -26589,6 +26685,112 @@ ${ftFechaDocsHtml}
         return marcas;
     }
 
+    /**
+     * Lleva a la 5.1 desde otro sitio (el acceso que queda en Evidencia): abre «Índice de la ficha»
+     * como lo haría el usuario (misma URL y analítica que pulsar la pestaña), despliega el acordeón
+     * y lo trae a la vista.
+     */
+    irAFT51() {
+        const pestana = this.modalBody?.querySelector('.modal-tab[data-tab="docs"]');
+        const det = this.modalBody?.querySelector('#tab-docs #ev51');
+        if (!pestana || !det) return;
+        pestana.click();
+        det.open = true;
+        det.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+
+    /** Capítulo 5 que se lee en MedCheck (mejora 9), en el orden de la ficha. */
+    static get FT_CAP5() {
+        return [
+            { seccion: '5.1', id: 'ev51' },
+            { seccion: '5.2', id: 'ft52', titulo: 'Propiedades farmacocinéticas', sub: 'Absorción, distribución, metabolismo, eliminación y semivida' },
+            { seccion: '5.3', id: 'ft53', titulo: 'Datos preclínicos sobre seguridad', sub: 'Hallazgos de los estudios no clínicos' },
+        ];
+    }
+
+    /** El capítulo 5 en «Índice de la ficha»: tres acordeones cerrados, en el orden oficial. */
+    _capitulo5Html() {
+        const otros = MedCheckApp.FT_CAP5.filter(c => c.seccion !== '5.1').map(c => `
+            <details class="evidence-section ev51 ft-sec" id="${c.id}">
+                <summary class="ev51-summary">
+                    <i class="fas fa-file-medical" aria-hidden="true"></i>
+                    <span class="ev51-summary-text">
+                        <span class="evidence-section-title">${c.seccion} ${c.titulo}</span>
+                        <span class="evidence-section-subtitle">${c.sub} · texto completo de CIMA</span>
+                    </span>
+                    <i class="fas fa-chevron-down ev51-chevron" aria-hidden="true"></i>
+                </summary>
+                <div class="ev51-body"></div>
+            </details>`).join('');
+        return `
+<section id="ft-cap5" class="ft-cap5" aria-label="Capítulo 5 de la ficha técnica, para leer aquí">
+    <div class="docs-idx-cab"><span class="docs-idx-cab-tit"><i class="fas fa-book-open"></i> 5 · Propiedades farmacológicas · leer aquí</span></div>
+    ${this._acordeonFT51Html()}
+    ${otros}
+</section>`;
+    }
+
+    /** «Leer aquí» del índice: abre el apartado del capítulo 5 y lo trae a la vista. */
+    leerFTAqui(seccion) {
+        const c = MedCheckApp.FT_CAP5.find(x => x.seccion === seccion);
+        const det = c && this.modalBody?.querySelector(`#tab-docs #${c.id}`);
+        if (!det) return;
+        det.open = true;
+        det.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+
+    /** Como `_conectarFT51`, para 5.2 y 5.3: se piden al abrirlos. */
+    _conectarFTSeccion(med, details, seccion) {
+        if (!details) return;
+        details.addEventListener('toggle', () => {
+            if (details.open && !['cargando', 'listo'].includes(details.dataset.estado)) this._cargarFTSeccion(med, details, seccion);
+        });
+    }
+
+    /** Texto completo de un apartado, sin resaltados, con su origen, enlace a CIMA y copia. */
+    async _cargarFTSeccion(med, details, seccion) {
+        const cuerpo = details.querySelector('.ev51-body');
+        if (!cuerpo) return;
+        const panel = this._nregEnPanel;
+        const vigente = () => details.isConnected && this._nregEnPanel === panel;
+        const enlaceCima = this._enlaceSeccionCima(med, seccion);
+        const def = MedCheckApp.FT_CAP5.find(c => c.seccion === seccion);
+        details.dataset.estado = 'cargando';
+        cuerpo.innerHTML = `<div class="ev51-estado"><i class="fas fa-circle-notch fa-spin"></i> Cargando el apartado ${seccion} de la ficha técnica…</div>`;
+        let html = '';
+        let error = null;
+        try { html = await this.api.getDocSeccion(med.nregistro, seccion); } catch (e) { error = e; }
+        if (!vigente()) return;
+        if (error && error.status !== 204) {
+            details.dataset.estado = 'error';
+            cuerpo.innerHTML = `<div class="ev51-estado ev51-estado--error"><i class="fas fa-exclamation-triangle"></i>
+                No se ha podido cargar el apartado ${seccion} desde CIMA.
+                <button type="button" class="btn btn-sm btn-secondary ev51-reintentar">Reintentar</button> ${enlaceCima}</div>`;
+            cuerpo.querySelector('.ev51-reintentar')?.addEventListener('click', () => this._cargarFTSeccion(med, details, seccion));
+            return;
+        }
+        const contenido = String(html || '').normalize('NFC');
+        details.dataset.estado = 'listo';
+        if (error || CimaAPI.textoFT(contenido).trim().length < 20) {
+            cuerpo.innerHTML = `<div class="ev51-estado"><i class="fas fa-info-circle"></i>
+                CIMA no devuelve texto para el apartado ${seccion} de esta ficha técnica: consulta la ficha completa. ${enlaceCima}</div>`;
+            return;
+        }
+        const idTexto = `${def.id}-texto`;
+        const medNombre = (med?.nombre || '').replace(/'/g, "\\'");
+        cuerpo.innerHTML = `
+            <div class="ev51-cabecera">
+                <span class="ev51-origen">Apartado ${seccion} «${def.titulo}», completo y tal como lo publica CIMA.</span>
+                <span class="section-header-actions">${enlaceCima}
+                    <button type="button" class="btn btn-sm btn-secondary" onclick="app.copyTabContent('${idTexto}', '${medNombre}', '${def.titulo}', '${seccion}')" title="Copiar a la historia clínica: lo seleccionado o el apartado entero, con su fuente">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </span>
+            </div>
+            <div id="${idTexto}" class="section-text">${contenido}</div>`;
+        this._compactarTextoFT(cuerpo.querySelector('.section-text'));
+    }
+
     /** El acordeón de 5.1, cerrado: lo que se pinta con la pestaña. El texto se pide al abrirlo. */
     _acordeonFT51Html() {
         return `
@@ -26596,8 +26798,8 @@ ${ftFechaDocsHtml}
                 <summary class="ev51-summary">
                     <i class="fas fa-file-medical" aria-hidden="true"></i>
                     <span class="ev51-summary-text">
-                        <span class="evidence-section-title">Resultados de estudios y farmacodinámica · Ficha técnica 5.1</span>
-                        <span class="evidence-section-subtitle">CIMA/AEMPS · Texto original</span>
+                        <span class="evidence-section-title">5.1 Propiedades farmacodinámicas</span>
+                        <span class="evidence-section-subtitle">Mecanismo de acción y resultados de los estudios clínicos · texto completo de CIMA, con las medidas resaltadas</span>
                     </span>
                     <i class="fas fa-chevron-down ev51-chevron" aria-hidden="true"></i>
                 </summary>
@@ -27384,12 +27586,18 @@ ${ftFechaDocsHtml}
         const filterDefs = this._evidenceFilterDefs()
             .map(f => (f.cat === 'journals' ? { ...f, lists: this._evidenceJournalDefault(med) } : f));
 
-        // El apartado 5.1 de la ficha va primero y aparte: es texto oficial de CIMA, no un recurso
-        // externo, y se lee antes de salir a buscar literatura. Nadie más reescribe este
-        // contenedor (el término y el deslizador de PubMed solo recargan contadores), así que lo ya
-        // leído no desaparece al tocarlos.
+        // El apartado 5.1 se lee en «Índice de la ficha» desde el 05/12/2026 (mejora 9): es texto de
+        // la ficha, y Evidencia es búsqueda externa. Aquí queda un acceso para quien lo buscaba en
+        // su sitio anterior. Nadie más reescribe este contenedor (el término y el deslizador de
+        // PubMed solo recargan contadores), así que lo ya leído no desaparece al tocarlos.
+        const accesoFT51 = (med.docs || []).some(d => d.tipo === 1) ? `
+            <p class="ev51-traslado">
+                <i class="fas fa-file-medical" aria-hidden="true"></i>
+                Los resultados de los estudios que recoge la ficha técnica (5.1 «Propiedades farmacodinámicas») están en
+                <button type="button" class="ev51-ir" onclick="app.irAFT51()">Índice de la ficha</button>.
+            </p>` : '';
         container.innerHTML = `
-            ${this._acordeonFT51Html()}
+            ${accesoFT51}
 
             <div class="evidence-section">
                 <div class="evidence-section-header evidence-section-header--pubmed">
@@ -27572,8 +27780,6 @@ ${ftFechaDocsHtml}
                 </div>
             </div>
         `;
-
-        this._conectarFT51(med, container.querySelector('#ev51'));
 
         // Estado de combinación entre filtros — se resetea cada vez que se renderiza la pestaña
         this._evSelectedFilters = new Set();

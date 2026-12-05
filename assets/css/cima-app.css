@@ -11072,6 +11072,97 @@ code {
     padding: 0 0.75rem;
 }
 
+/* Mejora 9 (05/12/2026, opción B): el capítulo 5 se lee en «Índice de la ficha», justo debajo del
+   índice de la ficha técnica y antes del prospecto. */
+.ft-cap5 {
+    margin: 1.1rem 0 0;
+}
+
+#tab-docs .ev51 {
+    margin: 0 0 0.5rem;
+}
+
+/* Fila del índice con «Leer aquí» (5.1, 5.2, 5.3): el enlace a CIMA sigue igual y el botón va a su lado. */
+.docs-idx-fila {
+    display: flex;
+    align-items: baseline;
+    gap: 0.25rem;
+}
+
+.docs-idx-fila .docs-idx-link {
+    flex: 1 1 auto;
+}
+
+.docs-idx-leer {
+    flex-shrink: 0;
+    padding: 0.1rem 0.4rem;
+    border: 1px solid var(--border-color, rgba(148, 163, 184, 0.35));
+    border-radius: var(--radius-sm);
+    background: none;
+    font-size: 0.7rem;
+    color: var(--primary);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.docs-idx-leer:hover {
+    background: var(--bg-surface-hover);
+}
+
+/* Acceso que queda en Evidencia para quien buscaba la 5.1 en su sitio anterior. */
+.ev51-traslado {
+    margin: 0 0 1rem;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.ev51-traslado > i {
+    margin-right: 0.35rem;
+}
+
+.ev51-ir {
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    color: var(--primary);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* Seguridad: contraindicaciones (4.3) como primer epígrafe de lectura, y acceso a la 4.9. */
+.seg-49 {
+    margin: 0.6rem 0 0;
+    font-size: 0.82rem;
+}
+
+.seg-49 > i {
+    margin-right: 0.35rem;
+    color: var(--text-muted);
+}
+
+.seg-49 a {
+    color: var(--primary);
+}
+
+.seg-43 {
+    margin: 0.9rem 0 1.2rem;
+}
+
+.seg-43 h4 i {
+    color: var(--danger, #c0392b);
+    margin-right: 0.3rem;
+}
+
+.seg-43-estado {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.seg-adv-tit {
+    margin: 0.4rem 0 0.6rem;
+}
+
 .ev51-summary {
     display: flex;
     align-items: flex-start;

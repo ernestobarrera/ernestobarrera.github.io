@@ -267,14 +267,30 @@ console.log('--- secciones reales del fixture (4.2, 4.4, 4.6, 4.7) ---');
 }
 
 // --- La pantalla: lo que el código de la pestaña promete -----------------------------------------
-console.log('--- acordeón de Evidencia ---');
+console.log("--- acordeón de la 5.1 («Índice de la ficha») ---");
 {
     const cuerpo = (firma) => { const i = appSrc.indexOf(firma); return i === -1 ? '' : appSrc.slice(i, appSrc.indexOf('\n    }\n', i)); };
     // `precargado` (02/12/2026): «Buscar en esta ficha» le pasa la 5.1 ya descargada para no pedirla dos veces.
     const cargar = cuerpo('    async _cargarFT51(med, details, precargado = null) {');
+    // Mejora 9 (05/12/2026): la 5.1 se lee en «Índice de la ficha», antes del índice de secciones;
+    // Evidencia (búsqueda externa) ya no la pinta y deja un acceso a su sitio nuevo.
     const render = cuerpo('    renderEvidenceTab(med) {');
-    cierto('el acordeón va antes que PubMed en Evidencia',
-        render.indexOf('this._acordeonFT51Html()') > -1 && render.indexOf('this._acordeonFT51Html()') < render.indexOf('Literatura científica · PubMed'));
+    const docs = cuerpo('    renderDocsTab(med) {');
+    // Opción B (05/12/2026, «parece una seta» antes del índice): el capítulo 5 va DETRÁS del índice y
+    // `loadIndiceFT` lo coloca bajo el índice de la ficha técnica, antes del prospecto.
+    const cap5 = cuerpo('    _capitulo5Html() {');
+    const indice = cuerpo('    async loadIndiceFT(med) {');
+    cierto('el capítulo 5 va en «Índice de la ficha», detrás del índice de secciones',
+        docs.indexOf('this._capitulo5Html()') > docs.indexOf('id="docs-indice"') && /this\._acordeonFT51Html\(\)/.test(cap5));
+    cierto('y al llegar el índice se mueve bajo el de la ficha técnica',
+        /ftIdx\.after\(cap5\)/.test(indice) && /data-tipo="\$\{doc\.tipo\}"/.test(indice));
+    cierto('el índice ofrece «Leer aquí» en 5.1, 5.2 y 5.3 de la ficha técnica (no en el prospecto)',
+        /app\.leerFTAqui\(/.test(indice) && /doc\.tipo !== 1 \|\| !MedCheckApp\.FT_CAP5/.test(indice));
+    cierto('Evidencia ya no pinta la 5.1 y lleva a ella con un acceso',
+        render.indexOf('this._acordeonFT51Html()') === -1 && /app\.irAFT51\(\)/.test(render));
+    cierto('se conecta en su pestaña nueva y el buscador de la ficha la busca allí',
+        /_conectarFT51\(med, this\.modalBody\.querySelector\('#tab-docs #ev51'\)\)/.test(appSrc)
+        && !/#tab-evidence #ev51/.test(appSrc));
     cierto('nace cerrado (sin `open`) y se carga al abrirlo', !/<details class="evidence-section ev51"[^>]*\bopen\b/.test(appSrc) && /addEventListener\('toggle'/.test(cuerpo('    _conectarFT51(med, details) {')));
     cierto('usa el lector existente y la compactación existente', /this\.api\.getDocSeccion\(med\.nregistro, '5\.1'\)/.test(cargar) && /this\._compactarTextoFT\(texto\)/.test(cargar));
     cierto('compacta antes de resaltar', cargar.indexOf('this._compactarTextoFT(texto)') < cargar.indexOf('this._resaltar51(texto)'));
@@ -285,6 +301,26 @@ console.log('--- acordeón de Evidencia ---');
     cierto('ningún mensaje afirma ausencia de medidas («no hay medidas…», «solo ofrece…»)',
         !/no hay medidas|solo (?:ofrece|da|recoge) medidas|no contiene resultados/i.test(cargar));
     cierto('se pueden apagar los resaltados para leer el original', /ev51-plano/.test(cargar) && /ev51-activar/.test(cargar));
+}
+
+// --- Opción B de la mejora 9 (05/12/2026): la 4.3 en Seguridad -----------------------------------
+console.log('--- contraindicaciones (4.3) en Seguridad ---');
+{
+    const cuerpo = (firma) => { const i = appSrc.indexOf(firma); return i === -1 ? '' : appSrc.slice(i, appSrc.indexOf('\n    }\n', i)); };
+    const seg = cuerpo('    renderModalSafetyTab(med, safetyReport) {');
+    const html43 = cuerpo('    _contraindicacionesHtml(med) {');
+    const cargar43 = cuerpo('    async loadContraindicaciones(med) {');
+    cierto('Seguridad pinta la 4.3 en sus tres salidas, antes de las advertencias',
+        /this\._contraindicacionesHtml\(med\)/.test(seg) && (seg.match(/\$\{cabecera\}\$\{tituloAdv\}/g) || []).length === 3);
+    cierto('el rótulo dice «Contraindicaciones» y el número va en el `title`',
+        /title="Ficha técnica, sección 4\.3"[^>]*>[^<]*<i[^>]*><\/i> Contraindicaciones</.test(html43));
+    cierto('acceso a la 4.9 (sobredosis) en CIMA', /_ftUrlSeccion\(med, '4\.9'\)/.test(html43) && /Sobredosis/.test(html43));
+    cierto('una respuesta tardía no se pinta en otra ficha', /this\._nregEnPanel === panel/.test(cargar43) && /if \(!vigente\(\)\) return;/.test(cargar43));
+    cierto('error y «sin texto» se dicen, con enlace a CIMA, y nunca «sin contraindicaciones»',
+        /No se ha podido cargar la 4\.3/.test(cargar43) && /no significa que no tenga contraindicaciones/.test(cargar43)
+        && !/(no tiene|sin) contraindicaciones(?! en)/i.test(cargar43.replace(/no significa que no tenga contraindicaciones/, '')));
+    cierto('el buscador de la ficha la cuenta en Seguridad y no en «resto de la ficha»',
+        /'\.bf-seguridad \.section-text, #seg-43-texto'/.test(appSrc) && /!MedCheckApp\._bfEs43\(s\)/.test(appSrc));
 }
 
 console.log(failures === 0 ? '\nTODO VERDE' : `\n${failures} FALLO(S)`);
