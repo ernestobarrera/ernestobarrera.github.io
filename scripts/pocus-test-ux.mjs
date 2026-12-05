@@ -681,6 +681,83 @@ async function main() {
     Array.isArray(tiroides) && tiroides.length === 4
       && tiroides.every(([, , t, cls]) => /mm/.test(t || '') && !/PAAF/.test(t) && /badge-info/.test(cls || '') && !/badge-(alert|warn)/.test(cls)), tiroides);
 
+  // Borrador recuperado (revisión Codex 1, P1 3, y 2, P1 2): dos exploraciones ficticias en la misma
+  // pestaña, con vuelta a portada y reapertura SIN recargar, y lo que de verdad se copia (se
+  // intercepta el portapapeles: es el texto pegado, no la vista previa).
+  console.log('\nInforme · borrador recuperado: dos exploraciones en la misma pestaña, escritorio');
+  await abrir(`${base}?ficha=trombosis-venosa-profunda-tvp`, 1366, 800, false);
+  await ev(`sessionStorage.clear()`);
+  await abrir(`${base}?ficha=trombosis-venosa-profunda-tvp`, 1366, 800, false);
+  const borrador = await ev(`(async () => {
+    const slug = 'trombosis-venosa-profunda-tvp';
+    const pausa = (ms) => new Promise(r => setTimeout(r, ms));
+    const tarjeta = async () => { for (let i = 0; i < 25; i++) { const c = document.querySelector('.content-card[data-ficha="' + slug + '"]'); if (c) return c; await pausa(200); } return null; };
+    const informe = async (c) => { [...c.querySelectorAll('.tab-button')].find(b => b.textContent.includes('Informe')).click(); await pausa(150); };
+    const set = (c, frag, v) => { const s = [...c.querySelectorAll('select')].find(x => x.id.endsWith(frag)); if (!s) return null; s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); return s.value; };
+    const lado = (c) => ([...c.querySelectorAll('select')].find(x => x.id.endsWith('-lado')) || {}).value;
+    const marca = (el, v) => { el.checked = v; el.dispatchEvent(new Event('change', { bubbles: true })); };
+    const criterios = (c) => [...c.querySelectorAll('input[id^="wells-"]')].filter(x => !x.id.endsWith('-evaluado'));
+    const evaluado = (c) => c.querySelector('input[id$="-evaluado"]');
+    const copiado = [];
+    navigator.clipboard.writeText = (txt) => { copiado.push(txt); return Promise.resolve(); };
+    const copiar = async (c) => { const n = copiado.length; c.querySelector('[id^="btnCopy-"]').click(); await pausa(80); return copiado.length > n ? copiado[copiado.length - 1] : null; };
+    const estado = (c) => ({ aviso: !c.querySelector('.rp-recuperado').hidden,
+      bloqueados: ['btnCopy-', 'btnWa-', 'btnMail-'].map(p => c.querySelector('[id^="' + p + '"]').disabled) });
+    const reabrir = async () => { resetToWelcome(); await pausa(300); await window.abrirFicha(slug, { escribirUrl: false, suave: false }); const c = await tarjeta(); await informe(c); return c; };
+    const boton = (c, re) => [...c.querySelectorAll('.rp-recuperado button')].find(b => re.test(b.textContent));
+
+    let c = await tarjeta(); if (!c) return null; await informe(c);
+    const limpio = estado(c);
+    const conclusionInicial = c.querySelector('[id^="rp-conclusion-"]').value;
+    // Exploración 1: pierna derecha, Wells 2 confirmado.
+    set(c, '-lado', 'derecha'); set(c, '-protocolo', '2p'); set(c, '-comp_vfc', 'yes'); set(c, '-comp_popl', 'yes');
+    marca(criterios(c)[0], true); marca(criterios(c)[1], true); marca(evaluado(c), true);
+    const copia1 = await copiar(c);
+
+    // Reabierta: aviso, compartir bloqueado, Wells pendiente y nada copiado.
+    c = await reabrir();
+    const reabierta = estado(c);
+    const wellsPendiente = !evaluado(c).checked && !/Wells \\d/.test(c.querySelector('[id^="rptxt-"]').value);
+    const copiaBloqueada = await copiar(c);
+    boton(c, /Nuevo informe/).click(); await pausa(80);
+    const trasNuevo = estado(c);
+    const vacio = { lado: lado(c), conclusion: c.querySelector('[id^="rp-conclusion-"]').value, criterios: criterios(c).filter(x => x.checked).length, evaluado: evaluado(c).checked };
+    // Exploración 2: pierna izquierda, Wells 0 confirmado.
+    set(c, '-lado', 'izquierda'); set(c, '-protocolo', '2p'); set(c, '-comp_vfc', 'yes'); set(c, '-comp_popl', 'yes');
+    marca(evaluado(c), true);
+    const copia2 = await copiar(c);
+
+    // Reabierta otra vez y «Continuar borrador»: vuelve la confirmación y se puede copiar.
+    c = await reabrir();
+    const reabierta2 = estado(c);
+    boton(c, /Continuar borrador/).click(); await pausa(80);
+    const trasContinuar = estado(c);
+    const copia3 = await copiar(c);
+    return { limpio, conclusionInicial, copia1, reabierta, wellsPendiente, copiaBloqueada, trasNuevo, vacio, copia2, reabierta2, trasContinuar, copia3 };
+  })()`);
+  const nada = (e) => !!e && !e.aviso && e.bloqueados.every((b) => !b);
+  const todo = (e) => !!e && e.aviso && e.bloqueados.every(Boolean);
+  comprobar('borrador · una ficha sin datos guardados no muestra aviso ni bloquea compartir', !!borrador && nada(borrador.limpio), borrador && borrador.limpio);
+  comprobar('borrador · exploración 1 copia lado derecho y Wells 2', !!borrador && /derech/i.test(borrador.copia1 || '') && /Wells 2 /.test(borrador.copia1 || ''), borrador && borrador.copia1);
+  comprobar('borrador · al reabrir la ficha sin recargar: aviso visible, Copiar/WhatsApp/Correo bloqueados, Wells pendiente y nada copiado',
+    !!borrador && todo(borrador.reabierta) && borrador.wellsPendiente && borrador.copiaBloqueada === null, borrador && { reabierta: borrador.reabierta, wellsPendiente: borrador.wellsPendiente, copiaBloqueada: borrador.copiaBloqueada });
+  // «Vacío» es igual que una ficha nunca tocada: en TVP la conclusión automática muestra entonces su texto guía.
+  comprobar('borrador · «Nuevo informe» deja la ficha como recién abierta, conclusión incluida, y desbloquea',
+    !!borrador && nada(borrador.trasNuevo) && borrador.vacio.lado === '' && borrador.vacio.conclusion === borrador.conclusionInicial && !/Wells|derech/i.test(borrador.vacio.conclusion) && borrador.vacio.criterios === 0 && !borrador.vacio.evaluado, borrador && borrador.vacio);
+  comprobar('borrador · exploración 2 copia lado izquierdo y Wells 0, sin nada de la 1',
+    !!borrador && /izquierd/i.test(borrador.copia2 || '') && !/derech/i.test(borrador.copia2 || '') && /Wells 0 /.test(borrador.copia2 || ''), borrador && borrador.copia2);
+  comprobar('borrador · «Continuar borrador» devuelve la confirmación y copia la exploración 2 tal cual',
+    !!borrador && todo(borrador.reabierta2) && nada(borrador.trasContinuar) && borrador.copia3 === borrador.copia2, borrador && { reabierta2: borrador.reabierta2, copia3: borrador.copia3 });
+  // Captura del aviso tal como lo ve el médico (lo guardado es la exploración 2).
+  await ev(`(async () => { resetToWelcome(); await new Promise(r => setTimeout(r, 300));
+    await window.abrirFicha('trombosis-venosa-profunda-tvp', { escribirUrl: false, suave: false });
+    const c = document.querySelector('.content-card[data-ficha="trombosis-venosa-profunda-tvp"]');
+    [...c.querySelectorAll('.tab-button')].find(b => b.textContent.includes('Informe')).click();
+    c.querySelector('.rp-recuperado').scrollIntoView({ block: 'center' }); })()`).catch(() => {});
+  await espera(300);
+  await captura('informe-borrador-recuperado');
+  await ev(`sessionStorage.clear()`).catch(() => {});
+
   // El control se elige de la propia página: el primer segmento en el que ninguna ficha tiene
   // medios ni enlaces. Antes era 'cardiac' fijo, y dejó de servir en cuanto FoCUS tuvo imágenes.
   const otraFicha = await ev(`(async () => {

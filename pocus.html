@@ -1659,6 +1659,15 @@
       .btn-rp-wa    { background: #25D366; color: #fff; }
       .btn-rp-email { background: #6366f1; color: #fff; }
       .btn-rp-reset { background: #e2e8f0; color: #475569; }
+      .btn-rp:disabled { opacity: 0.45; cursor: not-allowed; filter: none; transform: none; }
+      /* Borrador recuperado (revisión Codex 1 y 2, 05/12/2026): el Informe se guarda por ficha en la
+         pestaña; al reabrirla, los datos pueden ser de otra exploración. Hasta que se elija, no se copia. */
+      .rp-recuperado {
+        background: #FFF3DD; color: #7B410E; border-left: 4px solid #B45309;
+        border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.875rem; line-height: 1.45;
+      }
+      .rp-recuperado[hidden] { display: none; }
+      .rp-recuperado-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
       .btn-rp-copy.copied { background: #16a34a; }
       .report-copy-feedback {
         font-size: 0.75rem; color: #16a34a; font-weight: 600;
@@ -12548,7 +12557,74 @@ CONCLUSIÓN / PLAN:
         return assembleDefaultReport(cardId, app);
       }
 
+      // Borrador recuperado (revisión Codex 1 y 2, 05/12/2026). El Informe se guarda por ficha en la
+      // pestaña, sin saber de qué exploración es. Si al pintar la ficha lo guardado trae datos, se
+      // trata como borrador ajeno hasta que el médico elija: no se copia ni se comparte, y cualquier
+      // confirmación de evaluación (Wells) vuelve a pendiente. Lo que se aparta se guarda aquí.
+      const borradoresRecuperados = {};
+
+      function borradorConDatos(cardId) {
+        const raw = sessionStorage.getItem(getReportStateKey(cardId));
+        const conclusion = (sessionStorage.getItem(`pocus_conclusion_${cardId}`) || '').trim();
+        if (!raw) return conclusion !== '';
+        try {
+          const state = JSON.parse(raw);
+          return Object.values(state.fields || {}).some(v => String(v).trim() !== '')
+            || Object.values(state.checks || {}).some(Boolean)
+            || Object.keys(state.radios || {}).length > 0
+            || (Boolean(state.meta?.conclusionManual) && conclusion !== '');
+        } catch (error) {
+          return conclusion !== '';
+        }
+      }
+
+      function setReportSharing(cardId, enabled) {
+        ['btnCopy', 'btnWa', 'btnMail'].forEach(prefix => {
+          const btn = document.getElementById(`${prefix}-${cardId}`);
+          if (!btn) return;
+          btn.disabled = !enabled;
+          if (enabled) btn.removeAttribute('title');
+          else btn.title = 'Elige antes «Continuar borrador» o «Nuevo informe»';
+        });
+      }
+
+      function marcarBorradorRecuperado(cardId) {
+        const apartadas = {};
+        document.querySelectorAll(`#report-${cardId} input[type="checkbox"][id$="-evaluado"]`).forEach(el => {
+          apartadas[el.id] = el.checked;
+          el.checked = false;
+        });
+        borradoresRecuperados[cardId] = apartadas;
+        const aviso = document.getElementById(`rp-recuperado-${cardId}`);
+        if (aviso) aviso.hidden = false;
+        setReportSharing(cardId, false);
+      }
+
+      function cerrarBorradorRecuperado(cardId) {
+        delete borradoresRecuperados[cardId];
+        const aviso = document.getElementById(`rp-recuperado-${cardId}`);
+        if (aviso) aviso.hidden = true;
+        setReportSharing(cardId, true);
+      }
+
+      window.continuarBorrador = function(cardId) {
+        const apartadas = borradoresRecuperados[cardId];
+        if (!apartadas) return;
+        Object.entries(apartadas).forEach(([id, value]) => {
+          const el = document.getElementById(id);
+          if (el) el.checked = value;
+        });
+        cerrarBorradorRecuperado(cardId);
+        assembleAndSave(cardId);
+      };
+
+      window.nuevoInforme = function(cardId) {
+        limpiarInforme(cardId);
+      };
+
       function saveReportState(cardId) {
+        // Un borrador recuperado no se reescribe hasta que se elija qué hacer con él.
+        if (borradoresRecuperados[cardId]) return;
         const root = document.getElementById(`report-${cardId}`);
         if (!root) return;
 
@@ -12656,7 +12732,9 @@ CONCLUSIÓN / PLAN:
       }
 
       function initializeReportCard(cardId) {
+        const recuperado = borradorConDatos(cardId);
         restoreReportState(cardId);
+        if (recuperado) marcarBorradorRecuperado(cardId);
         updateConditionalRows(cardId);
         refreshReportFieldBadges(cardId);
         assembleAndSave(cardId);
@@ -12814,6 +12892,7 @@ CONCLUSIÓN / PLAN:
 
       // Copiar al portapapeles (usa assembleReport para texto fresco)
       window.copyReport = function(cardId) {
+        if (borradoresRecuperados[cardId]) return;
         const text = assembleReport(cardId);
         const copy = () => {
           const btn = document.getElementById('btnCopy-' + cardId);
@@ -12842,17 +12921,25 @@ CONCLUSIÓN / PLAN:
 
       // Compartir WhatsApp
       window.shareReportWhatsApp = function(cardId) {
+        if (borradoresRecuperados[cardId]) return;
         window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(assembleReport(cardId)), '_blank');
       };
 
       // Compartir correo
       window.shareReportEmail = function(cardId, subject) {
+        if (borradoresRecuperados[cardId]) return;
         window.location.href = `mailto:?subject=${encodeURIComponent('POCUS — ' + subject)}&body=${encodeURIComponent(assembleReport(cardId))}`;
       };
 
-      // Limpiar formulario y sessionStorage
+      // «Nuevo informe»: limpia formulario, conclusión y sessionStorage. Con confirmación desde el
+      // botón de abajo; sin ella desde el aviso de borrador recuperado, donde ya es una elección.
       window.resetReport = function(cardId) {
-        if (!confirm('¿Limpiar todos los campos del informe?')) return;
+        if (!confirm('¿Empezar un informe nuevo? Se borran los campos, las casillas y el texto final.')) return;
+        limpiarInforme(cardId);
+      };
+
+      function limpiarInforme(cardId) {
+        cerrarBorradorRecuperado(cardId);
         const root = document.getElementById(`report-${cardId}`);
         if (!root) return;
 
@@ -15248,6 +15335,14 @@ CONCLUSIÓN / PLAN:
             <div id="report-${cardId}" class="tab-content">
               <div class="report-panel">
 
+                <div class="rp-recuperado" id="rp-recuperado-${cardId}" role="status" hidden>
+                  <div><strong>Borrador recuperado.</strong> Estos datos vienen de una exploración anterior en esta pestaña. Si es otro paciente, empieza un informe nuevo. Mientras no elijas, no se puede copiar ni compartir${app.segment === 'dvt' ? ', y la confirmación de Wells queda pendiente' : ''}.</div>
+                  <div class="rp-recuperado-acciones">
+                    <button type="button" class="rp-secondary-btn" onclick="continuarBorrador('${cardId}')">Continuar borrador</button>
+                    <button type="button" class="rp-secondary-btn" onclick="nuevoInforme('${cardId}')">Nuevo informe</button>
+                  </div>
+                </div>
+
                 <!-- Checklist de técnica + medidas -->
                 <div class="rp-form-section">
                   <div class="rp-section-title">✅ Checklist de técnica y hallazgos</div>
@@ -15290,12 +15385,12 @@ CONCLUSIÓN / PLAN:
                 <div class="report-actions">
                   <button class="btn-rp btn-rp-copy" id="btnCopy-${cardId}"
                     onclick="copyReport('${cardId}')">📋 Copiar</button>
-                  <button class="btn-rp btn-rp-wa"
+                  <button class="btn-rp btn-rp-wa" id="btnWa-${cardId}"
                     onclick="shareReportWhatsApp('${cardId}')">📱 WhatsApp</button>
-                  <button class="btn-rp btn-rp-email"
+                  <button class="btn-rp btn-rp-email" id="btnMail-${cardId}"
                     onclick="shareReportEmail('${cardId}', '${app.title.replace(/'/g,"\\'")}')">✉️ Correo</button>
-                  <button class="btn-rp btn-rp-reset"
-                    onclick="resetReport('${cardId}')">🗑️ Limpiar</button>
+                  <button class="btn-rp btn-rp-reset" id="btnNuevo-${cardId}"
+                    onclick="resetReport('${cardId}')">🆕 Nuevo informe</button>
                   <span class="report-copy-feedback" id="rpfb-${cardId}">✓ Copiado</span>
                 </div>
 
