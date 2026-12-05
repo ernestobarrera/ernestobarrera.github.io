@@ -634,17 +634,34 @@ async function main() {
     const set = (frag, v) => { const s = [...c.querySelectorAll('select')].find(x => x.id.endsWith(frag));
       if (!s) return null; s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); return s.value; };
     const puestos = [set('-lado', 'derecha'), set('-protocolo', '2p'), set('-comp_vfc', 'yes'), set('-comp_popl', 'yes')];
-    const sug = () => (c.querySelector('[id^="dvt-suggestion-"]') || {}).textContent || '';
+    // Se lee el texto FINAL (el mismo assembleReport que usa «Copiar»), no la sugerencia.
+    const sug = () => (c.querySelector('[id^="rptxt-"]') || {}).value || '';
+    const marca = (el, v) => { el.checked = v; el.dispatchEvent(new Event('change', { bubbles: true })); };
     const sinEvaluar = sug();
     const ev = c.querySelector('input[id$="-evaluado"]');
-    if (ev) { ev.checked = true; ev.dispatchEvent(new Event('change', { bubbles: true })); }
+    if (ev) marca(ev, true);
     const evaluado = sug();
-    return { puestos, hayCasilla: !!ev, sinEvaluar, evaluado }; })()`);
+    // Revisión Codex 2 (P0): aceptar la sugerencia y cambiar después un criterio no puede dejar
+    // en el texto final una puntuación que ya no es la de la pantalla.
+    const crit = [...c.querySelectorAll('input[id^="wells-"]')].filter(x => !x.id.endsWith('-evaluado'));
+    marca(crit[0], true); marca(crit[1], true);
+    const boton = [...c.querySelectorAll('button')].find(b => /Usar sugerencia/.test(b.textContent));
+    if (boton) boton.click();
+    const aceptadaDos = sug();
+    marca(crit[1], false);
+    const trasCambio = sug();
+    const enPantalla = (c.querySelector('[id^="dvt-wells-score-"]') || {}).textContent;
+    marca(ev, false);
+    const trasDesconfirmar = sug();
+    return { puestos, hayCasilla: !!ev, sinEvaluar, evaluado, hayBoton: !!boton, aceptadaDos, trasCambio, enPantalla, trasDesconfirmar }; })()`);
   comprobar('TVP · sin confirmar la evaluación, el texto no lleva Wells ni clase de probabilidad',
     !!wells && wells.puestos.every(Boolean) && wells.hayCasilla && !/Wells \d|improbable|probable \(/.test(wells.sinEvaluar)
       && /no documentada/.test(wells.sinEvaluar), wells);
   comprobar('TVP · al confirmar la evaluación sin criterios, el texto dice Wells 0 (improbable)',
     !!wells && /Wells 0 \(TVP improbable/.test(wells.evaluado), wells && wells.evaluado);
+  comprobar('TVP · tras «Usar sugerencia», cambiar un criterio actualiza el texto final (Wells 2 → 1) y quitar la confirmación retira Wells',
+    !!wells && wells.hayBoton && /Wells 2 /.test(wells.aceptadaDos) && /Wells 1 /.test(wells.trasCambio) && wells.enPantalla === '1'
+      && !/Wells \d/.test(wells.trasDesconfirmar) && /no documentada/.test(wells.trasDesconfirmar), wells);
 
   await abrir(`${base}?ficha=nodulo-tiroideo`, 1366, 800, false);
   const tir = `document.querySelector('.content-card[data-ficha="nodulo-tiroideo"]')`;
@@ -657,10 +674,12 @@ async function main() {
     return [['TR1', 15], ['TR3', 15], ['TR5', 10], ['TR3', 30]].map(([tr, d]) => {
       s.value = tr; s.dispatchEvent(new Event('change', { bubbles: true }));
       n.value = d; n.dispatchEvent(new Event('input', { bubbles: true }));
-      return [tr, d, [...c.querySelectorAll('.measure-badge')].map(b => b.textContent.trim()).filter(Boolean)]; }); })()`);
-  comprobar('Tiroides · ninguna etiqueta del diámetro nombra la PAAF (TR1/TR3 15 mm, TR5 10 mm, TR3 30 mm)',
+      const b = document.getElementById(n.id + '-badge');
+      return [tr, d, b ? b.textContent.trim() : null, b ? b.className : null]; }); })()`);
+  // Se mira el indicador EXACTO del diámetro: su texto y su clase (revisión Codex 2, P1).
+  comprobar('Tiroides · el indicador del diámetro solo describe: sin PAAF y sin color de alarma (TR1/TR3 15 mm, TR5 10 mm, TR3 30 mm)',
     Array.isArray(tiroides) && tiroides.length === 4
-      && tiroides.every(([, , b]) => b.some(x => /mm/.test(x)) && !b.some(x => /mm.*PAAF|PAAF.*TI-RADS|umbral PAAF/.test(x))), tiroides);
+      && tiroides.every(([, , t, cls]) => /mm/.test(t || '') && !/PAAF/.test(t) && /badge-info/.test(cls || '') && !/badge-(alert|warn)/.test(cls)), tiroides);
 
   // El control se elige de la propia página: el primer segmento en el que ninguna ficha tiene
   // medios ni enlaces. Antes era 'cardiac' fijo, y dejó de servir en cuanto FoCUS tuvo imágenes.

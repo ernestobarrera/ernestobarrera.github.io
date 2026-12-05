@@ -12485,7 +12485,10 @@ CONCLUSIÓN / PLAN:
         const insights = window.POCUSApp.reportInsights[cardId];
         if (!conclusionEl || !insights?.suggestion) return;
         conclusionEl.value = insights.suggestion;
-        conclusionEl.dataset.manual = 'true';
+        // Revisión Codex 2 (05/12/2026, P0): adoptar la sugerencia NO la convierte en texto propio.
+        // Sigue en modo automático y se regenera si cambian los datos; solo lo que se escribe a mano
+        // (handleConclusionInput) queda fijo.
+        conclusionEl.dataset.manual = 'false';
         assembleAndSave(cardId);
       };
 
