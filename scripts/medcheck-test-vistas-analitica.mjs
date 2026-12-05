@@ -65,7 +65,7 @@ for (const t of pestanas) ok(`?tab=${t} es un enlace válido`, validModalTabs.in
 
 const mapaTxt = (APP.match(/MedCheckApp\._VIEW_ANALYTICS_MAP = \{([\s\S]*?)\};/) || [])[1] || '';
 const mapa = Object.fromEntries([...mapaTxt.matchAll(/^\s*([a-z]+):\s*'([a-z]+)'/gm)].map(m => [m[1], m[2]]));
-const vistasNav = [...new Set([...HTML.matchAll(/class="nav-tab[^"]*"[^>]*data-view="([a-z]+)"|data-view="([a-z]+)"[^>]*class="nav-tab/g)]
+const vistasNav = [...new Set([...HTML.matchAll(/class="(?:nav-tab|nav-mas-item)[^"]*"[^>]*data-view="([a-z]+)"|data-view="([a-z]+)"[^>]*class="(?:nav-tab|nav-mas-item)/g)]
   .map(m => m[1] || m[2]))];
 ok(`se localizan las vistas de navegación (${vistasNav.length})`, vistasNav.length >= 9, vistasNav.join(','));
 const vistasEmitidas = vistasNav.map(v => mapa[v] || v);

@@ -660,8 +660,9 @@ console.log('\n12) «Utilización» es una vista principal, al nivel de Buscar')
   const wk = leerWorker();
 
   ok('hay pestaña de navegación en el HTML', /data-view="utilization"/.test(html));
-  ok('está entre las nav-tab, no dentro del modal',
-    /<button class="nav-tab" data-view="utilization">/.test(html));
+  // Desde la mejora 11 (05/12/2026) está en el desplegable «Más» de la navegación principal.
+  ok('está en la navegación principal («Más»), no dentro del modal',
+    /<button type="button" class="nav-mas-item" data-view="utilization"/.test(html));
   ok('el conmutador de vistas la resuelve', /case 'utilization': await this\.renderUtilizacionView\(\)/.test(app));
   ok('existe el render de la vista', /async renderUtilizacionView\(\)/.test(app));
   ok('la vista se pinta contra el árbol descargado', /this\._utilArbolVista/.test(app));

@@ -237,8 +237,11 @@ console.log('\n7d) una palabra, un significado (mejora 8 de la revisión de clar
     const HTML = readFileSync(join(RAIZ, 'medcheck.html'), 'utf8');
     // El rótulo como se lee en pantalla ancha: los saltos `.nav-br` y el guion `.nav-guion` solo
     // actúan por debajo de 1500 px (CSS de la mejora 8), así que se quitan para comparar.
+    // Desde la mejora 11 (05/12/2026) siete vistas viven en el desplegable «Más»: su rótulo es
+    // `.nav-mas-n`, seguido de una línea que dice qué hace la vista.
     const rotulo = (vista) => {
-        const m = HTML.match(new RegExp(`data-view="${vista}"[^>]*>\\s*<i [^>]*></i>\\s*<span>([\\s\\S]*?)</span>\\s*(?:<span class="nav-tab-badge|</button>)`));
+        const m = HTML.match(new RegExp(`data-view="${vista}"[^>]*>\\s*<i [^>]*></i>\\s*<span>([\\s\\S]*?)</span>\\s*(?:<span class="nav-tab-badge|</button>)`))
+            || HTML.match(new RegExp(`class="nav-mas-item" data-view="${vista}"[^>]*>\\s*<i [^>]*></i>\\s*<span class="nav-mas-n">([^<]*)</span>`));
         return m && m[1].replace(/<span class="nav-guion">-<\/span>/g, '').replace(/<br[^>]*>/g, '').replace(/<[^>]+>/g, '').trim();
     };
     ok('menú: «Cambios en CIMA», no «Alertas»', rotulo('alerts') === 'Cambios en CIMA', rotulo('alerts'));

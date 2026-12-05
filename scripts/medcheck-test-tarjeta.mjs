@@ -701,7 +701,9 @@ console.log('\n— Sin contexto de paciente: atajos sin estado en la pestaña Se
     ok(!/patientContext/.test(appSrc), 'la app no guarda ningún contexto de paciente');
     ok(!/context-toggle|clear-context|nuevo paciente/.test(html),
         'la cabecera no tiene conmutadores de contexto ni «Limpiar para nuevo paciente»');
-    ok(/id="open-bookmarklet-modal"/.test(html), 'el atajo seguro sigue en la cabecera');
+    // Mejora 11 (05/12/2026): el atajo seguro es instalación, no navegación; pasa al menú del «?».
+    ok(!/id="open-bookmarklet-modal"/.test(html) && /id="open-bookmarklet-modal"/.test(appSrc),
+        'el atajo seguro sigue a mano: en el menú del botón «?», no en la cabecera');
 
     // La tarjeta no pinta nada por contexto, ni siquiera con el dato `conduc` de CIMA.
     const tarjeta = Object.create(sandbox.window.__MedCheckAppClass.prototype);

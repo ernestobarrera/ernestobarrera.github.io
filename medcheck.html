@@ -46,16 +46,8 @@
                     <i class="fas fa-question"></i>
                 </button>
             </div>
-            <!-- Sin contexto de paciente desde el 15/11/2026: los contextos son atajos de la
-                 pestaña Seguridad de cada ficha. Aquí queda solo el atajo seguro. -->
-            <div class="patient-context" id="patient-context">
-                <div class="context-actions">
-                    <button class="context-action context-action-bookmarklet" id="open-bookmarklet-modal" title="Instalar el atajo seguro de MedCheck">
-                        <i class="fas fa-bookmark"></i>
-                        <span>Atajo seguro</span>
-                    </button>
-                </div>
-            </div>
+            <!-- Sin contexto de paciente desde el 15/11/2026. El atajo seguro pasó el 05/12/2026 (mejora 11)
+                 al menú del botón «?»: es instalación, no navegación. -->
         </header>
 
         <!-- Navigation Tabs -->
@@ -68,39 +60,59 @@
                 <i class="fas fa-stethoscope"></i>
                 <span>Indicaciones</span>
             </button>
-            <button class="nav-tab" data-view="combo">
-                <i class="fas fa-layer-group"></i>
-                <span>Varias<br class="nav-br"> fichas</span>
-            </button>
-            <button class="nav-tab" data-view="equivalences">
-                <i class="fas fa-exchange-alt"></i>
-                <span>Equivalencias</span>
-            </button>
-            <button class="nav-tab" data-view="pharmacogenomics" aria-label="Farmacogenómica">
-                <i class="fas fa-dna"></i>
-                <span>Farmaco<span class="nav-guion">-</span><br class="nav-br">genómica</span>
-            </button>
-            <button class="nav-tab" data-view="utilization">
-                <i class="fas fa-chart-column"></i>
-                <span>Utilización</span>
-            </button>
-            <button class="nav-tab" data-view="supply">
-                <i class="fas fa-boxes"></i>
-                <span>Suministro</span>
-            </button>
-            <button class="nav-tab" data-view="alerts">
-                <i class="fas fa-clock-rotate-left"></i>
-                <span>Cambios en<br class="nav-br"> CIMA</span>
-            </button>
-            <button class="nav-tab" data-view="materials">
-                <i class="fas fa-file-medical-alt"></i>
-                <span>Materiales<br class="nav-br"> de seguridad</span>
-            </button>
             <button class="nav-tab nav-tab-profile" data-view="profile" id="nav-profile">
                 <i class="fas fa-star"></i>
                 <span>Mi<br class="nav-br-movil"> vademécum</span>
                 <span class="nav-tab-badge hidden" id="favorites-badge">0</span>
             </button>
+            <!-- Mejora 11 (05/12/2026): Buscar e Indicaciones concentran casi todo el uso; las siete
+                 vistas de consulta ocasional van en «Más», cada una con una línea de qué hace. Los
+                 data-view no cambian: los enlaces ?view= y la analítica siguen igual. -->
+            <div class="nav-mas" id="nav-mas">
+                <button type="button" class="nav-mas-btn" id="nav-mas-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="nav-mas-menu">
+                    <i class="fas fa-ellipsis" aria-hidden="true"></i>
+                    <span class="nav-mas-rotulo">Más<span class="nav-mas-actual" id="nav-mas-actual"></span></span>
+                    <i class="fas fa-chevron-down nav-mas-flecha" aria-hidden="true"></i>
+                </button>
+                <div class="nav-mas-menu" id="nav-mas-menu" role="menu" aria-label="Más vistas" hidden>
+                    <button type="button" class="nav-mas-item" data-view="combo" role="menuitem">
+                        <i class="fas fa-layer-group" aria-hidden="true"></i>
+                        <span class="nav-mas-n">Varias fichas</span>
+                        <span class="nav-mas-d">Abrir juntas las fichas de varios medicamentos</span>
+                    </button>
+                    <button type="button" class="nav-mas-item" data-view="equivalences" role="menuitem">
+                        <i class="fas fa-exchange-alt" aria-hidden="true"></i>
+                        <span class="nav-mas-n">Equivalencias</span>
+                        <span class="nav-mas-d">Otros medicamentos con el mismo principio activo</span>
+                    </button>
+                    <button type="button" class="nav-mas-item" data-view="pharmacogenomics" role="menuitem">
+                        <i class="fas fa-dna" aria-hidden="true"></i>
+                        <span class="nav-mas-n">Farmacogenómica</span>
+                        <span class="nav-mas-d">Biomarcadores del Nomenclátor</span>
+                    </button>
+                    <button type="button" class="nav-mas-item" data-view="utilization" role="menuitem">
+                        <i class="fas fa-chart-column" aria-hidden="true"></i>
+                        <span class="nav-mas-n">Utilización</span>
+                        <span class="nav-mas-d">Lo que se dispensa con receta del SNS, por grupo ATC</span>
+                    </button>
+                    <div class="nav-mas-sep" role="separator"></div>
+                    <button type="button" class="nav-mas-item" data-view="supply" role="menuitem">
+                        <i class="fas fa-boxes" aria-hidden="true"></i>
+                        <span class="nav-mas-n">Suministro</span>
+                        <span class="nav-mas-d">Desabastecimientos activos</span>
+                    </button>
+                    <button type="button" class="nav-mas-item" data-view="alerts" role="menuitem">
+                        <i class="fas fa-clock-rotate-left" aria-hidden="true"></i>
+                        <span class="nav-mas-n">Cambios en CIMA</span>
+                        <span class="nav-mas-d">Altas, bajas y cambios recientes del registro</span>
+                    </button>
+                    <button type="button" class="nav-mas-item" data-view="materials" role="menuitem">
+                        <i class="fas fa-file-medical-alt" aria-hidden="true"></i>
+                        <span class="nav-mas-n">Materiales de seguridad</span>
+                        <span class="nav-mas-d">Materiales informativos de la AEMPS</span>
+                    </button>
+                </div>
+            </div>
         </nav>
 
         <!-- Main Content Area -->

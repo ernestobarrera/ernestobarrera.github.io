@@ -630,10 +630,92 @@ class MedCheckApp {
     // NAVIGATION
     // ============================================
 
+    // ============================================
+    // MENÚ «MÁS» (mejora 11, 05/12/2026)
+    // ============================================
+    //
+    // Buscar, Indicaciones y Mi vademécum se quedan en la barra; las siete vistas de consulta
+    // ocasional van en un desplegable. Sus entradas conservan `data-view`, así que quien marca la
+    // vista activa (`.app-nav [data-view]`) no distingue dónde está cada una. El botón dice en qué
+    // vista de «Más» estás: sin eso, al entrar en Utilización ninguna pestaña quedaba marcada.
+    // Lo sincroniza un observador de la clase `active` de las entradas, porque media docena de
+    // caminos (enlaces ?view=, Atrás, la guía, «Ver equivalencias» desde la ficha) la cambian sin
+    // pasar por aquí.
+
+    _setupNavMas() {
+        const caja = document.getElementById('nav-mas');
+        const btn = document.getElementById('nav-mas-btn');
+        const menu = document.getElementById('nav-mas-menu');
+        if (!caja || !btn || !menu) return;
+        btn.addEventListener('click', () => this._navMasAbrir(menu.hidden, false));
+        btn.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                this._navMasAbrir(true, true, e.key === 'ArrowUp' ? -1 : 0);
+            }
+        });
+        menu.addEventListener('keydown', (e) => {
+            const items = [...menu.querySelectorAll('.nav-mas-item')];
+            const i = items.indexOf(document.activeElement);
+            let destino = null;
+            if (e.key === 'ArrowDown') destino = items[(i + 1) % items.length];
+            else if (e.key === 'ArrowUp') destino = items[(i - 1 + items.length) % items.length];
+            else if (e.key === 'Home') destino = items[0];
+            else if (e.key === 'End') destino = items[items.length - 1];
+            else if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                this._navMasAbrir(false);
+                btn.focus();
+                return;
+            } else if (e.key === 'Tab') {
+                this._navMasAbrir(false);
+                return;
+            }
+            if (destino) {
+                e.preventDefault();
+                destino.focus();
+            }
+        });
+        // Clic fuera: se cierra. Durante la guía no, porque es ella quien lo abre.
+        document.addEventListener('click', (e) => {
+            if (!menu.hidden && !caja.contains(e.target) && !this.guideActive) this._navMasAbrir(false);
+        });
+        new MutationObserver(() => this._navMasSincronizar())
+            .observe(menu, { subtree: true, attributes: true, attributeFilter: ['class'] });
+        this._navMasSincronizar();
+    }
+
+    /** Abre o cierra «Más». `foco`: llevar el foco a una entrada (`indice`; -1 = la última). */
+    _navMasAbrir(abrir, foco = false, indice = 0) {
+        const btn = document.getElementById('nav-mas-btn');
+        const menu = document.getElementById('nav-mas-menu');
+        if (!btn || !menu) return;
+        menu.hidden = !abrir;
+        btn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+        document.getElementById('nav-mas')?.classList.toggle('abierto', abrir);
+        if (abrir && foco) {
+            const items = [...menu.querySelectorAll('.nav-mas-item')];
+            const activa = menu.querySelector('.nav-mas-item.active');
+            (activa || items.at(indice))?.focus();
+        }
+    }
+
+    _navMasSincronizar() {
+        const activa = document.querySelector('#nav-mas-menu .nav-mas-item.active');
+        const nombre = activa?.querySelector('.nav-mas-n')?.textContent.trim() || '';
+        document.getElementById('nav-mas-btn')?.classList.toggle('active', !!activa);
+        const actual = document.getElementById('nav-mas-actual');
+        if (actual) actual.textContent = nombre ? ` · ${nombre}` : '';
+        document.querySelectorAll('#nav-mas-menu .nav-mas-item').forEach(it =>
+            it.toggleAttribute('aria-current', it === activa));
+    }
+
     setupNavigation() {
-        document.querySelectorAll('.nav-tab').forEach(tab => {
+        document.querySelectorAll('.app-nav [data-view]').forEach(tab => {
             tab.addEventListener('click', () => {
-                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                this._navMasAbrir(false);
+                document.querySelectorAll('.app-nav [data-view]').forEach(t => t.classList.remove('active'));
                 tab.classList.add('active');
                 // Clic en "Mi Perfil" = entrada fresca: favoritos sin filtro drill.
                 if (tab.dataset.view === 'profile') {
@@ -647,6 +729,7 @@ class MedCheckApp {
         // al principio. Hasta ahora `.header-brand` era texto inerte, así que desde
         // cualquier resultado no había ninguna vía de un clic para volver al estado limpio.
         document.getElementById('brand-home')?.addEventListener('click', () => this.goHome());
+        this._setupNavMas();
         this.setupSearchScope();
     }
 
@@ -727,7 +810,7 @@ class MedCheckApp {
             this.renderSnsCatalog();
         } else {
             this._resetSearchScopeToMeds();
-            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.app-nav [data-view]').forEach(t => t.classList.remove('active'));
             document.querySelector('.nav-tab[data-view="search"]')?.classList.add('active');
             this.loadView('search');
         }
@@ -743,7 +826,7 @@ class MedCheckApp {
         // Sincroniza aquí la pestaña activa de navegación: antes cada caller lo hacía a
         // mano y rutas como navigateToATCFromModal dejaban marcada la pestaña anterior.
         const navView = (viewName === 'interactions' || viewName === 'adverse') ? 'combo' : viewName;
-        document.querySelectorAll('.nav-tab').forEach(t =>
+        document.querySelectorAll('.app-nav [data-view]').forEach(t =>
             t.classList.toggle('active', t.dataset.view === navView));
         this.content.innerHTML = '<div class="loading-spinner"></div>';
 
@@ -9346,8 +9429,8 @@ class MedCheckApp {
 
     searchEquivalences(query) {
         // Navegar a la vista de equivalencias con búsqueda automática
-        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-        document.querySelector('[data-view="equivalences"]').classList.add('active');
+        document.querySelectorAll('.app-nav [data-view]').forEach(t => t.classList.remove('active'));
+        document.querySelector('.app-nav [data-view="equivalences"]').classList.add('active');
 
         this.renderEquivalences();
 
@@ -9414,8 +9497,8 @@ class MedCheckApp {
 
     searchByPA(pa) {
         this.closeModal();
-        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-        document.querySelector('[data-view="search"]').classList.add('active');
+        document.querySelectorAll('.app-nav [data-view]').forEach(t => t.classList.remove('active'));
+        document.querySelector('.app-nav [data-view="search"]').classList.add('active');
         this.loadView('search', false).then(() => {
             const input = document.getElementById('search-input');
             if (input) {
@@ -10965,9 +11048,11 @@ class MedCheckApp {
         const openBtn = document.getElementById('open-bookmarklet-modal');
         const closeBtn = document.getElementById('close-bookmarklet-modal');
 
-        if (!openBtn || !closeBtn || !this.bookmarkletModal || !this.bookmarkletModalBody) return;
+        // Desde el 05/12/2026 el botón de abrir vive en el menú del «?» y se cablea al pintarlo
+        // (showGuideMenu); aquí solo existiría si alguien lo vuelve a poner en la página.
+        if (!closeBtn || !this.bookmarkletModal || !this.bookmarkletModalBody) return;
 
-        openBtn.addEventListener('click', () => this.openBookmarkletModal());
+        openBtn?.addEventListener('click', () => this.openBookmarkletModal());
         closeBtn.addEventListener('click', () => this.closeBookmarkletModal());
 
         this.bookmarkletModal.addEventListener('click', (e) => {
@@ -13592,7 +13677,7 @@ ${conFT ? this._capitulo5Html() : ''}
         this._modalReturnFocus = null;
         this._marcarTarjetaEnPanel(null);
         this._vigilarListaDelPanel(false);
-        document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.view === 'search'));
+        document.querySelectorAll('.app-nav [data-view]').forEach(tab => tab.classList.toggle('active', tab.dataset.view === 'search'));
         await this.loadView('search', false);
         const input = document.getElementById('search-input');
         if (!input) return;
@@ -20391,7 +20476,7 @@ ${conFT ? this._capitulo5Html() : ''}
                 this.modal.classList.add('hidden');
                 this.currentMed = null;
             }
-            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.app-nav [data-view]').forEach(t => t.classList.remove('active'));
             document.querySelector('.nav-tab[data-view="search"]')?.classList.add('active');
             this._searchScope = 'sns';
             this._reflectScopePills('sns');
@@ -20429,8 +20514,8 @@ ${conFT ? this._capitulo5Html() : ''}
         }
 
         // Update nav tab UI
-        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-        const activeTab = document.querySelector(`.nav-tab[data-view="${targetView}"]`);
+        document.querySelectorAll('.app-nav [data-view]').forEach(t => t.classList.remove('active'));
+        const activeTab = document.querySelector(`.app-nav [data-view="${targetView}"]`);
         if (activeTab) activeTab.classList.add('active');
 
         // Restore grouping state from URL params
@@ -24709,9 +24794,13 @@ ${conFT ? this._capitulo5Html() : ''}
                         title: '3. Elegir la pregunta',
                         icon: 'fa-compass',
                         body: `
-                            <p>La navegación no es un menú de funciones: cada pestaña es una <span class="guide-highlight">pregunta clínica</span> distinta. Entra por la que traes.</p>
+                            <p>La navegación no es un menú de funciones: cada entrada es una <span class="guide-highlight">pregunta clínica</span> distinta. Entra por la que traes. Delante, las de cada día:</p>
                             <ul class="guide-features">
                                 <li><i class="fas fa-stethoscope"></i> indicaciones · ¿qué hay para esto?</li>
+                                <li><i class="fas fa-star"></i> Mi vademécum · ¿qué manejo yo?</li>
+                            </ul>
+                            <p>Y en <span class="guide-key"><i class="fas fa-ellipsis" style="font-size:0.7rem"></i> Más</span>, las de consulta ocasional:</p>
+                            <ul class="guide-features">
                                 <li><i class="fas fa-layer-group"></i> varias fichas · el mismo apartado de varios medicamentos</li>
                                 <li><i class="fas fa-exchange-alt"></i> equivalencias · ¿por qué puedo cambiarlo?</li>
                                 <li><i class="fas fa-dna"></i> farmacogenómica · ¿el genotipo cambia algo?</li>
@@ -24719,7 +24808,6 @@ ${conFT ? this._capitulo5Html() : ''}
                                 <li><i class="fas fa-boxes"></i> suministro · ¿está disponible?</li>
                                 <li><i class="fas fa-clock-rotate-left"></i> cambios en CIMA · ¿qué se ha dado de alta o de baja?</li>
                                 <li><i class="fas fa-file-medical-alt"></i> materiales de seguridad · ¿qué material oficial hay?</li>
-                                <li><i class="fas fa-star"></i> perfil · ¿qué manejo yo?</li>
                             </ul>
                             <p>Lo que dice la ficha sobre <span class="guide-highlight">embarazo, edad avanzada, insuficiencia renal o conducción</span> no es una vista aparte: está en la pestaña Seguridad de cada medicamento.</p>
                         `,
@@ -24781,13 +24869,13 @@ ${conFT ? this._capitulo5Html() : ''}
                         `,
                     },
                     {
-                        target: '#open-bookmarklet-modal',
+                        target: '#start-guide-btn',
                         soloEscritorio: true, // arrastrar a la barra de marcadores no existe en táctil
                         title: 'Buscar desde cualquier página',
                         icon: 'fa-bookmark',
                         body: `
                             <p>El <span class="guide-highlight">atajo seguro</span> permite buscar un nombre de medicamento seleccionado en otra página. Revisa la selección y evita arrastrar datos del paciente.</p>
-                            <p>MedCheck se abre y te muestra los resultados del fármaco. Instálalo arrastrándolo a tu barra de marcadores.</p>
+                            <p>MedCheck se abre y te muestra los resultados del fármaco. Lo instalas desde este botón <span class="guide-key"><i class="fas fa-question" style="font-size:0.7rem"></i></span> → <span class="guide-key">Atajo seguro</span>, arrastrándolo a tu barra de marcadores.</p>
                         `,
                         position: 'bottom',
                     },
@@ -24798,7 +24886,7 @@ ${conFT ? this._capitulo5Html() : ''}
                         body: `
                             <p>El botón <span class="guide-key"><i class="fas fa-question" style="font-size:0.7rem"></i></span> abre una subguía breve por área: ficha/modal, Mi vademécum y cada eje clínico de la navegación (indicaciones, varias fichas, equivalencias, farmacogenómica, utilización, suministro, cambios en CIMA, materiales de seguridad).</p>
                             <p>Están pensadas para consultarse sueltas y en el momento, no para hacerlas del tirón.</p>
-                            <p>Al pie de ese menú, <span class="guide-key">Atajos</span> reúne los de teclado; también se abren pulsando <span class="guide-key">?</span>.</p>
+                            <p>Al pie de ese menú, <span class="guide-key">Atajos</span> reúne los de teclado (también se abren pulsando <span class="guide-key">?</span>) y <span class="guide-key">Atajo seguro</span> instala el marcador para buscar desde otras páginas.</p>
                             <p>MedCheck consulta fuentes oficiales cuando puede y guarda Mi vademécum y las preferencias solo en este navegador.</p>
                         `,
                         position: 'bottom',
@@ -25314,7 +25402,7 @@ ${conFT ? this._capitulo5Html() : ''}
                 view: 'pharmacogenomics',
                 steps: [
                     {
-                        target: '.nav-tab[data-view="pharmacogenomics"]',
+                        target: '.nav-mas-item[data-view="pharmacogenomics"]',
                         title: 'Biomarcadores en el Nomenclátor',
                         icon: 'fa-dna',
                         body: `
@@ -25352,7 +25440,7 @@ ${conFT ? this._capitulo5Html() : ''}
                 view: 'utilization',
                 steps: [
                     {
-                        target: '.nav-tab[data-view="utilization"]',
+                        target: '.nav-mas-item[data-view="utilization"]',
                         title: 'Lo que de verdad se dispensa',
                         icon: 'fa-chart-column',
                         body: `
@@ -25412,7 +25500,7 @@ ${conFT ? this._capitulo5Html() : ''}
                 view: 'materials',
                 steps: [
                     {
-                        target: '.nav-tab[data-view="materials"]',
+                        target: '.nav-mas-item[data-view="materials"]',
                         title: 'Materiales de seguridad',
                         icon: 'fa-file-medical-alt',
                         body: `
@@ -25520,7 +25608,7 @@ ${conFT ? this._capitulo5Html() : ''}
                 view: 'combo',
                 steps: [
                     {
-                        target: '.nav-tab[data-view="combo"]',
+                        target: '.nav-mas-item[data-view="combo"]',
                         title: 'Varias fichas a la vez',
                         icon: 'fa-layer-group',
                         body: `
@@ -25580,7 +25668,7 @@ ${conFT ? this._capitulo5Html() : ''}
                 view: 'equivalences',
                 steps: [
                     {
-                        target: '.nav-tab[data-view="equivalences"]',
+                        target: '.nav-mas-item[data-view="equivalences"]',
                         title: 'Mismo principio activo',
                         icon: 'fa-exchange-alt',
                         body: `
@@ -25605,7 +25693,7 @@ ${conFT ? this._capitulo5Html() : ''}
                 view: 'supply',
                 steps: [
                     {
-                        target: '.nav-tab[data-view="supply"]',
+                        target: '.nav-mas-item[data-view="supply"]',
                         title: 'Desabastecimientos activos',
                         icon: 'fa-boxes',
                         body: `
@@ -25636,7 +25724,7 @@ ${conFT ? this._capitulo5Html() : ''}
                         // La vista sirve `registroCambios` de CIMA —altas, bajas y modificaciones de
                         // los últimos 7 días—, no notas de farmacovigilancia. El texto anterior
                         // prometía la nota oficial de la AEMPS sobre una pantalla que no la tiene.
-                        target: '.nav-tab[data-view="alerts"]',
+                        target: '.nav-mas-item[data-view="alerts"]',
                         title: 'Qué recoge esta vista',
                         icon: 'fa-clock-rotate-left',
                         body: `
@@ -25719,6 +25807,7 @@ ${conFT ? this._capitulo5Html() : ''}
                 <div class="guide-footer">
                     <span class="guide-menu-hint">Recorridos breves, contextuales y repetibles.</span>
                     <button class="guide-btn guide-btn-ghost atajos-abrir" id="guide-menu-atajos" title="Todos los atajos de teclado (tecla ?)"><i class="fas fa-keyboard" aria-hidden="true"></i> Atajos <kbd>?</kbd></button>
+                    <button class="guide-btn guide-btn-ghost guide-menu-atajo-seguro" id="open-bookmarklet-modal" title="Instalar el atajo seguro de MedCheck"><i class="fas fa-bookmark" aria-hidden="true"></i> Atajo seguro</button>
                     <button class="guide-btn guide-btn-ghost" id="guide-menu-close">Cerrar</button>
                 </div>
             </div>
@@ -25730,6 +25819,10 @@ ${conFT ? this._capitulo5Html() : ''}
             btn.addEventListener('click', () => this.startGuide(btn.dataset.guideTour));
         });
         document.getElementById('guide-menu-close')?.addEventListener('click', () => this.closeGuideMenu());
+        document.getElementById('open-bookmarklet-modal')?.addEventListener('click', () => {
+            this.closeGuideMenu();
+            this.openBookmarkletModal();
+        });
         document.getElementById('guide-menu-atajos')?.addEventListener('click', () => {
             this._atajosVolverA = document.getElementById('start-guide-btn');
             this.showAtajos();
@@ -28999,6 +29092,7 @@ ${conFT ? this._capitulo5Html() : ''}
         }
         this._clearGuideLayout();
         this.guideActive = false;
+        this._navMasAbrir(false);
         if ((this.guideTour || 'core') === 'core') this._markGuideSeen();
         // Si la guía abrió una ficha de demostración, ciérrala al terminar/saltar
         // para no dejar al usuario dentro de un medicamento que él no abrió.
@@ -29073,6 +29167,10 @@ ${conFT ? this._capitulo5Html() : ''}
         } finally {
             this._guideNavigating = false;
         }
+
+        // Las siete vistas de consulta ocasional viven en el desplegable «Más» (mejora 11): el paso
+        // que señala una lo abre, y los demás lo cierran.
+        this._navMasAbrir(!!step.target && step.target.includes('.nav-mas-item'));
 
         // Remove previous spotlight
         document.querySelectorAll('.guide-spotlight-target').forEach(el => {
