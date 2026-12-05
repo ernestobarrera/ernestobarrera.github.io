@@ -3103,7 +3103,7 @@ class MedCheckApp {
             ${this.renderPAFilterChips(paList)}
             ${this.renderDoseFilterChips(universe, snap)}
             <div id="grouped-results">
-                ${this.renderGroupedResults(groups, this.lastSearchQuery)}
+                ${filteredResults.length ? this.renderGroupedResults(groups, this.lastSearchQuery) : this._listaCeroHtml(universe, snap, this.lastSearchQuery)}
             </div>
         `;
 
@@ -3269,6 +3269,7 @@ class MedCheckApp {
             });
         }
         this._wireFiltrosPuestos(applyFacet);
+        this._wireListaCero(document.getElementById('search-results'), applyFacet);
 
         // Route filter chips
         document.querySelectorAll('.route-chip').forEach(chip => {
@@ -18757,6 +18758,105 @@ ${conFT ? this._capitulo5Html() : ''}
     }
 
     /**
+     * Copia de `snap` sin un filtro puesto: la misma rama que `_quitarFiltroPuesto`, pero sobre
+     * una copia y sin efectos (no escribe la memoria hospitalaria ni toca `filterState`). Sirve
+     * para contar cuántos volverían ANTES de quitarlo.
+     */
+    _snapSinFiltro(snap, tipo, valor) {
+        const s = { ...snap, doses: new Set(snap.doses), galenics: new Set(snap.galenics),
+            financiacion: new Set(snap.financiacion), routes: new Set(snap.routes), pas: new Set(snap.pas) };
+        switch (tipo) {
+            case 'form': s.form = null; break;
+            case 'lab': s.lab = null; break;
+            case 'generic': s.generic = false; break;
+            case 'receta': s.receta = false; break;
+            case 'sinReceta': s.sinReceta = false; break;
+            case 'biosimilar': s.biosimilar = false; break;
+            case 'paralelas': s.paralelas = false; break;
+            case 'financiacion': s.financiacion.delete(valor); break;
+            case 'mostrarH': s.mostrarH = true; break;
+            case 'mostrarDH': s.mostrarDH = true; break;
+            case 'route': s.routes.delete(valor); break;
+            case 'galenic': s.galenics.delete(valor); break;
+            case 'dose': s.doses.delete(valor); break;
+            default: return null;
+        }
+        return s;
+    }
+
+    /**
+     * Lista a cero por filtros (patrón P6 de buscador, 05/12/2026). Si los filtros dejan la lista
+     * vacía pero la consulta sí trajo medicamentos, en el hueco se dice qué filtro quitar y
+     * cuántos volverían. El caso real es el filtro que viene de antes: Genérico, receta o
+     * financiación persisten entre búsquedas, y H/DH se recuerda en el dispositivo.
+     *
+     * Los botones hacen lo mismo que la × de su etiqueta (o que «Limpiar N»): nada nuevo que
+     * aprender, y las cifras son las que se verán al pulsar. Devuelve '' si no aplica.
+     */
+    _listaCeroHtml(universe, snap, query = '') {
+        if (!Array.isArray(universe) || !universe.length) return '';
+        const total = this._activeFilterCount(snap);
+        if (!total) return '';
+        const contar = (s) => this._applyResultFilters(universe, s).length;
+        if (contar(snap)) return '';
+        const nTodo = contar(this._snapSinTodo(snap));
+        const e = (v) => this._escapeHtml(v);
+        const fmt = (n) => n.toLocaleString('es-ES');
+        const rotulo = (f) => f.tipo === 'mostrarH' ? 'Mostrar H'
+            : f.tipo === 'mostrarDH' ? 'Mostrar DH'
+            : `Quitar «${f.texto}»`;
+
+        const puestos = this._filtrosPuestos(snap).map(f => {
+            const s = this._snapSinFiltro(snap, f.tipo, f.valor);
+            return s ? { ...f, n: contar(s) } : null;
+        }).filter(Boolean);
+        const utiles = puestos.filter(f => f.n > 0).sort((a, b) => b.n - a.n).slice(0, 3);
+        const inutiles = puestos.filter(f => f.n === 0);
+
+        const btn = (attrs, texto, n, pri) => `<button type="button" class="btn ${pri ? 'btn-primary' : 'btn-secondary'} lista-cero__op" ${attrs}>${e(texto)} <span class="lista-cero__n">· ${fmt(n)}</span></button>`;
+        const ops = utiles.map((f, i) => btn(`data-quitar="${e(f.tipo)}" data-valor="${e(f.valor)}"`, rotulo(f), f.n, i === 0));
+        // «Quitar los N» = «Limpiar N»: solo si aporta algo que no den los de uno en uno.
+        if (total >= 2 && nTodo > 0 && (!utiles.length || nTodo > utiles[0].n)) {
+            ops.push(btn('data-limpiar="1"', `Quitar los ${total}`, nTodo, !utiles.length));
+        }
+
+        const q = String(query || '').trim();
+        let detalle;
+        if (!nTodo) detalle = 'Ni quitando los filtros queda ninguno a la vista.';
+        else if (!utiles.length && total >= 2) detalle = `Sin filtros hay ${fmt(nTodo)}. Ninguno, quitado por separado, devuelve medicamentos.`;
+        else detalle = q ? `Sin filtros, «${e(q)}» da ${fmt(nTodo)}.` : `Sin filtros hay ${fmt(nTodo)}.`;
+        const nada = utiles.length && inutiles.length
+            ? `<p class="lista-cero__nada">${inutiles.map(f => e(rotulo(f))).join(', ')}, sin más, no ${inutiles.length === 1 ? 'devuelve' : 'devuelven'} ninguno.</p>`
+            : '';
+
+        return `
+            <div class="empty-state lista-cero" role="status">
+                <i class="fas fa-filter" aria-hidden="true"></i>
+                <h3>Ningún resultado con ${total === 1 ? 'este filtro' : `estos ${total} filtros`}</h3>
+                <p>${detalle}</p>
+                ${ops.length ? `<div class="lista-cero__ops">${ops.join('')}</div>` : ''}
+                ${nada}
+            </div>`;
+    }
+
+    /** Copia de `snap` sin ningún filtro: lo que deja «Limpiar N» (`_clearAllResultFilters`). */
+    _snapSinTodo(snap) {
+        let s = { ...snap, pas: new Set() };
+        for (const f of this._filtrosPuestos(snap)) s = this._snapSinFiltro(s, f.tipo, f.valor) || s;
+        return s;
+    }
+
+    /** Cablea los botones de `_listaCeroHtml`: misma acción que la etiqueta o que «Limpiar N». */
+    _wireListaCero(root, onChange) {
+        root?.querySelectorAll('.lista-cero__op').forEach((b) => b.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            if (b.dataset.limpiar) this._clearAllResultFilters();
+            else if (!this._quitarFiltroPuesto(b.dataset.quitar, b.dataset.valor)) return;
+            onChange();
+        }));
+    }
+
+    /**
      * Preferencia de ámbito hospitalario, recordada entre búsquedas.
      *
      * Solo se escribe cuando el usuario toca una casilla: una preferencia que se guardara sola
@@ -19878,7 +19978,7 @@ ${conFT ? this._capitulo5Html() : ''}
             ${this.renderPAFilterChips(paList, { subgrupos: paSubgrupos })}
             ${this.renderDoseFilterChips(universe, snap, { requireSinglePA: true, visibleResults: filteredResults })}
             <div id="grouped-results">
-                ${this.renderGroupedResults(groups, searchQuery)}
+                ${filteredResults.length ? this.renderGroupedResults(groups, searchQuery) : this._listaCeroHtml(universe, snap, mi?.label || searchQuery)}
             </div>
         `;
 
@@ -20027,6 +20127,7 @@ ${conFT ? this._capitulo5Html() : ''}
             });
         }
         this._wireFiltrosPuestos(() => this._applyIndicationFacet(data, searchQuery));
+        this._wireListaCero(document.getElementById('indication-results'), () => this._applyIndicationFacet(data, searchQuery));
 
         // Route filter chips - Support Ctrl+click for multi-selection
         document.querySelectorAll('.route-chip').forEach(chip => {

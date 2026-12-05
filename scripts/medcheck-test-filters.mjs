@@ -850,5 +850,76 @@ console.log('\n— Banda de dosis: ninguna dosis se pierde (caso nitroglicerina,
         (fuente.match(/\.med-icon-wrapper--filter, \.med-dose-filter, \.card-act/g) || []).length, 2);
 }
 
+console.log('\n— Lista a cero por filtros: qué quitar y cuántos volverían (P6) —');
+{
+    const con = (extra = {}, base = {}) => {
+        const a = appWith(base);
+        Object.assign(a.filterState, extra);
+        return a;
+    };
+    const ops = (html) => [...html.matchAll(/class="btn (btn-primary|btn-secondary) lista-cero__op" ([^>]*)>([^<]*)<span class="lista-cero__n">· ([\d.]+)<\/span>/g)]
+        .map(m => ({ pri: m[1] === 'btn-primary', attrs: m[2], texto: m[3].trim(), n: Number(m[4].replace(/\./g, '')) }));
+
+    // Genérico + Lab C = 0. Quitar Genérico devuelve los 2 de Lab C; quitar el lab, el genérico.
+    const a = con({}, { generic: true, lab: 'Lab C' });
+    const snapA = a._filterSnapshot();
+    check('el caso de partida está a cero', a._applyResultFilters(UNIVERSO, snapA).length, 0);
+    const htmlA = a._listaCeroHtml(UNIVERSO, snapA, 'epoetina');
+    const opsA = ops(htmlA);
+    check('ofrece primero el que más devuelve, destacado, y luego el otro',
+        opsA.slice(0, 2).map(o => [o.texto, o.n, o.pri]), [['Quitar «Genérico»', 2, true], ['Quitar «Lab: Lab C»', 1, false]]);
+    const nTodo = a._applyResultFilters(UNIVERSO, a._snapSinTodo(snapA)).length;
+    check('«Quitar los 2» cuenta lo mismo que deja «Limpiar 2»',
+        [opsA[2]?.texto, opsA[2]?.n, nTodo], ['Quitar los 2', nTodo, (() => { const c = con({}, { generic: true, lab: 'Lab C' }); c._clearAllResultFilters(); return c._applyResultFilters(UNIVERSO, c._filterSnapshot()).length; })()]);
+    // Cada cifra es la que se verá al pulsar: el botón hace lo mismo que la × de su etiqueta.
+    const fallosCifra = [];
+    for (const o of opsA) {
+        const b = con({}, { generic: true, lab: 'Lab C' });
+        const tipo = o.attrs.match(/data-quitar="([^"]*)"/)?.[1];
+        const valor = (o.attrs.match(/data-valor="([^"]*)"/)?.[1] || '').replace(/&quot;/g, '"');
+        if (/data-limpiar/.test(o.attrs)) b._clearAllResultFilters(); else b._quitarFiltroPuesto(tipo, valor);
+        const real = b._applyResultFilters(UNIVERSO, b._filterSnapshot()).length;
+        if (real !== o.n) fallosCifra.push(`${o.texto}: dice ${o.n}, da ${real}`);
+    }
+    check('cada cifra coincide con lo que queda al pulsar', fallosCifra, []);
+    check('dice la cifra sin filtros con la consulta', htmlA.includes(`Sin filtros, «epoetina» da ${nTodo}.`), true);
+
+    // Genérico + Lab C + Sin receta: ninguno basta solo → «Quitar los 3», destacado.
+    const c3 = con({ sinRecetaOnly: true }, { generic: true, lab: 'Lab C' });
+    const htmlC = c3._listaCeroHtml(UNIVERSO, c3._filterSnapshot(), 'epoetina');
+    check('si ninguno basta por separado, «Quitar los 3» es el único y va destacado',
+        ops(htmlC).map(o => [o.texto, o.pri]), [['Quitar los 3', true]]);
+    check('…y lo explica', [htmlC.includes('Ninguno, quitado por separado, devuelve medicamentos.'), htmlC.includes('estos 3 filtros')], [true, true]);
+
+    // Los que no devuelven nada se nombran en una línea aparte.
+    const n0 = con({ mostrarH: false }, { generic: true, lab: 'Lab C' });
+    const htmlN = n0._listaCeroHtml(UNIVERSO, n0._filterSnapshot(), '');
+    check('lo que no devuelve nada por sí solo se nombra, con el verbo de su botón',
+        /lista-cero__nada">Mostrar H, sin más, no devuelve ninguno/.test(htmlN), true);
+
+    // Contar no toca nada: ni la memoria hospitalaria ni el estado.
+    const escrito = [];
+    const lsAntes = sandbox.localStorage.setItem;
+    sandbox.localStorage.setItem = (k, v) => escrito.push(k);
+    const antes = n0._activeFilterCount();
+    n0._listaCeroHtml(UNIVERSO, n0._filterSnapshot(), '');
+    sandbox.localStorage.setItem = lsAntes;
+    check('calcular el aviso no escribe la memoria ni quita filtros', [escrito, n0._activeFilterCount()], [[], antes]);
+
+    // Cuándo NO sale.
+    check('con resultados, sin filtros o con universo vacío, no hay aviso',
+        [con({}, { generic: true })._listaCeroHtml(UNIVERSO, con({}, { generic: true })._filterSnapshot()),
+         appWith()._listaCeroHtml(UNIVERSO, appWith()._filterSnapshot()) === '' ? '' : 'x',
+         a._listaCeroHtml([], snapA)].map(h => h === '' ? '' : (h.includes('lista-cero') ? 'aviso' : h)),
+        ['', '', '']);
+    check('el HTML escapa el laboratorio', [htmlA.includes('Lab: Lab C'), /<x>/.test(con({}, { generic: true, lab: 'Lab "B" <x>' })._listaCeroHtml(UNIVERSO, con({}, { generic: true, lab: 'Lab "B" <x>' })._filterSnapshot()))], [true, false]);
+    check('espejo, no juez: el aviso no recomienda',
+        /recomend|deber[ií]a|mejor opci|aconsej/i.test(htmlA + htmlC + htmlN), false);
+    check('Buscar e Indicaciones lo pintan y lo cablean',
+        [(src.match(/this\._listaCeroHtml\(universe, snap,/g) || []).length,
+         cuerpoDe('    setupSearchGroupingEventListeners(data) {').includes('_wireListaCero('),
+         cuerpoDe('    setupGroupingEventListeners(data, searchQuery) {').includes('_wireListaCero(')], [2, true, true]);
+}
+
 console.log(`\n${failures === 0 ? 'TODO OK' : `${failures} FALLO(S)`}`);
 process.exit(failures === 0 ? 0 : 1);

@@ -4509,6 +4509,37 @@ body.med-panel-resizing {
     margin-bottom: var(--space-sm);
 }
 
+/* P6: lista a cero por filtros — qué quitar y cuántos volverían. */
+.lista-cero {
+    border: 1px dashed var(--border-hover);
+    border-radius: var(--radius-md);
+    margin-top: var(--space-md);
+}
+
+.lista-cero i {
+    font-size: 1.75rem;
+    margin-bottom: var(--space-sm);
+}
+
+.lista-cero__ops {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-sm);
+    margin-top: var(--space-md);
+}
+
+.lista-cero__n {
+    font-weight: 500;
+    opacity: 0.8;
+}
+
+.lista-cero__nada {
+    margin-top: var(--space-sm);
+    font-size: 0.85rem;
+    opacity: 0.8;
+}
+
 /* ============================================
    Utility Classes
    ============================================ */
