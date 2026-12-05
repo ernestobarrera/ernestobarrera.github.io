@@ -693,6 +693,26 @@ async function main() {
     Array.isArray(tiroides) && tiroides.length === 4
       && tiroides.every(([, , t, cls]) => /mm/.test(t || '') && !/PAAF/.test(t) && /badge-info/.test(cls || '') && !/badge-(alert|warn)/.test(cls)), tiroides);
 
+  // 3) Hidronefrosis (revisión Codex 1, P1 4): los cortes en cm no tienen fuente y el POCUS se ha
+  //    estudiado como sí/no. El indicador de la pelvis renal describe; no gradúa ni manda derivar.
+  //    2,05 cm cae en el hueco que dejaban los umbrales antiguos (2,0 y 2,1).
+  await abrir(`${base}?ficha=hidronefrosis-colico-renal`, 1366, 800, false);
+  const ren = `document.querySelector('.content-card[data-ficha="hidronefrosis-colico-renal"]')`;
+  for (let i = 0; i < 25 && !(await ev(`!!${ren}`).catch(() => false)); i++) await espera(200);
+  const renal = await ev(`(async () => { const c = ${ren}; if (!c) return null;
+    [...c.querySelectorAll('.tab-button')].find(b => b.textContent.includes('Informe')).click();
+    await new Promise(r => setTimeout(r, 150));
+    const n = c.querySelector('input[id$="-pelvis_renal_d"]');
+    if (!n) return null;
+    return [0.5, 1.5, 2.05, 3].map(d => {
+      n.value = d; n.dispatchEvent(new Event('input', { bubbles: true }));
+      const b = document.getElementById(n.id + '-badge');
+      return [d, b ? b.textContent.trim() : null, b ? b.className : null]; }); })()`);
+  comprobar('Hidronefrosis · el indicador de la pelvis renal solo describe: en cm, sin grado, sin «derivar» y sin color de alarma',
+    Array.isArray(renal) && renal.length === 4
+      && renal.every(([, t, cls]) => /cm/.test(t || '') && !/derivar|grave|moderada|leve|normal/i.test(t)
+        && /badge-info/.test(cls || '') && !/badge-(alert|warn|normal)/.test(cls)), renal);
+
   // Borrador recuperado (revisión Codex 1, P1 3, y 2, P1 2): dos exploraciones ficticias en la misma
   // pestaña, con vuelta a portada y reapertura SIN recargar, y lo que de verdad se copia (se
   // intercepta el portapapeles: es el texto pegado, no la vista previa).
