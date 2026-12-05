@@ -14228,7 +14228,13 @@ CONCLUSIÓN / PLAN:
           var m = (b.getAttribute('onclick') || '').match(/navigateToSegment\('([a-z_]+)'\)/);
           if (m && !etiquetas[m[1]]) etiquetas[m[1]] = b.textContent.replace(/▾/g, '').trim();
         });
-        var indice = construirIndicePocus(pocusData, etiquetas);
+        // El índice de pasajes se construye en la primera búsqueda, no en el arranque: quien
+        // entra por portada o por enlace a una ficha no lo paga (revisión 1 de Codex, P1 #7).
+        var indice = null;
+        function obtenerIndice() {
+          if (!indice) indice = construirIndicePocus(pocusData, etiquetas);
+          return indice;
+        }
         var actuales = [];
         var opciones = [];   // filas seleccionables: { i: resultado, k: pasaje (-1 = la ficha) }
         var activo = -1;
@@ -14275,7 +14281,7 @@ CONCLUSIÓN / PLAN:
           terminosVigentes = pocusTerminos(consulta);
           fraseVigente = pocusFrase(consulta);
           if (!terminosVigentes.length) { cerrar(); return; }
-          actuales = buscarEnPocus(indice, consulta, 8, 3);
+          actuales = buscarEnPocus(obtenerIndice(), consulta, 8, 3);
           opciones = [];
           if (!actuales.length) {
             lista.innerHTML =
