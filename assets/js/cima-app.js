@@ -29415,6 +29415,7 @@ MedCheckApp._UI_SECCION_COPIA = {
     'posology-section-text':    '4.2',
     'interactions-section-text': '4.5',
     'adverse-section-text':     '4.8',
+    'seg-43-texto':             '4.3',
     'qt-section-text':          'qt',
     'ev51-texto':               '5.1',
 };
