@@ -85,10 +85,17 @@ ok('al terminar la guía, el desplegable queda cerrado', /this\.guideActive = fa
 ok('el paso «Elegir la pregunta» nombra «Más»', /Elegir la pregunta[\s\S]{0,900}guide-key"><i class="fas fa-ellipsis"[^>]*><\/i> Más</.test(APP));
 
 console.log('El atajo seguro y el CSS');
-ok('el atajo seguro sale de la cabecera y está en el menú del «?»',
+ok('la ventana del atajo seguro también se abre desde el menú del «?»',
   !/id="open-bookmarklet-modal"/.test(HTML) && /<button class="guide-btn guide-btn-ghost guide-menu-atajo-seguro" id="open-bookmarklet-modal"/.test(APP));
-ok('el paso de la guía del atajo seguro señala el botón «?»',
-  /target: '#start-guide-btn',\s*soloEscritorio: true,[^\n]*\n\s*title: 'Buscar desde cualquier página'/.test(APP));
+// Desde el 05/12/2026 (idea de Ernesto): la cabecera lleva el propio bookmarklet, arrastrable, sin ventana intermedia.
+ok('la cabecera lleva el marcador arrastrable, rotulado como bookmarklet, y su «Cómo funciona»',
+  /<a class="atajo-marcador" id="atajo-marcador" draggable="true"/.test(HTML) && /class="atajo-tipo">Bookmarklet</.test(HTML) && /id="atajo-ayuda"/.test(HTML));
+ok('el marcador lleva el mismo código que la ventana, y pulsarlo abre la ayuda en vez de ejecutarlo',
+  /marcador\.setAttribute\('href', this\.getBookmarkletCode\(\)\);/.test(APP) && /marcador\.addEventListener\('click', \(e\) => \{\s*e\.preventDefault\(\);\s*this\.openBookmarkletModal\(\);/.test(APP));
+ok('el atajo de la cabecera no sale en táctil ni con la ficha abierta',
+  /\(hover: none\) and \(pointer: coarse\) \{\s*\.atajo-cabecera \{ display: none; \}/.test(CSS) && /body:has\(#med-modal:not\(\.hidden\)\) \.atajo-cabecera \{ display: none; \}/.test(CSS));
+ok('el paso de la guía del atajo seguro señala el marcador de la cabecera',
+  /target: '#atajo-marcador',\s*soloEscritorio: true,[^\n]*\n\s*title: 'Buscar desde cualquier página'/.test(APP));
 ok('la ventana del atajo se puede cerrar aunque su botón de abrir no exista al arrancar',
   /if \(!closeBtn \|\| !this\.bookmarkletModal \|\| !this\.bookmarkletModalBody\) return;/.test(APP));
 ok('la barra no recorta el desplegable (overflow visible, también con la ficha abierta)',

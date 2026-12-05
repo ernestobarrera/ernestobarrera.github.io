@@ -16619,3 +16619,72 @@ body:has(#med-modal:not(.hidden)) .app-nav {
         display: none;
     }
 }
+
+/* ============================================
+   ATAJO SEGURO EN LA CABECERA (05/12/2026)
+   El propio bookmarklet, arrastrable, a la derecha; sin ventana intermedia.
+   ============================================ */
+.atajo-cabecera {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.atajo-pista {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-size: 0.75rem;
+    line-height: 1.25;
+    color: var(--text-secondary);
+}
+
+.atajo-tipo {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--primary);
+}
+
+.atajo-marcador {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 10px;
+    /* Borde discontinuo: se lee como «cógeme y llévame», y no compite con el botón Buscar. */
+    border: 1.5px dashed var(--primary);
+    background: var(--primary-light);
+    color: #e0f2fe;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: grab;
+}
+
+.atajo-marcador:hover { background: rgba(14, 165, 233, 0.25); color: #fff; }
+.atajo-marcador:active { cursor: grabbing; }
+.atajo-marcador:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.atajo-ayuda {
+    background: none;
+    border: none;
+    padding: 0.25rem;
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+
+.atajo-ayuda:hover { color: var(--text-primary); }
+
+/* Solo escritorio: en táctil un bookmarklet no se arrastra. Con la ficha abierta tampoco: el panel
+   tapa la derecha de la cabecera y el atajo bajaría a una segunda fila (ver «contexto baja a su fila»). */
+@media (max-width: 1023px), (hover: none) and (pointer: coarse) {
+    .atajo-cabecera { display: none; }
+}
+body:has(#med-modal:not(.hidden)) .atajo-cabecera { display: none; }

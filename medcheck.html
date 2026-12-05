@@ -46,8 +46,14 @@
                     <i class="fas fa-question"></i>
                 </button>
             </div>
-            <!-- Sin contexto de paciente desde el 15/11/2026. El atajo seguro pasó el 05/12/2026 (mejora 11)
-                 al menú del botón «?»: es instalación, no navegación. -->
+            <!-- Sin contexto de paciente desde el 15/11/2026. El atajo seguro (bookmarklet) vive aquí desde el
+                 05/12/2026 como el propio marcador arrastrable, sin ventana intermedia; la ventana con el detalle
+                 se abre desde «Cómo funciona» o desde el menú del «?». Solo escritorio: en táctil no se arrastra. -->
+            <div class="atajo-cabecera" id="atajo-cabecera">
+                <span class="atajo-pista"><span class="atajo-tipo">Bookmarklet</span>Arrástralo a tu barra de marcadores</span>
+                <a class="atajo-marcador" id="atajo-marcador" draggable="true" href="#"><i class="fas fa-bookmark" aria-hidden="true"></i>Buscar en MedCheck</a>
+                <button type="button" class="atajo-ayuda" id="atajo-ayuda" title="Qué hace el atajo y cómo se instala">Cómo funciona</button>
+            </div>
         </header>
 
         <!-- Navigation Tabs -->

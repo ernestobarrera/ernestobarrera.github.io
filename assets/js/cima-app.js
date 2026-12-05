@@ -11055,6 +11055,19 @@ class MedCheckApp {
         openBtn?.addEventListener('click', () => this.openBookmarkletModal());
         closeBtn.addEventListener('click', () => this.closeBookmarkletModal());
 
+        // El marcador de la cabecera (05/12/2026): se instala arrastrándolo, sin ventana intermedia.
+        // Pulsarlo aquí no lo instala (y ejecutaría el atajo sobre la propia MedCheck): abre la ayuda.
+        const marcador = document.getElementById('atajo-marcador');
+        if (marcador) {
+            marcador.setAttribute('href', this.getBookmarkletCode());
+            marcador.setAttribute('title', 'Bookmarklet: arrástralo a tu barra de marcadores. Pulsarlo aquí abre la ayuda');
+            marcador.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.openBookmarkletModal();
+            });
+        }
+        document.getElementById('atajo-ayuda')?.addEventListener('click', () => this.openBookmarkletModal());
+
         this.bookmarkletModal.addEventListener('click', (e) => {
             if (e.target === this.bookmarkletModal) this.closeBookmarkletModal();
         });
@@ -24869,13 +24882,13 @@ ${conFT ? this._capitulo5Html() : ''}
                         `,
                     },
                     {
-                        target: '#start-guide-btn',
+                        target: '#atajo-marcador',
                         soloEscritorio: true, // arrastrar a la barra de marcadores no existe en táctil
                         title: 'Buscar desde cualquier página',
                         icon: 'fa-bookmark',
                         body: `
-                            <p>El <span class="guide-highlight">atajo seguro</span> permite buscar un nombre de medicamento seleccionado en otra página. Revisa la selección y evita arrastrar datos del paciente.</p>
-                            <p>MedCheck se abre y te muestra los resultados del fármaco. Lo instalas desde este botón <span class="guide-key"><i class="fas fa-question" style="font-size:0.7rem"></i></span> → <span class="guide-key">Atajo seguro</span>, arrastrándolo a tu barra de marcadores.</p>
+                            <p>El <span class="guide-highlight">atajo seguro</span> (un bookmarklet) permite buscar un nombre de medicamento seleccionado en otra página. Revisa la selección y evita arrastrar datos del paciente.</p>
+                            <p>MedCheck se abre y te muestra los resultados del fármaco. Lo instalas arrastrando este botón <span class="guide-key"><i class="fas fa-bookmark" style="font-size:0.7rem"></i> Buscar en MedCheck</span> a tu barra de marcadores.</p>
                         `,
                         position: 'bottom',
                     },
