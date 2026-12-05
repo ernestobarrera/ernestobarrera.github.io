@@ -11065,25 +11065,22 @@ class MedCheckApp {
                 e.preventDefault();
                 this.openBookmarkletModal();
             });
-            // Huella de «ya lo tienes» (05/12/2026, idea de Ernesto): el atajo se atenúa en este navegador.
-            // Dos señales: soltarlo fuera de la página (dropEffect distinto de 'none'; cuánto lo informa
-            // cada navegador al soltar en la barra de marcadores no está garantizado) y, segura, llegar a
-            // MedCheck desde el propio atajo. Solo se guarda una fecha en este navegador; nada sale de él.
-            const CLAVE = 'medcheck_atajo_instalado_v1';
+            // Huella de «ya lo has usado» (05/12/2026, idea de Ernesto): el atajo se atenúa en este navegador.
+            // Una web no puede leer los marcadores: no sabría si se borró ni si llegó por sincronización.
+            // Por eso solo cuenta lo que sí sabe: que se llegó a MedCheck desde el atajo nuevo. «Lo has usado»
+            // sigue siendo verdad aunque luego se borre, y el marcador sigue ahí para arrastrarlo otra vez.
+            // Se descartó contar el arrastre (dragend): no prueba que se soltara en la barra de marcadores.
+            // Solo se guarda una fecha en este navegador; nada sale de él.
+            const CLAVE = 'medcheck_atajo_usado_v1';
             const cabecera = document.getElementById('atajo-cabecera');
-            const marcar = () => {
-                try { localStorage.setItem(CLAVE, new Date().toISOString().slice(0, 10)); } catch { /* modo privado */ }
-                cabecera?.classList.add('instalado');
-            };
-            marcador.addEventListener('dragend', (e) => {
-                if (e.dataTransfer && e.dataTransfer.dropEffect !== 'none') marcar();
-            });
-            let yaInstalado = false;
-            try { yaInstalado = !!localStorage.getItem(CLAVE); } catch { /* modo privado */ }
             // El atajo antiguo (anterior al 13/11/2026) también llega como 'bookmarklet', pero a ese hay que
-            // pedirle que lo sustituya: no cuenta como instalado.
-            if (window._mcSource === 'bookmarklet' && !this._atajoAntiguo) marcar();
-            else if (yaInstalado) cabecera?.classList.add('instalado');
+            // pedirle que lo sustituya: no cuenta.
+            if (window._mcSource === 'bookmarklet' && !this._atajoAntiguo) {
+                try { localStorage.setItem(CLAVE, new Date().toISOString().slice(0, 10)); } catch { /* modo privado */ }
+            }
+            let usado = false;
+            try { usado = !!localStorage.getItem(CLAVE); } catch { /* modo privado */ }
+            if (usado) cabecera?.classList.add('instalado');
         }
         document.getElementById('atajo-ayuda')?.addEventListener('click', () => this.openBookmarkletModal());
 
