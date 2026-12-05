@@ -620,6 +620,48 @@ async function main() {
     await captura(`cuando-no-${f.slug}-tecnica`);
   }
 
+  // Informe: lo que el texto afirma con entradas incompletas (revisión de Codex, 05/12/2026, dos P0).
+  // 1) TVP: una casilla de Wells sin marcar no es un criterio evaluado. Sin la confirmación
+  //    explícita, el texto para la HCE no puede llevar puntuación ni clase de probabilidad.
+  // 2) Tiroides: el diámetro solo no indica PAAF; ninguna etiqueta del diámetro puede nombrarla.
+  console.log('\nInforme · Wells sin evaluar y diámetro tiroideo sin conducta, escritorio');
+  await abrir(`${base}?ficha=trombosis-venosa-profunda-tvp`, 1366, 800, false);
+  const tvp = `document.querySelector('.content-card[data-ficha="trombosis-venosa-profunda-tvp"]')`;
+  for (let i = 0; i < 25 && !(await ev(`!!${tvp}`).catch(() => false)); i++) await espera(200);
+  const wells = await ev(`(async () => { const c = ${tvp}; if (!c) return null;
+    [...c.querySelectorAll('.tab-button')].find(b => b.textContent.includes('Informe')).click();
+    await new Promise(r => setTimeout(r, 150));
+    const set = (frag, v) => { const s = [...c.querySelectorAll('select')].find(x => x.id.endsWith(frag));
+      if (!s) return null; s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); return s.value; };
+    const puestos = [set('-lado', 'derecha'), set('-protocolo', '2p'), set('-comp_vfc', 'yes'), set('-comp_popl', 'yes')];
+    const sug = () => (c.querySelector('[id^="dvt-suggestion-"]') || {}).textContent || '';
+    const sinEvaluar = sug();
+    const ev = c.querySelector('input[id$="-evaluado"]');
+    if (ev) { ev.checked = true; ev.dispatchEvent(new Event('change', { bubbles: true })); }
+    const evaluado = sug();
+    return { puestos, hayCasilla: !!ev, sinEvaluar, evaluado }; })()`);
+  comprobar('TVP · sin confirmar la evaluación, el texto no lleva Wells ni clase de probabilidad',
+    !!wells && wells.puestos.every(Boolean) && wells.hayCasilla && !/Wells \d|improbable|probable \(/.test(wells.sinEvaluar)
+      && /no documentada/.test(wells.sinEvaluar), wells);
+  comprobar('TVP · al confirmar la evaluación sin criterios, el texto dice Wells 0 (improbable)',
+    !!wells && /Wells 0 \(TVP improbable/.test(wells.evaluado), wells && wells.evaluado);
+
+  await abrir(`${base}?ficha=nodulo-tiroideo`, 1366, 800, false);
+  const tir = `document.querySelector('.content-card[data-ficha="nodulo-tiroideo"]')`;
+  for (let i = 0; i < 25 && !(await ev(`!!${tir}`).catch(() => false)); i++) await espera(200);
+  const tiroides = await ev(`(async () => { const c = ${tir}; if (!c) return null;
+    [...c.querySelectorAll('.tab-button')].find(b => b.textContent.includes('Informe')).click();
+    await new Promise(r => setTimeout(r, 150));
+    const s = c.querySelector('select[id*="tirads"]'), n = c.querySelector('input[id*="nodulo_diam"]');
+    if (!s || !n) return null;
+    return [['TR1', 15], ['TR3', 15], ['TR5', 10], ['TR3', 30]].map(([tr, d]) => {
+      s.value = tr; s.dispatchEvent(new Event('change', { bubbles: true }));
+      n.value = d; n.dispatchEvent(new Event('input', { bubbles: true }));
+      return [tr, d, [...c.querySelectorAll('.measure-badge')].map(b => b.textContent.trim()).filter(Boolean)]; }); })()`);
+  comprobar('Tiroides · ninguna etiqueta del diámetro nombra la PAAF (TR1/TR3 15 mm, TR5 10 mm, TR3 30 mm)',
+    Array.isArray(tiroides) && tiroides.length === 4
+      && tiroides.every(([, , b]) => b.some(x => /mm/.test(x)) && !b.some(x => /mm.*PAAF|PAAF.*TI-RADS|umbral PAAF/.test(x))), tiroides);
+
   // El control se elige de la propia página: el primer segmento en el que ninguna ficha tiene
   // medios ni enlaces. Antes era 'cardiac' fijo, y dejó de servir en cuanto FoCUS tuvo imágenes.
   const otraFicha = await ev(`(async () => {

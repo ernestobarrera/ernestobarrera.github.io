@@ -1331,6 +1331,7 @@
       .badge-warn   { background:#fef9c3; color:#854d0e; }
       .badge-alert  { background:#fee2e2; color:#b91c1c; }
       .badge-empty  { background:#f1f5f9; color:#94a3b8; }
+      .badge-info   { background:#e0f2fe; color:#075985; }
 
       /* FILAS DE FORMULARIO —
          card-form-section: contenedor de todas las filas */
@@ -2834,9 +2835,12 @@ CONCLUSIÓN / IMPRESIÓN DIAGNÓSTICA:
       {
         id: 'nodulo_diam', label: 'Diámetro máximo nódulo', type: 'number', unit: 'mm', step: 0.5, min: 0, max: 100,
         thresholds: [
-          { min: 0,    max: 9.9,  cls: 'badge-normal', label: '<1 cm' },
-          { min: 10,   max: 14.9, cls: 'badge-warn',   label: '1–1.5 cm (umbral PAAF TR4)' },
-          { min: 15,   max: 999,  cls: 'badge-alert',  label: '≥15 mm (PAAF según TI-RADS)' }
+          // Revisión Codex 05/12/2026 (P0): el diámetro solo no indica PAAF; la conducta depende
+          // de la categoría TI-RADS (tabla de la ficha). Etiquetas descriptivas y neutras.
+          { min: 0,    max: 9.9,  cls: 'badge-info', label: '<10 mm' },
+          { min: 10,   max: 14.9, cls: 'badge-info', label: '10–14,9 mm' },
+          { min: 15,   max: 24.9, cls: 'badge-info', label: '15–24,9 mm' },
+          { min: 25,   max: 999,  cls: 'badge-info', label: '≥25 mm' }
         ]
       },
       {
@@ -8533,14 +8537,9 @@ CONCLUSIÓN:`,
           title: "Hidronefrosis / Cólico Renal",
           keywords: ["cólico renal", "cólico nefrítico", "dolor lumbar", "dolor en el costado", "dolor en fosa renal", "piedras en el riñón", "litiasis renal", "cálculo renal", "hematuria", "obstrucción urinaria", "riñón", "dolor abdominal"],
           content: {
-            // P-10, fila 6 (04/12/2026): hidronefrosis ya conocida, sin síntomas y sin causa. Matriz en
-            // documentos/externos/pocus-trazabilidad-p10.md.
-            cuandoNo: [
-              {
-                texto: `<strong>Hidronefrosis ya vista en otra prueba, sin causa conocida, en una persona sin síntomas y sin embarazo:</strong> la guía de la ACR no pone la ecografía entre las pruebas de elección para estudiarla y orienta a uro-TC, uro-RM o gammagrafía renal con MAG3 (ACR 2024). La ecografía sí figura como opción si hay síntomas o embarazo.`,
-                refIds: ["hidronefrosis_acr_2024"],
-              },
-            ],
+            // P-10, fila 6: el recuadro «cuándo no aporta» se RETIRÓ el 05/12/2026 tras la revisión de
+            // Codex: la tabla de variantes de la ACR califica la ecografía renal-vesical con Doppler como
+            // «puede ser apropiada» en la unilateral asintomática; el título del recuadro excedía el pasaje.
             technique: `<ul>
               <li><strong>Sonda:</strong> Convexa 3,5–5 MHz.</li>
               <li><strong>Posición:</strong> Decúbito supino o lateral.</li>
@@ -12015,17 +12014,20 @@ CONCLUSIÓN / PLAN:
       const DVT_WELLS_ITEMS = [
         { id: 'cancer', label: 'Cáncer activo', points: 1 },
         { id: 'paresis', label: 'Parálisis, paresia o inmovilización de la pierna', points: 1 },
-        { id: 'bedrest', label: 'Encamamiento >3 días o cirugía mayor reciente', points: 1 },
+        { id: 'bedrest', label: 'Encamamiento de 3 días o más, o cirugía mayor con anestesia general o regional en las últimas 12 semanas', points: 1 },
         { id: 'tenderness', label: 'Dolor localizado en trayecto venoso profundo', points: 1 },
         { id: 'entire_leg', label: 'Pierna entera hinchada', points: 1 },
-        { id: 'calf_diff', label: 'Perímetro gemelar >3 cm respecto a la contralateral', points: 1 },
+        { id: 'calf_diff', label: 'Perímetro de la pantorrilla al menos 3 cm mayor que el de la pierna asintomática', points: 1 },
         { id: 'pitting', label: 'Edema con fóvea en la pierna sintomática', points: 1 },
         { id: 'collaterals', label: 'Circulación venosa colateral superficial no varicosa', points: 1 },
         { id: 'prev_dvt', label: 'TVP previa documentada', points: 1 },
         { id: 'alt_dx', label: 'Diagnóstico alternativo al menos tan probable', points: -2 },
       ];
 
+      // Revisión Codex 05/12/2026 (P0): una casilla sin marcar no es un criterio evaluado como
+      // ausente. Sin la confirmación explícita, Wells queda pendiente y no entra en el texto.
       function computeWellsScore(cardId) {
+        const evaluado = !!document.getElementById(`wells-${cardId}-evaluado`)?.checked;
         let score = 0;
         const items = [];
         DVT_WELLS_ITEMS.forEach(item => {
@@ -12036,12 +12038,26 @@ CONCLUSIÓN / PLAN:
           }
         });
 
+        if (!evaluado) {
+          return {
+            evaluado: false,
+            score: null,
+            items,
+            likely: false,
+            label: 'Sin evaluar',
+            cls: 'badge-empty',
+            texto: 'Probabilidad clínica (Wells) no documentada.',
+          };
+        }
+        const label = score >= 2 ? 'TVP probable (>=2)' : 'TVP improbable (<2)';
         return {
+          evaluado: true,
           score,
           items,
           likely: score >= 2,
-          label: score >= 2 ? 'TVP probable (>=2)' : 'TVP improbable (<2)',
+          label,
           cls: score >= 2 ? 'badge-alert' : 'badge-normal',
+          texto: `Wells ${score} (${label}).`,
         };
       }
 
@@ -12091,8 +12107,12 @@ CONCLUSIÓN / PLAN:
           return `
             <div class="rp-form-section">
               <div class="rp-section-title">Wells automatizado</div>
-              <div class="rp-helper-note">Marca solo los criterios presentes. El sistema suma Wells y lo integra con la compresibilidad para proponerte un texto breve para la HCE.</div>
+              <div class="rp-helper-note">Marca los criterios presentes y confirma abajo que los has evaluado todos. Hasta entonces Wells queda pendiente y no entra en el texto para la HCE.</div>
               ${wellsHtml}
+              <label class="rp-check-label">
+                <input type="checkbox" id="wells-${cardId}-evaluado" onchange="assembleAndSave('${cardId}')">
+                <strong>He evaluado todos los criterios</strong> (los no marcados cuentan como ausentes)
+              </label>
             </div>
             <div class="rp-auto-panel">
               <div class="rp-section-title">Síntesis automática</div>
@@ -12100,7 +12120,7 @@ CONCLUSIÓN / PLAN:
                 <div class="rp-auto-card">
                   <div class="rp-auto-label">Wells</div>
                   <div class="rp-auto-value">
-                    <span id="dvt-wells-score-${cardId}">0</span>
+                    <span id="dvt-wells-score-${cardId}">—</span>
                     <span class="measure-badge badge-empty" id="dvt-wells-badge-${cardId}">Pendiente</span>
                   </div>
                 </div>
@@ -12342,20 +12362,20 @@ CONCLUSIÓN / PLAN:
           if (!coverageComplete) {
             profile = 'Estudio incompleto';
             profileCls = 'badge-warn';
-            suggestion = `POCUS TVP en extremidad ${side.toLowerCase()} con protocolo ${protocolLabel.toLowerCase()} incompleto. Wells ${wells.score} (${wells.label}). Faltan por documentar ${joinWithY(missingSegments)}. Estudio no concluyente; completar exploración o valorar ecografía reglada.`;
+            suggestion = `POCUS TVP en extremidad ${side.toLowerCase()} con protocolo ${protocolLabel.toLowerCase()} incompleto. ${wells.texto} Faltan por documentar ${joinWithY(missingSegments)}. Estudio no concluyente; completar exploración o valorar ecografía reglada.`;
           } else if (positiveSegments.length > 0) {
             profile = 'TVP probable';
             profileCls = 'badge-alert';
             const normalText = normalSegments.length ? ` Resto de segmentos explorados compresibles: ${joinWithY(normalSegments)}.` : '';
-            suggestion = `POCUS TVP en extremidad ${side.toLowerCase()} con protocolo ${protocolLabel.toLowerCase()}. Wells ${wells.score} (${wells.label}). Hallazgos compatibles con TVP proximal por ausencia de compresibilidad completa en ${joinWithY(positiveSegments)}.${normalText}`;
+            suggestion = `POCUS TVP en extremidad ${side.toLowerCase()} con protocolo ${protocolLabel.toLowerCase()}. ${wells.texto} Hallazgos compatibles con TVP proximal por ausencia de compresibilidad completa en ${joinWithY(positiveSegments)}.${normalText}`;
           } else if (wells.likely) {
             profile = 'Negativo con alta sospecha';
             profileCls = 'badge-warn';
-            suggestion = `POCUS TVP en extremidad ${side.toLowerCase()} con protocolo ${protocolLabel.toLowerCase()} completo. ${joinWithY(normalSegments)} compresibles. Wells ${wells.score} (${wells.label}). Sin signos de TVP proximal en los segmentos explorados, pero con probabilidad clínica alta; valorar ecografía reglada o seriada si persiste la sospecha.`;
+            suggestion = `POCUS TVP en extremidad ${side.toLowerCase()} con protocolo ${protocolLabel.toLowerCase()} completo. ${joinWithY(normalSegments)} compresibles. ${wells.texto} Sin signos de TVP proximal en los segmentos explorados, pero con probabilidad clínica alta; valorar ecografía reglada o seriada si persiste la sospecha.`;
           } else {
             profile = 'Sin TVP proximal en puntos explorados';
             profileCls = 'badge-normal';
-            suggestion = `POCUS TVP en extremidad ${side.toLowerCase()} con protocolo ${protocolLabel.toLowerCase()} completo. ${joinWithY(normalSegments)} compresibles. Wells ${wells.score} (${wells.label}). Sin signos ecográficos de TVP proximal en los segmentos explorados.`;
+            suggestion = `POCUS TVP en extremidad ${side.toLowerCase()} con protocolo ${protocolLabel.toLowerCase()} completo. ${joinWithY(normalSegments)} compresibles. ${wells.texto} Sin signos ecográficos de TVP proximal en los segmentos explorados.`;
           }
         }
 
@@ -12413,7 +12433,7 @@ CONCLUSIÓN / PLAN:
         const profileBadge = document.getElementById(`dvt-profile-badge-${cardId}`);
         const suggestion = document.getElementById(`dvt-suggestion-${cardId}`);
 
-        if (wellsScore) wellsScore.textContent = insights.wells.score;
+        if (wellsScore) wellsScore.textContent = insights.wells.evaluado ? insights.wells.score : '—';
         if (wellsBadge) {
           wellsBadge.className = `measure-badge ${insights.wells.cls}`;
           wellsBadge.textContent = insights.wells.label;
