@@ -498,12 +498,6 @@ class MedCheckApp {
             document.body.style.overflow = 'hidden'; // Prevent scrolling
         } else {
             modal.classList.add('hidden');
-            // Con la aceptación legal persistida, el flujo del botón «Aceptar» no vuelve
-            // a ejecutarse: re-evaluar aquí la guía es lo que permite que un
-            // GUIDE_SEEN_KEY re-versionado se muestre a los usuarios existentes.
-            if (!this.hasSeenGuide()) {
-                setTimeout(() => this.startGuide(), 600);
-            }
         }
 
         btn.addEventListener('click', () => {
@@ -512,10 +506,9 @@ class MedCheckApp {
             document.body.style.overflow = '';
             // Process URL params after legal acceptance
             this.processURLParams();
-            // Launch guide on first visit after legal acceptance
-            if (!this.hasSeenGuide()) {
-                setTimeout(() => this.startGuide(), 600);
-            }
+            // Mejora 12 (06/12/2026): la guía ya NO se abre sola. Eran 11 pasos y 1.150 palabras
+            // antes de haber buscado nada; ahora la primera pantalla enseña con un ejemplo
+            // (`_pintarBienvenidaBusqueda`) y la guía sigue entera en el botón «?».
         });
     }
 
@@ -1550,6 +1543,7 @@ class MedCheckApp {
                     <button id="search-btn" class="search-btn">Buscar</button>
                 </div>
                 <div id="search-recientes" class="search-recientes" hidden></div>
+                <div id="search-bienvenida" class="search-bienvenida" hidden></div>
             </div>
             <div id="search-results"></div>
         `;
@@ -1628,6 +1622,7 @@ class MedCheckApp {
 
         searchInput.addEventListener('input', (e) => {
             this._pintarRecientesBusqueda();
+            this._pintarBienvenidaBusqueda();
             if (searchInput.value.trim().length >= 2) {
                 this.showSearchAutocomplete(searchInput.value.trim());
             } else {
@@ -1680,6 +1675,45 @@ class MedCheckApp {
             this.displaySearchResults(this.lastSearchResults);
         }
         this._pintarRecientesBusqueda();
+        this._pintarBienvenidaBusqueda();
+    }
+
+    /** Se guarda solo que ya se buscó algo una vez (sin qué): la bienvenida no vuelve. */
+    get BIENVENIDA_KEY() { return 'medcheck_primera_busqueda'; }
+
+    /**
+     * Primera visita (mejora 12): un ejemplo en vez de una guía. Con la caja vacía, sin resultados y
+     * hasta la primera búsqueda; después no vuelve, y la guía completa sigue en «?». Los ejemplos
+     * son tipos de consulta (principio activo, nombre comercial, código nacional), no
+     * recomendaciones: nada de «más buscados».
+     */
+    _pintarBienvenidaBusqueda() {
+        const caja = document.getElementById('search-bienvenida');
+        const input = document.getElementById('search-input');
+        if (!caja || !input) return;
+        let hecha = false;
+        try { hecha = localStorage.getItem(this.BIENVENIDA_KEY) === '1'; } catch { /* sin almacenamiento: se enseña */ }
+        const ver = !hecha && !input.value.trim() && !this.lastSearchResults?.resultados;
+        caja.hidden = !ver;
+        if (!ver || caja.childElementCount) return;
+        const ejemplos = [['enalapril', 'principio activo'], ['Sintrom', 'nombre comercial'], ['654179', 'código nacional']];
+        caja.innerHTML = `
+            <div class="bienvenida-prueba">
+                <span class="bienvenida-rotulo">Prueba con:</span>
+                ${ejemplos.map(([q, tipo]) => `<button type="button" class="bienvenida-ejemplo" data-q="${q}">${q} <small>${tipo}</small></button>`).join('')}
+            </div>
+            <ol class="bienvenida-tres">
+                <li>Escribes un medicamento y abres su <strong>ficha técnica oficial</strong> por la sección que necesitas.</li>
+                <li>Muestra si está <strong>financiado</strong>, si hay <strong>problemas de suministro</strong> y si tiene <strong>notas de seguridad</strong>.</li>
+                <li>En <button type="button" class="bienvenida-enlace" data-ir="indications">Indicaciones</button> buscas por enfermedad y ves los medicamentos de sus grupos terapéuticos.</li>
+            </ol>
+            <p class="bienvenida-guia">La guía completa, cuando la quieras, en el botón <button type="button" class="bienvenida-enlace" data-guia>?</button> de arriba.</p>`;
+        caja.querySelectorAll('.bienvenida-ejemplo').forEach(b => b.addEventListener('click', () => {
+            input.value = b.dataset.q;
+            this.performSearch();
+        }));
+        caja.querySelector('[data-ir]')?.addEventListener('click', () => this.loadView('indications'));
+        caja.querySelector('[data-guia]')?.addEventListener('click', () => this.showGuideMenu());
     }
 
     /**
@@ -1945,6 +1979,10 @@ class MedCheckApp {
      *   se rehace, pero lo que el usuario había elegido sigue siendo su intención.
      */
     async performSearch(options = {}) {
+        // Mejora 12: tras la primera búsqueda, la bienvenida de Buscar no vuelve.
+        try { localStorage.setItem(this.BIENVENIDA_KEY, '1'); } catch { /* sin almacenamiento */ }
+        const bienvenida = document.getElementById('search-bienvenida');
+        if (bienvenida) bienvenida.hidden = true;
         const query = document.getElementById('search-input').value.trim();
 
         if (query.length < 2) {

@@ -182,7 +182,7 @@
 
     <!-- Legal Disclaimer Modal -->
     <div id="legal-modal" class="modal-overlay hidden" style="z-index: 9999; background: rgba(0,0,0,0.9);">
-        <div class="modal-content" style="max-width: 560px;">
+        <div class="modal-content legal-content" style="max-width: 560px;">
             <div class="modal-header" style="border-bottom: 2px solid var(--warning);">
                 <h2 class="modal-title" style="color: var(--warning);">
                     <i class="fas fa-exclamation-triangle"></i> AVISO IMPORTANTE
@@ -207,7 +207,9 @@
                     <li class="mb-sm">Esta herramienta <strong>no está afiliada ni respaldada</strong> por AEMPS, Ministerio de Sanidad ni ningún organismo oficial.</li>
                     <li>El autor no se hace responsable del uso incorrecto de esta información.</li>
                 </ul>
-
+            </div>
+            <!-- Mejora 12: el botón, siempre a la vista; el texto de arriba se desplaza si no cabe -->
+            <div class="legal-pie">
                 <button id="accept-legal-btn" class="btn btn-primary w-full btn-lg">
                     He leído y acepto verificar los datos en la fuente oficial
                 </button>

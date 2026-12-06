@@ -447,6 +447,28 @@ await test('tamaño: terminar cancela el frame pendiente y no recoloca después'
     assert.equal(frames[0], null);
     assert.equal(recolocadas, 0);
 });
+await test('mejora 12: la guía ya no se abre sola (ni al aceptar el aviso ni al volver)', () => {
+    const ini = src.indexOf('    checkLegalDisclaimer() {');
+    const bloque = src.slice(ini, src.indexOf('    hasAcceptedLegalDisclaimer() {', ini));
+    assert.ok(ini >= 0 && bloque.length > 200, 'se localiza checkLegalDisclaimer');
+    assert.ok(!/startGuide\(/.test(bloque), 'checkLegalDisclaimer no lanza la guía');
+});
+await test('mejora 12: bienvenida de Buscar con tres tipos de consulta y solo una marca guardada', () => {
+    const ini = src.indexOf('    _pintarBienvenidaBusqueda() {');
+    const bloque = src.slice(ini, src.indexOf('\n    }\n', ini));
+    assert.ok(ini >= 0, 'existe _pintarBienvenidaBusqueda');
+    for (const t of ['principio activo', 'nombre comercial', 'código nacional']) assert.ok(bloque.includes(t), `ejemplo de ${t}`);
+    assert.ok(!/más buscad|popular|recomend/i.test(bloque), 'los ejemplos no se presentan como recomendación');
+    assert.ok(/localStorage\.setItem\(this\.BIENVENIDA_KEY, '1'\)/.test(src), 'se guarda solo que ya se buscó, no qué');
+    assert.ok(/id="search-bienvenida"/.test(src), 'la caja está en la plantilla de Buscar');
+});
+await test('mejora 12: el botón de aceptar el aviso va fuera del cuerpo desplazable', () => {
+    const html = readFileSync(join(root, 'medcheck.html'), 'utf8');
+    const pie = html.indexOf('class="legal-pie"');
+    assert.ok(pie > 0 && html.indexOf('id="accept-legal-btn"') > pie, 'el botón está en .legal-pie');
+    const css = readFileSync(join(root, 'assets/css/cima-app.css'), 'utf8');
+    assert.ok(/#legal-modal \.legal-content \.modal-body \{[^}]*overflow-y: auto/.test(css), 'el cuerpo del aviso se desplaza');
+});
 console.log(`\n${passed} regresiones de guía verificadas (sin red).`);
 const tours = Object.values(Object.create(App.prototype)._guideTours());
 console.log(`${tours.length} recorridos · ${tours.reduce((sum, tour) => sum + tour.steps.length, 0)} pasos.`);

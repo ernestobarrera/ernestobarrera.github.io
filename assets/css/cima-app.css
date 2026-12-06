@@ -16816,3 +16816,89 @@ body:has(#med-modal:not(.hidden)) .app-nav {
     .atajo-cabecera { display: none; }
 }
 body:has(#med-modal:not(.hidden)) .atajo-cabecera { display: none; }
+
+/* ---------- Mejora 12: primera visita ---------- */
+
+/* Aviso legal: el botón de aceptar siempre a la vista; el texto se desplaza si no cabe */
+#legal-modal .legal-content {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 2rem);
+}
+
+#legal-modal .legal-content .modal-body {
+    overflow-y: auto;
+    min-height: 0;
+}
+
+#legal-modal .legal-pie {
+    padding: var(--space-md) var(--space-lg);
+    border-top: 1px solid var(--border-default);
+}
+
+/* Bienvenida de Buscar: un ejemplo en vez de una guía */
+.search-bienvenida {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-default);
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+}
+
+.bienvenida-prueba {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+}
+
+.bienvenida-rotulo {
+    color: var(--text-muted);
+}
+
+.bienvenida-ejemplo {
+    padding: 4px 12px;
+    border: 1px solid var(--border-hover);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    cursor: pointer;
+}
+
+.bienvenida-ejemplo small {
+    color: var(--text-muted);
+    font-size: 0.78em;
+}
+
+.bienvenida-ejemplo:hover,
+.bienvenida-ejemplo:focus-visible {
+    border-color: var(--primary);
+}
+
+.bienvenida-tres {
+    margin: 1rem 0 0;
+    padding-left: 1.4rem;
+    line-height: 1.6;
+}
+
+.bienvenida-tres strong {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.bienvenida-enlace {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--primary);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.bienvenida-guia {
+    margin: 0.75rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
