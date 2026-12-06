@@ -524,6 +524,12 @@ check('restaurada la clave, vuelven a ser dos grupos',
     app.groupResultsByField(AMOXI, 'activeIngredient').length,
     2);
 
+// Enter con la petición del desplegable ya en camino: si solo se para el temporizador, la
+// respuesta llega después y reabre el desplegable encima de los resultados (06/12/2026, 3 de 5).
+check('Enter en Buscar aborta también la petición del desplegable, no solo su temporizador',
+    /if \(e\.key === 'Enter'\) \{[\s\S]{0,700}clearTimeout\(this\.autocompleteTimer\);\s*this\.autocompleteAbortController\?\.abort\(\);/.test(src),
+    true);
+
 // ─── Cierre ───────────────────────────────────────────────────────────────────
 console.log(`\n${failures === 0 ? 'TODO OK' : `${failures} FALLO(S)`}\n`);
 process.exit(failures === 0 ? 0 : 1);

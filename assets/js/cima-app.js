@@ -1577,8 +1577,12 @@ class MedCheckApp {
 
             if (e.key === 'Enter') {
                 e.preventDefault();
-                // Cancel pending autocomplete to prevent dropdown from reappearing
+                // Cancel pending autocomplete to prevent dropdown from reappearing.
+                // No basta con el temporizador: pasados sus 170 ms la petición ya ha salido, y si
+                // CIMA contesta después del Enter el desplegable se reabría encima de los
+                // resultados (medido 06/12/2026: 3 de 5 búsquedas). Hay que abortarla también.
                 clearTimeout(this.autocompleteTimer);
+                this.autocompleteAbortController?.abort();
                 dropdown?.classList.add('hidden');
 
                 if (hasVisibleItems) {
