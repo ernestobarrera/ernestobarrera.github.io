@@ -13366,14 +13366,167 @@ ${conFT ? this._capitulo5Html() : ''}
         return r.length >= 4 ? r : t;
     }
 
-    /** Palabras de `texto` que contienen `raiz` (plegada), con sus veces, de más a menos frecuente. */
+    /**
+     * Palabras de `texto` de la familia de `raiz` (plegada), con sus veces, de más a menos frecuente.
+     * Casa al principio de la palabra o tras un prefijo culto (`bfCasaRaiz`), no en medio: «niño» no
+     * trae «femenino». `raiz` puede ser una lista (familia ampliada, `bfRaicesDe`).
+     */
     static bfVocabulario(texto, raiz) {
-        if (!raiz || raiz.length < 3) return [];
+        const raices = (Array.isArray(raiz) ? raiz : [raiz]).filter(r => r && r.length >= 3);
+        if (!raices.length) return [];
         const cuenta = new Map();
         for (const w of String(texto ?? '').toLowerCase().match(/[a-záéíóúüñ]+/g) || []) {
-            if (MedCheckApp.bfPlegar(w).f.includes(raiz)) cuenta.set(w, (cuenta.get(w) || 0) + 1);
+            const f = MedCheckApp.bfPlegar(w).f;
+            if (raices.some(r => MedCheckApp.bfCasaEntrada(f, r))) cuenta.set(w, (cuenta.get(w) || 0) + 1);
         }
         return [...cuenta].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    }
+
+    // ---------- Familias de palabras (COLA 24) ----------
+    //
+    // Tres capas, de la que se mantiene sola a la curada:
+    //  1. Raíz (género y número, `bfRaiz`): casa al principio de la palabra o tras un prefijo culto
+    //     (hiper-potasemia, meta-análisis), nunca en medio: niño ≠ femenino, riñón ≠ milrinona, ojo ≠ rojo.
+    //  2. Alternancia culta -sis ↔ -tico (análisis ↔ analítico, trombosis ↔ trombótico): regla, sin lista.
+    //  3. `BF_FAMILIAS`: palabra común ↔ raíz culta (hígado ↔ hepat-). Lista CERRADA (órganos, poblaciones,
+    //     síntomas): no crece con los medicamentos nuevos, y las palabras nuevas con esas raíces entran solas.
+    // Lo que añade la familia se marca aparte y se dice: espejo, no juez. Medido sobre 109 fichas en
+    // `medcheck-test-familias-ficha.mjs`, que fija también los falsos amigos que no deben entrar.
+
+    /** Prefijos tras los que una raíz puede ir dentro de la palabra (hiper+potasemia, mio+cardio). */
+    static get BF_PREFIJOS() {
+        return ['hiper', 'hipo', 'normo', 'meta', 'inmuno', 'anti', 'pseudo', 'poli', 'peri', 'intra', 'extra',
+            'sub', 'supra', 'trans', 'micro', 'macro', 'auto', 'contra', 'entero', 'electro', 'radio', 'taqui',
+            'bradi', 'mio', 'endo', 'epi', 'neo', 'post', 'pre', 'retro', 'des', 'dis', 'bi', 'tri', 'multi',
+            'mono', 'semi', 'ultra', 'hemi', 'cardio', 'hepato', 'nefro', 'gastro', 'neuro', 'osteo', 'oto',
+            'oftalmo', 'dermo', 'fotos', 'foto', 'pan', 'para'];
+    }
+
+    /**
+     * Palabra común ↔ forma culta. Cada entrada, plegada (sin tildes, ñ → n): `raíz` casa al principio
+     * (o tras prefijo); `=palabra` solo esa palabra y su plural (piel ≠ pielonefritis); con espacio, la
+     * frase entera; `!raíz`, falso amigo medido que no entra (epi-nefr-ina es adrenalina, no riñón).
+     * Se activa cuando lo escrito casa con cualquiera de sus entradas.
+     */
+    static get BF_FAMILIAS() {
+        return [
+            ['higad', 'hepat'],
+            ['rinon', 'renal', 'nefr', '!epinefr'],
+            ['corazon', 'cardi', '!anticardiolip'],
+            ['pulmon', 'neumo', 'neumon', '!neumococ'],
+            ['estomag', 'gastr', '!gastrosquisis'],
+            ['intestin', 'enteric'],
+            ['=piel', 'cutane', 'derm', '!epidermidis'],
+            ['=sangre', 'sanguin', 'hemat'],
+            ['sangrad', 'sangrar', 'sangran', 'hemorrag'],
+            ['hueso', 'oseo', 'osea', 'oste', '!huesped'],
+            ['=ojo', 'ocular', 'oftalm'],
+            ['oido', 'otic', 'auditiv', 'audicion'],
+            ['cerebr', 'encefal'],
+            ['muscul', 'mialg', 'miopat', 'miositis'],
+            ['=boca', 'bucal'],
+            ['orina', 'orinar', 'urinari', 'miccion'],
+            ['azucar', 'glucem', 'glucosa', '!glucosamin'],
+            ['embaraz', 'gestacion', 'gestant', 'gestacional'],
+            ['lactanc', 'amamant'],
+            ['=nino', '=nina', 'pediatr', 'infantil', 'infancia'],
+            ['ancian', 'geriatr', 'edad avanzada', 'pacientes mayores', 'personas mayores', 'mayores de 65'],
+            ['alcohol', 'etanol'],
+            ['conducir', 'maquinas', 'vehiculos'],
+            ['sueno', 'somnol', 'insomn'],
+            ['mareo', 'vertig'],
+            ['cefalea', 'cefalalg', 'dolor de cabeza'],
+            ['picor', 'prurit'],
+            ['hinchaz', 'edema'],
+            ['fiebre', 'febril', 'pirexi'],
+            ['vomit', 'emesis', 'emetic'],
+            ['cabello', 'alopeci'],
+            ['vision', 'visual', '!prevision'],
+            ['ansied', 'ansiol'],
+            ['alergi', 'alergic', 'hipersensib'],
+            ['diente', 'dental', 'odont'],
+            ['gargant', 'faring'],
+            ['nariz', 'nasal'],
+            ['encia', 'gingiv'],
+            ['articulac', 'artr', '!disartri'],
+            ['hormigu', 'parestes'],
+            ['calambr', 'espasm'],
+            ['morat', 'hematoma', 'equimosis'],
+            ['ronch', 'urticari', 'habon'],
+            ['acidez', 'pirosis'],
+            ['desmay', 'sincop'],
+            ['ahogo', 'disnea', 'falta de aire', 'dificultad para respirar'],
+            ['solar', 'fotosensib', 'exposicion al sol'],
+        ];
+    }
+
+    /** ¿La palabra plegada `w` casa con la raíz `r`: al principio, o tras un prefijo culto? */
+    static bfCasaRaiz(w, r) {
+        if (w.startsWith(r)) return true;
+        if (r.length < 4) return false;
+        return MedCheckApp.BF_PREFIJOS.some(p => w.length > p.length + 2 && w.startsWith(p) && w.slice(p.length).startsWith(r));
+    }
+
+    /** ¿La palabra plegada `w` casa con una entrada de familia (`raíz`, `=palabra`)? Las frases no. */
+    static bfCasaEntrada(w, e) {
+        if (e.includes(' ') || e[0] === '!') return false;
+        if (e[0] === '=') { const b = e.slice(1); return w === b || w === `${b}s` || w === `${b}es`; }
+        return MedCheckApp.bfCasaRaiz(w, e);
+    }
+
+    /**
+     * Raíces y frases de la familia de lo escrito, o null si no hay familia (varias palabras que no son
+     * una frase de `BF_FAMILIAS`, o menos de 3 letras). `ampliada`: si entra la capa 2 o la 3.
+     */
+    static bfRaicesDe(termino) {
+        const t = MedCheckApp.bfPlegar(termino).f.trim().replace(/ +/g, ' ');
+        if (t.replace(/ /g, '').length < 3) return null;
+        const familias = MedCheckApp.BF_FAMILIAS;
+        if (t.includes(' ')) {
+            const fam = familias.find(f => f.includes(t));
+            return fam ? { raices: fam.filter(e => !e.includes(' ') && e[0] !== '!'), frases: fam.filter(e => e.includes(' ')),
+                excluir: fam.filter(e => e[0] === '!').map(e => e.slice(1)), ampliada: true } : null;
+        }
+        const raices = new Set([MedCheckApp.bfRaiz(t)]);
+        const frases = new Set();
+        const excluir = new Set();
+        // Capa 2: -sis ↔ -tico.
+        if (/^.{4,}sis$/.test(t)) raices.add(`${t.slice(0, -3)}t`); // crisis ≠ crítico: base de 4 letras o más
+        const tico = t.match(/^(.{3,})tic[oa]s?$/);
+        if (tico) raices.add(`${tico[1]}sis`);
+        // Capa 3: la familia que contenga lo escrito. Aquí sin prefijo: «hiperglucemia» no trae «azúcar»
+        // (el prefijo cambia el sentido); al revés sí, «azúcar» encuentra hipo- e hiperglucemia.
+        // Si la hay, sus entradas sustituyen a la raíz automática, que es más tosca: «cefalea» → «cefale»
+        // traería cefalosporinas; la entrada «cefalea» ya recoge el plural.
+        const deFamilia = familias.filter(fam => fam.some(e => !e.includes(' ') && (e[0] === '=' ? MedCheckApp.bfCasaEntrada(t, e) : t.startsWith(e))));
+        if (deFamilia.length) raices.delete(MedCheckApp.bfRaiz(t));
+        for (const fam of deFamilia) {
+            fam.forEach(e => (e[0] === '!' ? excluir.add(e.slice(1)) : (e.includes(' ') ? frases : raices).add(e)));
+        }
+        const r = [...raices];
+        return { raices: r, frases: [...frases], excluir: [...excluir], ampliada: r.length > 1 || frases.size > 0 };
+    }
+
+    /**
+     * Búsqueda con familia: palabras de `texto` de la familia de `termino` que NO salen ya con lo escrito
+     * tal cual, con sus veces, y un patrón que encuentra lo escrito O esas palabras (palabra entera) O las
+     * frases. Null si la familia no añade nada a la búsqueda literal.
+     */
+    static bfFamilia(texto, termino) {
+        const lit = MedCheckApp.bfPatron(termino);
+        const fam = lit && MedCheckApp.bfRaicesDe(termino);
+        if (!fam) return null;
+        const yaLiteral = w => { lit.lastIndex = 0; return lit.test(MedCheckApp.bfPlegar(w).f); };
+        const fuera = w => fam.excluir.some(x => MedCheckApp.bfPlegar(w).f.startsWith(x));
+        const extra = MedCheckApp.bfVocabulario(texto, fam.raices).filter(([w]) => !yaLiteral(w) && !fuera(w));
+        const plegado = MedCheckApp.bfPlegar(texto).f;
+        const frases = fam.frases.filter(fr => plegado.includes(fr));
+        if (!extra.length && !frases.length) return null;
+        const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const palabras = [...new Set(extra.map(([w]) => MedCheckApp.bfPlegar(w).f))];
+        const alt = [...palabras.map(esc), ...frases.map(fr => esc(fr).replace(/ /g, ' +'))];
+        const re = new RegExp(`${lit.source}|\\b(?:${alt.join('|')})\\b`, 'g');
+        return { re, literal: lit, extra, frases };
     }
 
     /** Texto legible de un HTML de CIMA, sin DOM: quita etiquetas (separando bloques) y entidades. */
@@ -13440,16 +13593,19 @@ ${conFT ? this._capitulo5Html() : ''}
         // se olvida (`closeModal`). La vista elegida («Lo encontrado» o «Todo») también se mantiene.
         const sigue = this._bf?.abierto && MedCheckApp.bfPatron(this._bf.termino) ? this._bf.termino : '';
         const solo = this._bf ? this._bf.solo !== false : true;
+        // «Solo lo escrito» o «con su familia» (COLA 24): se mantiene de ficha en ficha, como la vista.
+        const literal = !!this._bf?.literal;
         this._bf = {
             nreg: String(med?.nregistro || ''), med, abierto: false, termino: '', hits: [], actual: -1,
-            fuentes: null, desplegados: new WeakSet(), vocabRaiz: null, temp: null, solo, irA: null,
+            fuentes: null, desplegados: new WeakSet(), temp: null, solo, irA: null,
+            literal, vocabDe: null, patron: null,
         };
         this.modal?.querySelector('.modal-content')?.classList.remove('bf-abierta');
         const barra = this.modalBody?.querySelector('#bf-barra');
         if (!barra) return;
         const q = barra.querySelector('.bf-campo input');
         q.addEventListener('input', () => {
-            this._bf.vocabRaiz = null;
+            this._bf.vocabDe = null;
             clearTimeout(this._bf.temp);
             this._bf.temp = setTimeout(() => this._bfBuscar(), 140);
         });
@@ -13513,7 +13669,7 @@ ${conFT ? this._capitulo5Html() : ''}
         if (!barra || !this._bf) return;
         const q = barra.querySelector('.bf-campo input');
         const nuevo = termino && termino !== q.value.trim();
-        if (nuevo) q.value = termino;
+        if (nuevo) { q.value = termino; this._bf.vocabDe = null; } // término nuevo: su propia familia
         if (!this._bf.abierto) {
             this._bf.abierto = true;
             barra.hidden = false;
@@ -13776,7 +13932,7 @@ ${conFT ? this._capitulo5Html() : ''}
 
 
     /** Envuelve en <mark class="bf-hit"> cada coincidencia, aunque cruce nodos (p. ej. un resaltado). */
-    _bfEnvolver(raiz, re) {
+    _bfEnvolver(raiz, re, literal = null) {
         const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
         const nodos = [];
         let txt = '';
@@ -13787,6 +13943,12 @@ ${conFT ? this._capitulo5Html() : ''}
         }
         const rangos = MedCheckApp.bfCoincidencias(txt, re);
         const grupos = rangos.map(() => []);
+        // Lo que no sale con lo escrito tal cual viene de la familia (COLA 24): se marca aparte.
+        const deFamilia = rangos.map(([a, b]) => {
+            if (!literal) return false;
+            literal.lastIndex = 0;
+            return !literal.test(MedCheckApp.bfPlegar(txt.slice(a, b)).f);
+        });
         // De atrás adelante: al partir un nodo, su parte inicial sigue siendo el mismo objeto, así que
         // las posiciones de las coincidencias anteriores siguen valiendo.
         for (let k = rangos.length - 1; k >= 0; k--) {
@@ -13799,7 +13961,7 @@ ${conFT ? this._capitulo5Html() : ''}
                 const medio = n.splitText(x - ini);
                 medio.splitText(y - x);
                 const mk = document.createElement('mark');
-                mk.className = 'bf-hit';
+                mk.className = deFamilia[k] ? 'bf-hit bf-hit-familia' : 'bf-hit';
                 medio.replaceWith(mk);
                 mk.appendChild(medio);
                 grupos[k].unshift(mk);
@@ -13838,7 +14000,9 @@ ${conFT ? this._capitulo5Html() : ''}
         if (!mantener) st.desplegados = new WeakSet();
         st.termino = termino;
         this._bfLimpiar();
-        const re = MedCheckApp.bfPatron(termino);
+        const lit = MedCheckApp.bfPatron(termino);
+        st.patron = this._bfPatronActivo(termino);
+        const re = st.patron?.re || lit;
         if (!re) {
             this.modalBody.querySelector('.bf-seguridad')?.remove();
             this._bfPintarVocab();
@@ -13849,7 +14013,7 @@ ${conFT ? this._capitulo5Html() : ''}
         if (!st.fuentes) this._bfCargarFuentes(st);
         this._bfBloqueSeguridad();
         for (const { tab, el } of this._bfContenedores()) {
-            this._bfEnvolver(el, re).forEach(marks => st.hits.push({ tab, marks }));
+            this._bfEnvolver(el, re, st.patron?.familia ? lit : null).forEach(marks => st.hits.push({ tab, marks }));
         }
         // La 5.1 descargada pero aún no desplegada en «Índice de la ficha»: cuenta igual, y al llegar
         // a una de sus apariciones con ↑ ↓ se despliega (`_bfIr` → `_bfDesplegar51`).
@@ -14089,41 +14253,90 @@ ${conFT ? this._capitulo5Html() : ''}
         return partes.join(' ');
     }
 
+    /**
+     * Patrón con el que se busca ahora: lo escrito y, salvo «Solo lo escrito» o una palabra pulsada en
+     * la fila, su familia en ESTA ficha (COLA 24). `familia`: la familia añade algo; null si no hay término.
+     */
+    _bfPatronActivo(termino) {
+        const st = this._bf;
+        const lit = MedCheckApp.bfPatron(termino);
+        if (!lit) return null;
+        const fam = MedCheckApp.bfFamilia(this._bfTextoFicha(), termino);
+        const pulsada = !!st?.vocabDe && st.vocabDe.termino !== termino;
+        if (!fam || st?.literal || pulsada) return { re: lit, familia: null, disponible: fam };
+        return { re: fam.re, familia: fam, disponible: fam };
+    }
+
     _bfPintarVocab() {
         const st = this._bf;
         const caja = this.modalBody?.querySelector('#bf-barra .bf-vocab');
         if (!st || !caja) return;
         caja.replaceChildren();
         const actual = MedCheckApp.bfPlegar(st.termino).f.trim();
-        // Al pulsar una palabra, la familia se mantiene: si no, «hiperpotasemia» se quedaría sola y
-        // no habría vuelta a «potasio». Se suelta en cuanto se escribe a mano.
-        const r = st.vocabRaiz && actual.includes(st.vocabRaiz) ? st.vocabRaiz : MedCheckApp.bfRaiz(st.termino);
-        const lista = MedCheckApp.bfVocabulario(this._bfTextoFicha(), r);
-        if (!lista.length || (lista.length === 1 && MedCheckApp.bfPlegar(lista[0][0]).f === actual)) return;
-        const rotulo = document.createElement('span');
-        rotulo.textContent = 'Palabras de esta ficha:';
-        caja.appendChild(rotulo);
-        const boton = (palabra, n, extra = '') => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            if (extra) b.className = extra;
-            b.setAttribute('aria-pressed', String(MedCheckApp.bfPlegar(palabra).f === actual));
-            b.append(`${extra ? 'todas ·' : palabra} `);
-            const num = document.createElement('b');
-            num.textContent = String(n);
-            b.appendChild(num);
-            if (extra) b.title = `Busca «${palabra}», que las incluye todas`;
-            b.addEventListener('click', () => {
-                st.vocabRaiz = r;
-                const q = this.modalBody.querySelector('#bf-barra .bf-campo input');
-                q.value = palabra;
-                this._bfBuscar();
-                q.focus();
-            });
-            caja.appendChild(b);
+        if (!MedCheckApp.bfPatron(st.termino)) return;
+        // La fila es de lo ESCRITO: al pulsar una de sus palabras se queda (si no, no habría vuelta de
+        // «hepática» a «hígado»). Se suelta en cuanto se escribe a mano (`input` → vocabDe = null).
+        const base = st.vocabDe?.termino ?? st.termino;
+        const texto = this._bfTextoFicha();
+        const fam = MedCheckApp.bfRaicesDe(base);
+        const raices = fam ? fam.raices : [MedCheckApp.bfRaiz(base)].filter(Boolean);
+        const familia = MedCheckApp.bfFamilia(texto, base);
+        const fuera = w => (fam?.excluir || []).some(x => MedCheckApp.bfPlegar(w).f.startsWith(x));
+        const lista = MedCheckApp.bfVocabulario(texto, raices).filter(([w]) => !fuera(w));
+        const soloUna = lista.length === 1 && MedCheckApp.bfPlegar(lista[0][0]).f === actual;
+        if ((!lista.length || soloUna) && !familia) return;
+        st.vocabDe = { termino: base };
+        const deFamilia = new Set((familia?.extra || []).map(([w]) => w));
+        const ir = (valor, { literal = st.literal } = {}) => {
+            st.literal = literal;
+            const q = this.modalBody.querySelector('#bf-barra .bf-campo input');
+            q.value = valor;
+            this._bfBuscar();
+            q.focus();
         };
-        lista.slice(0, 6).forEach(([w, n]) => boton(w, n));
-        if (lista.length > 1) boton(r, lista.reduce((s, [, n]) => s + n, 0), 'bf-todas');
+        if (lista.length && !soloUna) {
+            const rotulo = document.createElement('span');
+            rotulo.textContent = 'Palabras de esta ficha:';
+            caja.appendChild(rotulo);
+            lista.slice(0, 6).forEach(([w, n]) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                if (deFamilia.has(w)) { b.className = 'bf-de-familia'; b.title = `De la familia de «${base}»: no contiene lo escrito`; }
+                b.setAttribute('aria-pressed', String(MedCheckApp.bfPlegar(w).f === actual && actual !== MedCheckApp.bfPlegar(base).f.trim()));
+                b.append(`${w} `);
+                const num = document.createElement('b');
+                num.textContent = String(n);
+                b.appendChild(num);
+                b.addEventListener('click', () => ir(w));
+                caja.appendChild(b);
+            });
+        }
+        // Los dos modos, con su recuento en toda la ficha: lo ampliado se dice, no se cuela.
+        if (familia) {
+            const cuenta = re => MedCheckApp.bfCoincidencias(texto, re).length;
+            const enBase = MedCheckApp.bfPlegar(base).f.trim() === actual;
+            const modos = document.createElement('span');
+            modos.className = 'bf-modos';
+            modos.setAttribute('role', 'group');
+            modos.setAttribute('aria-label', 'Qué se busca');
+            const modo = (rotulo, n, pulsado, titulo, alPulsar) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.setAttribute('aria-pressed', String(pulsado));
+                b.title = titulo;
+                b.append(`${rotulo} `);
+                const num = document.createElement('b');
+                num.textContent = String(n);
+                b.appendChild(num);
+                b.addEventListener('click', alPulsar);
+                modos.appendChild(b);
+            };
+            modo('Con su familia', cuenta(familia.re), enBase && !st.literal,
+                `«${base}» y las palabras de su familia en esta ficha (${familia.extra.slice(0, 4).map(([w]) => w).join(', ')}${familia.extra.length > 4 ? '…' : ''}). Las de la familia, con borde discontinuo`,
+                () => ir(base, { literal: false }));
+            modo(`Solo «${base}»`, cuenta(familia.literal), enBase && st.literal, 'Solo lo escrito, tal cual', () => ir(base, { literal: true }));
+            caja.appendChild(modos);
+        }
     }
 
     // ---------- Fuera de las pestañas: resto de la ficha, Seguridad completa y prospecto ----------
@@ -14280,7 +14493,7 @@ ${conFT ? this._capitulo5Html() : ''}
         const caja = this.modalBody?.querySelector('#bf-fuera');
         const estado = this.modalBody?.querySelector('#bf-barra .bf-fuera-estado');
         if (!st || !caja || !estado) return;
-        const re = MedCheckApp.bfPatron(st.termino);
+        const re = st.patron?.re || MedCheckApp.bfPatron(st.termino);
         caja.replaceChildren();
         estado.replaceChildren();
         if (!re) { caja.hidden = true; return; }
@@ -14385,7 +14598,9 @@ ${conFT ? this._capitulo5Html() : ''}
         let fin = s.texto.indexOf(' ', Math.min(s.texto.length, z + 70));
         if (fin < 0) fin = s.texto.length;
         const mk = document.createElement('mark');
-        mk.className = 'bf-hit';
+        const lit = this._bf?.patron?.familia?.literal;
+        if (lit) lit.lastIndex = 0;
+        mk.className = lit && !lit.test(MedCheckApp.bfPlegar(s.texto.slice(a, z)).f) ? 'bf-hit bf-hit-familia' : 'bf-hit';
         mk.textContent = s.texto.slice(a, z);
         frag.append(`${ini > 0 ? '…' : ''}${s.texto.slice(ini, a)}`, mk, `${s.texto.slice(z, fin)}${fin < s.texto.length ? '…' : ''}`);
         div.append(cab, frag);

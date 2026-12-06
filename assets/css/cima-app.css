@@ -15962,8 +15962,32 @@ a.ipt-item:hover {
     color: var(--text-primary);
 }
 
-.bf-vocab .bf-todas {
+.bf-vocab .bf-de-familia {
     border-style: dashed;
+}
+
+/* COLA 24: «Con su familia» / «Solo lo escrito», a la derecha de la fila */
+.bf-vocab .bf-modos {
+    display: inline-flex;
+    gap: 0;
+    margin-left: auto;
+}
+
+.bf-vocab .bf-modos button {
+    border-radius: 0;
+}
+
+.bf-vocab .bf-modos button:first-child {
+    border-radius: 999px 0 0 999px;
+}
+
+.bf-vocab .bf-modos button:last-child {
+    border-radius: 0 999px 999px 0;
+    border-left: none;
+}
+
+.bf-vocab .bf-modos button[aria-pressed="true"] {
+    background: var(--bf-halo);
 }
 
 .bf-fila2 {
@@ -16278,9 +16302,18 @@ mark.bf-hit {
     scroll-margin-block: 30vh;
 }
 
+/* De la familia de lo escrito (COLA 24): mismo color, borde discontinuo; se dice en la barra */
+mark.bf-hit.bf-hit-familia {
+    outline-style: dashed;
+}
+
 mark.bf-hit.bf-actual {
     outline: 2.5px solid var(--bf-fuerte);
     box-shadow: 0 0 0 5px var(--bf-halo);
+}
+
+mark.bf-hit.bf-hit-familia.bf-actual {
+    outline-style: dashed;
 }
 
 /* Filtro: lo oculto se ve como oculto */

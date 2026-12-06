@@ -6,7 +6,10 @@
   catches ATC codes nobody covers, and it is the only check that answers "is this self-maintaining?".
   Include `--vigilar-broad` too: it answers the same question for the half `--cobertura-atc`
   excludes by contract.**
-- Full refresh: quarterly.
+- Full refresh: quarterly. **Include `node .\scripts\medcheck-audit-familias.mjs`**: the word families of
+  the in-ficha search (COLA 24) find new words on their own; this audit catches the reverse — a new
+  word that starts like a family root and is not of the family (a false friend, like `epinefrina` under
+  `nefr-`). Exit 1 lists them: add `!root` to `BF_FAMILIAS` or accept with `--update-baseline`.
 - Trigger an extra refresh after relevant EMA/AEMPS changes in biosimilars, oncology, biologics, CIMA schemas or financing sources.
 
 ## Sources
