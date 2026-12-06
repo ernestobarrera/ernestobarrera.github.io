@@ -6053,8 +6053,10 @@ div.section-text th .ft-tras-hueco {
     display: none;
 }
 
+/* «Cambiar indicación» va PEGADO al nombre, no al otro extremo de la barra: con el nombre a la
+   izquierda y el botón a 1.700 px en una pantalla ancha, no se veía (Ernesto, 06/12/2026). */
 .indication-selector-label {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-width: 0;
     color: var(--text-primary);
     font-weight: 600;
@@ -6066,8 +6068,8 @@ div.section-text th .ft-tras-hueco {
     align-items: center;
     gap: 0.4rem;
     padding: 0.35rem 0.75rem;
-    background: none;
-    border: 1px solid var(--border-default);
+    background: var(--primary-light);
+    border: 1px solid var(--primary);
     border-radius: var(--radius-md);
     color: var(--primary);
     font-family: inherit;
@@ -6078,8 +6080,8 @@ div.section-text th .ft-tras-hueco {
 
 .indication-selector-change:hover,
 .indication-selector-change:focus-visible {
-    border-color: var(--primary);
-    color: var(--text-primary);
+    background: var(--primary);
+    color: #fff;
 }
 
 .indications-search-panel {
