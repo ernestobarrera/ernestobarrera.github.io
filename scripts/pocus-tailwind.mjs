@@ -28,6 +28,13 @@
  * La lista de clases forzadas (safelist) sale de los `color: "…"` de pocusData, porque la
  * tarjeta de cada ficha construye `text-${app.color}-600` en tiempo de ejecución y Tailwind no
  * puede verla al leer el HTML. Un color nuevo en una ficha entra solo al regenerar.
+ *
+ * `AÑADIDO 06/12/2026` (revisión 3 de Codex, P2): esa es la ÚNICA utilidad que se puede construir
+ * por partes. Comparar hojas no ve una utilidad interpolada nueva (`tracking-[${x}em]`): Tailwind
+ * no la genera, la hoja «coincide» y el guardián daría 0 con el aspecto roto. Por eso, antes de
+ * compilar, cualquier `${…}` pegado a un fragmento de utilidad (`-${`, `[${`, `:${`, `/${`) dentro
+ * de un atributo de clase o de un className/classList hace FALLAR (1). Una utilidad nueva se
+ * escribe con su nombre completo, o se declara aquí con su safelist.
  */
 
 import fs from 'fs';
@@ -56,6 +63,28 @@ const version = spawnSync(BIN, ['--help'], { encoding: 'utf8' });
 if (!String(version.stdout).includes(`tailwindcss v${VERSION}`)) inconcluso(`${BIN} no es Tailwind v${VERSION}`);
 
 const html = fs.readFileSync(HTML, 'utf8');
+
+// Utilidades construidas por partes (ver la cabecera). La única admitida es la del color de la
+// tarjeta, que cubre la safelist de abajo.
+const INTERPOLACIONES_ADMITIDAS = new Set(['text-${app.color}-600']);
+const contextosDeClase = [
+  ...[...html.matchAll(/\bclass(?:Name)?\s*=\s*"([^"]*)"/g)].map((m) => m[1]),
+  ...[...html.matchAll(/\bclassName\s*\+?=\s*`([^`]*)`/g)].map((m) => m[1]),
+  ...[...html.matchAll(/\bclassList\.(?:add|remove|toggle)\(([^)]*)\)/g)].map((m) => m[1]),
+];
+const pegadas = new Set();
+for (const ctx of contextosDeClase) {
+  for (const m of ctx.matchAll(/[^\s"'`]*[-[:/]\$\{[^}]*\}[^\s"'`]*/g)) {
+    if (!INTERPOLACIONES_ADMITIDAS.has(m[0])) pegadas.add(m[0]);
+  }
+}
+if (pegadas.size) {
+  console.log(`  FALLA  ${pegadas.size} utilidad(es) de Tailwind construidas por partes: la hoja compilada no las tendrá.`);
+  for (const p of pegadas) console.log(`         ${p}`);
+  console.log('  Escribe la clase con su nombre completo (o decláralo en INTERPOLACIONES_ADMITIDAS con su safelist).');
+  process.exit(1);
+}
+
 const colores = [...new Set([...html.matchAll(/\bcolor:\s*"([a-z]+)"/g)].map((m) => m[1]))].sort();
 if (!colores.length) inconcluso('no encuentro ningún `color: "…"` en pocus.html: la safelist saldría vacía');
 
