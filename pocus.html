@@ -2468,6 +2468,9 @@
         })
         .then((data) => {
           if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("formato inesperado");
+          // Un 200 con `{}` es un registro que no ha llegado, aunque el JSON sea válido (revisión 3
+          // de Codex, P2): se trata como fallo para que el aviso salga en vez de una lista vacía.
+          if (Object.keys(data).length === 0) throw new Error("registro vacío");
           references = data;
           _refsEstado = "ok";
           return data;
@@ -2484,7 +2487,7 @@
       // después: nunca enseña el identificador interno.
       function _textoRefCorta(id) {
         const ref = references[id];
-        if (!ref) return _refsEstado === "ok" ? id : "fuente";
+        if (!ref) return "fuente";
         return ref.citation.split(".")[0].replace(/,.*$/, "") + " " + ((ref.citation.match(/\b(19|20)\d{2}\b/) || [""])[0]);
       }
       function enlaceRefCorta(id, clase) {
@@ -15653,6 +15656,8 @@ CONCLUSIÓN / PLAN:
                                                   <h3 class="text-2xl font-bold text-gray-800 mb-4">Fuentes de Evidencia</h3>
                                                   <ul class="space-y-4 text-sm">`;
 
+          // Una fuente que la ficha usa y el registro no trae no se calla: se cuenta y se avisa.
+          let faltan = 0;
           refIds.forEach((id) => {
             const ref = references[id];
             if (ref) {
@@ -15660,10 +15665,16 @@ CONCLUSIÓN / PLAN:
                                                   <p class="font-semibold text-gray-700">${ref.citation}</p>
                                                   <a href="${ref.url}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:text-blue-800 underline">Acceder al artículo</a>
                                                </li>`;
+            } else {
+              faltan++;
             }
           });
 
-          refsHtml += `</ul></div>`;
+          refsHtml += `</ul>`;
+          if (faltan > 0) {
+            refsHtml += `<p class="evidence-unsourced mt-4" role="alert" data-refs-faltan="${faltan}">&#9888; ${faltan === 1 ? "Falta 1 fuente" : `Faltan ${faltan} fuentes`} en el registro bibliográfico. El contenido de las fichas está completo; recarga la página y, si sigue igual, es un fallo de la web.</p>`;
+          }
+          refsHtml += `</div>`;
           refContainer.innerHTML = refsHtml;
         }
 

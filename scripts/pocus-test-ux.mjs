@@ -62,6 +62,7 @@ const GATE = 'async function checkPocusGate() {';
 // Cómo sirve el servidor pocus-refs.json: 'normal' | '404' | 'invalido' | 'lento'.
 let modoRefs = 'normal';
 const REFS_LENTO_MS = 4000;
+const REF_QUITADA = 'aaa_uspstf_2019'; // fuente del AAA (zona epigástrica) que se retira en el modo «parcial»
 let servidor, chrome, perfil, ws;
 
 function limpiar() {
@@ -105,6 +106,15 @@ async function main() {
     if (ruta === '/assets/data/pocus-refs.json' && modoRefs !== 'normal') {
       if (modoRefs === '404') { res.writeHead(404); return res.end(); }
       if (modoRefs === 'invalido') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{"roto": '); }
+      // 200 con JSON válido pero sin entradas, y registro al que le falta una fuente usada por la
+      // zona epigástrica (revisión 3 de Codex, P2): ninguno de los dos debe callar la ausencia.
+      if (modoRefs === 'vacio') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{}'); }
+      if (modoRefs === 'parcial') {
+        const refs = JSON.parse(fs.readFileSync(f, 'utf8'));
+        delete refs[REF_QUITADA];
+        res.writeHead(200, { 'content-type': 'application/json' });
+        return res.end(JSON.stringify(refs));
+      }
       if (modoRefs === 'lento') {
         const cuerpoRefs = fs.readFileSync(f);
         return setTimeout(() => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(cuerpoRefs); }, REFS_LENTO_MS);
@@ -890,7 +900,10 @@ async function main() {
   let r = await estadoRefs();
   comprobar('refs 200 · lista de fuentes con entradas, etiquetas con autor y año, sin aviso de error', r.items > 0 && !r.error && !r.cargando && etiquetasReales(r) && !r.idCrudo, r);
 
-  for (const modo of ['404', 'invalido']) {
+  const itemsNormales = r.items;
+
+  // `vacio`: un 200 con `{}` es un registro que no ha llegado, aunque el JSON sea válido.
+  for (const modo of ['404', 'invalido', 'vacio']) {
     modoRefs = modo;
     await abrir(ZONA_REFS, 1366, 800, false);
     await espera(500);
@@ -898,6 +911,17 @@ async function main() {
     comprobar(`refs ${modo} · la zona se pinta entera y el fallo se avisa en pantalla, sin identificadores internos`,
       r.estado === 'error' && r.tarjetas > 0 && r.errorVisible && r.items === 0 && r.etiquetas.length > 0 && r.etiquetas.every((t) => t === 'fuente') && !r.idCrudo, r);
   }
+
+  // `parcial`: el registro llega pero le falta una fuente que la zona usa. La lista pinta las
+  // demás y dice cuántas faltan; la etiqueta de la que falta dice «fuente», no su identificador.
+  modoRefs = 'parcial';
+  await abrir(ZONA_REFS, 1366, 800, false);
+  await espera(500);
+  r = await estadoRefs();
+  r.faltan = await ev(`(() => { const a = document.querySelector('#references-section [data-refs-faltan]');
+    return a && a.getBoundingClientRect().height > 0 ? a.dataset.refsFaltan : null; })()`);
+  comprobar('refs parcial · falta una fuente del registro: la lista pinta las demás y avisa de la ausencia, sin identificadores internos',
+    r.estado === 'ok' && r.tarjetas > 0 && r.items === itemsNormales - 1 && r.faltan === '1' && r.etiquetas.includes('fuente') && !r.idCrudo, r);
 
   modoRefs = 'lento';
   await abrir(ZONA_REFS, 1366, 800, false);
@@ -913,6 +937,20 @@ async function main() {
   await espera(REFS_LENTO_MS + 500);
   r = await ev(`({ estado: (typeof _refsEstado === 'undefined' ? 'sin-estado' : _refsEstado), html: document.getElementById('references-section').innerHTML.trim().length, tarjetas: document.querySelectorAll('.content-card').length })`);
   comprobar('refs lento · volver al inicio antes de que lleguen deja la portada sin lista de fuentes', r.estado === 'ok' && r.html === 0 && r.tarjetas === 0, r);
+
+  // Cambio rápido de zona antes de que lleguen (revisión 3 de Codex, P2): epigástrica → Hombro →
+  // Riñón. Al llegar, la lista debe ser exactamente la que pinta Riñón con el registro ya cargado.
+  await abrir(ZONA_REFS, 1366, 800, false);
+  await ev(`void renderSegmentContent('shoulder')`);
+  await ev(`void renderSegmentContent('renal')`);
+  await espera(REFS_LENTO_MS + 500);
+  const idsLista = `[...document.querySelectorAll('#references-section li[id^="ref-"]')].map(li => li.id).sort().join(',')`;
+  const trasCarrera = await ev(idsLista);
+  await ev(`renderSegmentContent('renal')`);
+  await espera(300);
+  const deReferencia = await ev(idsLista);
+  comprobar('refs lento · tras cambiar de zona dos veces antes de que lleguen, la lista es solo la de la última zona',
+    trasCarrera.length > 0 && trasCarrera === deReferencia, { trasCarrera, deReferencia });
 
   // Valores de referencia tampoco espera: se pinta y sus citas se completan al llegar.
   await abrir(base, 1366, 800, false);
