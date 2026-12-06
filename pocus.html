@@ -1666,6 +1666,8 @@
         border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.875rem; line-height: 1.45;
       }
       .rp-recuperado[hidden] { display: none; }
+      .rp-pendiente [data-rp-bloqueado] { cursor: not-allowed; }
+      .rp-pendiente .rp-form-section { opacity: 0.6; }
       .rp-recuperado-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
       .btn-rp-copy.copied { background: #16a34a; }
       .report-copy-feedback {
@@ -8696,29 +8698,31 @@ CONCLUSIÓN:`,
               <li><strong>Sonda:</strong> Convexa, preset abdominal (en el estudio de Sibley 2020, de 3,5 MHz).</li>
               <li><strong>Posición:</strong> Decúbito supino o lateral.</li>
               <li><strong>Ventana intercostal o subcostal.</strong> Visualizar ambos riñones en longitudinal y transversal.</li>
-              <li><strong>La pregunta es binaria:</strong> ¿hay hidronefrosis, sí o no? Es la que se ha estudiado en POCUS (Sibley 2020). Si hay dilatación, anotar el diámetro de la pelvis renal como dato descriptivo.</li>
+              <li><strong>La pregunta mínima es binaria:</strong> ¿hay hidronefrosis, sí o no? Es la que estudió Sibley 2020 con médicos de experiencia variada. Si hay dilatación, se puede describir su grado por la morfología (ver Hallazgos), y el diámetro de la pelvis renal se anota solo como dato descriptivo.</li>
               <li><strong>No es necesario visualizar el cálculo</strong> — a menudo no se ve, y la presencia o ausencia de hidronefrosis es el dato que se busca.</li>
               <li><strong>Comparar ambos riñones</strong> para valorar asimetría.</li>
             </ul>`,
             findings: `<ul>
               <li><strong>Sin hidronefrosis:</strong> seno renal ecogénico, sin pelvis ni cálices dilatados.</li>
-              <li><strong>Con hidronefrosis:</strong> pelvis renal anecoica y dilatada; según avanza, se dilatan también los cálices y la corteza se adelgaza (ver las imágenes de la pestaña). La gradación fina en leve, moderada o grave es de la imagen reglada: los estudios de POCUS miden solo sí o no, y los cortes en centímetros que circulan no tienen una fuente que los respalde.</li>
-              <li><strong>POCUS positivo</strong> (hidronefrosis presente): en adultos de 16 a 65 años con sospecha de cólico renal, se asoció a más complicaciones a 30 días (11,8 % frente a 3,8 %; RR 3,13, IC 95 % 1,30–7,53), contando intervención urológica, sepsis, ingreso o muerte (Sibley 2020). Es un dato más para decidir, junto con la evolución clínica, si hace falta imagen reglada o valoración urológica; por sí solo no decide.</li>
+              <li><strong>Con hidronefrosis:</strong> pelvis renal anecoica y dilatada. El grado se lee por la morfología, sin medidas (Pathan 2018): <strong>leve</strong>, seno renal separado y cálices dilatados con las papilas conservadas; <strong>moderada</strong>, cálices romos o redondeados, o papilas borradas, con la corteza de grosor conservado; <strong>grave</strong>, cálices «en globo» y corteza adelgazada (ver las imágenes de la pestaña). Los cortes en centímetros que circulan no tienen una fuente que los respalde.</li>
+              <li><strong>Gradar es más difícil que detectar:</strong> en Pathan, los médicos de urgencias leyeron clips grabados frente al consenso de dos radiólogos; para cualquier grado, S 85,7 % y E 65,9 %, y al separar moderada o grave de ninguna o leve, E 94,6 %.</li>
+              <li><strong>POCUS positivo</strong> (hidronefrosis presente): en adultos de 16 a 65 años con sospecha de cólico renal, se asoció a más complicaciones a 30 días: 11,8 % (22 de 185) frente a 3,8 % (6 de 159) con POCUS negativo o indeterminado; RR 3,13, IC 95 % 1,30–7,53. El desenlace sumaba intervención urológica, sepsis, ingreso o muerte (Sibley 2020). Es una asociación, no la precisión de la prueba: un dato más para decidir, junto con la evolución clínica, si hace falta imagen reglada o valoración urológica; por sí solo no decide.</li>
               <li><strong>POCUS negativo</strong> no excluye obstrucción si la clínica es muy sugestiva (sensibilidad moderada).</li>
               <li><strong>Fuera de lo estudiado:</strong> Sibley excluyó fiebre o sospecha de infección urinaria, inestabilidad, embarazo, trasplante y riñón único. En esas situaciones, estas cifras no se aplican.</li>
             </ul>`,
             evidence: `<p><strong>Popat et al. (2024, <em>Cureus</em>)</strong> — Revisión sistemática con metaanálisis del POCUS en urgencias (81 artículos sobre muchas aplicaciones); para la hidronefrosis, S 82%, E 74%. <a href="https://doi.org/10.7759/cureus.52371" target="_blank">DOI</a></p>
-              <p><strong>Sibley et al. (2020, <em>Ultrasound J</em>)</strong> — Prospectivo, 413 pacientes de 16 a 65 años con sospecha de cólico renal en dos servicios de urgencias: S 77%, E 72% para la hidronefrosis (sí o no), sin diferencias entre ecografistas expertos y no expertos. <strong>La hidronefrosis en POCUS se asoció a más complicaciones a 30 días</strong> (11,8 % frente a 3,8 %; RR 3,13, IC 1,30–7,53; 344 pacientes con seguimiento). Conclusión de los autores: no sirve como prueba aislada, pero puede ayudar, junto con la evolución clínica, a decidir imagen reglada o consulta urológica. <a href="https://doi.org/10.1186/s13089-020-00178-3" target="_blank">DOI</a></p>
+              <p><strong>Sibley et al. (2020, <em>Ultrasound J</em>)</strong> — Prospectivo, 413 pacientes de 16 a 65 años con sospecha de cólico renal en dos servicios de urgencias: S 77%, E 72% para la hidronefrosis (sí o no), sin diferencias entre ecografistas expertos y no expertos. <strong>Desenlace secundario: la hidronefrosis en POCUS se asoció a más complicaciones a 30 días</strong>, 11,8 % frente a 3,8 % en el grupo con POCUS negativo o indeterminado (RR 3,13, IC 1,30–7,53; 28 eventos en 344 pacientes con seguimiento, 69 perdidos). Conclusión de los autores: no sirve como prueba aislada, pero puede ayudar, junto con la evolución clínica, a decidir imagen reglada o consulta urológica. <a href="https://doi.org/10.1186/s13089-020-00178-3" target="_blank">DOI</a></p>
+              <p><strong>Pathan et al. (2018, <em>Acad Emerg Med</em>)</strong> — Análisis secundario de 651 clips de POCUS de un servicio de urgencias con TC en la misma visita. Define el grado por la morfología, sin medir riñón ni cálices. Frente al consenso de dos radiólogos, los médicos de urgencias detectaron cualquier hidronefrosis con S 85,7 % y E 65,9 %; al separar moderada o grave de ninguna o leve, la E subió al 94,6 %. <a href="https://doi.org/10.1111/acem.13432" target="_blank">DOI</a></p>
               <p><strong>Al-Balushi et al. (2022)</strong> — Prospectivo, 303 pacientes: S 75,8%, E 55,2% en médicos de urgencias con formación variable. <a href="https://doi.org/10.18295/squmj.9.2021.130" target="_blank">DOI</a></p>
               <p><strong>ACR Appropriateness Criteria (2024, <em>J Am Coll Radiol</em>)</strong> — hidronefrosis vista en una prueba previa y de causa desconocida: en personas sin síntomas, el estudio inicial suele hacerse mejor con uro-TC, uro-RM o gammagrafía MAG3; la ecografía de riñones y vejiga con Doppler es opción en sintomáticos y la preferida en embarazadas. <a href="https://doi.org/10.1016/j.jacr.2024.02.020" target="_blank">DOI</a></p>
-              <p><strong>Certeza: Moderada</strong> (precisión para detectar hidronefrosis: varios estudios coherentes) · <strong>Baja</strong> (valor pronóstico: una sola cohorte, con intervalo amplio)</p>`,
+              <p><strong>Certeza: Moderada</strong> (precisión para detectar hidronefrosis: varios estudios coherentes) · <strong>Baja</strong> (magnitud de la asociación con complicaciones a 30 días y su traslado a AP: la estimación citada sale de una sola cohorte, como desenlace secundario, con 28 eventos, 69 pérdidas e intervalo amplio)</p>`,
             pearls: `<div class="pearls-section">
               <h5>Uso Asimétrico del Resultado</h5>
-              <p><strong>POCUS positivo:</strong> Se asocia a más complicaciones a 30 días (RR 3,13 en una cohorte), pero con especificidad moderada (72–74 %): suma, no decide. <strong>POCUS negativo:</strong> No descarta obstrucción con la misma seguridad si la clínica es muy sugestiva.</p>
+              <p><strong>POCUS positivo:</strong> Se asocia a más complicaciones a 30 días (RR 3,13 frente a POCUS negativo o indeterminado, en una cohorte), pero la especificidad para detectar la hidronefrosis es moderada (72–74 %): suma, no decide. <strong>POCUS negativo:</strong> No descarta obstrucción con la misma seguridad si la clínica es muy sugestiva.</p>
               <h5>No Sustituye al TC</h5>
               <p>El POCUS no reemplaza al TC sin contraste para decisiones quirúrgicas. Su papel es aportar un dato rápido, sin radiación, para decidir junto con la evolución si hace falta imagen reglada o valoración urológica (Sibley 2020).</p>
               <h5>Contexto de AP</h5>
-              <p>En un centro de salud o una guardia sin TC, la hidronefrosis en un cólico renal típico es un motivo más para valorar la imagen reglada o la consulta urológica, junto con la respuesta al analgésico y la evolución. La ecografía no tiene estudios en fiebre, embarazo o riñón único: ahí la decisión la marca la clínica.</p>
+              <p>En un centro de salud o una guardia sin TC, la hidronefrosis en un cólico renal típico es un motivo más para valorar la imagen reglada o la consulta urológica, junto con la respuesta al analgésico y la evolución. Sibley excluyó la fiebre, el embarazo y el riñón único, así que sus cifras no se aplican ahí (sus autores dan por no aclarado el uso con fiebre o riñón único): la decisión la marca la clínica.</p>
             </div>`,
             // D-6 · Iconografía (tanda 1, 2026-11-25)
             media: [
@@ -8744,8 +8748,8 @@ CONCLUSIÓN:`,
                 ancho: 600,
                 alto: 450,
                 titulo: "Hidronefrosis moderada",
-                queMirar: "Pelvis y cálices dilatados a la vez, con la corteza algo adelgazada pero sin atrofia.",
-                alt: "Clip del riñón con dilatación de la pelvis y de los cálices y corteza algo adelgazada.",
+                queMirar: "Pelvis y cálices dilatados a la vez, con los cálices redondeados. En la gradación morfológica, lo que separa la moderada de la grave es que la corteza conserva su grosor.",
+                alt: "Clip del riñón con dilatación de la pelvis y de los cálices, que se ven redondeados.",
                 original: "Moderate Hydronephrosis",
                 autor: "Justin Bowra et al. (Yogi)",
                 fuente: "The POCUS Atlas",
@@ -12743,6 +12747,7 @@ CONCLUSIÓN / PLAN:
         const aviso = document.getElementById(`rp-recuperado-${cardId}`);
         if (aviso) aviso.hidden = false;
         setReportSharing(cardId, false);
+        setReportEditing(cardId, false);
       }
 
       function cerrarBorradorRecuperado(cardId) {
@@ -12750,6 +12755,30 @@ CONCLUSIÓN / PLAN:
         const aviso = document.getElementById(`rp-recuperado-${cardId}`);
         if (aviso) aviso.hidden = true;
         setReportSharing(cardId, true);
+        setReportEditing(cardId, true);
+      }
+
+      // Revisión Codex 3, P1: mientras se elige, lo guardado no se reescribe, así que una edición
+      // (p. ej., corregir la lateralidad) se perdería en silencio. Se bloquea la edición hasta elegir.
+      // Solo se reactiva lo que se bloqueó aquí: un control desactivado por otro motivo sigue igual.
+      function setReportEditing(cardId, enabled) {
+        const root = document.getElementById(`report-${cardId}`);
+        if (!root) return;
+        if (enabled) {
+          root.querySelectorAll('[data-rp-bloqueado]').forEach(el => {
+            el.disabled = false;
+            el.removeAttribute('data-rp-bloqueado');
+          });
+          root.classList.remove('rp-pendiente');
+          return;
+        }
+        root.querySelectorAll('input, select, textarea, button').forEach(el => {
+          if (el.id === `rptxt-${cardId}` || el.closest('.rp-recuperado') || el.disabled) return;
+          if (/^btn(Copy|Wa|Mail|Nuevo)-/.test(el.id) || el.classList.contains('rp-preview-toggle')) return;
+          el.disabled = true;
+          el.setAttribute('data-rp-bloqueado', '');
+        });
+        root.classList.add('rp-pendiente');
       }
 
       window.continuarBorrador = function(cardId) {
@@ -15484,7 +15513,7 @@ CONCLUSIÓN / PLAN:
               <div class="report-panel">
 
                 <div class="rp-recuperado" id="rp-recuperado-${cardId}" role="status" hidden>
-                  <div><strong>Borrador recuperado.</strong> Estos datos vienen de una exploración anterior en esta pestaña. Si es otro paciente, empieza un informe nuevo. Mientras no elijas, no se puede copiar ni compartir${app.segment === 'dvt' ? ', y la confirmación de Wells queda pendiente' : ''}.</div>
+                  <div><strong>Datos guardados en esta pestaña.</strong> Pueden ser de una exploración anterior. Si es otro paciente, empieza un informe nuevo. Mientras no elijas, el informe no se puede editar, copiar ni compartir${app.segment === 'dvt' ? ', y la confirmación de Wells queda pendiente' : ''}.</div>
                   <div class="rp-recuperado-acciones">
                     <button type="button" class="rp-secondary-btn" onclick="continuarBorrador('${cardId}')">Continuar borrador</button>
                     <button type="button" class="rp-secondary-btn" onclick="nuevoInforme('${cardId}')">Nuevo informe</button>

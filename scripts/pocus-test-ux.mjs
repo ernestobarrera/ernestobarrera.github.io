@@ -733,8 +733,12 @@ async function main() {
     const copiado = [];
     navigator.clipboard.writeText = (txt) => { copiado.push(txt); return Promise.resolve(); };
     const copiar = async (c) => { const n = copiado.length; c.querySelector('[id^="btnCopy-"]').click(); await pausa(80); return copiado.length > n ? copiado[copiado.length - 1] : null; };
+    const sugerencia = (c) => [...c.querySelectorAll('button')].find(b => /Usar sugerencia/.test(b.textContent));
     const estado = (c) => ({ aviso: !c.querySelector('.rp-recuperado').hidden,
-      bloqueados: ['btnCopy-', 'btnWa-', 'btnMail-'].map(p => c.querySelector('[id^="' + p + '"]').disabled) });
+      bloqueados: ['btnCopy-', 'btnWa-', 'btnMail-'].map(p => c.querySelector('[id^="' + p + '"]').disabled),
+      // Revisión Codex 3, P1: mientras se elige, nada del formulario se puede editar.
+      edicion: [[...c.querySelectorAll('select')].find(x => x.id.endsWith('-lado')), criterios(c)[0], evaluado(c),
+        c.querySelector('[id^="rp-conclusion-"]'), sugerencia(c)].map(el => !!el && !el.disabled) });
     const reabrir = async () => { resetToWelcome(); await pausa(300); await window.abrirFicha(slug, { escribirUrl: false, suave: false }); const c = await tarjeta(); await informe(c); return c; };
     const boton = (c, re) => [...c.querySelectorAll('.rp-recuperado button')].find(b => re.test(b.textContent));
 
@@ -765,10 +769,20 @@ async function main() {
     boton(c, /Continuar borrador/).click(); await pausa(80);
     const trasContinuar = estado(c);
     const copia3 = await copiar(c);
-    return { limpio, conclusionInicial, copia1, reabierta, wellsPendiente, copiaBloqueada, trasNuevo, vacio, copia2, reabierta2, trasContinuar, copia3 };
+
+    // Revisión Codex 3, P1: corregir la lateralidad tras continuar, pasar por Hombro y volver.
+    // La corrección debe seguir ahí (no volver al lado anterior) y ser lo que se copia.
+    set(c, '-lado', 'derecha');
+    await window.abrirFicha('derrame-articular-glenohumeral', { escribirUrl: false, suave: false }); await pausa(300);
+    await window.abrirFicha(slug, { escribirUrl: false, suave: false }); c = await tarjeta(); await informe(c);
+    const trasHombro = estado(c);
+    const ladoTrasHombro = lado(c);
+    boton(c, /Continuar borrador/).click(); await pausa(80);
+    const copia4 = await copiar(c);
+    return { limpio, conclusionInicial, copia1, reabierta, wellsPendiente, copiaBloqueada, trasNuevo, vacio, copia2, reabierta2, trasContinuar, copia3, trasHombro, ladoTrasHombro, copia4 };
   })()`);
-  const nada = (e) => !!e && !e.aviso && e.bloqueados.every((b) => !b);
-  const todo = (e) => !!e && e.aviso && e.bloqueados.every(Boolean);
+  const nada = (e) => !!e && !e.aviso && e.bloqueados.every((b) => !b) && e.edicion.every(Boolean);
+  const todo = (e) => !!e && e.aviso && e.bloqueados.every(Boolean) && e.edicion.every((x) => !x);
   comprobar('borrador · una ficha sin datos guardados no muestra aviso ni bloquea compartir', !!borrador && nada(borrador.limpio), borrador && borrador.limpio);
   comprobar('borrador · exploración 1 copia lado derecho y Wells 2', !!borrador && /derech/i.test(borrador.copia1 || '') && /Wells 2 /.test(borrador.copia1 || ''), borrador && borrador.copia1);
   comprobar('borrador · al reabrir la ficha sin recargar: aviso visible, Copiar/WhatsApp/Correo bloqueados, Wells pendiente y nada copiado',
@@ -780,6 +794,10 @@ async function main() {
     !!borrador && /izquierd/i.test(borrador.copia2 || '') && !/derech/i.test(borrador.copia2 || '') && /Wells 0 /.test(borrador.copia2 || ''), borrador && borrador.copia2);
   comprobar('borrador · «Continuar borrador» devuelve la confirmación y copia la exploración 2 tal cual',
     !!borrador && todo(borrador.reabierta2) && nada(borrador.trasContinuar) && borrador.copia3 === borrador.copia2, borrador && { reabierta2: borrador.reabierta2, copia3: borrador.copia3 });
+  comprobar('borrador · mientras se elige no se edita nada: lado, criterios y confirmación de Wells, conclusión y «Usar sugerencia» (revisión Codex 3, P1)',
+    !!borrador && todo(borrador.reabierta) && todo(borrador.reabierta2) && todo(borrador.trasHombro), borrador && { reabierta: borrador.reabierta?.edicion, trasHombro: borrador.trasHombro?.edicion });
+  comprobar('borrador · la lateralidad corregida tras continuar sobrevive a pasar por Hombro y es la que se copia',
+    !!borrador && borrador.ladoTrasHombro === 'derecha' && /derech/i.test(borrador.copia4 || '') && !/izquierd/i.test(borrador.copia4 || ''), borrador && { lado: borrador.ladoTrasHombro, copia4: borrador.copia4 });
   // Captura del aviso tal como lo ve el médico (lo guardado es la exploración 2).
   await ev(`(async () => { resetToWelcome(); await new Promise(r => setTimeout(r, 300));
     await window.abrirFicha('trombosis-venosa-profunda-tvp', { escribirUrl: false, suave: false });
