@@ -200,14 +200,21 @@ const cuerpo = (nombre) => {
     return i < 0 ? '' : appSrc.slice(i, appSrc.indexOf('\n    }\n', i));
 };
 const ind = cuerpo('displayGroupedIndicationResults');
-ok('Indicaciones pasa los subgrupos a la banda', ind.includes('this.renderPAFilterChips(paList, { subgrupos: paSubgrupos })'));
+// Desde B2 (06/12) preparación, pintado y enganche son comunes a Buscar e Indicaciones; lo que
+// distingue a Indicaciones es pedir `subgrupos: true` a `_prepararLista`.
+const preparar = cuerpo('_prepararLista');
+ok('Indicaciones pide los subgrupos y la banda los recibe',
+    ind.includes('this._prepararLista(data, { subgrupos: true })')
+    && cuerpo('_cuerpoListaHtml').includes('this.renderPAFilterChips(paList, { subgrupos: paSubgrupos })'));
 ok('Indicaciones agrupa sobre el MISMO conjunto facetado que la lista plana',
-    /const paList = this\.extractUniquePrincipiosActivos\(sinFiltroPA\)/.test(ind) && ind.includes('this.extractPAsBySubgroup(sinFiltroPA)'));
-ok('Indicaciones engancha la memoria de cajas abiertas', ind.includes('this._wirePASubgrupos(resultsContainer)'));
+    /const paList = this\.extractUniquePrincipiosActivos\(sinFiltroPA, consulta\)/.test(preparar)
+    && preparar.includes('subgrupos ? this.extractPAsBySubgroup(sinFiltroPA) : null'));
+ok('Indicaciones engancha la memoria de cajas abiertas',
+    ind.includes('this._engancharLista(resultsContainer, data,') && cuerpo('_engancharLista').includes('this._wirePASubgrupos(contenedor)'));
 ok('la consulta a IA no recibe una caja como si fuera un principio activo',
     /seleccionPA: \[\.\.\.\(this\.groupingState\?\.activeIngredientFilters \|\| \[\]\)\]\s*\.filter\(k => !String\(k\)\.startsWith\(MedCheckApp\.PA_CLAVE_SUBGRUPO\)\)/.test(ind));
-eq('Buscar sigue con la banda plana (una sola llamada con subgrupos en todo el fichero)',
-    (appSrc.match(/this\.renderPAFilterChips\([^)]*subgrupos/g) || []).length, 1);
+eq('Buscar sigue con la banda plana (no pide subgrupos a `_prepararLista`)',
+    /this\._prepararLista\(data, \{ consulta: this\.lastSearchQuery \}\)/.test(cuerpo('displaySearchResults')), true);
 
 console.log(fallos ? `\n${fallos} fallo(s)` : '\nOK');
 process.exit(fallos ? 1 : 0);

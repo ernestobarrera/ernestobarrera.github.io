@@ -113,19 +113,22 @@ ok('la bandera muerta se retiró en vez de quedarse sin uso',
 
 // --- 4. Cambiarla REPITE la consulta, no filtra en cliente ---------------------------------------
 console.log('\n— Cambiarla repite la consulta —');
-// La ventana se corta en el cierre del PROPIO listener. La primera versión cogía 600 caracteres
-// a bulto y se comía el listener siguiente —el de «Genérico»—, que sí llama a
-// `_applyIndicationFacet`: el test fallaba señalando código que no era el que examinaba.
-// Desde el 21/11/2026 Buscar tiene también su manejador de esta casilla (antes no tenía ninguno y
-// la casilla no hacía nada allí), y va antes en el fichero: se busca el de INDICACIONES, que es el
-// que examina este banco, dentro de su propio enganche.
-const iniListener = appSrc.indexOf("getElementById('comerc-filter')", appSrc.indexOf('    setupGroupingEventListeners(data, searchQuery) {'));
-const finListener = appSrc.indexOf('});', iniListener);
-const listener = appSrc.slice(iniListener, finListener + 3);
+// Desde B2 (06/12/2026) el manejador de la casilla es uno para Buscar e Indicaciones
+// (`_wireControlesLista`): avisa y llama al `relanzarComerc` que le pasa la vista. Lo de
+// INDICACIONES, que es lo que examina este banco, es ese `relanzarComerc`. La ventana se corta en
+// su propio cierre, para no leer código vecino (la primera versión de este banco se comía el
+// listener de «Genérico», que sí llama a `_applyIndicationFacet`). Lo mismo, ejecutado y no leído,
+// en `medcheck-test-lista-unica.mjs`.
+const iniListener = appSrc.indexOf('relanzarComerc: (marcada) => {', appSrc.indexOf('    displayGroupedIndicationResults(data, searchQuery) {'));
+const finListener = appSrc.indexOf('},', iniListener);
+const listener = appSrc.slice(iniListener, finListener + 2);
 ok('el listener llama a la búsqueda, no a la faceta de cliente',
-    /_relanzarIndicacion\(\)/.test(listener) && !/_applyIndicationFacet/.test(listener), listener.slice(0, 200));
-ok('escribe en el estado compartido', /this\.lastSearchFilters\.comerc = e\.target\.checked/.test(listener));
-ok('avisa de que va a tardar más al ampliar el universo', /tarda más/.test(listener));
+    iniListener > -1 && /_relanzarIndicacion\(\)/.test(listener) && !/_applyIndicationFacet/.test(listener), listener.slice(0, 200));
+ok('escribe en el estado compartido', /this\.lastSearchFilters\.comerc = marcada/.test(listener));
+const iniComun = appSrc.indexOf('    _wireControlesLista(contenedor, { repintar, relanzarComerc }) {');
+const comun = iniComun < 0 ? '' : appSrc.slice(iniComun, appSrc.indexOf('\n    }\n', iniComun));
+const comunComerc = comun.slice(comun.indexOf("getElementById('comerc-filter')"), comun.indexOf('});', comun.indexOf("getElementById('comerc-filter')")));
+ok('avisa de que va a tardar más al ampliar el universo', /tarda más/.test(comunComerc) && /relanzarComerc\(e\.target\.checked\)/.test(comunComerc));
 
 // El relanzador tiene que distinguir las dos formas de haber llegado: por término o por ATC.
 //

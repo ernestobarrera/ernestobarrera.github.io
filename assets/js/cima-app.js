@@ -3088,34 +3088,16 @@ class MedCheckApp {
             this.initGroupingState();
         }
 
-        // Store data for re-rendering. `data.resultados` es el UNIVERSO sin filtrar:
-        // todo el filtrado de cliente ocurre aquí, para que los contadores puedan
-        // recalcularse de forma disyuntiva sobre una base estable.
+        // Store data for re-rendering. `data.resultados` es el UNIVERSO sin filtrar (ver
+        // `_prepararLista`, común con Indicaciones).
         this._lastSearchData = data;
-
-        // El orden se aplica aquí, desde el estado, no en el listener del <select>: así el
-        // selector nunca miente sobre lo que se está viendo (URL restaurada incluida).
-        this._applySortState(data.resultados);
-
-        const universe = data.resultados;
-        const snap = this._filterSnapshot();
-
-        // Chips facetados: cada grupo excluye su propia dimensión y aplica todas las demás
-        // (incluidas tipo de producto y receta, que antes no entraban en el cálculo).
-        const routes = this.extractUniqueRoutes(this._applyResultFilters(universe, snap, { exclude: 'route' }));
-        const paList = this.extractUniquePrincipiosActivos(this._applyResultFilters(universe, snap, { exclude: 'pa' }), this.lastSearchQuery);
-
-        // Resultados realmente mostrados
-        const filteredResults = this._applyResultFilters(universe, snap);
+        const lista = this._prepararLista(data, { consulta: this.lastSearchQuery });
 
         // Contadores de las casillas superiores del buscador: disyuntivos y recalculados
         // en CADA repintado. Antes se calculaban una sola vez en performSearch sobre el
         // universo entero y quedaban congelados al facetar (caso `epoetina`).
-        this._updateTopFilterCounts(universe, snap);
+        this._updateTopFilterCounts(lista.universe, lista.snap);
         this._syncTopFilterCheckboxes();
-
-        // Group results
-        const groups = this.groupResultsByField(filteredResults, this.groupingState.groupBy, this.lastSearchQuery);
 
         const inc = data.incompleta;
         const franjaIncompleta = inc ? `
@@ -3135,43 +3117,25 @@ class MedCheckApp {
         resultsContainer.innerHTML = `
             ${franjaIncompleta}
             ${this._franjaBusquedaAmpliada(data.ampliada)}
-            ${this.renderResultsControlBar(filteredResults.length, { resultados: filteredResults }, data, {
-                showEFG: true,
-                // Vía, dentro. Fuera se quedan los principios activos (desambiguan la consulta)
-                // y la dosis, que salió de «Más filtros» por ser discriminador clínico de primer
-                // nivel y no vuelve a entrar. La familia galénica activa se ve en su etiqueta.
-                panelExtra: this.renderRouteFilterChips(routes),
+            ${this._cuerpoListaHtml(lista, data, {
+                barra: { showEFG: true },
+                consulta: this.lastSearchQuery,
+                etiquetaCero: this.lastSearchQuery,
             })}
-            ${this.renderPAFilterChips(paList)}
-            ${this.renderDoseFilterChips(universe, snap)}
-            <div id="grouped-results">
-                ${filteredResults.length ? this.renderGroupedResults(groups, this.lastSearchQuery) : this._listaCeroHtml(universe, snap, this.lastSearchQuery)}
-            </div>
         `;
 
-        // Setup event listeners for grouping controls
-        this.setupSearchGroupingEventListeners(data);
-        this.setupGroupedResultsEventListeners(resultsContainer);
-
-        // El índice de envases llega async: rellena los huecos ya pintados (mismo patrón
-        // de repintado que el índice de suministro, S29).
-        this._hydratePackTags(resultsContainer);
-        this._hydrateFinancingTags(resultsContainer, data?.resultados);
-        // Si la vista de excipientes está encendida, las tarjetas recién pintadas se consultan
-        // también: si no, al facetar quedarían mudas justo las que acaban de entrar.
-        this._consultarExcipientesVisibles(resultsContainer);
-
-        // El icono galénico de cada tarjeta es la superficie del filtro de familia.
-        this._wireGalenicIcons(resultsContainer, () => { this.displaySearchResults(data); this.updateURLWithCurrentState({ replace: true }); });
-
-        // Add click handlers for cards
-        resultsContainer.querySelectorAll('.result-card').forEach(card => {
-            card.addEventListener('click', (e) => {
-                const tabTarget = e.target.closest('[data-open-tab]');
-                if (tabTarget) { this.openMedDetails(card.dataset.nregistro, tabTarget.dataset.openTab); return; }
-                if (e.target.closest('.badge-clickable, .fav-star-btn, .med-detail-tag--clickable, .atc-clinical-chip--clickable, .med-icon-wrapper--filter, .med-dose-filter, .card-act, .btn')) return;
-                this.openMedDetails(card.dataset.nregistro);
-            });
+        this._engancharLista(resultsContainer, data, {
+            repintar: () => {
+                this.displaySearchResults(data);
+                this.updateURLWithCurrentState({ replace: true });
+            },
+            // `performSearch` lee el ámbito de la casilla de arriba (oculta con resultados): se
+            // copia allí el valor antes de relanzar.
+            relanzarComerc: (marcada) => {
+                const deArriba = document.getElementById('filter-comerc');
+                if (deArriba) deArriba.checked = marcada;
+                this.performSearch({ preserveFilters: true });
+            },
         });
     }
 
@@ -3181,104 +3145,180 @@ class MedCheckApp {
         if (opciones) opciones.hidden = !visibles;
     }
 
+    // ============================================
+    // LISTA DE RESULTADOS: UN SOLO CÓDIGO PARA BUSCAR E INDICACIONES (B2)
+    // ============================================
+    // Hasta el 06/12/2026 la lista existía dos veces: cada vista preparaba, pintaba y enganchaba
+    // sus controles con su propia copia (62 de unas 80 líneas iguales en el enganche, 33 de 46 en
+    // el pintor), y cada cambio de la lista había que hacerlo y probarlo dos veces. Lo propio de
+    // cada vista se queda en ella: la cabecera (franja de búsqueda ampliada; miga de pan, criba
+    // 4.1 y «Preguntar a IA» en Indicaciones), las opciones de la barra y qué hace
+    // «Comercializado». Todo lo demás pasa por aquí. El estado sigue siendo el de la app
+    // (`filterState`, `groupingState`), como antes: solo hay una vista pintada a la vez
+    // (`loadView` reemplaza el contenido), y lo que se arrastra entre vistas lo decide
+    // `_filtrosParaVista`, no este código.
+
     /**
-     * Setup event listeners for search grouping controls
+     * Orden, facetas, filtrado y grupos de una lista. `data.resultados` es el UNIVERSO sin
+     * filtrar: todo el filtrado de cliente ocurre aquí, para que los contadores puedan
+     * recalcularse de forma disyuntiva sobre una base estable.
+     *
+     * @param {object} data  respuesta de la vista (`resultados` = universo)
+     * @param {object} [o]
+     * @param {string} [o.consulta]   lo escrito en Buscar: pesa al ordenar principios activos y grupos
+     * @param {boolean} [o.subgrupos] banda de principios activos repartida por subgrupo ATC (Indicaciones)
      */
-    setupSearchGroupingEventListeners(data) {
-        // «Comercializado» de la barra. Hasta la mejora 3 esta casilla se pintaba también en
-        // Buscar pero no tenía manejador aquí (solo en Indicaciones): desmarcarla no hacía nada.
-        // Cambia el universo, así que repite la consulta, igual que la casilla de arriba, de la
-        // que `performSearch` lee el ámbito; por eso se copia el valor allí antes de relanzar.
+    _prepararLista(data, { consulta, subgrupos = false } = {}) {
+        // El orden se aplica aquí, desde el estado, no en el listener del <select>: así el
+        // selector nunca miente sobre lo que se está viendo (URL restaurada incluida).
+        this._applySortState(data.resultados);
+
+        const universe = data.resultados;
+        const snap = this._filterSnapshot();
+
+        // Chips facetados: cada grupo excluye su propia dimensión y aplica todas las demás
+        // (incluidas tipo de producto y receta, que antes no entraban en el cálculo).
+        const routes = this.extractUniqueRoutes(this._applyResultFilters(universe, snap, { exclude: 'route' }));
+        const sinFiltroPA = this._applyResultFilters(universe, snap, { exclude: 'pa' });
+        const paList = this.extractUniquePrincipiosActivos(sinFiltroPA, consulta);
+        // La banda de PA se reparte por subgrupo ATC sobre EL MISMO conjunto facetado que la
+        // plana, así que los recuentos de un chip no cambian por pintarse agrupado.
+        const paSubgrupos = subgrupos ? this.extractPAsBySubgroup(sinFiltroPA) : null;
+
+        // Resultados realmente mostrados
+        const filteredResults = this._applyResultFilters(universe, snap);
+        const groups = this.groupResultsByField(filteredResults, this.groupingState.groupBy, consulta);
+
+        return { universe, snap, routes, paList, paSubgrupos, filteredResults, groups };
+    }
+
+    /**
+     * Barra, bandas de principio activo y dosis, y la lista (o el aviso de lista a cero).
+     *
+     * @param {object} lista  lo que devuelve `_prepararLista`
+     * @param {object} data   respuesta de la vista (la barra la necesita entera)
+     * @param {object} o
+     * @param {object} [o.barra]  opciones de `renderResultsControlBar` propias de la vista
+     * @param {object} [o.dosis]  opciones de `renderDoseFilterChips` propias de la vista
+     * @param {string} [o.consulta]      para resaltar en las tarjetas
+     * @param {string} [o.etiquetaCero]  cómo se nombra lo buscado en el aviso de lista a cero
+     */
+    _cuerpoListaHtml(lista, data, { barra = {}, dosis, consulta, etiquetaCero } = {}) {
+        const { universe, snap, routes, paList, paSubgrupos, filteredResults, groups } = lista;
+        return `
+            ${this.renderResultsControlBar(filteredResults.length, { resultados: filteredResults }, data, {
+                ...barra,
+                // Vía, dentro. Fuera se quedan los principios activos (desambiguan la consulta)
+                // y la dosis, que salió de «Más filtros» por ser discriminador clínico de primer
+                // nivel y no vuelve a entrar. La familia galénica activa se ve en su etiqueta.
+                // Mismo panel en las dos vistas: los filtros no varían por pantalla sin una razón dicha.
+                panelExtra: this.renderRouteFilterChips(routes),
+            })}
+            ${this.renderPAFilterChips(paList, { subgrupos: paSubgrupos })}
+            ${this.renderDoseFilterChips(universe, snap, dosis)}
+            <div id="grouped-results">
+                ${filteredResults.length ? this.renderGroupedResults(groups, consulta) : this._listaCeroHtml(universe, snap, etiquetaCero)}
+            </div>
+        `;
+    }
+
+    /**
+     * Todo lo que se engancha después de pintar la lista: controles, grupos, datos que llegan
+     * tarde y tarjetas.
+     *
+     * @param {HTMLElement} contenedor  `#search-results` o `#indication-results`
+     * @param {object} data
+     * @param {object} vista  ver `_wireControlesLista`
+     */
+    _engancharLista(contenedor, data, vista) {
+        this._wireControlesLista(contenedor, vista);
+        this.setupGroupedResultsEventListeners(contenedor);
+        this._wirePASubgrupos(contenedor);
+
+        // El índice de envases llega async: rellena los huecos ya pintados (mismo patrón
+        // de repintado que el índice de suministro, S29).
+        this._hydratePackTags(contenedor);
+        this._hydrateFinancingTags(contenedor, data?.resultados);
+        // Si la vista de excipientes está encendida, las tarjetas recién pintadas se consultan
+        // también: si no, al facetar quedarían mudas justo las que acaban de entrar.
+        this._consultarExcipientesVisibles(contenedor);
+
+        // El icono galénico de cada tarjeta es la superficie del filtro de familia.
+        this._wireGalenicIcons(contenedor, vista.repintar);
+
+        contenedor.querySelectorAll('.result-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                const tabTarget = e.target.closest('[data-open-tab]');
+                if (tabTarget) { this.openMedDetails(card.dataset.nregistro, tabTarget.dataset.openTab); return; }
+                if (e.target.closest('.badge-clickable, .fav-star-btn, .med-detail-tag--clickable, .atc-clinical-chip--clickable, .med-icon-wrapper--filter, .med-dose-filter, .card-act, .btn')) return;
+                this.openMedDetails(card.dataset.nregistro);
+            });
+        });
+    }
+
+    /**
+     * Controles de la lista. Cada vista dice dos cosas y nada más:
+     *
+     * - `repintar()`: repinta desde el universo y reescribe la URL. La entrada de historial se
+     *   REEMPLAZA en vez de apilar una nueva —si no, seleccionar seis chips de dosis dejaría seis
+     *   entradas y Atrás dejaría de servir para salir de la búsqueda—. Atrás sigue devolviendo a
+     *   la búsqueda anterior, ya con su estado restaurado. Así el estado sobrevive a recargar y
+     *   a compartir el enlace.
+     * - `relanzarComerc(marcada)`: «Comercializado» es el ÚNICO control de la barra que NO es una
+     *   faceta de cliente. Los no comercializados no están en `data` —no se pidieron a CIMA—, así
+     *   que filtrar no los haría aparecer: hay que REPETIR la consulta, conservando las facetas
+     *   (cambiar el universo no es cambiar de pregunta). Cada vista sabe cómo repetir la suya.
+     *   Hasta la mejora 3 (21/11) Buscar pintaba esta casilla sin manejador y desmarcarla no
+     *   hacía nada.
+     */
+    _wireControlesLista(contenedor, { repintar, relanzarComerc }) {
         document.getElementById('comerc-filter')?.addEventListener('change', (e) => {
-            const deArriba = document.getElementById('filter-comerc');
-            if (deArriba) deArriba.checked = e.target.checked;
             if (!e.target.checked) {
                 this.showToast('Incluyendo también los NO comercializados: la búsqueda tarda más', 'info');
             }
-            this.performSearch({ preserveFilters: true });
+            relanzarComerc(e.target.checked);
         });
 
-        // Group by selector
-        const groupBySelect = document.getElementById('group-by-select');
-        if (groupBySelect) {
-            groupBySelect.addEventListener('change', (e) => {
-                this.groupingState.groupBy = e.target.value;
-                this.groupingState.collapsedGroups.clear();
-                this.groupingState.expandedGroups.clear();
-                this.displaySearchResults(data);
-                // Update URL with new groupBy — misma categoría que una faceta: refleja
-                // el estado visible sin apilar historial (ver `updateURL`).
-                this.updateURLWithCurrentState({ replace: true });
-            });
-        }
+        // Agrupar: los grupos plegados o desplegados a mano eran de la agrupación anterior.
+        document.getElementById('group-by-select')?.addEventListener('change', (e) => {
+            this.groupingState.groupBy = e.target.value;
+            this.groupingState.collapsedGroups.clear();
+            this.groupingState.expandedGroups.clear();
+            repintar();
+        });
 
-        // Sort by selector
-        const sortBySelect = document.getElementById('sort-by-select');
-        if (sortBySelect) {
-            sortBySelect.addEventListener('change', (e) => {
-                this.groupingState.sortBy = e.target.value;
-                // El orden lo aplica `displaySearchResults` desde el estado: aquí solo se
-                // registra la elección, para que un repintado o una URL restaurada den lo mismo.
-                this.displaySearchResults(data);
-                // Update URL with new sortBy — igual que groupBy: replace, no push.
-                this.updateURLWithCurrentState({ replace: true });
-            });
-        }
+        // Ordenar: aquí solo se registra la elección; el orden lo aplica `_prepararLista` desde
+        // el estado, para que un repintado o una URL restaurada den lo mismo.
+        document.getElementById('sort-by-select')?.addEventListener('change', (e) => {
+            this.groupingState.sortBy = e.target.value;
+            repintar();
+        });
 
-        // Toda faceta repinta desde el universo y reescribe la URL: el estado sobrevive a
-        // recargar y a compartir el enlace. Se REEMPLAZA la entrada de historial en vez
-        // de apilar una nueva — si no, seleccionar seis chips de dosis dejaría seis
-        // entradas y el botón Atrás dejaría de servir para salir de la búsqueda. Atrás
-        // sigue devolviendo a la búsqueda anterior, ya con su estado restaurado.
-        const applyFacet = () => {
-            this.displaySearchResults(data);
-            this.updateURLWithCurrentState({ replace: true });
-        };
-
-        // Form filter dropdown
-        const formFilter = document.getElementById('form-filter');
-        if (formFilter) {
-            formFilter.addEventListener('change', (e) => {
-                this.filterState.form = e.target.value || null;
-                applyFacet();
-            });
-        }
-
-        // Lab filter dropdown
-        const labFilter = document.getElementById('lab-filter');
-        if (labFilter) {
-            labFilter.addEventListener('change', (e) => {
-                this.filterState.lab = e.target.value || null;
-                applyFacet();
-            });
-        }
+        document.getElementById('form-filter')?.addEventListener('change', (e) => {
+            this.filterState.form = e.target.value || null;
+            repintar();
+        });
+        document.getElementById('lab-filter')?.addEventListener('change', (e) => {
+            this.filterState.lab = e.target.value || null;
+            repintar();
+        });
 
         // Banda de dosis (misma semántica que vía y PA: Ctrl+clic para varias)
-        this._wireDoseChips(document, applyFacet);
+        this._wireDoseChips(document, repintar);
 
-        // Casillas de tipo de producto y receta cuando la barra las muestra (misma
-        // dimensión y mismo estado que las casillas superiores del buscador).
-        document.getElementById('efg-filter')?.addEventListener('change', (e) => {
-            this.filterState.efgOnly = e.target.checked;
-            applyFacet();
+        // Tipo de producto y receta (misma dimensión y mismo estado que las casillas de arriba
+        // del buscador).
+        const casilla = (id, campo) => document.getElementById(id)?.addEventListener('change', (e) => {
+            this.filterState[campo] = e.target.checked;
+            repintar();
         });
-        document.getElementById('receta-filter')?.addEventListener('change', (e) => {
-            this.filterState.recetaOnly = e.target.checked;
-            applyFacet();
-        });
-        document.getElementById('sin-receta-filter')?.addEventListener('change', (e) => {
-            this.filterState.sinRecetaOnly = e.target.checked;
-            applyFacet();
-        });
-        document.getElementById('biosimilar-filter')?.addEventListener('change', (e) => {
-            this.filterState.biosimilarOnly = e.target.checked;
-            applyFacet();
-        });
+        casilla('efg-filter', 'efgOnly');
+        casilla('receta-filter', 'recetaOnly');
+        casilla('sin-receta-filter', 'sinRecetaOnly');
+        casilla('biosimilar-filter', 'biosimilarOnly');
         // Importaciones paralelas: la casilla las INCLUYE (por defecto están fuera).
-        document.getElementById('paralelas-filter')?.addEventListener('change', (e) => {
-            this.filterState.paralelas = e.target.checked;
-            applyFacet();
-        });
+        casilla('paralelas-filter', 'paralelas');
+
         // Financiación SNS. La casilla solo existe si el índice es utilizable, así que aquí no
         // hace falta reconfirmarlo; el predicado vuelve a comprobarlo de todos modos, porque el
         // índice podría dejar de serlo entre el render y el clic.
@@ -3286,7 +3326,7 @@ class MedCheckApp {
         // estado es un conjunto, no un valor.
         document.querySelectorAll('.financiacion-filter').forEach((cb) => cb.addEventListener('change', () => {
             this._toggleFinanciacion(cb.value, cb.checked);
-            applyFacet();
+            repintar();
         }));
         // Modo de vista, no faceta: no repinta la lista ni toca los filtros.
         document.getElementById('exc-vista-filter')?.addEventListener('change', (e) => {
@@ -3297,68 +3337,40 @@ class MedCheckApp {
         const cambioHosp = (campo) => (e) => {
             this.filterState[campo] = e.target.checked;
             this._hospPrefWrite();
-            applyFacet();
+            repintar();
         };
         document.getElementById('mostrar-h-filter')?.addEventListener('change', cambioHosp('mostrarH'));
         document.getElementById('mostrar-dh-filter')?.addEventListener('change', cambioHosp('mostrarDH'));
 
-        // Clear filters button — limpia exactamente lo que cuenta "Limpiar N".
-        const clearBtn = document.getElementById('clear-filters-btn');
-        if (clearBtn) {
-            clearBtn.addEventListener('click', () => this._limpiarConDeshacer(applyFacet));
-        }
-        this._wireFiltrosPuestos(applyFacet);
-        this._wireListaCero(document.getElementById('search-results'), applyFacet);
+        // Limpiar — limpia exactamente lo que cuenta "Limpiar N".
+        document.getElementById('clear-filters-btn')?.addEventListener('click', () => this._limpiarConDeshacer(repintar));
+        this._wireFiltrosPuestos(repintar);
+        this._wireListaCero(contenedor, repintar);
 
-        // Route filter chips
-        document.querySelectorAll('.route-chip').forEach(chip => {
-            chip.addEventListener('click', (e) => {
-                const route = chip.dataset.route;
-
-                if (!route) {
-                    this.groupingState.routeFilters.clear();
-                } else if (this._multiSeleccion(e)) {
-                    if (this.groupingState.routeFilters.has(route)) {
-                        this.groupingState.routeFilters.delete(route);
+        // Chips de vía y de principio activo: OR dentro de la dimensión (Ctrl+clic, o cada toque
+        // con el dedo, para varias); clic sobre el único activo lo quita (patrón canónico).
+        const chips = (selector, atributo, conjunto) => {
+            document.querySelectorAll(selector).forEach(chip => {
+                chip.addEventListener('click', (e) => {
+                    const valor = chip.dataset[atributo];
+                    const sel = this.groupingState[conjunto];
+                    if (!valor) {
+                        sel.clear();
+                    } else if (this._multiSeleccion(e)) {
+                        if (sel.has(valor)) sel.delete(valor);
+                        else sel.add(valor);
+                    } else if (sel.size === 1 && sel.has(valor)) {
+                        sel.clear();
                     } else {
-                        this.groupingState.routeFilters.add(route);
+                        sel.clear();
+                        sel.add(valor);
                     }
-                } else if (this.groupingState.routeFilters.size === 1 && this.groupingState.routeFilters.has(route)) {
-                    // Clic sobre el único activo → toggle off (patrón canónico)
-                    this.groupingState.routeFilters.clear();
-                } else {
-                    this.groupingState.routeFilters.clear();
-                    this.groupingState.routeFilters.add(route);
-                }
-
-                applyFacet();
+                    repintar();
+                });
             });
-        });
-
-        // PA filter chips — semántica OR dentro de la dimensión (Ctrl+clic para
-        // multiselección). El comentario anterior decía "AND semantics" y era falso:
-        // el predicado devuelve true en cuanto encaja UNO de los PA seleccionados.
-        document.querySelectorAll('.pa-chip[data-pa]').forEach(chip => {
-            chip.addEventListener('click', (e) => {
-                const pa = chip.dataset.pa;
-                if (!pa) {
-                    this.groupingState.activeIngredientFilters.clear();
-                } else if (this._multiSeleccion(e)) {
-                    if (this.groupingState.activeIngredientFilters.has(pa)) {
-                        this.groupingState.activeIngredientFilters.delete(pa);
-                    } else {
-                        this.groupingState.activeIngredientFilters.add(pa);
-                    }
-                } else if (this.groupingState.activeIngredientFilters.size === 1 && this.groupingState.activeIngredientFilters.has(pa)) {
-                    // Clic sobre el único activo → toggle off (patrón canónico)
-                    this.groupingState.activeIngredientFilters.clear();
-                } else {
-                    this.groupingState.activeIngredientFilters.clear();
-                    this.groupingState.activeIngredientFilters.add(pa);
-                }
-                applyFacet();
-            });
-        });
+        };
+        chips('.route-chip', 'route', 'routeFilters');
+        chips('.pa-chip[data-pa]', 'pa', 'activeIngredientFilters');
     }
 
     /**
@@ -20296,27 +20308,12 @@ ${conFT ? this._capitulo5Html() : ''}
             this.groupingState.groupBy = 'atc';
         }
 
-        // Mismo orden centralizado que el buscador (aquí "Dosis ↑/↓" no ordenaba nada).
-        this._applySortState(data.resultados);
-
-        // Mismo núcleo de filtrado que el buscador (§"Contrato único de filtrado").
+        // Mismo orden, filtrado y grupos que el buscador (§"Contrato único de filtrado", B2).
         // Antes esta vista aplicaba genérico/receta/biosimilar con AND entre los tres,
         // de modo que marcar Genérico + Biosimilar daba siempre cero, mientras el
         // buscador los combinaba en OR: dos superficies con semántica divergente.
-        const universe = data.resultados;
-        const snap = this._filterSnapshot();
-
-        const routes = this.extractUniqueRoutes(this._applyResultFilters(universe, snap, { exclude: 'route' }));
-        const sinFiltroPA = this._applyResultFilters(universe, snap, { exclude: 'pa' });
-        const paList = this.extractUniquePrincipiosActivos(sinFiltroPA);
-        // La banda de PA se reparte por subgrupo ATC sobre EL MISMO conjunto facetado que la
-        // plana, así que los recuentos de un chip no cambian por pintarse agrupado.
-        const paSubgrupos = this.extractPAsBySubgroup(sinFiltroPA);
-
-        const filteredResults = this._applyResultFilters(universe, snap);
-
-        // Group results
-        const groups = this.groupResultsByField(filteredResults, this.groupingState.groupBy);
+        const lista = this._prepararLista(data, { subgrupos: true });
+        const { universe, filteredResults } = lista;
 
         // Build breadcrumb (H18: transparencia de la selección — qué ATC se consultan
         // y, si hubo filtro 4.1, cuántos candidatos superaron la verificación en ficha)
@@ -20382,48 +20379,23 @@ ${conFT ? this._capitulo5Html() : ''}
             ${this._indicacionParcialHtml(data, universe.length)}
             ${this._criba41AvisoHtml(data)}
             <div id="ind-ai-slot">${indAiPanel}</div>
-            ${this.renderResultsControlBar(filteredResults.length, { resultados: filteredResults }, data, {
-                showDoses: false, showEFG: true, parcial: fallidos.length > 0,
-                // Mismo panel que en Buscar: los filtros no varían por pantalla sin una razón dicha.
-                panelExtra: this.renderRouteFilterChips(routes),
+            ${this._cuerpoListaHtml(lista, data, {
+                barra: { showDoses: false, showEFG: true, parcial: fallidos.length > 0 },
+                dosis: { requireSinglePA: true, visibleResults: filteredResults },
+                consulta: searchQuery,
+                etiquetaCero: mi?.label || searchQuery,
             })}
-            ${this.renderPAFilterChips(paList, { subgrupos: paSubgrupos })}
-            ${this.renderDoseFilterChips(universe, snap, { requireSinglePA: true, visibleResults: filteredResults })}
-            <div id="grouped-results">
-                ${filteredResults.length ? this.renderGroupedResults(groups, searchQuery) : this._listaCeroHtml(universe, snap, mi?.label || searchQuery)}
-            </div>
         `;
 
-        // Setup event listeners
-        this.setupGroupingEventListeners(data, searchQuery);
-        this.setupGroupedResultsEventListeners(resultsContainer);
-        this._wirePASubgrupos(resultsContainer);
-
-        // El índice de envases llega async: rellena los huecos ya pintados (mismo patrón
-        // de repintado que el índice de suministro, S29).
-        this._hydratePackTags(resultsContainer);
-        this._hydrateFinancingTags(resultsContainer, data?.resultados);
-        // Si la vista de excipientes está encendida, las tarjetas recién pintadas se consultan
-        // también: si no, al facetar quedarían mudas justo las que acaban de entrar.
-        this._consultarExcipientesVisibles(resultsContainer);
-
-        // El icono galénico de cada tarjeta es la superficie del filtro de familia.
-        this._wireGalenicIcons(resultsContainer, () => this._applyIndicationFacet(data, searchQuery));
-
-        // Add click handlers for cards
-        resultsContainer.querySelectorAll('.result-card').forEach(card => {
-            card.addEventListener('click', (e) => {
-                const tabTarget = e.target.closest('[data-open-tab]');
-                if (tabTarget) { this.openMedDetails(card.dataset.nregistro, tabTarget.dataset.openTab); return; }
-                if (e.target.closest('.badge-clickable, .fav-star-btn, .med-detail-tag--clickable, .atc-clinical-chip--clickable, .med-icon-wrapper--filter, .med-dose-filter, .card-act, .btn')) return;
-                this.openMedDetails(card.dataset.nregistro);
-            });
+        this._engancharLista(resultsContainer, data, {
+            repintar: () => this._applyIndicationFacet(data, searchQuery),
+            relanzarComerc: (marcada) => {
+                this.lastSearchFilters.comerc = marcada;
+                this._relanzarIndicacion();
+            },
         });
     }
 
-    /**
-     * Setup event listeners for grouping controls
-     */
     /**
      * Repinta Indicaciones y sincroniza la URL. Equivalente a `applyFacet` del buscador:
      * `replace` para no apilar una entrada de historial por cada chip pulsado.
@@ -20431,163 +20403,6 @@ ${conFT ? this._capitulo5Html() : ''}
     _applyIndicationFacet(data, searchQuery) {
         this.displayGroupedIndicationResults(data, searchQuery);
         this.updateURLWithCurrentState({ replace: true });
-    }
-
-    setupGroupingEventListeners(data, searchQuery) {
-        // Group by selector
-        const groupBySelect = document.getElementById('group-by-select');
-        if (groupBySelect) {
-            groupBySelect.addEventListener('change', (e) => {
-                this.groupingState.groupBy = e.target.value;
-                this.groupingState.collapsedGroups.clear();
-                this.groupingState.expandedGroups.clear();
-                this._applyIndicationFacet(data, searchQuery);
-            });
-        }
-
-        // Sort by selector
-        const sortBySelect = document.getElementById('sort-by-select');
-        if (sortBySelect) {
-            sortBySelect.addEventListener('change', (e) => {
-                this.groupingState.sortBy = e.target.value;
-                // Antes aquí solo se implementaba nombre: "Dosis ↑/↓" figuraban en el
-                // desplegable y no hacían nada. El orden lo aplica ahora el render.
-                this._applyIndicationFacet(data, searchQuery);
-            });
-        }
-
-        // Form filter dropdown
-        const formFilter = document.getElementById('form-filter');
-        if (formFilter) {
-            formFilter.addEventListener('change', (e) => {
-                this.filterState.form = e.target.value || null;
-                this._applyIndicationFacet(data, searchQuery);
-            });
-        }
-
-        // Lab filter dropdown
-        const labFilter = document.getElementById('lab-filter');
-        if (labFilter) {
-            labFilter.addEventListener('change', (e) => {
-                this.filterState.lab = e.target.value || null;
-                this._applyIndicationFacet(data, searchQuery);
-            });
-        }
-
-        // Banda de dosis (misma semántica que vía y PA: Ctrl+clic para varias)
-        this._wireDoseChips(document, () => this._applyIndicationFacet(data, searchQuery));
-
-        // Comercializado: es el ÚNICO de este panel que NO es una faceta de cliente. Los no
-        // comercializados no están en `data` —no se pidieron a CIMA—, así que filtrarlos aquí no
-        // los haría aparecer: hay que REPETIR la consulta. De ahí que llame a la búsqueda y no a
-        // `_applyIndicationFacet` como todos sus vecinos.
-        //
-        // `preserveFilters: true` porque cambiar el universo no es cambiar de pregunta: las
-        // facetas que el usuario tuviera puestas (forma, dosis, vía…) siguen valiendo sobre el
-        // universo nuevo, y perderlas al marcar una casilla se leería como un fallo.
-        document.getElementById('comerc-filter')?.addEventListener('change', (e) => {
-            this.lastSearchFilters.comerc = e.target.checked;
-            if (!e.target.checked) {
-                this.showToast('Incluyendo también los NO comercializados: la búsqueda tarda más', 'info');
-            }
-            this._relanzarIndicacion();
-        });
-
-        // EFG toggle
-        document.getElementById('efg-filter')?.addEventListener('change', (e) => {
-            this.filterState.efgOnly = e.target.checked;
-            this._applyIndicationFacet(data, searchQuery);
-        });
-        document.getElementById('receta-filter')?.addEventListener('change', (e) => {
-            this.filterState.recetaOnly = e.target.checked;
-            this._applyIndicationFacet(data, searchQuery);
-        });
-        document.getElementById('sin-receta-filter')?.addEventListener('change', (e) => {
-            this.filterState.sinRecetaOnly = e.target.checked;
-            this._applyIndicationFacet(data, searchQuery);
-        });
-        document.getElementById('biosimilar-filter')?.addEventListener('change', (e) => {
-            this.filterState.biosimilarOnly = e.target.checked;
-            this._applyIndicationFacet(data, searchQuery);
-        });
-        // Importaciones paralelas: la casilla las INCLUYE (por defecto están fuera).
-        document.getElementById('paralelas-filter')?.addEventListener('change', (e) => {
-            this.filterState.paralelas = e.target.checked;
-            this._applyIndicationFacet(data, searchQuery);
-        });
-        document.querySelectorAll('.financiacion-filter').forEach((cb) => cb.addEventListener('change', () => {
-            this._toggleFinanciacion(cb.value, cb.checked);
-            this._applyIndicationFacet(data, searchQuery);
-        }));
-        document.getElementById('exc-vista-filter')?.addEventListener('change', (e) => {
-            this._toggleVistaExcipientes(e.target.checked);
-        });
-        const cambioHospInd = (campo) => (e) => {
-            this.filterState[campo] = e.target.checked;
-            this._hospPrefWrite();
-            this._applyIndicationFacet(data, searchQuery);
-        };
-        document.getElementById('mostrar-h-filter')?.addEventListener('change', cambioHospInd('mostrarH'));
-        document.getElementById('mostrar-dh-filter')?.addEventListener('change', cambioHospInd('mostrarDH'));
-
-        // Clear filters button — limpia exactamente lo que cuenta "Limpiar N".
-        const clearBtn = document.getElementById('clear-filters-btn');
-        if (clearBtn) {
-            clearBtn.addEventListener('click', () => this._limpiarConDeshacer(() => this._applyIndicationFacet(data, searchQuery)));
-        }
-        this._wireFiltrosPuestos(() => this._applyIndicationFacet(data, searchQuery));
-        this._wireListaCero(document.getElementById('indication-results'), () => this._applyIndicationFacet(data, searchQuery));
-
-        // Route filter chips - Support Ctrl+click for multi-selection
-        document.querySelectorAll('.route-chip').forEach(chip => {
-            chip.addEventListener('click', (e) => {
-                const route = chip.dataset.route;
-
-                if (!route) {
-                    // "All" chip clicked - clear all filters
-                    this.groupingState.routeFilters.clear();
-                } else if (this._multiSeleccion(e)) {
-                    // Ctrl+click: toggle this route in the multi-selection
-                    if (this.groupingState.routeFilters.has(route)) {
-                        this.groupingState.routeFilters.delete(route);
-                    } else {
-                        this.groupingState.routeFilters.add(route);
-                    }
-                } else if (this.groupingState.routeFilters.size === 1 && this.groupingState.routeFilters.has(route)) {
-                    // Clic sobre el único activo → toggle off (patrón canónico)
-                    this.groupingState.routeFilters.clear();
-                } else {
-                    // Regular click: single selection (clears others)
-                    this.groupingState.routeFilters.clear();
-                    this.groupingState.routeFilters.add(route);
-                }
-
-                this._applyIndicationFacet(data, searchQuery);
-            });
-        });
-
-        // PA filter chips — OR dentro de la dimensión (Ctrl+clic para multiselección)
-        document.querySelectorAll('.pa-chip[data-pa]').forEach(chip => {
-            chip.addEventListener('click', (e) => {
-                const pa = chip.dataset.pa;
-                if (!pa) {
-                    this.groupingState.activeIngredientFilters.clear();
-                } else if (this._multiSeleccion(e)) {
-                    if (this.groupingState.activeIngredientFilters.has(pa)) {
-                        this.groupingState.activeIngredientFilters.delete(pa);
-                    } else {
-                        this.groupingState.activeIngredientFilters.add(pa);
-                    }
-                } else if (this.groupingState.activeIngredientFilters.size === 1 && this.groupingState.activeIngredientFilters.has(pa)) {
-                    // Clic sobre el único activo → toggle off (patrón canónico)
-                    this.groupingState.activeIngredientFilters.clear();
-                } else {
-                    this.groupingState.activeIngredientFilters.clear();
-                    this.groupingState.activeIngredientFilters.add(pa);
-                }
-                this._applyIndicationFacet(data, searchQuery);
-            });
-        });
     }
 
     // ============================================

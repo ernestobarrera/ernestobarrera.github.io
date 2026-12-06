@@ -617,18 +617,23 @@ console.log('\n— Mejora 3: un solo panel «Filtros» —');
     check('Buscar enseña genérico/receta/biosimilar en la barra y retira las casillas de arriba',
         [/showEFG: true/.test(buscar), /this\._casillasBuscador\(false\)/.test(buscar), /this\._casillasBuscador\(true\)/.test(buscar)], [true, true, true]);
     // La galénica ya no tiene banda propia: su etiqueta de «filtros puestos» la enseña (21/11).
+    // Desde B2 (06/12) las dos vistas pintan barra, bandas y lista con `_cuerpoListaHtml`.
+    const cuerpoLista = cuerpoDe('    _cuerpoListaHtml(lista, data, { barra = {}, dosis, consulta, etiquetaCero } = {}) {');
     check('en Buscar e Indicaciones, la vía va al panel; principios activos y dosis, fuera; sin banda «Forma:»',
-        [buscar, indic].map(b => /panelExtra: this\.renderRouteFilterChips\(routes\),/.test(b)
-            && /\}\)\}\s*\$\{this\.renderPAFilterChips\([^)]*\)\}\s*\$\{this\.renderDoseFilterChips\(/.test(b)
-            && !b.includes('renderGalenicFilterChips')), [true, true]);
+        [/panelExtra: this\.renderRouteFilterChips\(routes\),/.test(cuerpoLista)
+            && /\}\)\}\s*\$\{this\.renderPAFilterChips\([^)]*\)\}\s*\$\{this\.renderDoseFilterChips\(/.test(cuerpoLista),
+         ...[buscar, indic].map(b => b.includes('this._cuerpoListaHtml(lista, data, {') && !b.includes('renderGalenicFilterChips'))],
+        [true, true, true]);
     const busqueda = cuerpoDe('    async performSearch(options = {}) {');
     check('sin resultados o con error, vuelven las casillas de arriba (únicas para cambiar la consulta)',
         (busqueda.match(/this\._casillasBuscador\(true\)/g) || []).length, 2);
     // Medido el 21/11 en Chrome: en producción, desmarcar «Comercializado» en la barra de Buscar
     // no hacía nada (81 → 81 resultados), porque solo Indicaciones le ponía manejador.
-    const engancheBuscar = cuerpoDe('    setupSearchGroupingEventListeners(data) {');
+    // Desde B2 el manejador es común y llama al `relanzarComerc` de la vista (ejecutado en
+    // `medcheck-test-lista-unica.mjs`); el de Buscar es el que copia arriba y relanza.
     check('«Comercializado» de la barra tiene manejador en Buscar: copia arriba y relanza conservando facetas',
-        /getElementById\('comerc-filter'\)\?\.addEventListener\('change'[\s\S]{0,300}filter-comerc[\s\S]{0,300}performSearch\(\{ preserveFilters: true \}\)/.test(engancheBuscar), true);
+        [/getElementById\('comerc-filter'\)\?\.addEventListener\('change'[\s\S]{0,300}relanzarComerc\(e\.target\.checked\)/.test(cuerpoDe('    _wireControlesLista(contenedor, { repintar, relanzarComerc }) {')),
+         /relanzarComerc: \(marcada\) => \{[\s\S]{0,200}filter-comerc[\s\S]{0,200}performSearch\(\{ preserveFilters: true \}\)/.test(buscar)], [true, true]);
     const abrir = cuerpoDe('    async openMedDetails(nregistro, initialTab, options = {}) {');
     check('A4: al abrir el panel en escritorio se compensa el salto de la tarjeta pulsada',
         /tarjetaPulsada[\s\S]{0,400}this\.modal\.classList\.remove\('hidden'\);[\s\S]{0,300}window\.scrollBy\(\{ top: salto/.test(abrir), true);
@@ -753,9 +758,9 @@ console.log('\n— Filtros puestos como etiquetas con × (P1) —');
     const iFila = barra.indexOf('class="filtros-puestos"');
     check('la fila va en la barra, fuera del panel plegado y antes de él',
         [iFila > barra.indexOf('control-row-main'), iFila < barra.indexOf('id="filtros-panel"')], [true, true]);
-    check('Buscar e Indicaciones cablean las ×',
-        [cuerpoDe('    setupSearchGroupingEventListeners(data) {').includes('_wireFiltrosPuestos('),
-         cuerpoDe('    setupGroupingEventListeners(data, searchQuery) {').includes('_wireFiltrosPuestos(')], [true, true]);
+    check('Buscar e Indicaciones cablean las × (enganche común desde B2)',
+        [cuerpoDe('    _wireControlesLista(contenedor, { repintar, relanzarComerc }) {').includes('this._wireFiltrosPuestos(repintar)'),
+         (src.match(/this\._engancharLista\(resultsContainer, data, \{/g) || []).length], [true, 2]);
 }
 
 console.log('\n— Banda de dosis: ninguna dosis se pierde (caso nitroglicerina, 03/12/2026) —');
@@ -846,8 +851,9 @@ console.log('\n— Banda de dosis: ninguna dosis se pierde (caso nitroglicerina,
     const fuente = src;
     check('la tarjeta pinta la dosis como filtro en sus dos sitios (subtítulo y etiqueta)',
         (cuerpoDe('    renderIndicationMedCard(med, searchQuery) {').match(/med-dose-filter/g) || []).length >= 2, true);
-    check('pulsar la dosis no abre la ficha, en Buscar e Indicaciones',
-        (fuente.match(/\.med-icon-wrapper--filter, \.med-dose-filter, \.card-act/g) || []).length, 2);
+    check('pulsar la dosis no abre la ficha, en Buscar e Indicaciones (una sola tarjeta-enlace desde B2)',
+        [(fuente.match(/\.med-icon-wrapper--filter, \.med-dose-filter, \.card-act/g) || []).length,
+         cuerpoDe('    _engancharLista(contenedor, data, vista) {').includes('.med-dose-filter')], [1, true]);
 }
 
 console.log('\n— Lista a cero por filtros: qué quitar y cuántos volverían (P6) —');
@@ -915,10 +921,10 @@ console.log('\n— Lista a cero por filtros: qué quitar y cuántos volverían (
     check('el HTML escapa el laboratorio', [htmlA.includes('Lab: Lab C'), /<x>/.test(con({}, { generic: true, lab: 'Lab "B" <x>' })._listaCeroHtml(UNIVERSO, con({}, { generic: true, lab: 'Lab "B" <x>' })._filterSnapshot()))], [true, false]);
     check('espejo, no juez: el aviso no recomienda',
         /recomend|deber[ií]a|mejor opci|aconsej/i.test(htmlA + htmlC + htmlN), false);
-    check('Buscar e Indicaciones lo pintan y lo cablean',
-        [(src.match(/this\._listaCeroHtml\(universe, snap,/g) || []).length,
-         cuerpoDe('    setupSearchGroupingEventListeners(data) {').includes('_wireListaCero('),
-         cuerpoDe('    setupGroupingEventListeners(data, searchQuery) {').includes('_wireListaCero(')], [2, true, true]);
+    check('Buscar e Indicaciones lo pintan y lo cablean (código común desde B2)',
+        [(src.match(/this\._listaCeroHtml\(universe, snap, etiquetaCero\)/g) || []).length,
+         cuerpoDe('    _wireControlesLista(contenedor, { repintar, relanzarComerc }) {').includes('this._wireListaCero(contenedor, repintar)'),
+         (src.match(/this\._cuerpoListaHtml\(lista, data, \{/g) || []).length], [1, true, 2]);
 }
 
 console.log('\n— Casillas que restringen, a cero: atenuadas y no marcables (6b) —');

@@ -182,9 +182,12 @@ console.log('P5 — Deshacer no pisa lo que se hizo después');
 }
 
 console.log('P5 — los tres sitios que limpian todo pasan por aquí');
-ok('«Limpiar N» de Buscar', /clearBtn\.addEventListener\('click', \(\) => this\._limpiarConDeshacer\(applyFacet\)\)/.test(APP));
-ok('«Limpiar N» de Indicaciones',
-  /clearBtn\.addEventListener\('click', \(\) => this\._limpiarConDeshacer\(\(\) => this\._applyIndicationFacet\(data, searchQuery\)\)\)/.test(APP));
+// Desde B2 (06/12) «Limpiar N» se engancha una vez para las dos vistas, con el repintado de cada
+// una; `medcheck-test-lista-unica.mjs` lo ejecuta.
+ok('«Limpiar N» de la barra (Buscar e Indicaciones, enganche común)',
+  /getElementById\('clear-filters-btn'\)\?\.addEventListener\('click', \(\) => this\._limpiarConDeshacer\(repintar\)\)/.test(APP));
+ok('…y las dos vistas pasan por el enganche común',
+  (APP.match(/this\._engancharLista\(resultsContainer, data, \{/g) || []).length === 2);
 ok('«Quitar los N» de la lista a cero', /if \(b\.dataset\.limpiar\) \{ this\._limpiarConDeshacer\(onChange\); return; \}/.test(APP));
 ok('nadie más llama a `_clearAllResultFilters` y repinta por su cuenta (solo el propio camino)',
   (APP.match(/this\._clearAllResultFilters\(\)/g) || []).length === 1,
