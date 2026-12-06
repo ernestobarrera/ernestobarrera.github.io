@@ -67,15 +67,23 @@ const html = fs.readFileSync(HTML, 'utf8');
 // Utilidades construidas por partes (ver la cabecera). La única admitida es la del color de la
 // tarjeta, que cubre la safelist de abajo.
 const INTERPOLACIONES_ADMITIDAS = new Set(['text-${app.color}-600']);
+// Comillas dobles y simples en el atributo (ronda 6 de Codex: `class='…'` se escapaba).
 const contextosDeClase = [
   ...[...html.matchAll(/\bclass(?:Name)?\s*=\s*"([^"]*)"/g)].map((m) => m[1]),
+  ...[...html.matchAll(/\bclass(?:Name)?\s*=\s*'([^']*)'/g)].map((m) => m[1]),
   ...[...html.matchAll(/\bclassName\s*\+?=\s*`([^`]*)`/g)].map((m) => m[1]),
   ...[...html.matchAll(/\bclassList\.(?:add|remove|toggle)\(([^)]*)\)/g)].map((m) => m[1]),
 ];
+// Pegada = el `${…}` lleva justo DELANTE un fragmento de utilidad (`-`, `[`, `:`, `/`) o justo
+// DETRÁS un trozo de nombre (`-…`, `[…]`, letra o número): `tracking-[${x}em]` y también
+// `${tipo}-[0.1em]` (ronda 6). Una interpolación que es la clase entera (`${cls}`) o que
+// arranca con espacio (`rp-form-row${c ? ` ${c}` : ""}`) no lo es.
 const pegadas = new Set();
 for (const ctx of contextosDeClase) {
-  for (const m of ctx.matchAll(/[^\s"'`]*[-[:/]\$\{[^}]*\}[^\s"'`]*/g)) {
-    if (!INTERPOLACIONES_ADMITIDAS.has(m[0])) pegadas.add(m[0]);
+  for (const m of ctx.matchAll(/([^\s"'`]*)\$\{[^}]*\}([^\s"'`]*)/g)) {
+    const [token, antes, despues] = m;
+    if (!/[-[:/]$/.test(antes) && !/^[-[\]:/A-Za-z0-9]/.test(despues)) continue;
+    if (!INTERPOLACIONES_ADMITIDAS.has(token)) pegadas.add(token);
   }
 }
 if (pegadas.size) {
