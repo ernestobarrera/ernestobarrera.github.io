@@ -738,7 +738,7 @@ async function main() {
       bloqueados: ['btnCopy-', 'btnWa-', 'btnMail-'].map(p => c.querySelector('[id^="' + p + '"]').disabled),
       // Revisión Codex 3, P1: mientras se elige, nada del formulario se puede editar.
       edicion: [[...c.querySelectorAll('select')].find(x => x.id.endsWith('-lado')), criterios(c)[0], evaluado(c),
-        c.querySelector('[id^="rp-conclusion-"]'), sugerencia(c)].map(el => !!el && !el.disabled) });
+        c.querySelector('[id^="rp-conclusion-"]'), sugerencia(c), c.querySelector('[id^="rptxt-"]')].map(el => !!el && !el.disabled) });
     const reabrir = async () => { resetToWelcome(); await pausa(300); await window.abrirFicha(slug, { escribirUrl: false, suave: false }); const c = await tarjeta(); await informe(c); return c; };
     const boton = (c, re) => [...c.querySelectorAll('.rp-recuperado button')].find(b => re.test(b.textContent));
 
@@ -794,7 +794,7 @@ async function main() {
     !!borrador && /izquierd/i.test(borrador.copia2 || '') && !/derech/i.test(borrador.copia2 || '') && /Wells 0 /.test(borrador.copia2 || ''), borrador && borrador.copia2);
   comprobar('borrador · «Continuar borrador» devuelve la confirmación y copia la exploración 2 tal cual',
     !!borrador && todo(borrador.reabierta2) && nada(borrador.trasContinuar) && borrador.copia3 === borrador.copia2, borrador && { reabierta2: borrador.reabierta2, copia3: borrador.copia3 });
-  comprobar('borrador · mientras se elige no se edita nada: lado, criterios y confirmación de Wells, conclusión y «Usar sugerencia» (revisión Codex 3, P1)',
+  comprobar('borrador · mientras se elige no se edita nada: lado, criterios y confirmación de Wells, conclusión, «Usar sugerencia» y vista previa (revisión Codex 3, P1, y 4)',
     !!borrador && todo(borrador.reabierta) && todo(borrador.reabierta2) && todo(borrador.trasHombro), borrador && { reabierta: borrador.reabierta?.edicion, trasHombro: borrador.trasHombro?.edicion });
   comprobar('borrador · la lateralidad corregida tras continuar sobrevive a pasar por Hombro y es la que se copia',
     !!borrador && borrador.ladoTrasHombro === 'derecha' && /derech/i.test(borrador.copia4 || '') && !/izquierd/i.test(borrador.copia4 || ''), borrador && { lado: borrador.ladoTrasHombro, copia4: borrador.copia4 });
