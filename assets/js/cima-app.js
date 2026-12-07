@@ -272,20 +272,20 @@ class MedCheckApp {
 
         // ATC Clinical Info Dictionary - practical information per class
         this.ATC_CLINICAL_INFO = {
-            'A': { class: 'Digestivo', icon: 'utensils', color: '#10b981' },
-            'B': { class: 'Sangre', icon: 'tint', color: '#ef4444' },
-            'C': { class: 'Cardiovascular', icon: 'heartbeat', color: '#f59e0b' },
-            'D': { class: 'Dermatológico', icon: 'hand-paper', color: '#8b5cf6' },
-            'G': { class: 'Genitourinario', icon: 'venus-mars', color: '#ec4899' },
-            'H': { class: 'Hormonal', icon: 'adjust', color: '#6366f1' },
-            'J': { class: 'Antiinfeccioso', icon: 'virus', color: '#14b8a6' },
-            'L': { class: 'Antineoplásico', icon: 'radiation', color: '#f43f5e' },
-            'M': { class: 'Musculoesquelético', icon: 'bone', color: '#0ea5e9' },
-            'N': { class: 'Sist. Nervioso', icon: 'brain', color: '#a855f7' },
-            'P': { class: 'Antiparasitario', icon: 'bug', color: '#22c55e' },
-            'R': { class: 'Respiratorio', icon: 'lungs', color: '#38bdf8' },
-            'S': { class: 'Órganos Sentidos', icon: 'eye', color: '#fbbf24' },
-            'V': { class: 'Varios', icon: 'flask', color: '#94a3b8' }
+            'A': { class: 'Digestivo', icon: 'utensils', color: 'var(--success)' },
+            'B': { class: 'Sangre', icon: 'tint', color: 'var(--danger)' },
+            'C': { class: 'Cardiovascular', icon: 'heartbeat', color: 'var(--warning)' },
+            'D': { class: 'Dermatológico', icon: 'hand-paper', color: 'var(--violet-text)' },
+            'G': { class: 'Genitourinario', icon: 'venus-mars', color: 'var(--pink-text)' },
+            'H': { class: 'Hormonal', icon: 'adjust', color: 'var(--info)' },
+            'J': { class: 'Antiinfeccioso', icon: 'virus', color: 'var(--teal-text)' },
+            'L': { class: 'Antineoplásico', icon: 'radiation', color: 'var(--rose-text)' },
+            'M': { class: 'Musculoesquelético', icon: 'bone', color: 'var(--primary)' },
+            'N': { class: 'Sist. Nervioso', icon: 'brain', color: 'var(--purple-text)' },
+            'P': { class: 'Antiparasitario', icon: 'bug', color: 'var(--atc-antiparasitario)' },
+            'R': { class: 'Respiratorio', icon: 'lungs', color: 'var(--supply-sky-text)' },
+            'S': { class: 'Órganos Sentidos', icon: 'eye', color: 'var(--warning)' },
+            'V': { class: 'Varios', icon: 'flask', color: 'var(--text-muted)' }
         };
 
         // Reglas ATC → especialidad clínica. Orden: de prefijo más específico a
@@ -294,38 +294,38 @@ class MedCheckApp {
         // conocida: subespecialidades como neurocirugía no son separables por ATC
         // (caen en Neurología); la dispensación hospitalaria se deriva de cpresc.
         this.ATC_SPECIALTY_RULES = [
-            ['A10', { name: 'Endocrinología', icon: 'droplet', color: '#10b981' }],
-            ['A',   { name: 'Aparato digestivo', icon: 'utensils', color: '#10b981' }],
-            ['B01', { name: 'Hematología / Anticoagulación', icon: 'tint', color: '#ef4444' }],
-            ['B03', { name: 'Hematología', icon: 'tint', color: '#ef4444' }],
-            ['B',   { name: 'Hematología', icon: 'tint', color: '#ef4444' }],
-            ['C',   { name: 'Cardiología', icon: 'heart-pulse', color: '#f59e0b' }],
-            ['D',   { name: 'Dermatología', icon: 'hand-dots', color: '#8b5cf6' }],
-            ['G03', { name: 'Ginecología / Endocrino', icon: 'venus', color: '#ec4899' }],
-            ['G04', { name: 'Urología', icon: 'restroom', color: '#ec4899' }],
-            ['G',   { name: 'Urología / Ginecología', icon: 'venus-mars', color: '#ec4899' }],
-            ['H',   { name: 'Endocrinología', icon: 'dna', color: '#6366f1' }],
-            ['J',   { name: 'Enf. Infecciosas', icon: 'virus', color: '#14b8a6' }],
-            ['L01', { name: 'Oncología', icon: 'radiation', color: '#f43f5e' }],
-            ['L02', { name: 'Oncología', icon: 'radiation', color: '#f43f5e' }],
-            ['L03', { name: 'Inmunología', icon: 'shield-virus', color: '#f43f5e' }],
-            ['L04', { name: 'Inmunología / Reumatología', icon: 'shield-virus', color: '#f43f5e' }],
-            ['L',   { name: 'Oncología / Inmunología', icon: 'radiation', color: '#f43f5e' }],
-            ['M',   { name: 'Reumatología / Traumatología', icon: 'bone', color: '#0ea5e9' }],
-            ['N01', { name: 'Anestesiología', icon: 'syringe', color: '#a855f7' }],
-            ['N02', { name: 'Dolor / Paliativos', icon: 'hand-holding-heart', color: '#a855f7' }],
-            ['N03', { name: 'Neurología', icon: 'brain', color: '#a855f7' }],
-            ['N04', { name: 'Neurología', icon: 'brain', color: '#a855f7' }],
-            ['N05', { name: 'Psiquiatría', icon: 'comment-medical', color: '#c026d3' }],
-            ['N06', { name: 'Psiquiatría', icon: 'comment-medical', color: '#c026d3' }],
-            ['N07', { name: 'Neurología', icon: 'brain', color: '#a855f7' }],
-            ['N',   { name: 'Neurología', icon: 'brain', color: '#a855f7' }],
-            ['P',   { name: 'Enf. Infecciosas', icon: 'bug', color: '#14b8a6' }],
-            ['R',   { name: 'Neumología / Alergología', icon: 'lungs', color: '#38bdf8' }],
-            ['S01', { name: 'Oftalmología', icon: 'eye', color: '#fbbf24' }],
-            ['S02', { name: 'Otorrinolaringología', icon: 'ear-listen', color: '#fbbf24' }],
-            ['S',   { name: 'Oftalmología / ORL', icon: 'eye', color: '#fbbf24' }],
-            ['V',   { name: 'Varios / Hospitalaria', icon: 'flask', color: '#94a3b8' }]
+            ['A10', { name: 'Endocrinología', icon: 'droplet', color: 'var(--success)' }],
+            ['A',   { name: 'Aparato digestivo', icon: 'utensils', color: 'var(--success)' }],
+            ['B01', { name: 'Hematología / Anticoagulación', icon: 'tint', color: 'var(--danger)' }],
+            ['B03', { name: 'Hematología', icon: 'tint', color: 'var(--danger)' }],
+            ['B',   { name: 'Hematología', icon: 'tint', color: 'var(--danger)' }],
+            ['C',   { name: 'Cardiología', icon: 'heart-pulse', color: 'var(--warning)' }],
+            ['D',   { name: 'Dermatología', icon: 'hand-dots', color: 'var(--violet-text)' }],
+            ['G03', { name: 'Ginecología / Endocrino', icon: 'venus', color: 'var(--pink-text)' }],
+            ['G04', { name: 'Urología', icon: 'restroom', color: 'var(--pink-text)' }],
+            ['G',   { name: 'Urología / Ginecología', icon: 'venus-mars', color: 'var(--pink-text)' }],
+            ['H',   { name: 'Endocrinología', icon: 'dna', color: 'var(--info)' }],
+            ['J',   { name: 'Enf. Infecciosas', icon: 'virus', color: 'var(--teal-text)' }],
+            ['L01', { name: 'Oncología', icon: 'radiation', color: 'var(--rose-text)' }],
+            ['L02', { name: 'Oncología', icon: 'radiation', color: 'var(--rose-text)' }],
+            ['L03', { name: 'Inmunología', icon: 'shield-virus', color: 'var(--rose-text)' }],
+            ['L04', { name: 'Inmunología / Reumatología', icon: 'shield-virus', color: 'var(--rose-text)' }],
+            ['L',   { name: 'Oncología / Inmunología', icon: 'radiation', color: 'var(--rose-text)' }],
+            ['M',   { name: 'Reumatología / Traumatología', icon: 'bone', color: 'var(--primary)' }],
+            ['N01', { name: 'Anestesiología', icon: 'syringe', color: 'var(--purple-text)' }],
+            ['N02', { name: 'Dolor / Paliativos', icon: 'hand-holding-heart', color: 'var(--purple-text)' }],
+            ['N03', { name: 'Neurología', icon: 'brain', color: 'var(--purple-text)' }],
+            ['N04', { name: 'Neurología', icon: 'brain', color: 'var(--purple-text)' }],
+            ['N05', { name: 'Psiquiatría', icon: 'comment-medical', color: 'var(--pgx-text)' }],
+            ['N06', { name: 'Psiquiatría', icon: 'comment-medical', color: 'var(--pgx-text)' }],
+            ['N07', { name: 'Neurología', icon: 'brain', color: 'var(--purple-text)' }],
+            ['N',   { name: 'Neurología', icon: 'brain', color: 'var(--purple-text)' }],
+            ['P',   { name: 'Enf. Infecciosas', icon: 'bug', color: 'var(--teal-text)' }],
+            ['R',   { name: 'Neumología / Alergología', icon: 'lungs', color: 'var(--supply-sky-text)' }],
+            ['S01', { name: 'Oftalmología', icon: 'eye', color: 'var(--warning)' }],
+            ['S02', { name: 'Otorrinolaringología', icon: 'ear-listen', color: 'var(--warning)' }],
+            ['S',   { name: 'Oftalmología / ORL', icon: 'eye', color: 'var(--warning)' }],
+            ['V',   { name: 'Varios / Hospitalaria', icon: 'flask', color: 'var(--text-muted)' }]
         ];
 
         // SADMANS_RULES y MONITORING_RULES (qué suspender en enfermedad aguda, qué analítica
@@ -862,7 +862,12 @@ class MedCheckApp {
             equivalences: 'equiv-input', pharmacogenomics: 'pgx-search'
         };
         const focusId = focusTargets[viewName];
-        if (focusId) setTimeout(() => document.getElementById(focusId)?.focus(), 60);
+        if (focusId) setTimeout(() => {
+            // Si el usuario ya abrió Tema, su menú conserva el foco.
+            if (!document.activeElement?.closest('#tema-selector')) {
+                document.getElementById(focusId)?.focus();
+            }
+        }, 60);
     }
 
     /**
@@ -10435,7 +10440,7 @@ class MedCheckApp {
         filtrados.forEach(item => {
             const spec = this._specialtyForAtc(item.atcCodigo);
             const name = spec ? spec.name : 'Sin especialidad asignada';
-            if (!grupos[name]) grupos[name] = { color: spec?.color || '#94a3b8', icon: spec?.icon || 'circle-question', items: [] };
+            if (!grupos[name]) grupos[name] = { color: spec?.color || 'var(--text-muted)', icon: spec?.icon || 'circle-question', items: [] };
             grupos[name].items.push(item);
         });
         const esCatchAll = (k) => k === 'Sin especialidad asignada';
@@ -11849,7 +11854,7 @@ class MedCheckApp {
             </div>
             ${pgxHtml ? `
             <div class="pgx-tab-header">
-                <h3 style="color: #d946ef; margin-bottom: 0.5rem;"><i class="fas fa-dna"></i> Biomarcador farmacogenómico (AEMPS)</h3>
+                <h3 style="color: var(--pgx-text); margin-bottom: 0.5rem;"><i class="fas fa-dna"></i> Biomarcador farmacogenómico (AEMPS)</h3>
             </div>
             <div class="pgx-cards">${pgxHtml}</div>
             ${aiBlock}
@@ -21786,7 +21791,7 @@ ${conFT ? this._capitulo5Html() : ''}
     _specialtyForFav(fav) {
         if (fav.specialtyOverride) {
             const ruleInfo = (this.ATC_SPECIALTY_RULES.find(r => r[1].name === fav.specialtyOverride) || [])[1];
-            return { key: fav.specialtyOverride, name: fav.specialtyOverride, icon: ruleInfo?.icon || 'user-doctor', color: ruleInfo?.color || '#0ea5e9', manual: true };
+            return { key: fav.specialtyOverride, name: fav.specialtyOverride, icon: ruleInfo?.icon || 'user-doctor', color: ruleInfo?.color || 'var(--primary)', manual: true };
         }
         return this._specialtyForAtc(fav.atcCodigo || fav.atcNivel2 || fav.atcNivel1 || '');
     }
@@ -21933,7 +21938,7 @@ ${conFT ? this._capitulo5Html() : ''}
     _tagColor(tag) {
         let h = 0;
         for (let i = 0; i < tag.length; i++) h = (h * 31 + tag.charCodeAt(i)) % 360;
-        return `hsl(${h}, 55%, 55%)`;
+        return `hsl(${h} 55% var(--tag-lightness))`;
     }
 
     /**
@@ -22425,7 +22430,7 @@ ${conFT ? this._capitulo5Html() : ''}
             const items = byTag[tag];
             html += `
                 <div class="fav-atc-group ${idx === 0 ? '' : 'collapsed'}" data-tag="${tag}">
-                    <div class="fav-atc-group-header" onclick="this.parentElement.classList.toggle('collapsed')" style="border-color:${color}40; background:${color}10">
+                    <div class="fav-atc-group-header" onclick="this.parentElement.classList.toggle('collapsed')" style="border-color:color-mix(in srgb, ${color} 25%, transparent); background:color-mix(in srgb, ${color} 6%, transparent)">
                         <div class="fav-atc-group-title">
                             <span class="fav-atc-icon" style="color:${color}"><i class="fas fa-tag"></i></span>
                             <span class="fav-atc-name">${tag}</span>
@@ -22447,9 +22452,9 @@ ${conFT ? this._capitulo5Html() : ''}
         if (untagged.length > 0) {
             html += `
                 <div class="fav-atc-group collapsed" data-tag="none">
-                    <div class="fav-atc-group-header" onclick="this.parentElement.classList.toggle('collapsed')" style="border-color:#94a3b840; background:#94a3b810">
+                    <div class="fav-atc-group-header" onclick="this.parentElement.classList.toggle('collapsed')" style="border-color:color-mix(in srgb, var(--text-muted) 25%, transparent); background:color-mix(in srgb, var(--text-muted) 6%, transparent)">
                         <div class="fav-atc-group-title">
-                            <span class="fav-atc-icon" style="color:#94a3b8"><i class="fas fa-tag"></i></span>
+                            <span class="fav-atc-icon" style="color:var(--text-muted)"><i class="fas fa-tag"></i></span>
                             <span class="fav-atc-name">Sin etiqueta</span>
                         </div>
                         <div class="fav-atc-meta">
@@ -22459,7 +22464,7 @@ ${conFT ? this._capitulo5Html() : ''}
                     </div>
                     <div class="fav-atc-group-body">
                         <div class="fav-cards-grid">
-                            ${untagged.map(fav => this._renderFavCard(fav, this.ATC_CLINICAL_INFO[fav.atcNivel1] || { color: '#94a3b8', icon: 'pills' })).join('')}
+                            ${untagged.map(fav => this._renderFavCard(fav, this.ATC_CLINICAL_INFO[fav.atcNivel1] || { color: 'var(--text-muted)', icon: 'pills' })).join('')}
                         </div>
                     </div>
                 </div>
@@ -22503,7 +22508,7 @@ ${conFT ? this._capitulo5Html() : ''}
     /** Agrupado por cobertura de indicaciones (clasificación clínica navegable). */
     _renderFavoritesByIndication(favs) {
         const { covered, uncovered, others } = this._buildIndicationCoverageGroups(favs);
-        const green = '#10b981';
+        const green = 'var(--success)';
 
         let html = `<div id="favorites-list">`;
 
@@ -22521,7 +22526,7 @@ ${conFT ? this._capitulo5Html() : ''}
         covered.forEach((g, idx) => {
             html += `
                 <div class="fav-atc-group ${idx === 0 ? '' : 'collapsed'}" data-indication="${g.key}">
-                    <div class="fav-atc-group-header" onclick="this.parentElement.classList.toggle('collapsed')" style="border-color:${green}40; background:${green}10">
+                    <div class="fav-atc-group-header" onclick="this.parentElement.classList.toggle('collapsed')" style="border-color:color-mix(in srgb, ${green} 25%, transparent); background:color-mix(in srgb, ${green} 6%, transparent)">
                         <div class="fav-atc-group-title">
                             <span class="fav-atc-icon" style="color:${green}"><i class="fas fa-circle-check"></i></span>
                             <span class="fav-atc-name">${g.label}</span>
@@ -22543,9 +22548,9 @@ ${conFT ? this._capitulo5Html() : ''}
         if (others.length > 0) {
             html += `
                 <div class="fav-atc-group collapsed" data-indication="otros">
-                    <div class="fav-atc-group-header" onclick="this.parentElement.classList.toggle('collapsed')" style="border-color:#94a3b840; background:#94a3b810">
+                    <div class="fav-atc-group-header" onclick="this.parentElement.classList.toggle('collapsed')" style="border-color:color-mix(in srgb, var(--text-muted) 25%, transparent); background:color-mix(in srgb, var(--text-muted) 6%, transparent)">
                         <div class="fav-atc-group-title">
-                            <span class="fav-atc-icon" style="color:#94a3b8"><i class="fas fa-pills"></i></span>
+                            <span class="fav-atc-icon" style="color:var(--text-muted)"><i class="fas fa-pills"></i></span>
                             <span class="fav-atc-name">Otros (sin indicación catalogada)</span>
                         </div>
                         <div class="fav-atc-meta">
@@ -22555,7 +22560,7 @@ ${conFT ? this._capitulo5Html() : ''}
                     </div>
                     <div class="fav-atc-group-body">
                         <div class="fav-cards-grid">
-                            ${others.map(fav => this._renderFavCard(fav, this.ATC_CLINICAL_INFO[fav.atcNivel1] || { color: '#94a3b8', icon: 'pills' })).join('')}
+                            ${others.map(fav => this._renderFavCard(fav, this.ATC_CLINICAL_INFO[fav.atcNivel1] || { color: 'var(--text-muted)', icon: 'pills' })).join('')}
                         </div>
                     </div>
                 </div>
@@ -22598,7 +22603,7 @@ ${conFT ? this._capitulo5Html() : ''}
     _renderFavGroupBlock(title, color, icon, items, expanded, dataAttr = '') {
         return `
             <div class="fav-atc-group ${expanded ? '' : 'collapsed'}" ${dataAttr}>
-                <div class="fav-atc-group-header" onclick="this.parentElement.classList.toggle('collapsed')" style="border-color:${color}40; background:${color}10">
+                <div class="fav-atc-group-header" onclick="this.parentElement.classList.toggle('collapsed')" style="border-color:color-mix(in srgb, ${color} 25%, transparent); background:color-mix(in srgb, ${color} 6%, transparent)">
                     <div class="fav-atc-group-title">
                         <span class="fav-atc-icon" style="color:${color}"><i class="fas fa-${icon}"></i></span>
                         <span class="fav-atc-name">${title}</span>
@@ -22649,10 +22654,10 @@ ${conFT ? this._capitulo5Html() : ''}
         });
 
         if (hospital.length > 0) {
-            html += this._renderFavGroupBlock('Farmacia hospitalaria (uso / diagnóstico hospitalario)', '#0ea5e9', 'hospital', hospital, false, 'data-spec="hospital"');
+            html += this._renderFavGroupBlock('Farmacia hospitalaria (uso / diagnóstico hospitalario)', 'var(--primary)', 'hospital', hospital, false, 'data-spec="hospital"');
         }
         if (noSpec.length > 0) {
-            html += this._renderFavGroupBlock('Sin especialidad asignada', '#94a3b8', 'circle-question', noSpec, false, 'data-spec="none"');
+            html += this._renderFavGroupBlock('Sin especialidad asignada', 'var(--text-muted)', 'circle-question', noSpec, false, 'data-spec="none"');
         }
 
         html += `</div>`;
@@ -22690,12 +22695,12 @@ ${conFT ? this._capitulo5Html() : ''}
 
         sorted.forEach((key, idx) => {
             const g = groups[key];
-            const color = this.ATC_CLINICAL_INFO[g.items[0].atcNivel1]?.color || '#0ea5e9';
+            const color = this.ATC_CLINICAL_INFO[g.items[0].atcNivel1]?.color || 'var(--primary)';
             const titleSuffix = g.items.length > 1 ? ' <span class="pa-group-strengths">· ' + g.items.length + ' presentaciones</span>' : '';
             html += this._renderFavGroupBlock(g.label + titleSuffix, color, 'flask', g.items, idx === 0, `data-pa-group="${key}"`);
         });
         if (noPA.length) {
-            html += this._renderFavGroupBlock('Sin principio activo', '#94a3b8', 'circle-question', noPA, false, 'data-pa-group="none"');
+            html += this._renderFavGroupBlock('Sin principio activo', 'var(--text-muted)', 'circle-question', noPA, false, 'data-pa-group="none"');
         }
         html += `</div>`;
         return html;
@@ -22728,13 +22733,13 @@ ${conFT ? this._capitulo5Html() : ''}
         `;
 
         sortedL1.forEach((l1, idx) => {
-            const atcInfo = this.ATC_CLINICAL_INFO[l1] || { class: l1, icon: 'pills', color: '#94a3b8' };
+            const atcInfo = this.ATC_CLINICAL_INFO[l1] || { class: l1, icon: 'pills', color: 'var(--text-muted)' };
             const totalL1 = Object.values(grouped[l1]).flat().length;
             const isFirst = idx === 0;
 
             html += `
                 <div class="fav-atc-group ${isFirst ? '' : 'collapsed'}" data-l1="${l1}">
-                    <div class="fav-atc-group-header" onclick="this.parentElement.classList.toggle('collapsed')" style="border-color:${atcInfo.color}40; background:${atcInfo.color}10">
+                    <div class="fav-atc-group-header" onclick="this.parentElement.classList.toggle('collapsed')" style="border-color:color-mix(in srgb, ${atcInfo.color} 25%, transparent); background:color-mix(in srgb, ${atcInfo.color} 6%, transparent)">
                         <div class="fav-atc-group-title">
                             <span class="fav-atc-icon" style="color:${atcInfo.color}"><i class="fas fa-${atcInfo.icon}"></i></span>
                             <span class="fav-atc-letter" style="color:${atcInfo.color}">${l1}</span>
@@ -22787,9 +22792,9 @@ ${conFT ? this._capitulo5Html() : ''}
         if (noATC.length > 0) {
             html += `
                 <div class="fav-atc-group collapsed" data-l1="none">
-                    <div class="fav-atc-group-header" onclick="this.parentElement.classList.toggle('collapsed')" style="border-color:#94a3b840; background:#94a3b810">
+                    <div class="fav-atc-group-header" onclick="this.parentElement.classList.toggle('collapsed')" style="border-color:color-mix(in srgb, var(--text-muted) 25%, transparent); background:color-mix(in srgb, var(--text-muted) 6%, transparent)">
                         <div class="fav-atc-group-title">
-                            <span class="fav-atc-icon" style="color:#94a3b8"><i class="fas fa-question-circle"></i></span>
+                            <span class="fav-atc-icon" style="color:var(--text-muted)"><i class="fas fa-question-circle"></i></span>
                             <span class="fav-atc-name">Sin clasificar</span>
                         </div>
                         <div class="fav-atc-meta">
@@ -22799,7 +22804,7 @@ ${conFT ? this._capitulo5Html() : ''}
                     </div>
                     <div class="fav-atc-group-body">
                         <div class="fav-cards-grid">
-                            ${noATC.map(fav => this._renderFavCard(fav, { color: '#94a3b8', icon: 'pills' })).join('')}
+                            ${noATC.map(fav => this._renderFavCard(fav, { color: 'var(--text-muted)', icon: 'pills' })).join('')}
                         </div>
                     </div>
                 </div>
@@ -23888,7 +23893,7 @@ ${conFT ? this._capitulo5Html() : ''}
     }
 
     _renderFavCard(fav, atcInfo) {
-        const accentColor = atcInfo?.color || '#94a3b8';
+        const accentColor = atcInfo?.color || 'var(--text-muted)';
         const viewsText = fav.viewCount > 0 ? `<span class="fav-card-views" title="Veces consultado"><i class="fas fa-eye"></i> ${fav.viewCount}</span>` : '';
         const badgesTags = [];
         if (fav.generico) badgesTags.push('<span class="badge badge-success badge-xs" title="Genérico (EFG)">Gen.</span>');
@@ -23913,7 +23918,7 @@ ${conFT ? this._capitulo5Html() : ''}
         const tags = fav.tags || [];
         const tagChips = tags.map(t => {
             const c = this._tagColor(t);
-            return `<span class="fav-tag-chip" style="background:${c}22; color:${c}; border-color:${c}55">${t}</span>`;
+            return `<span class="fav-tag-chip" style="background:color-mix(in srgb, ${c} 13%, transparent); color:${c}; border-color:color-mix(in srgb, ${c} 33%, transparent)">${t}</span>`;
         }).join('');
         const safeNreg = String(fav.nregistro).replace(/'/g, "\\'");
 
@@ -23997,7 +24002,7 @@ ${conFT ? this._capitulo5Html() : ''}
         return this._tagEditorKnownTags().map(t => {
             const on = draft.includes(t);
             const c = this._tagColor(t);
-            const style = on ? `background:${c};border-color:${c};color:#fff` : `border-color:${c}55;color:${c}`;
+            const style = on ? `background:${c};border-color:${c};color:var(--on-fill)` : `border-color:color-mix(in srgb, ${c} 33%, transparent);color:${c}`;
             const safe = t.replace(/'/g, "\\'");
             return `<button class="tag-toggle ${on ? 'on' : ''}" style="${style}" onclick="app._toggleDraftTag('${safe}')">${on ? '<i class="fas fa-check"></i> ' : ''}${t}</button>`;
         }).join('');
@@ -24177,7 +24182,7 @@ ${conFT ? this._capitulo5Html() : ''}
             const cov = items.filter(i => i.covered).length;
             const pct = Math.round(cov / items.length * 100);
             const complete = cov === items.length;
-            const color = complete ? '#10b981' : (cov === 0 ? '#94a3b8' : '#f59e0b');
+            const color = complete ? 'var(--success)' : (cov === 0 ? 'var(--text-muted)' : 'var(--warning)');
 
             const rows = items.map(i => {
                 const isNew = i.isNew ? '<span class="ess-new" title="Grupo nuevo de alto valor (más allá de la EML)">nuevo</span>' : '';
@@ -24209,7 +24214,7 @@ ${conFT ? this._capitulo5Html() : ''}
 
             return `
                 <div class="fav-atc-group ${idx === 0 ? '' : 'collapsed'}" data-essarea="${area}">
-                    <div class="fav-atc-group-header" onclick="this.parentElement.classList.toggle('collapsed')" style="border-color:${color}40; background:${color}10">
+                    <div class="fav-atc-group-header" onclick="this.parentElement.classList.toggle('collapsed')" style="border-color:color-mix(in srgb, ${color} 25%, transparent); background:color-mix(in srgb, ${color} 6%, transparent)">
                         <div class="fav-atc-group-title">
                             <span class="fav-atc-icon" style="color:${color}"><i class="fas fa-${complete ? 'circle-check' : 'notes-medical'}"></i></span>
                             <span class="fav-atc-name">${area}</span>
@@ -24273,7 +24278,7 @@ ${conFT ? this._capitulo5Html() : ''}
         items.forEach(it => {
             const spec = this._specialtyForFav(getFav(it));
             const key = spec ? spec.name : 'Sin especialidad asignada';
-            if (!groups[key]) groups[key] = { color: spec?.color || '#94a3b8', icon: spec?.icon || 'circle-question', items: [] };
+            if (!groups[key]) groups[key] = { color: spec?.color || 'var(--text-muted)', icon: spec?.icon || 'circle-question', items: [] };
             groups[key].items.push(it);
         });
         return Object.entries(groups)
@@ -24423,7 +24428,7 @@ ${conFT ? this._capitulo5Html() : ''}
         if (found.length === 0) {
             result.innerHTML = avisoFallidos
                 ? `${avisoFallidos}${fallidos.length < targets.length ? '<p class="text-muted text-sm">Los demás favoritos no tienen materiales informativos de seguridad publicados.</p>' : ''}`
-                : `<p class="text-muted text-sm"><i class="fas fa-circle-check" style="color:#10b981"></i> Ninguno de tus favoritos tiene materiales informativos de seguridad publicados.</p>`;
+                : `<p class="text-muted text-sm"><i class="fas fa-circle-check" style="color:var(--success)"></i> Ninguno de tus favoritos tiene materiales informativos de seguridad publicados.</p>`;
             return;
         }
 
@@ -24493,7 +24498,7 @@ ${conFT ? this._capitulo5Html() : ''}
         favs.forEach(f => {
             const spec = this._specialtyForFav(f);
             const name = spec ? spec.name : 'Sin especialidad';
-            if (!specialtyDist[name]) specialtyDist[name] = { count: 0, color: spec?.color || '#94a3b8', icon: spec?.icon || 'circle-question' };
+            if (!specialtyDist[name]) specialtyDist[name] = { count: 0, color: spec?.color || 'var(--text-muted)', icon: spec?.icon || 'circle-question' };
             specialtyDist[name].count++;
         });
 
@@ -24667,7 +24672,7 @@ ${conFT ? this._capitulo5Html() : ''}
         const specEntries = Object.entries(specialtyDist).sort((a, b) => b[1].count - a[1].count);
         const specialtyChips = specEntries.map(([name, d]) => {
             const safe = name.replace(/'/g, "\\'");
-            return `<button class="specialty-chip" style="border-color:${d.color}66; color:${d.color}" onclick="app._drillToFavorites('specialty', '${safe}', '${safe}')" title="Ver estos favoritos">
+            return `<button class="specialty-chip" style="border-color:color-mix(in srgb, ${d.color} 40%, transparent); color:${d.color}" onclick="app._drillToFavorites('specialty', '${safe}', '${safe}')" title="Ver estos favoritos">
                 <i class="fas fa-${d.icon}"></i> ${name} <span class="specialty-chip-count">${d.count}</span>
             </button>`;
         }).join('');
@@ -24816,7 +24821,7 @@ ${conFT ? this._capitulo5Html() : ''}
         let legendHtml = '';
 
         entries.forEach(([l1, count], i) => {
-            const atcInfo = this.ATC_CLINICAL_INFO[l1] || { color: '#94a3b8', class: l1 };
+            const atcInfo = this.ATC_CLINICAL_INFO[l1] || { color: 'var(--text-muted)', class: l1 };
             const angle = (count / total) * 2 * Math.PI;
             const largeArc = angle > Math.PI ? 1 : 0;
             const x1 = cx + r * Math.cos(currentAngle);
@@ -24849,9 +24854,9 @@ ${conFT ? this._capitulo5Html() : ''}
             <div class="donut-wrapper">
                 <svg viewBox="0 0 160 160" width="160" height="160">
                     ${pathsHtml}
-                    <circle cx="${cx}" cy="${cy}" r="${innerR - 2}" fill="#1e293b"/>
-                    <text x="${cx}" y="${cy - 4}" text-anchor="middle" class="donut-center-num" fill="#f1f5f9" font-size="16" font-weight="700">${total}</text>
-                    <text x="${cx}" y="${cy + 12}" text-anchor="middle" fill="#94a3b8" font-size="7">favoritos</text>
+                    <circle cx="${cx}" cy="${cy}" r="${innerR - 2}" fill="var(--bg-surface)"/>
+                    <text x="${cx}" y="${cy - 4}" text-anchor="middle" class="donut-center-num" fill="var(--text-primary)" font-size="16" font-weight="700">${total}</text>
+                    <text x="${cx}" y="${cy + 12}" text-anchor="middle" fill="var(--text-muted)" font-size="7">favoritos</text>
                 </svg>
                 <div class="donut-legend">${legendHtml}</div>
             </div>
@@ -24886,7 +24891,7 @@ ${conFT ? this._capitulo5Html() : ''}
             if (interactions.length === 0 && aviso) {
                 resultDiv.innerHTML = aviso;
             } else if (interactions.length === 0) {
-                resultDiv.innerHTML = '<p class="text-muted text-sm"><i class="fas fa-check-circle" style="color:#10b981"></i> No se detectaron menciones cruzadas entre tus favoritos en las secciones 4.5 de sus fichas técnicas.</p>';
+                resultDiv.innerHTML = '<p class="text-muted text-sm"><i class="fas fa-check-circle" style="color:var(--success)"></i> No se detectaron menciones cruzadas entre tus favoritos en las secciones 4.5 de sus fichas técnicas.</p>';
             } else {
                 // Mapa nombre→nregistro para enlazar cada fármaco a su ficha.
                 const nameToNreg = {};
@@ -26149,7 +26154,7 @@ ${conFT ? this._capitulo5Html() : ''}
 
         overlay.innerHTML = `
             <svg class="guide-backdrop" width="100%" height="100%">
-                <rect width="100%" height="100%" fill="rgba(0,0,0,0.72)"/>
+                <rect width="100%" height="100%" fill="var(--guide-scrim)"/>
             </svg>
             <div class="guide-card guide-menu-card centered" id="guide-card">
                 <div class="guide-header">
@@ -26294,7 +26299,7 @@ ${conFT ? this._capitulo5Html() : ''}
         this._atajosVolverA = this._atajosVolverA || document.activeElement;
         overlay.innerHTML = `
             <svg class="guide-backdrop" width="100%" height="100%">
-                <rect width="100%" height="100%" fill="rgba(0,0,0,0.72)"/>
+                <rect width="100%" height="100%" fill="var(--guide-scrim)"/>
             </svg>
             <div class="guide-card guide-menu-card atajos-card centered visible" id="guide-card" role="dialog" aria-modal="true" aria-labelledby="atajos-titulo">
                 <div class="guide-header">
@@ -29610,15 +29615,15 @@ ${conFT ? this._capitulo5Html() : ''}
                         </mask>
                     </defs>
                     <rect id="guide-darken" x="${darkBox.x}" y="${darkBox.y}" width="${darkBox.width}" height="${darkBox.height}"
-                          fill="rgba(0,0,0,0.65)" mask="url(#guide-mask)"/>
+                          fill="var(--guide-spotlight-scrim)" mask="url(#guide-mask)"/>
                     <rect id="guide-ring" x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="12"
-                          fill="none" stroke="#38bdf8" stroke-width="3"/>
+                          fill="none" stroke="var(--supply-sky-text)" stroke-width="3"/>
                 </svg>
             `;
         } else {
             backdropSVG = `
                 <svg class="guide-backdrop" width="100%" height="100%">
-                    <rect width="100%" height="100%" fill="rgba(0,0,0,0.7)"/>
+                    <rect width="100%" height="100%" fill="var(--guide-mobile-scrim)"/>
                 </svg>
             `;
         }
@@ -30003,7 +30008,87 @@ MedCheckApp._CONTEXT_ANALYTICS_MAP = {
     dysphagia: 'disfagia',
 };
 
+/** Conecta el menú de tema con la preferencia que ya se aplicó en la cabecera. */
+function iniciarSelectorTema() {
+    const tema = window.medcheckTema;
+    const selector = document.getElementById('tema-selector');
+    if (!tema || !selector) return;
+    const boton = document.getElementById('tema-boton');
+    const menu = document.getElementById('tema-menu');
+    const opciones = [...menu.querySelectorAll('[role="menuitemradio"]')];
+    const icono = boton.querySelector('i');
+
+    const actualizar = () => {
+        for (const opcion of opciones) {
+            const activa = opcion.dataset.modo === tema.modo;
+            opcion.setAttribute('aria-checked', String(activa));
+            if (activa) {
+                icono.className = opcion.querySelector('i').className;
+                boton.title = 'Tema · ' + opcion.textContent.trim();
+            }
+        }
+    };
+    const abrir = (indice) => {
+        menu.hidden = false;
+        boton.setAttribute('aria-expanded', 'true');
+        opciones.at(indice).focus();
+    };
+    const cerrar = (devolverFoco = false) => {
+        if (devolverFoco) boton.focus();
+        menu.hidden = true;
+        boton.setAttribute('aria-expanded', 'false');
+    };
+
+    actualizar();
+    boton.addEventListener('click', () => menu.hidden ? abrir(0) : cerrar());
+    boton.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+        event.preventDefault();
+        abrir(event.key === 'ArrowUp' ? -1 : 0);
+    });
+    menu.addEventListener('click', (event) => {
+        const opcion = event.target.closest('[role="menuitemradio"]');
+        if (!opcion) return;
+        tema.elegir(opcion.dataset.modo);
+        actualizar();
+        cerrar(true);
+    });
+    menu.addEventListener('keydown', (event) => {
+        const indice = opciones.indexOf(document.activeElement);
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            cerrar(true);
+        } else if (event.key === 'Tab') {
+            boton.focus();
+            cerrar();
+        } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+            event.preventDefault();
+            const siguiente = {
+                ArrowDown: (indice + 1) % opciones.length,
+                ArrowUp: (indice + opciones.length - 1) % opciones.length,
+                Home: 0,
+                End: -1
+            };
+            opciones.at(siguiente[event.key]).focus();
+        } else if (event.key.length === 1 && /[a-z]/i.test(event.key)) {
+            const destino = opciones.find(opcion => opcion.textContent.trim().toLowerCase().startsWith(event.key.toLowerCase()));
+            if (destino) {
+                event.preventDefault();
+                destino.focus();
+            }
+        }
+    });
+    selector.addEventListener('focusout', (event) => {
+        if (!selector.contains(event.relatedTarget) && !menu.hidden) cerrar();
+    });
+    document.addEventListener('pointerdown', (event) => {
+        if (!menu.hidden && !selector.contains(event.target)) cerrar();
+    });
+}
+
 // Initialize app on DOM ready
 document.addEventListener('DOMContentLoaded', () => {
+    iniciarSelectorTema();
     window.app = new MedCheckApp();
 });

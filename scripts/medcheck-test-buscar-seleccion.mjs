@@ -27,6 +27,7 @@
  *
  * Uso: node scripts/medcheck-test-buscar-seleccion.mjs
  */
+import { paletaTema, color } from './medcheck-test-tema.mjs';
 import { fuenteApp } from './lib/cargar-app.mjs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -148,7 +149,11 @@ const z = Number((css.match(/z-index:\s*(\d+)/) || [])[1]);
 ok(z > 1000 && z < 2000, `css: la barra queda sobre el panel y bajo los avisos (z-index ${z})`);
 ok(/\.sel-barra\[hidden\]\s*\{\s*display:\s*none/.test(CSS), 'css: [hidden] oculta de verdad la barra');
 ok(/prefers-reduced-motion: reduce\)\s*\{\s*\.sel-barra \{ animation: none; \}/.test(CSS), 'css: sin animación con movimiento reducido');
-ok(/var\(--bf, #f472b6\)/.test(CSS), 'css: el rosa de «En esta ficha» tiene respaldo fuera de #med-modal');
+const rosaEnFicha = CSS.match(/\.sel-ficha i \{\s*color: var\(--bf\);/);
+ok(!!rosaEnFicha, 'css: «En esta ficha» toma el rosa de la paleta aunque esté fuera del panel');
+for (const tema of ['oscuro', 'claro']) {
+    ok(!!color('bf', paletaTema(CSS, tema)), 'css: el rosa de «En esta ficha» se resuelve en ' + tema);
+}
 
 // ---------- Atajos de teclado: un solo sitio (03/12) ----------
 ok(typeof A.ATAJOS === 'function' && typeof A.prototype.showAtajos === 'function' && typeof A.prototype.closeAtajos === 'function', 'atajos: existen ATAJOS, showAtajos y closeAtajos');

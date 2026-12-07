@@ -17,6 +17,7 @@
  *
  * Uso: node scripts/medcheck-test-info-ficha.mjs     Salida: exit 0 si todo pasa.
  */
+import { paletaTema, color } from './medcheck-test-tema.mjs';
 import { fuenteApp } from './lib/cargar-app.mjs';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -140,7 +141,14 @@ console.log('\n— Seguimiento adicional (▼) —');
     const conContexto = app.renderModalSafetyTab(quviviq, { checks: [{ status: 'warning', label: 'Embarazo', message: 'm', section: '4.6' }] });
     ok('y con un contexto activo, también', conContexto.trimStart().startsWith('<div class="seguimiento-adicional-aviso">'));
     ok('sin ▼ en CIMA, nada', !app.renderModalSafetyTab({ nregistro: '1', triangulo: false }, { checks: [] }).includes('seguimiento-adicional'));
-    ok('la insignia no usa colores de alarma', /\.badge-seguimiento \{\s*background: #e5e7eb;\s*color: #111827;/.test(css));
+    ok('la insignia usa los colores propios del seguimiento adicional',
+        /\.badge-seguimiento \{\s*background: var\(--followup-bg\);\s*color: var\(--followup-ink\);/.test(css));
+    for (const tema of ['oscuro', 'claro']) {
+        const paleta = paletaTema(css, tema);
+        ok('la insignia conserva el gris y el triángulo negro en ' + tema,
+            color('followup-bg', paleta).join() === color('#e5e7eb', paleta).join()
+            && color('followup-ink', paleta).join() === color('#111827', paleta).join());
+    }
 }
 
 console.log('\n— Fármacos con el panel de ficha abierto —');

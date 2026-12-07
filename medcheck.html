@@ -12,6 +12,43 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="googlebot" content="noindex, nofollow">
 
+    <meta name="theme-color" content="#1e293b">
+    <script>
+        (() => {
+            const TEMA_POR_DEFECTO = 'oscuro';
+            const clave = 'medcheck:tema';
+            const modos = new Set(['automatico', 'claro', 'oscuro']);
+            const sistema = matchMedia('(prefers-color-scheme: light)');
+            const meta = document.querySelector('meta[name="theme-color"]');
+            const cabeceraOscura = meta.content;
+            let modo = TEMA_POR_DEFECTO;
+            try {
+                const guardado = localStorage.getItem(clave);
+                if (modos.has(guardado)) modo = guardado;
+            } catch {
+                // La elección sigue funcionando durante la visita si el navegador bloquea el almacenamiento.
+            }
+            const aplicar = () => {
+                const claro = modo === 'automatico' ? sistema.matches : modo === 'claro';
+                document.documentElement.dataset.tema = claro ? 'claro' : 'oscuro';
+                meta.content = claro ? '#ffffff' : cabeceraOscura;
+            };
+            aplicar();
+            sistema.addEventListener('change', () => {
+                if (modo === 'automatico') aplicar();
+            });
+            window.medcheckTema = {
+                get modo() { return modo; },
+                elegir(eleccion) {
+                    if (!modos.has(eleccion)) return;
+                    modo = eleccion;
+                    aplicar();
+                    try { localStorage.setItem(clave, modo); } catch { /* sin persistencia */ }
+                }
+            };
+        })();
+    </script>
+
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
         rel="stylesheet" />
@@ -21,7 +58,6 @@
 
     <!-- PWA Support -->
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#1e293b">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="MedCheck">
@@ -29,7 +65,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/medcheck-apple-touch-icon-180.png">
 
     <!-- Styles -->
-    <link rel="stylesheet" href="assets/css/cima-app.css?v=20261206c" />
+    <link rel="stylesheet" href="assets/css/cima-app.css?v=20261207b" />
 </head>
 
 <body>
@@ -54,6 +90,23 @@
                 <svg class="atajo-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20c7 0 12-4 12-14"/><path d="M11 9.5 15 5l4 4.5"/></svg>
                 <a class="atajo-marcador" id="atajo-marcador" draggable="true" href="#"><i class="fas fa-bookmark" aria-hidden="true"></i>Buscar en MedCheck</a>
                 <button type="button" class="atajo-ayuda" id="atajo-ayuda" title="Qué hace el atajo y cómo se instala">Cómo funciona</button>
+            </div>
+            <div class="tema-selector" id="tema-selector">
+                <button type="button" class="tema-boton" id="tema-boton" aria-label="Tema"
+                    aria-haspopup="menu" aria-expanded="false" aria-controls="tema-menu">
+                    <i class="fas" aria-hidden="true"></i>
+                </button>
+                <div class="tema-menu" id="tema-menu" role="menu" aria-labelledby="tema-boton" hidden>
+                    <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-modo="automatico">
+                        <i class="fas fa-desktop" aria-hidden="true"></i>Automático
+                    </button>
+                    <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-modo="claro">
+                        <i class="fas fa-sun" aria-hidden="true"></i>Claro
+                    </button>
+                    <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-modo="oscuro">
+                        <i class="fas fa-moon" aria-hidden="true"></i>Oscuro
+                    </button>
+                </div>
             </div>
         </header>
 
@@ -181,7 +234,7 @@
     <div id="toast-container" class="toast-container"></div>
 
     <!-- Legal Disclaimer Modal -->
-    <div id="legal-modal" class="modal-overlay hidden" style="z-index: 9999; background: rgba(0,0,0,0.9);">
+    <div id="legal-modal" class="modal-overlay hidden" style="z-index: 9999; background: var(--legal-scrim);">
         <div class="modal-content legal-content" style="max-width: 560px;">
             <div class="modal-header" style="border-bottom: 2px solid var(--warning);">
                 <h2 class="modal-title" style="color: var(--warning);">
@@ -220,7 +273,7 @@
     <!-- Scripts -->
     <script src="assets/js/inn-dict.js?v=20261021a"></script>
     <script src="assets/js/cima-api.js?v=20261122h"></script>
-    <script src="assets/js/cima-app.js?v=20261207b"></script>
+    <script src="assets/js/cima-app.js?v=20261207c"></script>
 
     <!-- Service Worker Registration -->
     <script>

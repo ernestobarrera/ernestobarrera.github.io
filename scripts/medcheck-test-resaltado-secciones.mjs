@@ -19,6 +19,7 @@
  *
  * Uso: node scripts/medcheck-test-resaltado-secciones.mjs
  */
+import { paletaTema, color, ratioContraste } from './medcheck-test-tema.mjs';
 import { fuenteApp } from './lib/cargar-app.mjs';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -212,19 +213,28 @@ bloque('leyenda y doctrina', () => {
     ok('sección densa: la leyenda dice por qué no hay colores', /más de una quinta parte/.test(app._leyendaSeccionHtml(App.RESALTADOS_48, 'densa')));
     const reglas = css.match(/^mark\.ft-(?:indica|datos|frec-[a-z]+)\s*\{[^}]*\}/gm) || [];
     ok('las ocho clases tienen color propio en el CSS (2 de la 4.5 + 6 de frecuencia)', reglas.length === 8, String(reglas.length));
-    ok('ningún rojo en los colores del piloto (el color no dice gravedad)', reglas.length === 8 && !reglas.some(r => /239,\s*68,\s*68|#ef4444|#f87171|#dc2626|#fca5a5|danger/i.test(r)));
-    // La escala de frecuencia, medida desde el CSS: contraste del texto y orden de la luminosidad.
-    const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
-    const contraste = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-    const color = clase => { const r = reglas.find(x => x.startsWith(`mark.${clase} `) || x.startsWith(`mark.${clase}{`)); return r ? { fg: r.match(/--mark-fg:\s*(#[0-9a-f]{6})/i)?.[1], bg: r.match(/--mark-bg:\s*(#[0-9a-f]{6})/i)?.[1] } : null; };
-    const escala = App.CLASES_FRECUENCIA.map(color);
-    ok('cada paso de frecuencia tiene fondo opaco y texto en hex (contraste medible)', escala.every(c => c?.fg && c?.bg), JSON.stringify(escala));
-    ok('texto ≥ 4,5:1 sobre cada fondo de la escala', escala.every(c => c && contraste(c.fg, c.bg) >= 4.5), escala.map(c => c && contraste(c.fg, c.bg).toFixed(2)).join(' '));
-    const ordinal = escala.slice(0, 5).map(c => lum(c.bg));
-    ok('la escala es monótona: de muy frecuentes (más intenso) a muy raras (más tenue)', ordinal.every((l, i) => i === 0 || l < ordinal[i - 1]), ordinal.map(l => l.toFixed(3)).join(' > '));
-    ok('el paso más tenue se distingue de la superficie de la ficha (≥ 2:1 sobre #222d3f)', escala[4] && contraste(escala[4].bg, '#222d3f') >= 2);
-    const sat = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return (Math.max(r, g, b) - Math.min(r, g, b)) / 255; };
-    ok('«frecuencia no conocida» va en gris neutro, fuera de la escala', escala[5] && sat(escala[5].bg) < 0.25);
+    for (const tema of ['oscuro', 'claro']) {
+        const paleta = paletaTema(css, tema);
+        const colores = clase => {
+            const regla = reglas.find(r => r.startsWith('mark.' + clase + ' '));
+            return Object.fromEntries([...regla.matchAll(/--mark-(fg|bg): var\(--([\w-]+)\)/g)]
+                .map(([, rol, token]) => [rol, color(token, paleta)]));
+        };
+        const categorias = ['ft-indica', 'ft-datos', ...App.CLASES_FRECUENCIA].map(colores);
+        const esRojo = ([r, g, b]) => r > g + 0.18 && r > b + 0.18;
+        ok(tema + ' · ningún rojo en el piloto de la 4.5 y 4.8',
+            categorias.every(({fg, bg}) => !esRojo(fg) && !esRojo(bg)));
+        const escala = App.CLASES_FRECUENCIA.map(colores);
+        const superficie = color('bg-elevated', paleta);
+        ok(tema + ' · texto AA y fondo opaco de cada frecuencia',
+            escala.every(({fg, bg}) => bg[3] === 1 && ratioContraste(fg, bg) >= 4.5));
+        const ordinal = escala.slice(0, 5).map(({bg}) => ratioContraste(bg, superficie));
+        ok(tema + ' · la intensidad de la escala es monótona',
+            ordinal.every((valor, i) => i === 0 || valor < ordinal[i - 1]));
+        ok(tema + ' · el paso más tenue se distingue de la superficie (≥ 2:1)', ordinal[4] >= 2);
+        const [r, g, b] = escala[5].bg;
+        ok(tema + ' · frecuencia no conocida en gris neutro', Math.max(r, g, b) - Math.min(r, g, b) < 0.25);
+    }
     ok('la leyenda de la 4.8 lleva su título y va de más a menos frecuente',
         /Frecuencia según la ficha/.test(app._leyendaSeccionHtml(App.RESALTADOS_48, 'aplicar', 'Frecuencia según la ficha:'))
         && /Muy frecuentes[\s\S]*Frecuentes[\s\S]*Poco frecuentes[\s\S]*Raras[\s\S]*Muy raras[\s\S]*Frecuencia no conocida/.test(l48));
