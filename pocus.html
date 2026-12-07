@@ -1907,7 +1907,7 @@
     </style>
     <!-- Tailwind compilado (v3.4.17), ya no el Play CDN. Va al final del <head>, donde el CDN
          ponía su hoja, para conservar la cascada. Regenerar: node scripts/pocus-tailwind.mjs --escribir -->
-    <link rel="stylesheet" href="assets/css/pocus-tailwind.css?v=b433cd02ec" />
+    <link rel="stylesheet" href="assets/css/pocus-tailwind.css?v=b433cd02ec" integrity="sha256-tDPNAuwgw6ZG0sagzNfhud1H4+FF6JZekWZfAxWSU00=" />
   </head>
   <body>
     <header
@@ -2466,7 +2466,7 @@
       // `_refsEstado`: "cargando" | "ok" | "error".
       let references = {};
       let _refsEstado = "cargando";
-      const _refsReady = fetch("assets/data/pocus-refs.json?v=3f4dfc9e41")
+      const _refsReady = fetch("assets/data/pocus-refs.json?v=3f4dfc9e41", { integrity: "sha256-P038nkFdFOGIk0IEnfStC/gK78AcBijHH1wk4acAMxE=" })
         .then((r) => {
           if (!r.ok) throw new Error("HTTP " + r.status);
           return r.json();

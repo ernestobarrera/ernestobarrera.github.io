@@ -35,6 +35,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import http from 'http';
+import zlib from 'zlib';
 import crypto from 'crypto';
 import process from 'process';
 import { spawn, spawnSync } from 'child_process';
@@ -137,7 +138,9 @@ async function main() {
 
   let actual = rev1;
   let caido = false;
-  let modo = 'normal'; // 'normal' | '503' | 'cuelga' | '404' | 'ajeno' | 'html500'
+  let modo = 'normal'; // 'normal' | '503' | 'cuelga' | 'cuerpo-colgado' | '404' | 'ajeno' | 'html500' | 'redirige' | 'mixto'
+  // Caché HTTP de la página: 'no-cache' salvo en la prueba de revisita (ronda 9 de Codex, P1).
+  let cacheHtml = 'no-cache';
   const pedidas = [];
   const colgadas = [];
   servidor = http.createServer((req, res) => {
@@ -148,6 +151,9 @@ async function main() {
       if (modo === '503') { res.writeHead(503, { 'content-type': 'text/html' }); return res.end('<h1>Servicio no disponible</h1>'); }
       if (modo === '404') { res.writeHead(404, { 'content-type': 'text/html' }); return res.end('<h1 id="retirada">No existe</h1>'); }
       if (modo === 'cuelga') { colgadas.push(res); return; }
+      // Cabeceras 200 enseguida y un cuerpo que se detiene (ronda 9 de Codex, P2).
+      if (modo === 'cuerpo-colgado') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.write('<!DOCTYPE html><html><head>'); colgadas.push(res); return; }
+      if (modo === 'redirige') { res.writeHead(302, { location: '/index.html' }); return res.end(); }
       if (modo === 'html500') { res.writeHead(500); return res.end(); }
       if (modo === 'ajeno') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return res.end('<!DOCTYPE html><title>Otra</title><h1 id="ajena">Página ajena</h1>'); }
     }
@@ -157,8 +163,17 @@ async function main() {
       res.writeHead(404);
       return res.end();
     }
-    res.writeHead(200, { 'content-type': TIPOS[path.extname(ruta)] || 'application/octet-stream', 'cache-control': 'no-cache' });
-    res.end(enMemoria || fs.readFileSync(f));
+    // Despliegue a medias: página y worker de la revisión 2, registro aún de la 1.
+    let cuerpo = enMemoria || fs.readFileSync(f);
+    if (modo === 'mixto' && ruta === '/assets/data/pocus-refs.json') cuerpo = leerRepo(ruta);
+    const cabeceras = { 'content-type': TIPOS[path.extname(ruta)] || 'application/octet-stream', 'cache-control': ruta === '/pocus.html' ? cacheHtml : 'no-cache' };
+    // La página va comprimida, como en Pages: el worker reconstruye esa respuesta al leerla entera.
+    if (ruta === '/pocus.html' && /gzip/.test(req.headers['accept-encoding'] || '')) {
+      cabeceras['content-encoding'] = 'gzip';
+      cuerpo = zlib.gzipSync(cuerpo);
+    }
+    res.writeHead(200, cabeceras);
+    res.end(cuerpo);
   });
   // Chrome solo admite service workers en contextos seguros; localhost lo es.
   await new Promise((r) => servidor.listen(0, '127.0.0.1', r));
@@ -381,15 +396,55 @@ async function main() {
   comprobar(`una respuesta que no llega: la copia entra tras el plazo (${tarda} ms)`, abrioColgada && tarda < TIEMPO_RED_MS + 8000, tarda);
   colgadas.splice(0).forEach((r) => { try { r.socket.destroy(); } catch {} });
 
+  modo = 'cuerpo-colgado';
+  const t1 = Date.now();
+  await navegar(`${origen}/pocus.html?ficha=${FICHA}`);
+  const abrioCuerpo = await hasta(CON_FICHA, TIEMPO_RED_MS + 8000);
+  const tardaCuerpo = Date.now() - t1;
+  comprobar(`cabeceras 200 y un cuerpo que no llega: la copia entra tras el plazo (${tardaCuerpo} ms)`, abrioCuerpo && tardaCuerpo < TIEMPO_RED_MS + 8000, tardaCuerpo);
+  colgadas.splice(0).forEach((r) => { try { r.socket.destroy(); } catch {} });
+
   modo = '404';
   await navegar(`${origen}/pocus.html?ficha=${FICHA}`);
   comprobar('un 404 se respeta (retirada deliberada): no se sirve la copia', await hasta(`!!document.getElementById('retirada')`, 6000));
+
+  modo = 'redirige';
+  await navegar(`${origen}/pocus.html?ficha=${FICHA}`);
+  comprobar('una redirección del servidor se sigue (no se sirve la copia)', await hasta(`location.pathname === '/index.html'`, 8000), await ev(`location.href`).catch(() => null));
   modo = 'normal';
+
+  // Con red y la copia disponible, la página llega comprimida y el worker la reconstruye entera.
+  await navegar(`${origen}/pocus.html?ficha=${FICHA}`);
+  comprobar('con red, la página comprimida (gzip) se abre bien a través del worker', await hasta(CON_FICHA, 15000));
 
   // ── 7. Transición entre revisiones ───────────────────────────────────────────────────────
   console.log('\n7. Transición');
-  const refsCargadas = `(async () => { const e = performance.getEntriesByType('resource').find(x => x.name.includes('/assets/data/pocus-refs.json'));
-    if (!e) return 'sin-peticion'; const j = await (await fetch(e.name)).json(); return ('zz_prueba_rev2' in j) ? 2 : 1; })()`;
+  // Lo que la página CONSUME, no lo que hay en caché: su registro en memoria y su estado.
+  const refsCargadas = async () => {
+    await hasta(`_refsEstado !== 'cargando'`, 10000);
+    return ev(`_refsEstado === 'ok' ? (('zz_prueba_rev2' in references) ? 2 : 1) : _refsEstado`);
+  };
+  // Revisita (ronda 9, P1): una URL abierta en la revisión 1 con la página guardable en la caché
+  // HTTP. Tras instalarse la 2, volver a ella debe revalidar y dar la 2, no la 1 desde la caché.
+  const REVISITA = `${origen}/pocus.html?ficha=${FICHA}&revisita=1`;
+  cacheHtml = 'max-age=300';
+  await navegar(REVISITA);
+  await hasta(CON_FICHA);
+  cacheHtml = 'no-cache';
+  const pedidasRevisita = () => pedidas.filter((u) => u.includes('revisita=1')).length;
+  const antesRevisita = pedidasRevisita();
+
+  // Despliegue a medias (ronda 9, P1): página y worker de la 2, registro aún de la 1. La página
+  // nueva no puede consumir el registro viejo: o el suyo, o el aviso de no disponible.
+  actual = rev2;
+  modo = 'mixto';
+  await navegar(`${origen}/pocus.html?ficha=${FICHA}&mixto=1`);
+  comprobar('despliegue a medias: abre la ficha con la página nueva', await hasta(CON_FICHA, 15000));
+  comprobar('…y NO consume el registro de la otra revisión: avisa de que no está disponible', (await refsCargadas()) === 'error' && (await ev(`Object.keys(references).length === 0 && !!document.querySelector('#references-section [data-refs-error]')`)), await refsCargadas());
+  await esperarWorker();
+  comprobar('…la revisión 2 no se instala con un fichero que no corresponde', !(await ev(`caches.has('pocus-${rev2.version}')`)));
+  modo = 'normal';
+  actual = rev1;
   await navegar(`${origen}/pocus.html?ficha=${FICHA}`);
   await hasta(CON_FICHA);
   actual = rev2;
@@ -403,7 +458,7 @@ async function main() {
   caido = true;
   await navegar(`${origen}/pocus.html?ficha=${FICHA}`);
   comprobar('sin red abre la revisión 1', await hasta(CON_FICHA, 15000));
-  comprobar('…con el registro de la revisión 1, no el de la 2', (await ev(refsCargadas)) === 1, await ev(refsCargadas));
+  comprobar('…con el registro de la revisión 1, no el de la 2', (await refsCargadas()) === 1, await refsCargadas());
   caido = false;
 
   await navegar(`${origen}/pocus.html?ficha=${FICHA}`);
@@ -415,7 +470,13 @@ async function main() {
   caido = true;
   await navegar(`${origen}/pocus.html?ficha=${FICHA}`);
   comprobar('sin red abre la revisión 2', await hasta(CON_FICHA, 15000));
-  comprobar('…con el registro de la revisión 2', (await ev(refsCargadas)) === 2, await ev(refsCargadas));
+  comprobar('…con el registro de la revisión 2', (await refsCargadas()) === 2, await refsCargadas());
+  caido = false;
+  await navegar(REVISITA);
+  comprobar('revisita de una URL guardada en la caché HTTP: abre la ficha', await hasta(CON_FICHA, 15000));
+  comprobar('…revalidada contra el servidor, no servida desde la caché HTTP', pedidasRevisita() > antesRevisita, { antes: antesRevisita, despues: pedidasRevisita() });
+  comprobar('…y con el registro de la revisión 2, la misma que la página', (await refsCargadas()) === 2, await refsCargadas());
+  caido = true;
   comprobar('ninguna caché guarda una URL con `code` (final)', (await cachesConCodigo()).length === 0, await cachesConCodigo());
 
   limpiar();

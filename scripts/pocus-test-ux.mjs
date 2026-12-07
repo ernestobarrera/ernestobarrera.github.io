@@ -121,7 +121,10 @@ async function main() {
       }
     }
     let cuerpo = fs.readFileSync(f);
-    if (ruta === '/pocus.html') cuerpo = original.replace(GATE, GATE + ' return true;');
+    // Sin SRI en memoria: los modos de abajo sirven a propósito un registro distinto (vacío,
+    // parcial, inválido) para medir cómo lo cuenta la página. Con `integrity`, el navegador lo
+    // rechazaría antes. La integridad la prueba pocus-test-pwa.mjs.
+    if (ruta === '/pocus.html') cuerpo = original.replace(GATE, GATE + ' return true;').replace(/ integrity="[^"]*"/, '').replace(/, \{ integrity: "[^"]*" \}/, '');
     res.writeHead(200, { 'content-type': TIPOS[path.extname(f)] || 'application/octet-stream' });
     res.end(cuerpo);
   });

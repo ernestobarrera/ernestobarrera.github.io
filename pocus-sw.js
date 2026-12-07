@@ -31,9 +31,9 @@
 // por tanto, Cache Storage: cada worker borra SOLO las cachés de su prefijo.
 
 // <nucleo> — generado por scripts/pocus-pwa.mjs; no editar a mano
-const VERSION = '9de8cad74851';
+const VERSION = 'c43df2a079ad';
 const NUCLEO = [
-    { url: '/pocus.html', sha256: '259bbf3b82f0744e4fe84e86479d0324bedeb25b8e304be93d25859565d717fc' },
+    { url: '/pocus.html', sha256: 'c087245db34e0cb434be2bab2dd071013dd35e77d64e21e2605ab2c5d7576aab' },
     { url: '/assets/css/pocus-tailwind.css?v=b433cd02ec', sha256: 'b433cd02ec20c3a646d2c6a0ccd7e1b9dd47e3e145e8965e91665f031592534d' },
     { url: '/assets/data/pocus-refs.json?v=3f4dfc9e41', sha256: '3f4dfc9e415d14e1889342049df4ad0bf80aefc01c0628c71f5c24e1a7003311' },
     { url: '/pocus-manifest.json', sha256: '553d6adcf686ca62e17c7a8e8325325dbaab94e273e8c7bdd05e16b8aab4f0fb' },
@@ -96,13 +96,33 @@ function sinConexion() {
     });
 }
 
-// Red con plazo: resuelve con la respuesta, o con null si la red falla, tarda más de `ms` o da 5xx.
+// Red con plazo: resuelve con la respuesta, o con null si la red falla, da 5xx o no termina en
+// `ms`. El plazo cubre también el CUERPO (ronda 9 de Codex, P2): unas cabeceras 200 seguidas de
+// un cuerpo que no llega dejaban la app colgada. Por eso se lee entero antes de responder (la
+// página pesa ~1 MB) y se reconstruye la respuesta. Una redirección opaca no tiene cuerpo legible:
+// pasa tal cual y el navegador la sigue.
 function redConPlazo(request, ms) {
     return new Promise((resolver) => {
-        const reloj = setTimeout(() => resolver(null), ms);
+        let hecho = false;
+        const fin = (v) => { if (!hecho) { hecho = true; clearTimeout(reloj); resolver(v); } };
+        const reloj = setTimeout(() => fin(null), ms);
         fetch(request).then(
-            (r) => { clearTimeout(reloj); resolver(r.status >= 500 ? null : r); },
-            () => { clearTimeout(reloj); resolver(null); }
+            (r) => {
+                if (r.status >= 500) return fin(null);
+                if (r.type === 'opaqueredirect') return fin(r);
+                return r.arrayBuffer().then(
+                    (cuerpo) => {
+                        // El cuerpo leído ya está descomprimido: sus cabeceras de codificación y
+                        // longitud ya no lo describen (Pages sirve con gzip).
+                        const cabeceras = new Headers(r.headers);
+                        cabeceras.delete('content-encoding');
+                        cabeceras.delete('content-length');
+                        fin(new Response(cuerpo, { status: r.status, statusText: r.statusText, headers: cabeceras }));
+                    },
+                    () => fin(null)
+                );
+            },
+            () => fin(null)
         );
     });
 }
@@ -113,13 +133,18 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(request.url);
     if (url.origin !== self.location.origin) return;
 
-    // Navegación al atlas (también con ?ficha=…, ?zona=… o ?code=…): red con plazo; si no, el núcleo.
+    // Navegación al atlas (también con ?ficha=…, ?zona=… o ?code=…). Sin copia guardada, el
+    // navegador como siempre. Con copia: red con plazo y, si no, la copia.
+    // `cache: 'no-cache'` (ronda 9 de Codex, P1): revalida contra el servidor. Sin él, Chrome podía
+    // dar la página vieja desde su caché HTTP (Pages permite guardarla 10 min) con el núcleo nuevo
+    // ya instalado. El SRI de la página es la segunda barrera: si aun así llegan una página y unos
+    // recursos de revisiones distintas, el navegador rechaza los recursos en vez de mezclarlos.
     if (request.mode === 'navigate') {
         event.respondWith((async () => {
-            const red = await redConPlazo(request, TIEMPO_RED_MS);
-            if (red) return red;
             const guardada = await caches.open(CACHE_NUCLEO).then((c) => c.match(PAGINA));
-            return guardada || fetch(request).catch(sinConexion);
+            if (!guardada) return fetch(request);
+            const red = await redConPlazo(new Request(request, { cache: 'no-cache' }), TIEMPO_RED_MS);
+            return red || guardada;
         })());
         return;
     }

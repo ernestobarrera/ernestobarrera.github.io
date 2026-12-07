@@ -55,12 +55,27 @@ const CIERRA = '// </nucleo>';
  */
 export function construir(htmlTexto, swTexto, leer) {
   let html = htmlTexto;
+  // Cada recurso versionado se pide con su `?v=<huella corta>` y con `integrity` (SRI, ronda 9 de
+  // Codex, P1): el navegador rechaza un contenido que no sea exactamente el de esa huella, venga de
+  // la red, de la caché HTTP o del worker. Así la página nunca consume la hoja o el registro de
+  // otra revisión: o los suyos, o el aviso de recurso no disponible.
+  const sri = (buf) => 'sha256-' + crypto.createHash('sha256').update(buf).digest('base64');
+  const PATRONES = {
+    '/assets/css/pocus-tailwind.css': {
+      re: /href="assets\/css\/pocus-tailwind\.css(?:\?v=[0-9a-f]*)?"(?: integrity="[^"]*")?/g,
+      poner: (v, i) => `href="assets/css/pocus-tailwind.css?v=${v}" integrity="${i}"`,
+    },
+    '/assets/data/pocus-refs.json': {
+      re: /fetch\("assets\/data\/pocus-refs\.json(?:\?v=[0-9a-f]*)?"(?:, \{ integrity: "[^"]*" \})?\)/g,
+      poner: (v, i) => `fetch("assets/data/pocus-refs.json?v=${v}", { integrity: "${i}" })`,
+    },
+  };
   for (const ruta of VERSIONADOS) {
-    const rel = ruta.slice(1).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const re = new RegExp(`${rel}(\\?v=[0-9a-f]*)?(?=["'])`, 'g');
+    const { re, poner } = PATRONES[ruta];
     const n = (html.match(re) || []).length;
     if (n !== 1) throw new Error(`pocus.html debe pedir ${ruta} exactamente una vez (veo ${n})`);
-    html = html.replace(re, `${ruta.slice(1)}?v=${sha(leer(ruta)).slice(0, 10)}`);
+    const buf = leer(ruta);
+    html = html.replace(re, poner(sha(buf).slice(0, 10), sri(buf)));
   }
   const entradas = NUCLEO_BASE.map((ruta) => {
     const buf = ruta === '/pocus.html' ? Buffer.from(html, 'utf8') : leer(ruta);
