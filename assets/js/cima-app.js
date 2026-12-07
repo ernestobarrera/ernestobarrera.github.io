@@ -10709,7 +10709,7 @@ class MedCheckApp {
                 <strong>Aviso:</strong> Datos administrativos del Nomenclátor de Facturación del Ministerio de Sanidad.
                 No contiene información clínica, interacciones ni seguridad; la financiación no equivale a recomendación clínica.
                 La aportación indica el <em>tipo</em>, no el importe exacto que pagará el paciente.
-                Fuente: <a href="https://www.sanidad.gob.es/profesionales/nomenclator.do" target="_blank" rel="noopener">Ministerio de Sanidad</a>
+                Fuente: <a href="https://www.sanidad.gob.es/farmacia/nomenclator.do" target="_blank" rel="noopener">Ministerio de Sanidad</a>
             </div>`;
 
         const $search    = this.content.querySelector('#sns-search');
@@ -16903,7 +16903,7 @@ ${conFT ? this._capitulo5Html() : ''}
                     ? `<div class="fin-price-ref">P. Referencia: ${Number(item.precio_referencia).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' })}</div>`
                     : '';
 
-                const nomenclatorUrl = `https://www.sanidad.gob.es/profesionales/nomenclator.do?metodo=verDetalle&prod=${cnToProd(item.cn)}`;
+                const nomenclatorUrl = `https://www.sanidad.gob.es/farmacia/nomenclator.do?metodo=verDetalle&prod=${cnToProd(item.cn)}`;
 
                 return `
                     <div class="fin-card${esBaja ? ' fin-card-baja' : ''}">
@@ -16956,8 +16956,8 @@ ${conFT ? this._capitulo5Html() : ''}
             // la ficha BIFIMED de YASMIN DIARIO, que la app no le ofrecía.
             const bifimedCn = bifimedResults.find(r => r.found)?.cn;
             const bifimedUrl = bifimedCn
-                ? `https://www.sanidad.gob.es/profesionales/medicamentos.do?metodo=verDetalle&cn=${cnToProd(bifimedCn)}`
-                : 'https://www.sanidad.gob.es/profesionales/medicamentos.do';
+                ? `https://www.sanidad.gob.es/farmacia/medicamentos.do?metodo=verDetalle&cn=${cnToProd(bifimedCn)}`
+                : 'https://www.sanidad.gob.es/farmacia/medicamentos.do';
             const bifimedLink = bifimedCn
                 ? ` <a href="${bifimedUrl}" target="_blank" rel="noopener">Ver ficha en BIFIMED</a>`
                 : '';
@@ -17049,7 +17049,7 @@ ${conFT ? this._capitulo5Html() : ''}
             // Sección SNS: tarjetas si hay datos; nota contextual según estado BIFIMED si no
             let snsSection;
             if (found.length) {
-                const nomenclatorUrlPrimary = `https://www.sanidad.gob.es/profesionales/nomenclator.do?metodo=verDetalle&prod=${cnToProd(found[0].cn)}`;
+                const nomenclatorUrlPrimary = `https://www.sanidad.gob.es/farmacia/nomenclator.do?metodo=verDetalle&prod=${cnToProd(found[0].cn)}`;
                 snsSection = `<div class="fin-container">
                     <div class="fin-header">
                         <span class="fin-source"><i class="fas fa-landmark"></i> Nomenclátor de Facturación — Ministerio de Sanidad</span>
