@@ -1,0 +1,37 @@
+{
+    "id": "/pocus.html",
+    "name": "Atlas POCUS — ecografía clínica en medicina de familia",
+    "short_name": "Atlas POCUS",
+    "description": "Atlas interactivo de ecografía clínica (POCUS) para médicos de familia. Recurso educativo de acceso restringido.",
+    "lang": "es",
+    "start_url": "/pocus.html",
+    "scope": "/pocus.html",
+    "display": "standalone",
+    "background_color": "#edf3f1",
+    "theme_color": "#edf3f1",
+    "orientation": "any",
+    "categories": [
+        "medical",
+        "education"
+    ],
+    "icons": [
+        {
+            "src": "assets/icons/pocus-icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "assets/icons/pocus-icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "assets/icons/pocus-icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}
