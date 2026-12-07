@@ -28,14 +28,18 @@ self.addEventListener('install', (event) => {
     event.waitUntil(self.skipWaiting());
 });
 
-// Activate event - clean ALL old caches aggressively
+// Activate event - borra las cachés viejas DE MEDCHECK (prefijo 'medcheck-'), no las ajenas.
+// `CONTRATO:` el origen es compartido con el atlas POCUS (pocus-sw.js, cachés 'pocus-'), y Cache
+// Storage es por origen, no por service worker. Hasta el 06/12/2026 esto borraba toda caché que no
+// fuera CACHE_NAME, y con ello habría vaciado la del atlas instalado cada vez que se publicara
+// MedCheck. Cada worker toca solo su prefijo.
 self.addEventListener('activate', (event) => {
     console.log('[SW] Activating version:', VERSION);
     event.waitUntil(
         caches.keys().then((cacheNames) => {
             return Promise.all(
                 cacheNames
-                    .filter((name) => name !== CACHE_NAME)
+                    .filter((name) => name.startsWith('medcheck-') && name !== CACHE_NAME)
                     .map((name) => {
                         console.log('[SW] Deleting old cache:', name);
                         return caches.delete(name);
@@ -103,7 +107,7 @@ self.addEventListener('message', (event) => {
     }
     if (event.data === 'clearCache') {
         caches.keys().then((names) => {
-            names.forEach((name) => caches.delete(name));
+            names.filter((name) => name.startsWith('medcheck-')).forEach((name) => caches.delete(name));
         });
     }
 });
