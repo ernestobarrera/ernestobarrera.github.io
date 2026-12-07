@@ -170,6 +170,11 @@ async function main() {
     if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception && r.exceptionDetails.exception.description) || r.exceptionDetails.text);
     return r.result.value;
   };
+  // Este banco mide la página, no la app instalable: el service worker del atlas sirve el registro
+  // de fuentes desde su caché, y taparía los modos 404, inválido, vacío y lento que se prueban
+  // abajo. La app tiene su propio banco (pocus-test-pwa.mjs).
+  await send('Network.enable');
+  await send('Network.setBypassServiceWorker', { bypass: true });
   let nCaptura = 0;
   const captura = async (nombre) => {
     if (!CAPTURAS) return;

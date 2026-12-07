@@ -113,7 +113,10 @@ fs.rmSync(tmp, { recursive: true, force: true });
 if (ESCRIBIR) {
   fs.writeFileSync(SALIDA, nuevo);
   console.log(`Escrita ${path.relative(RAIZ, SALIDA)} (${nuevo.length} bytes, ${colores.length} colores en la safelist).`);
-  process.exit(0);
+  // La hoja cambia de huella: la app instalable (pocus-sw.js) y el `?v=` de pocus.html, también.
+  const pwa = spawnSync(process.execPath, [path.join(RAIZ, 'scripts', 'pocus-pwa.mjs'), '--escribir'], { encoding: 'utf8' });
+  process.stdout.write(pwa.stdout || '');
+  process.exit(pwa.status === 0 ? 0 : 2);
 }
 
 const actual = fs.existsSync(SALIDA) ? fs.readFileSync(SALIDA, 'utf8') : '';

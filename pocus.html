@@ -33,6 +33,8 @@
     <style>
       /* Gate de acceso: oculta el contenido hasta validar el código de acceso */
       html.pocus-gate-pending body { visibility: hidden; }
+      /* Pantalla de acceso: capa sobre la página, que queda oculta debajo hasta dar el código */
+      html.pocus-bloqueado body > :not(#pocus-lock) { display: none !important; }
 
       :root {
         --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -1905,7 +1907,7 @@
     </style>
     <!-- Tailwind compilado (v3.4.17), ya no el Play CDN. Va al final del <head>, donde el CDN
          ponía su hoja, para conservar la cascada. Regenerar: node scripts/pocus-tailwind.mjs --escribir -->
-    <link rel="stylesheet" href="assets/css/pocus-tailwind.css" />
+    <link rel="stylesheet" href="assets/css/pocus-tailwind.css?v=b433cd02ec" />
   </head>
   <body>
     <header
@@ -2464,7 +2466,7 @@
       // `_refsEstado`: "cargando" | "ok" | "error".
       let references = {};
       let _refsEstado = "cargando";
-      const _refsReady = fetch("assets/data/pocus-refs.json")
+      const _refsReady = fetch("assets/data/pocus-refs.json?v=3f4dfc9e41")
         .then((r) => {
           if (!r.ok) throw new Error("HTTP " + r.status);
           return r.json();
@@ -14451,6 +14453,21 @@ CONCLUSIÓN / PLAN:
       }
       async function checkPocusGate() {
         const LS = "pocus_auth";
+        // El `?code=` sale de la barra de direcciones SIEMPRE y antes que nada: también si ya hay
+        // un hash válido guardado, o si el código no vale (ronda 8 de Codex, P1: con un hash
+        // guardado, el retorno temprano dejaba el código a la vista). El hash de la URL se
+        // conserva: si no, un enlace `?code=…#ficha=…` perdía su destino.
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get("code");
+        if (params.has("code")) {
+          params.delete("code");
+          const q = params.toString();
+          history.replaceState(
+            {},
+            "",
+            window.location.pathname + (q ? "?" + q : "") + window.location.hash
+          );
+        }
         try {
           const stored = localStorage.getItem(LS);
           if (stored && _POCUS_ACCESS_HASHES.has(stored)) return true;
@@ -14458,25 +14475,14 @@ CONCLUSIÓN / PLAN:
         } catch (_) {
           /* storage bloqueado */
         }
-        const params = new URLSearchParams(window.location.search);
-        const code = params.get("code");
         if (code) {
           const hash = await _pocusHash(code);
           if (_POCUS_ACCESS_HASHES.has(hash)) {
             try {
               localStorage.setItem(LS, hash);
             } catch (_) {
-              /* ignore */
+              /* sin almacenamiento: vale para esta visita */
             }
-            params.delete("code");
-            const q = params.toString();
-            // El hash se conserva: si no, un enlace del tipo `?code=…#ficha=…` perdía su
-            // destino justo antes de que el arranque intentara resolverlo.
-            history.replaceState(
-              {},
-              "",
-              window.location.pathname + (q ? "?" + q : "") + window.location.hash
-            );
             return true;
           }
         }
@@ -14486,8 +14492,17 @@ CONCLUSIÓN / PLAN:
       // pantalla de inicio no comparte localStorage con Safari, así que quien entró con su enlace
       // en el navegador abría la app y se quedaba aquí sin forma de pasar. Comprueba el hash en
       // local, igual que el enlace, y no manda el código a ningún sitio.
-      function showPocusLock() {
-        document.body.innerHTML =
+      //
+      // La pantalla es una capa sobre la página, que se queda oculta debajo: con un código válido
+      // se retira la capa y se arranca el atlas en memoria, sin recargar y sin poner el código en
+      // ninguna URL (ronda 8 de Codex, P1: con el almacenamiento bloqueado, el primer diseño
+      // navegaba con `?code=` y la respuesta guardada en caché conservaba el parámetro).
+      function showPocusLock(alAbrir) {
+        document.documentElement.classList.add("pocus-bloqueado");
+        const capa = document.createElement("div");
+        capa.id = "pocus-lock";
+        document.body.appendChild(capa);
+        capa.innerHTML =
           '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;font-family:\'Inter\',system-ui,sans-serif;color:#94a3b8;padding:2rem;box-sizing:border-box;">' +
           '<div style="max-width:460px;width:100%;text-align:center;">' +
           '<div style="font-size:3rem;margin-bottom:1rem;">&#x1F512;</div>' +
@@ -14521,18 +14536,13 @@ CONCLUSIÓN / PLAN:
           }
           try {
             localStorage.setItem("pocus_auth", hash);
-            if (localStorage.getItem("pocus_auth") === hash) {
-              window.location.reload();
-              return;
-            }
           } catch (_) {
-            /* storage bloqueado: sigue por el camino del enlace */
+            /* sin almacenamiento: el acceso vale para esta visita */
           }
-          // Sin almacenamiento, el mismo camino que el enlace: da acceso a esta visita y
-          // checkPocusGate retira el código de la barra de direcciones.
-          const params = new URLSearchParams(window.location.search);
-          params.set("code", code);
-          window.location.replace(window.location.pathname + "?" + params.toString() + window.location.hash);
+          campo.value = "";
+          capa.remove();
+          document.documentElement.classList.remove("pocus-bloqueado");
+          alAbrir();
         });
       }
 
@@ -14541,9 +14551,15 @@ CONCLUSIÓN / PLAN:
         const _hasAccess = await checkPocusGate();
         document.documentElement.classList.remove("pocus-gate-pending");
         if (!_hasAccess) {
-          showPocusLock();
+          showPocusLock(arrancarAtlas);
           return;
         }
+        arrancarAtlas();
+      });
+
+      // Todo lo que monta el atlas. Se llama una sola vez: al cargar con acceso, o al dar un
+      // código válido en la pantalla de acceso (sin recargar).
+      function arrancarAtlas() {
         const contentArea = document.getElementById("content-area");
         const welcomeMessage = document.getElementById("welcome-message");
         // La tarjeta de bienvenida cuelga de #content-area, y renderSegmentContent
@@ -15765,7 +15781,7 @@ CONCLUSIÓN / PLAN:
           if (popstateDelVisor()) return;
           _resolverEnlace(true);
         });
-      });
+      }
     </script>
     <script>
       // App instalable: service worker propio (pocus-sw.js), con ámbito /pocus.html para no

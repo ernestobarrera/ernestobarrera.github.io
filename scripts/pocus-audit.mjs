@@ -21,6 +21,7 @@
 import fs from 'fs';
 import path from 'path';
 import process from 'process';
+import { construir as construirNucleoPwa } from './pocus-pwa.mjs';
 
 const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const HTML = path.join(RAIZ, 'pocus.html');
@@ -675,6 +676,19 @@ if (process.argv.includes('--enlaces')) {
   console.log('');
   console.log(`Zonas completas: ${[...conFicha].sort().map((z) => '?zona=' + z).join(' · ')}`);
   console.log('');
+}
+
+/* App instalable (07/12/2026): el worker sirve la hoja y el registro por su `?v=` desde su caché.
+   Si cambian sin regenerar las huellas, la página pediría el `?v=` viejo y recibiría el contenido
+   viejo. Se comprueba aquí porque este auditor es el que se corre siempre antes de publicar. */
+try {
+  const swTexto = fs.readFileSync(path.join(RAIZ, 'pocus-sw.js'), 'utf8');
+  const esperado = construirNucleoPwa(html, swTexto, (ruta) => fs.readFileSync(path.join(RAIZ, '.' + ruta)));
+  if (esperado.html !== html || esperado.sw !== swTexto) {
+    problemas.push('la app instalable no lleva las huellas del núcleo actual (hoja, registro o página cambiados): node scripts/pocus-pwa.mjs --escribir');
+  }
+} catch (e) {
+  problemas.push(`app instalable: ${e.message}`);
 }
 
 if (problemas.length) {
