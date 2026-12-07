@@ -2,7 +2,7 @@
 """
 ETL: BIFIMED (Base de Información de Financiación de Medicamentos) -> JSON compacto.
 
-Fuente:     https://www.sanidad.gob.es/profesionales/medicamentos.do
+Fuente:     https://www.sanidad.gob.es/farmacia/medicamentos.do
 Atribución: "Fuente: Ministerio de Sanidad - Gobierno de España"
 
 El flujo de descarga es session-based (JSESSIONID):
@@ -62,6 +62,7 @@ import hashlib
 import json
 import sys
 import time
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -75,7 +76,7 @@ SCHEMA_VERSION = 2
 # la salida no es subir el umbral: es particionar por prefijo de CN o comprimir (y entonces hay que
 # tocar el Worker, que hoy lee con `type: 'json'`).
 MAX_JSON_MIB = 23
-BASE_URL = "https://www.sanidad.gob.es/profesionales/medicamentos.do"
+BASE_URL = "https://www.sanidad.gob.es/farmacia/medicamentos.do"
 UA = "Mozilla/5.0 (compatible; MedCheck-ETL/1.0; +https://ernestobarrera.github.io)"
 
 SEARCH_PARAMS_BASE = {
@@ -214,11 +215,18 @@ def download_bifimed_files(out_dir: Path) -> list[Path]:
 
 # ── Parseo XLS ────────────────────────────────────────────────────────────────
 
+def _sin_tildes(s: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", s.lower()) if unicodedata.category(c) != "Mn")
+
+
 def _find_col(headers: list[str], keywords: list[str]) -> int:
+    # Sin tildes a los dos lados: en la migración de diciembre de 2026 (de /profesionales/ a
+    # /farmacia/) el Ministerio pasó de «Situacion de Financiacion» a «Situación de Financiación»,
+    # la columna dejó de encontrarse y la situación salió vacía en los 51.265 CN.
     for i, h in enumerate(headers):
-        h_low = h.lower()
+        h_norm = _sin_tildes(h)
         for kw in keywords:
-            if kw.lower() in h_low:
+            if _sin_tildes(kw) in h_norm:
                 return i
     return -1
 

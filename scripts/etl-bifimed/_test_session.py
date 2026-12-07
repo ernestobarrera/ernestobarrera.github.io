@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 import requests
 
-BASE_URL = "https://www.sanidad.gob.es/profesionales/medicamentos.do"
+BASE_URL = "https://www.sanidad.gob.es/farmacia/medicamentos.do"
 UA = "Mozilla/5.0 (compatible; MedCheck-ETL/1.0; +https://ernestobarrera.github.io)"
 
 HEADERS = {

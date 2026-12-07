@@ -2,7 +2,7 @@
 """
 ETL: Nomenclátor de Facturación (Ministerio de Sanidad) -> JSON compacto SNS catalog.
 
-Fuente:     https://www.sanidad.gob.es/profesionales/nomenclator.do?metodo=nomenclatorExcel
+Fuente:     https://www.sanidad.gob.es/farmacia/nomenclator.do?metodo=nomenclatorExcel
 Atribución: "Fuente: Ministerio de Sanidad - Gobierno de España"
 
 Columnas nativas del Excel (detectadas por cabecera, no por posición):
@@ -50,7 +50,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-EXCEL_URL = "https://www.sanidad.gob.es/profesionales/nomenclator.do?metodo=nomenclatorExcel"
+EXCEL_URL = "https://www.sanidad.gob.es/farmacia/nomenclator.do?metodo=nomenclatorExcel"
 SCHEMA_VERSION = 1
 
 UA = "Mozilla/5.0 (compatible; MedCheck-ETL/1.0; +https://ernestobarrera.github.io)"
