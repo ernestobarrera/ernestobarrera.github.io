@@ -8976,9 +8976,9 @@ mark.ft-frec-nc { --mark-fg: var(--mark-ft-frec-nc-fg); --mark-bg: var(--mark-ft
    algo está permitido o prohibido, solo dónde lo menciona la ficha. Posología y Alimentos salen
    decenas de veces por ficha y llevan un fondo tenue; las dos nuevas son raras y lo llevan más
    marcado, para que no se pierdan entre las pautas. */
-mark.posology-food   { --mark-fg: var(--mark-posology-food-fg); --mark-bg: var(--mark-posology-food-bg); text-decoration: underline dotted 1px; }
-mark.posology-timing { --mark-fg: var(--mark-posology-timing-fg); --mark-bg: var(--mark-posology-timing-bg); text-decoration: underline dashed 1px; }
-mark.posology-manip  { --mark-fg: var(--mark-posology-manip-fg); --mark-bg: var(--mark-posology-manip-bg); text-decoration: underline solid 1px; }
+mark.posology-food   { --mark-fg: var(--mark-posology-food-fg); --mark-bg: var(--mark-posology-food-bg); }
+mark.posology-timing { --mark-fg: var(--mark-posology-timing-fg); --mark-bg: var(--mark-posology-timing-bg); }
+mark.posology-manip  { --mark-fg: var(--mark-posology-manip-fg); --mark-bg: var(--mark-posology-manip-bg); }
 mark.posology-unit   { --mark-fg: var(--mark-posology-unit-fg); --mark-bg: var(--mark-posology-unit-bg); }
 
 mark.posology-food,
@@ -11766,11 +11766,11 @@ code {
     margin: 0;
 }
 
-mark.ev51-rel     { --mark-fg: var(--mark-ev51-rel-fg); --mark-bg: var(--mark-ev51-rel-bg); text-decoration: underline 1px; }
-mark.ev51-dif     { --mark-fg: var(--mark-ev51-dif-fg); --mark-bg: var(--mark-ev51-dif-bg); text-decoration: underline dashed 1px; }
-mark.ev51-grupo   { --mark-fg: var(--mark-ev51-grupo-fg); --mark-bg: var(--mark-ev51-grupo-bg); text-decoration: none; }
-mark.ev51-ic      { --mark-fg: var(--mark-ev51-ic-fg); --mark-bg: var(--mark-ev51-ic-bg); text-decoration: underline wavy 1px; }
-mark.ev51-var     { --mark-fg: var(--mark-ev51-var-fg); --mark-bg: var(--mark-ev51-var-bg); text-decoration: underline double 1px; }
+mark.ev51-rel     { --mark-fg: var(--mark-ev51-rel-fg); --mark-bg: var(--mark-ev51-rel-bg); }
+mark.ev51-dif     { --mark-fg: var(--mark-ev51-dif-fg); --mark-bg: var(--mark-ev51-dif-bg); }
+mark.ev51-grupo   { --mark-fg: var(--mark-ev51-grupo-fg); --mark-bg: var(--mark-ev51-grupo-bg); }
+mark.ev51-ic      { --mark-fg: var(--mark-ev51-ic-fg); --mark-bg: var(--mark-ev51-ic-bg); }
+mark.ev51-var     { --mark-fg: var(--mark-ev51-var-fg); --mark-bg: var(--mark-ev51-var-bg); }
 mark.ev51-sintipo { --mark-fg: var(--mark-ev51-sintipo-fg); --mark-bg: var(--mark-ev51-sintipo-bg); }
 mark.ev51-disp    { --mark-fg: var(--mark-ev51-disp-fg); --mark-bg: var(--mark-ev51-disp-bg); }
 
