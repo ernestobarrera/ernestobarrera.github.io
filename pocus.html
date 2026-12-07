@@ -1905,9 +1905,27 @@
         .nav-chip { min-height: 38px; }
       }
     </style>
+    <script>
+      // Hoja compilada rechazada (SRI de otra revisión, ronda 10 de Codex, P2) o que no llega: la
+      // ficha se abre igual, pero desordenada. Se avisa en vez de callarlo, con estilos en línea
+      // porque precisamente falta la hoja. El rechazo se conserva: nunca se aplica una hoja ajena.
+      function _pocusHojaFallo() {
+        function mostrar() {
+          if (document.getElementById("pocus-aviso-estilos")) return;
+          var aviso = document.createElement("div");
+          aviso.id = "pocus-aviso-estilos";
+          aviso.setAttribute("role", "alert");
+          aviso.style.cssText = "position:sticky;top:0;z-index:10000;background:#fef3c7;color:#78350f;border-bottom:1px solid #f59e0b;padding:.6rem 1rem;font:14px/1.4 system-ui,sans-serif;text-align:center;";
+          aviso.textContent = "No se ha podido cargar el diseño de esta versión del atlas. El contenido es correcto, pero puede verse desordenado. Recarga la página con conexión.";
+          document.body.insertBefore(aviso, document.body.firstChild);
+        }
+        if (document.body) mostrar();
+        else document.addEventListener("DOMContentLoaded", mostrar);
+      }
+    </script>
     <!-- Tailwind compilado (v3.4.17), ya no el Play CDN. Va al final del <head>, donde el CDN
          ponía su hoja, para conservar la cascada. Regenerar: node scripts/pocus-tailwind.mjs --escribir -->
-    <link rel="stylesheet" href="assets/css/pocus-tailwind.css?v=b433cd02ec" integrity="sha256-tDPNAuwgw6ZG0sagzNfhud1H4+FF6JZekWZfAxWSU00=" />
+    <link rel="stylesheet" href="assets/css/pocus-tailwind.css?v=b433cd02ec" integrity="sha256-tDPNAuwgw6ZG0sagzNfhud1H4+FF6JZekWZfAxWSU00=" onerror="_pocusHojaFallo()" />
   </head>
   <body>
     <header

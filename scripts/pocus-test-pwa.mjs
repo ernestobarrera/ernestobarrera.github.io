@@ -166,6 +166,8 @@ async function main() {
     // Despliegue a medias: página y worker de la revisión 2, registro aún de la 1.
     let cuerpo = enMemoria || fs.readFileSync(f);
     if (modo === 'mixto' && ruta === '/assets/data/pocus-refs.json') cuerpo = leerRepo(ruta);
+    // Hoja de otra revisión bajo la URL que pide la página (ronda 10 de Codex, P2).
+    if (modo === 'cssDistinto' && ruta === '/assets/css/pocus-tailwind.css') cuerpo = Buffer.concat([leerRepo(ruta), Buffer.from(' /* otra revisión */ ')]);
     const cabeceras = { 'content-type': TIPOS[path.extname(ruta)] || 'application/octet-stream', 'cache-control': ruta === '/pocus.html' ? cacheHtml : 'no-cache' };
     // La página va comprimida, como en Pages: el worker reconstruye esa respuesta al leerla entera.
     if (ruta === '/pocus.html' && /gzip/.test(req.headers['accept-encoding'] || '')) {
@@ -416,6 +418,19 @@ async function main() {
   // Con red y la copia disponible, la página llega comprimida y el worker la reconstruye entera.
   await navegar(`${origen}/pocus.html?ficha=${FICHA}`);
   comprobar('con red, la página comprimida (gzip) se abre bien a través del worker', await hasta(CON_FICHA, 15000));
+  comprobar('…sin aviso de diseño no disponible (control)', !(await ev(`!!document.getElementById('pocus-aviso-estilos')`)));
+
+  // Ronda 10, P2: si el navegador rechaza SOLO la hoja (SRI de otra revisión), la ficha abre pero
+  // debe avisar. Se esquiva el worker en esta prueba: él serviría la hoja correcta desde el núcleo,
+  // y el caso es el de una página cuya hoja no está en el núcleo.
+  await send('Network.enable');
+  await send('Network.setBypassServiceWorker', { bypass: true });
+  modo = 'cssDistinto';
+  await navegar(`${origen}/pocus.html?ficha=${FICHA}&css=1`);
+  comprobar('hoja de otra revisión: la ficha abre igualmente', await hasta(CON_FICHA, 15000));
+  comprobar('…el navegador rechaza la hoja (SRI) y la página avisa de que falta el diseño', await hasta(`!!document.getElementById('pocus-aviso-estilos') && ![...document.styleSheets].some(s => (s.href || '').includes('pocus-tailwind'))`, 6000));
+  modo = 'normal';
+  await send('Network.setBypassServiceWorker', { bypass: false });
 
   // ── 7. Transición entre revisiones ───────────────────────────────────────────────────────
   console.log('\n7. Transición');
