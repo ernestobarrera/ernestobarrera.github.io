@@ -14575,9 +14575,44 @@ CONCLUSIÓN / PLAN:
         arrancarAtlas();
       });
 
+      // Aviso de instalación en iPhone y iPad (08/12/2026). Safari no ofrece instalar la app por sí
+      // solo, como hace Chrome en Android: hay que hacerlo a mano desde Compartir, y casi nadie lo
+      // sabe. Sale solo en iOS, solo en el navegador (no en la app ya instalada) y hasta que se
+      // pulsa «Entendido». Estilos en línea para no depender de la hoja compilada.
+      function mostrarAvisoInstalarIOS() {
+        const ua = navigator.userAgent || "";
+        // iPadOS se presenta como Mac; se distingue por la pantalla táctil.
+        const esIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+        const instalada = navigator.standalone === true ||
+          (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+        let cerrado = false;
+        try { cerrado = localStorage.getItem("pocus_aviso_ios") === "cerrado"; } catch (_) { /* sin almacenamiento */ }
+        if (!esIOS || instalada || cerrado || document.getElementById("pocus-aviso-ios")) return;
+        // Chrome, Firefox o Edge en iOS se identifican así; el camino seguro en cualquier iOS es Safari.
+        const otroNavegador = /CriOS|FxiOS|EdgiOS/.test(ua);
+        const icono = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>';
+        const aviso = document.createElement("div");
+        aviso.id = "pocus-aviso-ios";
+        aviso.setAttribute("role", "status");
+        aviso.style.cssText = "position:fixed;left:.75rem;right:.75rem;bottom:calc(.75rem + env(safe-area-inset-bottom));z-index:9000;background:#023541;color:#f1f5f9;border-radius:.75rem;padding:.8rem 1rem;box-shadow:0 8px 24px rgba(0,0,0,.25);font:14px/1.45 'Inter',system-ui,sans-serif;display:flex;gap:.75rem;align-items:center;";
+        aviso.innerHTML =
+          '<div style="flex:1;">' +
+          (otroNavegador
+            ? "<strong>Instala el atlas como app:</strong> ábrelo en <strong>Safari</strong>, pulsa Compartir " + icono + " y elige «Añadir a pantalla de inicio»."
+            : "<strong>Instala el atlas como app:</strong> pulsa Compartir " + icono + " y elige «Añadir a pantalla de inicio» (desliza la lista hacia abajo si no la ves).") +
+          "</div>" +
+          '<button type="button" id="pocus-aviso-ios-cerrar" style="font:inherit;font-weight:600;background:#14b8a6;color:#042f2e;border:0;border-radius:.5rem;padding:.5rem .8rem;cursor:pointer;white-space:nowrap;">Entendido</button>';
+        document.body.appendChild(aviso);
+        document.getElementById("pocus-aviso-ios-cerrar").addEventListener("click", function () {
+          try { localStorage.setItem("pocus_aviso_ios", "cerrado"); } catch (_) { /* vale para esta visita */ }
+          aviso.remove();
+        });
+      }
+
       // Todo lo que monta el atlas. Se llama una sola vez: al cargar con acceso, o al dar un
       // código válido en la pantalla de acceso (sin recargar).
       function arrancarAtlas() {
+        mostrarAvisoInstalarIOS();
         const contentArea = document.getElementById("content-area");
         const welcomeMessage = document.getElementById("welcome-message");
         // La tarjeta de bienvenida cuelga de #content-area, y renderSegmentContent

@@ -328,6 +328,40 @@ async function main() {
   comprobar('…y el código sale de la barra de direcciones', await ev(`!location.search.includes('code') && location.search.includes('ficha=')`));
   comprobar('ninguna caché guarda una URL con `code`', (await cachesConCodigo()).length === 0, await cachesConCodigo());
 
+  // ── 1b. Aviso de instalación en iPhone ───────────────────────────────────────────────────
+  console.log('\n1b. Aviso de instalación en iPhone');
+  const UA_ORIGINAL = await ev('navigator.userAgent');
+  const UA_IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+  const UA_IPHONE_CHROME = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/126.0.6478.54 Mobile/15E148 Safari/604.1';
+  const UA_ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36';
+  const AVISO_IOS = `document.getElementById('pocus-aviso-ios')`;
+  const abrirCon = async (ua) => {
+    await send('Emulation.setUserAgentOverride', { userAgent: ua });
+    await navegar(`${origen}/pocus.html?ficha=${FICHA}`);
+    await hasta(CON_FICHA);
+    await espera(300);
+  };
+  await ev(`localStorage.removeItem('pocus_aviso_ios'), true`);
+  await abrirCon(UA_IPHONE);
+  comprobar('iPhone con Safari: sale el aviso «Compartir → Añadir a pantalla de inicio»', await ev(`!!${AVISO_IOS} && /Añadir a pantalla de inicio/.test(${AVISO_IOS}.textContent) && !/ábrelo en Safari/.test(${AVISO_IOS}.textContent)`));
+  comprobar('…sin tapar la ficha entera (queda abajo y cabe en la pantalla)', await ev(`(() => { const a = ${AVISO_IOS}; if (!a) return false; const r = a.getBoundingClientRect(); return r.bottom <= innerHeight && r.height < innerHeight / 3; })()`));
+  await abrirCon(UA_IPHONE_CHROME);
+  comprobar('iPhone con Chrome: el aviso remite a Safari', await ev(`!!${AVISO_IOS} && /ábrelo en Safari/.test(${AVISO_IOS}.textContent)`));
+  await ev(`(document.getElementById('pocus-aviso-ios-cerrar') || { click() {} }).click(), true`);
+  comprobar('«Entendido» lo cierra', await ev(`!${AVISO_IOS} && localStorage.getItem('pocus_aviso_ios') === 'cerrado'`));
+  await abrirCon(UA_IPHONE);
+  comprobar('…y no vuelve a salir', await ev(`!${AVISO_IOS}`));
+  await ev(`localStorage.removeItem('pocus_aviso_ios'), true`);
+  const instalada = await send('Page.addScriptToEvaluateOnNewDocument', { source: `Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true });` });
+  await abrirCon(UA_IPHONE);
+  comprobar('en la app ya instalada (standalone) no sale', await ev(`!${AVISO_IOS}`));
+  await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: instalada.identifier });
+  await abrirCon(UA_ANDROID);
+  comprobar('en Android no sale (allí Chrome ofrece instalar)', await ev(`!${AVISO_IOS}`));
+  await send('Emulation.setUserAgentOverride', { userAgent: UA_ORIGINAL });
+  await abrirCon(UA_ORIGINAL);
+  comprobar('en escritorio no sale', await ev(`!${AVISO_IOS}`));
+
   // ── 2. Instalable ────────────────────────────────────────────────────────────────────────
   console.log('\n2. Instalable');
   if (!(await hasta(`!!navigator.serviceWorker.controller`, 10000))) inconcluso('el worker del atlas no controla la página');
