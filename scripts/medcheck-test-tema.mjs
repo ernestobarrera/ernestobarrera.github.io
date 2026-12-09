@@ -28,6 +28,7 @@ const PARES = [
     ['Financiación pendiente', 'info', 'rgba(var(--indigo-tint-rgb), 0.10)', 4.5, 'bg-surface'],
     ['Insignia sin ficha', 'text-secondary', 'rgba(var(--neutral-tint-rgb), 0.14)', 4.5, 'bg-surface'],
     ['Insignia ATC', 'primary', 'rgba(var(--sky-tint-rgb), 0.3)', 4.5, 'bg-surface'],
+    ['Chip del principio activo en la tarjeta', 'primary', 'rgba(var(--sky-tint-rgb), 0.10)', 4.5, 'card-bg'],
     ['Insignia clínica', 'success', 'rgba(var(--emerald-tint-rgb), 0.3)', 4.5, 'bg-surface'],
     ['Insignia biosimilar', 'teal-text', 'rgba(var(--biosimilar-tint-rgb), 0.15)', 4.5, 'bg-surface'],
     ['Insignia EMA', 'blue-text', 'rgba(var(--blue-tint-rgb), 0.12)', 4.5, 'bg-surface'],

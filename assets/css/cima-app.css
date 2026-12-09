@@ -138,15 +138,15 @@
     --mark-ft-excip-fg: #f1e4d3;
     --mark-ft-excip-bg: rgba(168, 132, 92, 0.30);
     --mark-ft-frec-mf-fg: #0b1220;
-    --mark-ft-frec-mf-bg: #7ee3f2;
+    --mark-ft-frec-mf-bg: #a1d1d6;
     --mark-ft-frec-f-fg: #0b1220;
-    --mark-ft-frec-f-bg: #34c3dd;
+    --mark-ft-frec-f-bg: #87b6bb;
     --mark-ft-frec-pf-fg: #0b1220;
-    --mark-ft-frec-pf-bg: #06a3c4;
+    --mark-ft-frec-pf-bg: #6f9da2;
     --mark-ft-frec-r-fg: #0b1220;
-    --mark-ft-frec-r-bg: #0e8eab;
+    --mark-ft-frec-r-bg: #5a878d;
     --mark-ft-frec-mr-fg: #f8fafc;
-    --mark-ft-frec-mr-bg: #176a82;
+    --mark-ft-frec-mr-bg: #3d6a6f;
     --mark-ft-frec-nc-fg: #f8fafc;
     --mark-ft-frec-nc-bg: #52627a;
     --mark-posology-food-fg: #fbbf24;
@@ -318,15 +318,15 @@
     --mark-ft-excip-fg: #713f12;
     --mark-ft-excip-bg: #f5e8d8;
     --mark-ft-frec-mf-fg: #ffffff;
-    --mark-ft-frec-mf-bg: #125268;
+    --mark-ft-frec-mf-bg: #245156;
     --mark-ft-frec-f-fg: #ffffff;
-    --mark-ft-frec-f-bg: #146b82;
+    --mark-ft-frec-f-bg: #3f6c71;
     --mark-ft-frec-pf-fg: #0b1220;
-    --mark-ft-frec-pf-bg: #128ba4;
+    --mark-ft-frec-pf-bg: #5a878d;
     --mark-ft-frec-r-fg: #0b1220;
-    --mark-ft-frec-r-bg: #179ab3;
+    --mark-ft-frec-r-bg: #6f9da2;
     --mark-ft-frec-mr-fg: #0b1220;
-    --mark-ft-frec-mr-bg: #25a9c5;
+    --mark-ft-frec-mr-bg: #87b6bb;
     --mark-ft-frec-nc-fg: #334155;
     --mark-ft-frec-nc-bg: #cbd5e1;
     --mark-posology-food-fg: #78350f;
@@ -6087,7 +6087,11 @@ div.section-text th .ft-tras-hueco {
 .med-detail-tag--clickable {
     cursor: pointer;
     color: var(--primary);
-    border-bottom: 1px solid rgba(var(--sky-tint-rgb), 0.35);
+    font-weight: 500;
+    /* Chip tintado (09/12/2026): con solo un subrayado tenue no se leía como pulsable y pesaba
+       menos que las etiquetas grises de al lado. */
+    background: rgba(var(--sky-tint-rgb), 0.10);
+    border: 1px solid rgba(var(--sky-tint-rgb), 0.30);
     transition: background 0.15s ease, border-color 0.15s ease;
 }
 
@@ -8900,6 +8904,7 @@ div.section-text th .ft-tras-hueco {
     background: var(--mark-bg) !important;
     margin: 0 !important;
     padding: 0 0.12em !important;
+    border-radius: 0.2em;
     display: inline !important;
     vertical-align: baseline;
     -webkit-box-decoration-break: clone;
@@ -8916,6 +8921,7 @@ div.section-text th .ft-tras-hueco {
     background: var(--mark-bg) !important;
     margin: 0 !important;
     padding: 0 0.12em !important;
+    border-radius: 0.2em;
     display: inline !important;
     vertical-align: baseline;
     -webkit-box-decoration-break: clone;
@@ -8926,11 +8932,14 @@ mark.ft-datos      { --mark-fg: var(--mark-ft-datos-fg); --mark-bg: var(--mark-f
 /* Excipientes (4.4): piedra cálida, un tono que no usa ninguna otra categoría de la app. */
 mark.ft-excip      { --mark-fg: var(--mark-ft-excip-fg); --mark-bg: var(--mark-ft-excip-bg); }
 /* Escala de frecuencia de la 4.8: un solo tono, de tenue (muy raras) a intenso (muy frecuentes).
-   Ordinal y validada sobre la superficie de la ficha (#222d3f): luminosidad monótona, saltos
-   visibles, el paso más tenue a 2,26:1 sobre la superficie y el texto ≥ 4,5:1 sobre cada fondo
-   (claro sobre el paso más oscuro, oscuro sobre el resto). La intensidad es frecuencia, no
-   gravedad. «Frecuencia no conocida», gris neutro y fuera de la escala. Fondos opacos, no rgba:
-   el contraste del texto tiene que ser el medido. */
+   La intensidad es frecuencia, no gravedad. «Frecuencia no conocida», gris neutro y fuera de la
+   escala. Fondos opacos, no rgba: el contraste del texto tiene que ser el medido (≥ 4,5:1, banco
+   de tema). Rehecha el 09/12/2026: el cian saturado anterior gritaba dentro del texto y, en
+   claro, los tres pasos más raros casi compartían luminosidad (no se distinguían). Ahora es un
+   «petróleo» de croma baja (OKLCH C 0,05, h 205) con luminosidad relativa repartida: en claro
+   0,07 · 0,13 · 0,215 · 0,30 · 0,42 (más frecuente = más oscuro); en oscuro, al revés, 0,58 ·
+   0,42 · 0,30 · 0,215 · 0,125. Contra la superficie de la ficha, el paso más tenue queda a
+   2,03:1 (claro) y 2,10:1 (oscuro), por encima del suelo de 2:1 del banco de resaltados. */
 mark.ft-frec-mf { --mark-fg: var(--mark-ft-frec-mf-fg); --mark-bg: var(--mark-ft-frec-mf-bg); }
 mark.ft-frec-f  { --mark-fg: var(--mark-ft-frec-f-fg); --mark-bg: var(--mark-ft-frec-f-bg); }
 mark.ft-frec-pf { --mark-fg: var(--mark-ft-frec-pf-fg); --mark-bg: var(--mark-ft-frec-pf-bg); }
@@ -10249,10 +10258,15 @@ code {
     color: var(--text-secondary);
 }
 
-.profile-empty i {
+.profile-empty > i {
     font-size: 3rem;
     color: var(--warning);
     opacity: 0.4;
+}
+
+/* La estrella dentro del texto va a su tamaño (con `.profile-empty i` salía de 48 px). */
+.profile-empty p i {
+    color: var(--warning);
 }
 
 .profile-empty h3 {
@@ -17317,4 +17331,81 @@ body:has(#med-modal:not(.hidden)) .atajo-cabecera { display: none; }
     .result-group {
         animation: none;
     }
+}
+
+/* ============================================
+   Paneles y controles sueltos (09/12/2026)
+   ============================================
+   Con el lienzo de la página ya distinto de las superficies, lo que no tenía panel propio quedaba
+   flotando: las filas de principio activo y dosis, y las vistas Utilización y Farmacogenómica.
+   Las dos filas de chips, si van seguidas, forman un solo panel con una línea entre ellas. */
+#search-results > .pa-filter-chips,
+#search-results > .dose-filter-chips,
+#indication-results > .pa-filter-chips,
+#indication-results > .dose-filter-chips {
+    padding: var(--space-sm) var(--space-md);
+    margin-bottom: var(--space-sm);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--panel-shadow);
+}
+
+#search-results > .pa-filter-chips:has(+ .dose-filter-chips),
+#indication-results > .pa-filter-chips:has(+ .dose-filter-chips) {
+    margin-bottom: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    box-shadow: none;
+}
+
+#search-results > .pa-filter-chips + .dose-filter-chips,
+#indication-results > .pa-filter-chips + .dose-filter-chips {
+    border-top-color: transparent;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    background-image: linear-gradient(var(--border-default), var(--border-default));
+    background-size: calc(100% - 2 * var(--space-md)) 1px;
+    background-position: center top;
+    background-repeat: no-repeat;
+}
+
+.util-view,
+.pgx-view {
+    padding: var(--space-lg);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--panel-shadow);
+}
+
+@media (max-width: 768px) {
+    .util-view,
+    .pgx-view {
+        padding: var(--space-md);
+    }
+}
+
+/* El buscador de Utilización llevaba la clase `form-input`, que no tiene estilos: salía el campo
+   del navegador, de 20 px de alto. Mismo aspecto que el buscador principal. */
+.util-search input {
+    min-height: 40px;
+    padding: 0.5rem 0.75rem;
+    background: var(--bg-dark);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.95rem;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.util-search input::placeholder {
+    color: var(--text-muted);
+}
+
+.util-search input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
 }
