@@ -2484,7 +2484,7 @@
       // `_refsEstado`: "cargando" | "ok" | "error".
       let references = {};
       let _refsEstado = "cargando";
-      const _refsReady = fetch("assets/data/pocus-refs.json?v=3f4dfc9e41", { integrity: "sha256-P038nkFdFOGIk0IEnfStC/gK78AcBijHH1wk4acAMxE=" })
+      const _refsReady = fetch("assets/data/pocus-refs.json?v=83141a4e64", { integrity: "sha256-gxQaTmSP+HQ0UmBGrP2KBDbjMQ+wrhIlCg2x0FFIsa8=" })
         .then((r) => {
           if (!r.ok) throw new Error("HTTP " + r.status);
           return r.json();
@@ -2835,7 +2835,7 @@ CONCLUSIÓN / IMPRESIÓN DIAGNÓSTICA:
       trampas: [
         `<strong>Dos sistemas, dos resultados:</strong> esta escalera sigue las categorías europeas (EU-TIRADS); la tabla de abajo y el Informe usan ACR TI-RADS, que suma puntos. No siempre coinciden: un nódulo sólido muy hipoecoico sin más signos es de riesgo alto en la escalera y suma 5 puntos (TR4) en ACR. Los tamaños para punción también difieren: en la guía europea, más de 20 mm, más de 15 mm y más de 10 mm para los riesgos bajo, intermedio y alto.`,
         `<strong>Vasos que parecen nódulos:</strong> el Doppler color lo aclara.`,
-        `<strong>Muchos nódulos:</strong> no hace falta describirlos todos; sí el mayor y los que tengan signos de sospecha.`,
+        `<strong>Muchos nódulos:</strong> no hace falta describirlos todos; sí el mayor y los que tengan signos de sospecha. El volumen, el polo inferior que baja al tórax y la tráquea están en la ficha <a href="#ficha=bocio-multinodular" class="text-teal-700 underline font-semibold">Bocio multinodular</a>.`,
       ],
     },
     findings: `Se evalúan las características del nódulo para estratificar el riesgo: la escalera de abajo da el patrón de un vistazo, y la tabla ACR TI-RADS, los puntos y el tamaño a partir del cual se punciona.
@@ -3052,6 +3052,211 @@ CONCLUSIÓN / RECOMENDACIÓN:
 [Descripción del nódulo y plan: PAAF / seguimiento / alta]`,
   },
 },
+        {
+          segment: "neck",
+          system: "Endocrino",
+          color: "teal",
+          title: "Bocio Multinodular",
+          keywords: ["bocio", "bocio multinodular", "bocio nodular", "varios nódulos tiroideos", "múltiples nódulos tiroideos", "tiroides multinodular", "tiroides grande", "bocio endotorácico", "bocio retroesternal", "volumen tiroideo"],
+          refIds: ["thyroid_durante_2023", "thyroid_schubel_2025", "thyroid_maravall_2004", "thyroid_brunn_1981"],
+          content: {
+            // Ficha nueva (fase 2 del relevo del 09/12/2026), junto a «Nódulo Tiroideo». Fuentes:
+            // guía de la ETA 2023 (texto completo en PMC) como eje, criterio D-3; la revisión para
+            // atención primaria de Schübel 2025 (Dtsch Arztebl Int, texto completo) para lo propio
+            // de la consulta, y los valores españoles de volumen que ya usa «Valores de referencia».
+            // La regla de ACR TI-RADS para bocios con muchos nódulos NO se reproduce: su texto
+            // completo no se pudo leer. Cada nódulo se clasifica en la ficha del nódulo.
+            cuandoNo: [
+              {
+                texto: `<strong>Sin síntomas ni motivo clínico:</strong> explorar una tiroides que no da problemas aumenta los hallazgos sin importancia clínica, que arrastran pruebas en cascada y etiquetan a la persona como enferma. Según una revisión para atención primaria, un diagnóstico nuevo de nódulos sin síntomas no suele aportar beneficio de salud.`,
+                refIds: ["thyroid_schubel_2025"],
+              },
+              {
+                texto: `<strong>Un bocio ya seguido y sin cambios en su valoración:</strong> la misma revisión considera justificado dejar de repetir la ecografía. Ni el tamaño ni el crecimiento distinguen por sí solos un nódulo benigno de uno maligno.`,
+                refIds: ["thyroid_schubel_2025"],
+              },
+            ],
+            esquemaSonda: "cuello",
+            technique: `<ul>
+              <li><strong>Qué es aquí «bocio multinodular»:</strong> una tiroides con varios nódulos, aumentada de tamaño o no. La guía europea lo estudia con el mismo algoritmo que el nódulo único, nódulo a nódulo.</li>
+              <li><strong>Sonda:</strong> lineal de alta frecuencia (hasta unos 14 MHz). Para un polo inferior que se mete en el tórax, una convexa de 2,5 a 5 MHz.</li>
+              <li><strong>La glándula entera:</strong> tamaño de cada lóbulo (tres diámetros y volumen), si baja por detrás del esternón y si comprime las estructuras del cuello.</li>
+              <li><strong>Los nódulos que cuentan</strong>, no todos, y los ganglios de los niveles II a VI.</li>
+            </ul>`,
+            pasos: [
+              {
+                corte: "Barrido transversal · glándula y tráquea",
+                clave: "De hioides a yugulum: tamaño, simetría y tráquea",
+                esquema: "tiroides_transv",
+                paciente: `En supino, con una almohada bajo los hombros para extender el cuello.`,
+                sonda: `Lineal, transversal, desde el hueso hioides hasta la escotadura esternal, recorriendo cada lóbulo y el istmo.`,
+                referencia: `La <strong>tráquea</strong> en el centro, con el istmo por delante; a cada lado, el lóbulo, con la <strong>carótida</strong> por fuera. Mirar si la glándula aparta o rodea la tráquea.`,
+                normal: `Lóbulos de ecoestructura homogénea, sin nódulos, con la tráquea en la línea media.`,
+                error: `Medir solo el nódulo mayor y olvidar la glándula: en el bocio, el informe incluye el tamaño de los lóbulos y si comprimen el cuello.`,
+              },
+              {
+                corte: "Longitudinal · el polo inferior",
+                clave: "¿Se ve dónde acaba? Si baja al tórax, convexa",
+                esquema: "tiroides_long",
+                paciente: `Igual.`,
+                sonda: `Girar 90° sobre cada lóbulo, medir su longitud y seguir el polo inferior hacia el yugulum. Si se pierde detrás del esternón, cambiar a la convexa.`,
+                referencia: `Los <strong>polos superior e inferior</strong> de cada lóbulo.`,
+                normal: `El polo inferior termina por encima de la escotadura esternal y se ve entero.`,
+                error: `Dar por medido un lóbulo cuyo polo inferior no se ve. La ecografía no llega bien a lo que queda detrás del esternón: si no se ve, se anota como no visible.`,
+              },
+              {
+                corte: "Volumen · tres diámetros por lóbulo",
+                clave: "Largo × ancho × grosor × 0,479; el total, la suma",
+                esquema: "tiroides_transv",
+                paciente: `Igual.`,
+                sonda: `La longitud, en el corte longitudinal; la anchura y el grosor, en el transversal, donde el lóbulo es más ancho.`,
+                referencia: `Volumen de cada lóbulo ≈ largo × ancho × grosor × 0,479. El volumen total es la suma de los dos lóbulos.`,
+                normal: `En población española sin déficit de yodo, mediana del volumen total de 9,2 ml en hombres y 6,2 ml en mujeres (ver «Valores de referencia»).`,
+                error: `Leer como crecimiento una diferencia de medida: la medida varía entre observadores. Por eso la guía europea pide un umbral para hablar de crecimiento (ver trampas).`,
+              },
+              {
+                corte: "Los nódulos · cuáles se describen",
+                clave: "Más de tres en un lóbulo: el mayor y los sospechosos",
+                esquema: "tiroides_transv",
+                paciente: `Igual.`,
+                sonda: `Recorrer cada lóbulo y situar cada nódulo en los tres ejes. Medir en los dos planos los que se vayan a describir.`,
+                referencia: `Se describen los de más de 10 mm y los de 5 a 10 mm con signos de sospecha. Si hay más de tres en un lóbulo, el mayor y los que tengan signos de sospecha, todos ellos.`,
+                normal: `Nódulos sin signos de sospecha: sin microcalcificaciones, márgenes irregulares, orientación no paralela ni hipoecogenicidad marcada de la parte sólida.`,
+                error: `Clasificar solo el nódulo más grande. El que importa es el que tiene signos de sospecha, sea o no el mayor.`,
+              },
+              {
+                corte: "Ganglios del cuello",
+                clave: "Niveles II a VI: un ganglio sospechoso cambia la conducta",
+                esquema: "ganglios",
+                paciente: `Con la cabeza algo girada hacia el lado contrario, si hace falta.`,
+                sonda: `Transversal por el cuello lateral (niveles II a V) y por el central (nivel VI).`,
+                referencia: `Signos de sospecha en un ganglio: áreas quísticas, microcalcificaciones, aspecto de tejido tiroideo y vascularización desordenada sin hilio visible.`,
+                normal: `Sin ganglios con signos de sospecha.`,
+                error: `Olvidar los ganglios en un cuello lleno de nódulos: un ganglio sospechoso indica punción aunque los nódulos sean pequeños.`,
+              },
+            ],
+            escalera: {
+              peldanos: [
+                {
+                  nivel: "Sin nódulos",
+                  clave: "Glándula homogénea y tráquea centrada",
+                  ve: `Tiroides sin nódulos, con el polo inferior a la vista y la tráquea en la línea media.`,
+                },
+                {
+                  nivel: "Varios nódulos sin signos de sospecha",
+                  clave: "Ninguno con signos de alta sospecha",
+                  ve: `Varios nódulos, ninguno con forma o márgenes irregulares, microcalcificaciones ni hipoecogenicidad marcada.`,
+                  lectura: `Se describen el mayor y su localización. Cada nódulo se clasifica igual que un nódulo único.`,
+                },
+                {
+                  nivel: "Algún nódulo con signos de sospecha",
+                  clave: "Sea o no el mayor",
+                  ve: `Al menos un nódulo con forma irregular, márgenes irregulares, microcalcificaciones o hipoecogenicidad marcada.`,
+                  lectura: `Se describen todos los que tengan signos de sospecha. Cada uno sigue el camino del nódulo único: su categoría y su tamaño deciden si se punciona.`,
+                },
+                {
+                  nivel: "Baja al tórax o comprime",
+                  clave: "Polo inferior que no se ve o tráquea apartada",
+                  ve: `El polo inferior se pierde detrás del esternón, o la glándula aparta o comprime la tráquea.`,
+                  lectura: `La ecografía no llega bien a la parte que queda en el tórax. Ante la sospecha ecográfica o clínica de extensión retroesternal, la guía europea indica TC de cuello y mediastino superior.`,
+                },
+              ],
+              trampas: [
+                `<strong>«Más alto que ancho» en el bocio:</strong> un nódulo de la cara posterior del lóbulo que crece hacia la profundidad puede salir «más alto que ancho» siguiendo la dirección normal de crecimiento del bocio. Una revisión alemana para atención primaria, apoyada en estudios de una zona con déficit de yodo, no lo considera sospechoso en ese caso; los dos sistemas TI-RADS sí lo cuentan como signo de sospecha (3 puntos en ACR; «orientación no paralela» entre los signos de sospecha de la guía europea). Esta ficha sigue la guía europea: el matiz sirve para no leerlo como cáncer sin más, no para quitarlo de la clasificación.`,
+                `<strong>Llamar crecimiento a una diferencia de medida:</strong> la guía europea habla de crecimiento con un aumento de al menos el 20 % en dos diámetros, con un mínimo de 2 mm, o de más del 50 % del volumen. Además, el crecimiento por sí solo no distingue un nódulo benigno de uno maligno.`,
+                `<strong>La ecografía no dice qué nódulo funciona:</strong> si la TSH está baja, la gammagrafía separa los nódulos hiperfuncionantes, que no se puncionan salvo sospecha alta, de los que sí pueden necesitar punción.`,
+              ],
+            },
+            findings: `En el bocio, la ecografía responde a tres preguntas: qué nódulos importan, cuánto mide la glándula y si baja al tórax o comprime el cuello. La escalera de abajo da la lectura de conjunto; cada nódulo se clasifica con la escalera y la tabla de la ficha <a href="#ficha=nodulo-tiroideo" class="text-teal-700 underline font-semibold">Nódulo tiroideo</a>.
+
+    <div class="mt-4 p-4 bg-teal-50 rounded-lg border border-teal-200">
+      <h4 class="text-base font-bold text-teal-700 mb-3">Qué anotar (guía europea, 2023)</h4>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+        <div class="bg-white p-3 rounded border border-teal-100">
+          <strong>Lóbulos</strong>
+          <ul class="text-xs mt-1 space-y-1">
+            <li>• Ecogenicidad</li>
+            <li>• Tamaño: tres diámetros y volumen</li>
+            <li>• Extensión por detrás del esternón o compresión de estructuras del cuello</li>
+          </ul>
+        </div>
+        <div class="bg-white p-3 rounded border border-teal-100">
+          <strong>Cada nódulo que se describe</strong>
+          <ul class="text-xs mt-1 space-y-1">
+            <li>• Tamaño: tres diámetros y volumen</li>
+            <li>• Localización en los tres ejes</li>
+            <li>• Ecogenicidad y composición</li>
+            <li>• Signos de sospecha y de no sospecha, y posible extensión fuera de la tiroides</li>
+          </ul>
+        </div>
+        <div class="bg-white p-3 rounded border border-teal-100 md:col-span-2">
+          <strong>Ganglios</strong>
+          <ul class="text-xs mt-1 space-y-1">
+            <li>• Los patológicos, si los hay: localización, tres diámetros y rasgos</li>
+          </ul>
+        </div>
+      </div>
+      <p class="text-xs text-gray-600 mt-3">Elementos del informe de la guía de la Asociación Europea de Tiroides (Durante et al., 2023, tabla 2).</p>
+    </div>`,
+            evidence: `<p>La guía de la Asociación Europea de Tiroides (Durante et al., 2023) incluye el bocio multinodular dentro de la enfermedad nodular tiroidea, haya o no bocio clínico, y lo estudia con el mismo algoritmo que el nódulo único. En la multinodularidad pide describir todos los nódulos con signos de sospecha, y reserva la TC y la RM para la extensión local o retroesternal del bocio.</p>
+      <p class="mt-3">Una revisión para atención primaria hecha durante la elaboración de una guía alemana de nivel S3 (Schübel et al., 2025) añade el contexto de la consulta. Los riesgos de cáncer de los sistemas TI-RADS salen de centros terciarios, con mucho más cáncer; en atención primaria y secundaria, el mismo signo implica menos riesgo: para «más alto que ancho», unas diez veces menos. De ahí su cautela con la ecografía sin indicación y con el seguimiento indefinido.</p>
+      <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <strong>Durante et al. (2023, <em>Eur Thyroid J</em>)</strong>, guía de la ETA: sondas, elementos del informe, qué nódulos describir en la multinodularidad, signos de sospecha del nódulo y del ganglio, definición de crecimiento, TC ante sospecha de extensión retroesternal y gammagrafía con TSH baja. <a href="https://doi.org/10.1530/ETJ-23-0067" target="_blank" rel="noopener">DOI</a> · <strong>Schübel et al. (2025, <em>Dtsch Arztebl Int</em>)</strong>: cuándo no aporta, el «más alto que ancho» que sigue el crecimiento del bocio y el riesgo en atención primaria. <a href="https://doi.org/10.3238/arztebl.m2025.0067" target="_blank" rel="noopener">DOI</a> · <strong>Maravall et al. (2004)</strong> y <strong>Brunn et al. (1981)</strong>: volumen de referencia en población española y fórmula del volumen de cada lóbulo, los mismos de «Valores de referencia».</p>`,
+            pearls: `<div class="pearls-section"><h5>Errores Comunes</h5><p>Dar por explorada una glándula cuyo polo inferior no se ha visto, y clasificar solo el nódulo mayor. En un bocio, lo que cambia la conducta suele ser el nódulo con signos de sospecha, que no tiene por qué ser el más grande, y la parte que baja al tórax, a la que la ecografía no llega bien.</p><h5>Impacto Clínico</h5><p>En atención primaria, el valor de la ecografía está en señalar el nódulo que importa, ver si la glándula comprime o baja al tórax y no abrir una cascada de pruebas por un bocio sin síntomas. Si se pide una TC con contraste yodado por sospecha de extensión retroesternal, la guía europea recuerda considerar el riesgo de tirotoxicosis.</p></div>`,
+            reportChecklist: [
+              'Indicación anotada (bocio palpable, síntomas de compresión, hallazgo en otra prueba, control)',
+              'Los dos lóbulos y el istmo explorados; cada lóbulo medido en tres diámetros',
+              'Polo inferior de cada lóbulo visto, o anotado como no visible',
+              'Descritos el nódulo mayor y todos los que tengan signos de sospecha, con su localización',
+              'Ganglios cervicales valorados (niveles II a VI)'
+            ],
+            reportFields: [
+              {
+                id: 'polo_inferior', label: 'Polo inferior', type: 'select',
+                options: [
+                  { value: 'visible', label: 'Visible por encima del esternón', cls: 'badge-normal', badge: 'Polo inferior visible', interpretation: 'Sin signos ecográficos de extensión retroesternal.' },
+                  { value: 'no_visible', label: 'No se ve dónde acaba', cls: 'badge-warn', badge: 'Polo inferior no visible', interpretation: 'La ecografía no llega bien a la parte intratorácica.' }
+                ]
+              },
+              {
+                id: 'traquea', label: 'Tráquea', type: 'select',
+                options: [
+                  { value: 'centrada', label: 'Centrada', cls: 'badge-normal', badge: 'Tráquea centrada', interpretation: 'Sin desplazamiento.' },
+                  { value: 'desplazada', label: 'Desplazada o comprimida', cls: 'badge-warn', badge: 'Tráquea desplazada', interpretation: 'Anotar hacia qué lado y qué lóbulo la aparta.' }
+                ]
+              },
+              {
+                id: 'nodulos_sospecha', label: 'Nódulos con signos de sospecha', type: 'select',
+                options: [
+                  { value: 'ninguno', label: 'Ninguno', cls: 'badge-normal', badge: 'Sin signos de sospecha', interpretation: 'Describir el mayor y su localización.' },
+                  { value: 'alguno', label: 'Uno o más', cls: 'badge-warn', badge: 'Nódulo(s) con signos de sospecha', interpretation: 'Describir todos y clasificar cada uno con su sistema TI-RADS.' }
+                ]
+              }
+            ],
+            reportTemplate: `POCUS TIROIDEO · BOCIO
+Fecha: ${new Date().toLocaleDateString('es-ES')}    Explorador: ____________________
+
+INDICACIÓN:
+[Bocio palpable / síntomas de compresión / hallazgo en otra prueba / control]
+
+TÉCNICA:
+Sonda lineal (convexa para el polo inferior si hace falta). Paciente en supino con el cuello extendido.
+Calidad imagen: Óptima / Subóptima
+
+HALLAZGOS:
+Lóbulo D: __ x __ x __ mm (__ ml)    Lóbulo I: __ x __ x __ mm (__ ml)    Istmo: __ mm
+Volumen total: __ ml
+Polo inferior: [[polo_inferior]]
+Tráquea: [[traquea]]
+Nódulos con signos de sospecha: [[nodulos_sospecha]]
+Nódulos descritos (localización, tres diámetros, rasgos, categoría TI-RADS):
+1. ____________________
+2. ____________________
+Ganglios cervicales: ____________________
+
+CONCLUSIÓN:
+[Descripción de conjunto y del nódulo o nódulos que importan]`,
+          },
+        },
         {
           segment: "neck_lateral",
           system: "Linfático",
@@ -15828,6 +16033,16 @@ CONCLUSIÓN / PLAN:
         window.addEventListener("hashchange", function () {
           if (window.location.hash.indexOf("#ref-") === 0) return;
           _resolverEnlace(true);
+        });
+        // Enlaces entre fichas dentro del contenido (`<a href="#ficha=…">`, desde el 09/12/2026).
+        // No se dejan al `hashchange`: si la URL ya lleva `?ficha=` (se llegó por enlace o por
+        // el buscador), el resolutor da prioridad al parámetro y el clic no movería de ficha.
+        // El `href` queda como reserva; scripts/pocus-audit.mjs vigila que el slug exista.
+        document.addEventListener("click", function (e) {
+          var a = e.target.closest && e.target.closest('a[href^="#ficha="]');
+          if (!a) return;
+          e.preventDefault();
+          window.abrirFicha(decodeURIComponent(a.getAttribute("href").slice(7)), { escribirUrl: true });
         });
         window.addEventListener("popstate", function () {
           // El visor de imágenes (D-7) apila su propia entrada: un «atrás» suyo no cambia de ficha.

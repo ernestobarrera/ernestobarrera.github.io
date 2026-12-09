@@ -784,6 +784,14 @@
     "verified": "2026-12-05",
     "verifiedBy": "pubmed+crossref"
   },
+  "thyroid_schubel_2025": {
+    "citation": "Schübel J, Stahl A, Feldkamp J, Werner F, Uebel T, Voigt K. Thyroid nodules: diagnosis and treatment in primary care. Dtsch Arztebl Int. 2025;122:341-347.",
+    "url": "https://doi.org/10.3238/arztebl.m2025.0067",
+    "doi": "10.3238/arztebl.m2025.0067",
+    "pmid": "40239048",
+    "verified": "2026-12-09",
+    "verifiedBy": "pubmed+texto-completo"
+  },
   "ra_dagostino_2017": {
     "citation": "D'Agostino MA, Terslev L, Aegerter P, et al. Scoring ultrasound synovitis in rheumatoid arthritis: a EULAR-OMERACT ultrasound taskforce-Part 1: definition and development of a standardised, consensus-based scoring system. RMD Open. 2017;3(1):e000428.",
     "url": "https://doi.org/10.1136/rmdopen-2016-000428",

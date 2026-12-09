@@ -158,6 +158,17 @@ for (const s of slugs)
   if (conFicha.has(s.replace(/-/g, '_')))
     problemas.push(`el slug «${s}» choca con la zona «${s.replace(/-/g, '_')}»: ?zona= dejaría de alcanzarla`);
 
+/* Enlaces entre fichas dentro del contenido (`href="#ficha=…"`, desde el 09/12/2026, bocio ⇄
+   nódulo tiroideo). El slug sale del título, así que renombrar la ficha de destino deja el
+   enlace muerto sin que nada falle a la vista: se vigila aquí, igual que «Ver ficha». */
+{
+  const existentes = new Set(slugs);
+  data.forEach((a) => {
+    for (const m of JSON.stringify(a.content || {}).matchAll(/href=\\"#ficha=([^"\\]+)\\"/g))
+      if (!existentes.has(m[1])) problemas.push(`«${a.title}» enlaza a #ficha=${m[1]}, que no es ninguna ficha`);
+  });
+}
+
 /* ── Valores de referencia (`pocusValoresRef`, desde el 25/11/2026) ─────────────────────────
    Su contrato es que cada cifra lleve una fuente VERIFICADA del JSON. Una cita a un id que no
    existe no rompe nada visible —sale el id en crudo y la fuente no aparece en la lista—, y un

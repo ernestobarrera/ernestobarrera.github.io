@@ -216,6 +216,10 @@ comprobar('por sinónimo de las palabras clave', primero('fibromatosis palmar'),
 comprobar('por palabra clave sin tilde', primero('nodulo palmar'), DUPUYTREN);
 comprobar('«tunel carpiano»', primero('tunel carpiano'), 'sindrome-del-tunel-carpiano');
 comprobar('«quiste baker» da una ficha de Baker', /baker/.test(primero('quiste baker') || ''), true);
+// Bocio (09/12/2026): las tres formas de pedirlo que fijó el encargo, y la vecina sigue a mano.
+['bocio', 'bocio multinodular', 'varios nodulos tiroideos'].forEach((q) =>
+  comprobar(`«${q}» abre la ficha del bocio`, primero(q), 'bocio-multinodular'));
+comprobar('«tirads» sigue abriendo la ficha del nódulo', primero('tirads'), 'nodulo-tiroideo');
 comprobar('«vesicula» da una ficha de vía biliar',
   buscar('vesicula').some((r) => r.slug === 'colelitiasis-y-colecistitis'), true);
 
