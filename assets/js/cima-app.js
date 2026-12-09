@@ -587,26 +587,85 @@ class MedCheckApp {
             }
         }
 
-        // No valid code — show locked screen
-        document.body.innerHTML = `
+        // Sin código válido: pantalla de acceso con un campo para escribirlo.
+        return this._pantallaAcceso(LS_KEY);
+    }
+
+    /**
+     * Pantalla de acceso. El campo existe por la app instalada: en iPhone, la app de la pantalla de
+     * inicio no comparte localStorage con Safari, así que quien entró con su enlace en el navegador
+     * abría la app y se quedaba aquí sin forma de pasar (mismo arreglo que el atlas POCUS, 08/12).
+     * Comprueba el hash en local, igual que el enlace, y no manda el código a ningún sitio. Acepta
+     * también el enlace entero pegado. Es una capa sobre la página, que queda inerte debajo: con un
+     * código válido se retira y el arranque sigue en memoria, sin recargar y sin poner el código en
+     * ninguna URL (si el almacenamiento está bloqueado, el acceso vale para esta visita).
+     * @returns {Promise<boolean>} se resuelve a true cuando se da un código válido
+     */
+    _pantallaAcceso(LS_KEY) {
+        return new Promise((resolve) => {
+            // Solo se tocan los que no estaban ya inertes u ocultos, para devolverlos tal cual.
+            const fondo = [...document.body.children].filter(el => !el.inert && !el.hasAttribute('aria-hidden'));
+            fondo.forEach(el => { el.inert = true; el.setAttribute('aria-hidden', 'true'); });
+            const capa = document.createElement('div');
+            capa.id = 'mc-acceso';
+            capa.style.cssText = 'position:fixed;inset:0;z-index:2147483647;overflow:auto;';
+            capa.innerHTML = `
 <div style="
     min-height:100vh;display:flex;align-items:center;justify-content:center;
     background:#0f172a;font-family:'Inter',system-ui,sans-serif;color:#94a3b8;
     padding:2rem;box-sizing:border-box;">
-  <div style="max-width:440px;text-align:center;">
+  <div style="max-width:440px;width:100%;text-align:center;">
     <div style="font-size:3rem;margin-bottom:1rem;">&#x1F512;</div>
     <h1 style="color:#f1f5f9;font-size:1.4rem;margin:0 0 .75rem;">Acceso restringido</h1>
-    <p style="margin:0 0 1.5rem;line-height:1.6;">
+    <p style="margin:0 0 1.25rem;line-height:1.6;">
       MedCheck es una herramienta experimental en piloto cerrado.<br>
-      Accede con el enlace personalizado que te ha facilitado el autor.
+      Accede con el enlace personalizado que te ha facilitado el autor o escribe aquí su código.
     </p>
-    <p style="font-size:.8rem;color:#475569;">
+    <form id="mc-acceso-form" novalidate style="display:flex;gap:.5rem;margin:0 0 .5rem;">
+      <label for="mc-acceso-codigo" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Código de acceso</label>
+      <input id="mc-acceso-codigo" type="text" placeholder="Código de acceso" autocomplete="off"
+        autocapitalize="off" autocorrect="off" spellcheck="false"
+        style="flex:1;min-width:0;font:inherit;font-size:1rem;padding:.7rem .85rem;border-radius:.5rem;border:1px solid #334155;background:#1e293b;color:#f1f5f9;">
+      <button type="submit" style="font:inherit;font-size:1rem;font-weight:600;padding:.7rem 1.1rem;border:0;border-radius:.5rem;background:#38bdf8;color:#0b1220;cursor:pointer;">Entrar</button>
+    </form>
+    <p id="mc-acceso-error" role="alert" style="min-height:1.4em;margin:0 0 1rem;color:#fca5a5;font-size:.9rem;"></p>
+    <p style="font-size:.8rem;color:#64748b;">
       &#x26A0;&#xFE0F; Esta herramienta está en fase de pruebas (BETA).<br>
       Herramienta experimental de consulta informativa.<br>No sustituye el juicio clínico profesional.<br>Su uso directo en decisiones terapéuticas no está autorizado por sus fuentes oficiales ni por el desarrollador.
     </p>
   </div>
 </div>`;
-        return false;
+            document.body.appendChild(capa);
+            const form = capa.querySelector('#mc-acceso-form');
+            const campo = capa.querySelector('#mc-acceso-codigo');
+            const error = capa.querySelector('#mc-acceso-error');
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                let code = campo.value.trim();
+                // Si pegan el enlace entero, se toma solo su parámetro code.
+                const enlace = code.match(/[?&]code=([^&#\s]+)/);
+                if (enlace) {
+                    try { code = decodeURIComponent(enlace[1]); } catch (_) { code = enlace[1]; }
+                }
+                if (!code) {
+                    error.textContent = 'Escribe el código de acceso.';
+                    campo.focus();
+                    return;
+                }
+                const hash = await MedCheckApp._hashCode(code);
+                if (!MedCheckApp._ACCESS_HASHES.has(hash)) {
+                    error.textContent = 'Código no válido.';
+                    campo.select();
+                    return;
+                }
+                try { localStorage.setItem(LS_KEY, hash); } catch (_) { /* sin almacenamiento: vale para esta visita */ }
+                campo.value = '';
+                capa.remove();
+                fondo.forEach(el => { el.inert = false; el.removeAttribute('aria-hidden'); });
+                resolve(true);
+            });
+            campo.focus();
+        });
     }
 
     /**

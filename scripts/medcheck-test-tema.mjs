@@ -12,7 +12,7 @@ const NOMBRES_CSS = new Set(('aliceblue antiquewhite aqua aquamarine azure beige
 
 // Para texto o bordes sobre una tinta translúcida, el último token es la superficie de apoyo.
 const PARES = [
-    ...['bg-dark', 'bg-surface', 'bg-elevated', 'bg-surface-hover'].flatMap(fondo =>
+    ...['bg-page', 'bg-dark', 'bg-surface', 'bg-elevated', 'bg-surface-hover'].flatMap(fondo =>
         ['text-primary', 'text-secondary', 'text-muted', 'primary'].map(texto =>
             [texto + ' sobre ' + fondo, texto, fondo, 4.5])),
     ['Acento sobre selección y BETA', 'primary', 'primary-light', 4.5, 'bg-surface'],

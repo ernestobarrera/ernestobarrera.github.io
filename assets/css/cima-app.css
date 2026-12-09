@@ -193,6 +193,12 @@
     --gold-tint-rgb: 217, 164, 6;
     --neutral-tint-rgb: 148, 163, 184;
     --neutral-hover-tint-rgb: 127, 127, 127;
+    /* Profundidad: lienzo de la página, tarjeta de resultado y sombras. En oscuro reproducen lo que
+       había; en claro separan las superficies, que en escritorio se fundían en un solo blanco. */
+    --bg-page: var(--bg-dark);
+    --card-bg: var(--bg-elevated);
+    --card-shadow: 0 1px 3px rgba(var(--shadow-rgb), 0.35);
+    --panel-shadow: none;
     --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%2394a3b8' viewBox='0 0 20 20'%3E%3Cpath d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z'/%3E%3C/svg%3E");
 }
 
@@ -350,6 +356,10 @@
     --combination-tint-rgb: 99, 102, 241;
     --neutral-tint-rgb: 71, 85, 105;
     --neutral-hover-tint-rgb: 71, 85, 105;
+    --bg-page: #e8edf3;
+    --card-bg: var(--bg-surface);
+    --card-shadow: 0 1px 2px rgba(var(--shadow-rgb), 0.06), 0 2px 6px rgba(var(--shadow-rgb), 0.07);
+    --panel-shadow: 0 1px 2px rgba(var(--shadow-rgb), 0.05), 0 1px 4px rgba(var(--shadow-rgb), 0.05);
     --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%23526278' viewBox='0 0 20 20'%3E%3Cpath d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z'/%3E%3C/svg%3E");
 }
 
@@ -372,7 +382,7 @@ html {
 
 body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: var(--bg-dark);
+    background-color: var(--bg-page);
     color: var(--text-primary);
     line-height: 1.5;
     min-height: 100vh;
@@ -947,6 +957,7 @@ body:has(#med-modal:not(.hidden)) .atajo-cabecera + .tema-selector {
     padding: var(--space-sm) var(--space-lg);
     background: var(--bg-surface);
     border-bottom: 1px solid var(--border-default);
+    box-shadow: var(--panel-shadow);
     overflow-x: auto;
 }
 
@@ -997,6 +1008,7 @@ body:has(#med-modal:not(.hidden)) .atajo-cabecera + .tema-selector {
     background: var(--bg-surface);
     border: 1px solid var(--border-default);
     border-radius: var(--radius-lg);
+    box-shadow: var(--panel-shadow);
     padding: var(--space-sm) var(--space-md);
     margin-bottom: var(--space-sm);
 }
@@ -5586,10 +5598,10 @@ div.section-text th .ft-tras-hueco {
     flex-direction: column;
     padding: var(--space-sm);
     gap: var(--space-sm);
-    background: var(--bg-elevated);
+    background: var(--card-bg);
     border: 1px solid rgba(var(--veil-rgb), 0.14);
     border-radius: var(--radius-md);
-    box-shadow: 0 1px 3px rgba(var(--shadow-rgb), 0.35);
+    box-shadow: var(--card-shadow);
 }
 
 .result-card-main {
@@ -7716,6 +7728,7 @@ div.section-text th .ft-tras-hueco {
     background: var(--bg-surface);
     border: 1px solid var(--border-default);
     border-radius: var(--radius-lg);
+    box-shadow: var(--panel-shadow);
     margin-bottom: var(--space-sm);
 }
 
@@ -8632,6 +8645,7 @@ div.section-text th .ft-tras-hueco {
     background: var(--bg-surface);
     border: 1px solid var(--border-default);
     border-radius: var(--radius-lg);
+    box-shadow: var(--panel-shadow);
     margin-bottom: var(--space-md);
     overflow: hidden;
 }
@@ -8711,7 +8725,7 @@ div.section-text th .ft-tras-hueco {
    separar por espacio lo que ahora separa el contraste: se gana sitio y se distingue mejor. */
 .result-group-content {
     padding: var(--space-sm);
-    background: var(--bg-dark);
+    background: var(--bg-page);
     max-height: none;
     overflow: visible;
     transition: padding 0.3s ease;
