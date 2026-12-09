@@ -243,7 +243,9 @@
     --material-light: #cffafe;
     --material-text: #155e75;
     --material-border: #2a8193;
-    --bg-dark: #f8fafc;
+    /* Relleno hundido (filas de la ficha, etiquetas y botones de la tarjeta, campos). Era #f8fafc,
+       a un 3 % del blanco: sobre las superficies blancas las filas y etiquetas no se veían. */
+    --bg-dark: #ecf0f5;
     --bg-surface: #ffffff;
     --bg-surface-hover: #e2e8f0;
     --bg-elevated: #f1f5f9;
@@ -6091,8 +6093,7 @@ div.section-text th .ft-tras-hueco {
     /* Chip tintado (09/12/2026): con solo un subrayado tenue no se leía como pulsable y pesaba
        menos que las etiquetas grises de al lado. */
     background: rgba(var(--sky-tint-rgb), 0.10);
-    border: 1px solid rgba(var(--sky-tint-rgb), 0.30);
-    transition: background 0.15s ease, border-color 0.15s ease;
+    transition: background 0.15s ease, box-shadow 0.15s ease;
 }
 
 .med-detail-tag--clickable i {
@@ -6102,7 +6103,6 @@ div.section-text th .ft-tras-hueco {
 
 .med-detail-tag--clickable:hover {
     background: var(--primary-light);
-    border-bottom-color: var(--primary);
 }
 
 .med-detail-item {
@@ -6305,7 +6305,6 @@ div.section-text th .ft-tras-hueco {
 .badge-sin-ft {
     background: rgba(var(--neutral-tint-rgb), 0.14);
     color: var(--text-secondary);
-    border: 1px dashed rgba(var(--neutral-tint-rgb), 0.35);
 }
 
 
@@ -9879,8 +9878,7 @@ code {
 }
 
 .badge-clickable:hover {
-    filter: brightness(1.2);
-    transform: scale(1.05);
+    filter: none;
 }
 
 /* Pestaña «Alertas AEMPS»: ámbar e icono, sin parpadeo (mejora 9, 05/12/2026). El parpadeo
@@ -17408,4 +17406,63 @@ body:has(#med-modal:not(.hidden)) .atajo-cabecera { display: none; }
     outline: none;
     border-color: var(--primary);
     box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+/* ============================================
+   Pulsable frente a informativo (COLA 22, 09/12/2026)
+   ============================================
+   Un solo lenguaje en tarjetas y ficha: lo que hace algo al pulsarlo lleva un ANILLO de su color
+   (fondo tintado + contorno interior); lo informativo va plano y sin contorno. El cursor no
+   distingue nada: toda la tarjeta es pulsable (abre la ficha). El anillo va por `box-shadow`
+   interior y no por `border`, para no cambiar el tamaño del chip ni desalinear a sus vecinos
+   (mismo criterio que ya seguía la cámara). Al pasar el puntero el anillo se refuerza.
+   Pulsables: icono galénico, dosis, principio activo, excipientes, fotos, PGx, Alertas AEMPS,
+   Mat. Inf., suministro. Informativos: envase, financiación, Genérico, Receta, Biológico, EMA,
+   Sin ficha técnica. `medcheck-test-pulsables.mjs` lo vigila. */
+.med-icon-wrapper--filter:not(.active),
+.med-dose-filter:not(.active),
+.med-detail-tag--clickable,
+.med-detail-tag--foto,
+.med-detail-tag--exc {
+    box-shadow: inset 0 0 0 1px rgba(var(--sky-tint-rgb), 0.45);
+}
+
+.med-dose-filter:not(.active),
+.med-detail-tag--foto,
+.med-detail-tag--exc {
+    background: rgba(var(--sky-tint-rgb), 0.10);
+}
+
+.med-detail-tag--foto i,
+.med-detail-tag--exc i {
+    color: var(--primary);
+}
+
+/* La dosis del subtítulo deja de ser texto que solo se marca al pasar: es un chip en reposo. */
+.med-sub-dose.med-dose-filter {
+    padding: 0 0.3rem;
+    margin: 0;
+}
+
+.badge-clickable {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent);
+    transition: box-shadow var(--transition-fast), background var(--transition-fast);
+}
+
+.badge-pgx.badge-clickable {
+    border-color: transparent;
+}
+
+.med-icon-wrapper--filter:not(.active):hover,
+.med-dose-filter:not(.active):hover,
+.med-detail-tag--clickable:hover,
+.med-detail-tag--foto:hover,
+.med-detail-tag--exc:hover,
+.med-detail-tag--foto:focus-visible,
+.med-detail-tag--exc:focus-visible {
+    box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.badge-clickable:hover {
+    box-shadow: inset 0 0 0 1px currentColor;
 }
