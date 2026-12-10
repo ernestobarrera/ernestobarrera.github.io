@@ -405,7 +405,8 @@ async function main() {
   await raton('mouseMoved', chip.x, chip.bottom + 2);
   await espera(80);
   comprobar('el desplegable sigue abierto al cruzar el hueco hacia él', await menuVisible(3));
-  const cadera = await centro(`document.querySelectorAll('.nav-chip-dropdown')[3].querySelectorAll('button')[2]`);
+  // Por su destino y no por su posición: desde el 10/12 el menú abre con «Todas las fichas».
+  const cadera = await centro(`document.querySelectorAll('.nav-chip-dropdown')[3].querySelector('button[onclick="navigateToSegment(\\'hip\\')"]')`);
   await clic(cadera.x, cadera.y);
   await espera(1500);
   comprobar('al elegir, el desplegable se cierra aunque el ratón siga encima', !(await menuVisible(3)));
@@ -879,6 +880,35 @@ async function main() {
   await captura('movil-franja');
   await abrir(base + '?zona=ocular', 390, 844, true);
   comprobar('una zona con una sola ficha (Ocular) no lleva franja', (await ev(`document.querySelectorAll('.zona-fichas').length`)) === 0);
+
+  // ── «Todas las fichas (N)» de las cabeceras con desplegable (10/12/2026) ─────────────────
+  // Él: «no todas las cabeceras llevan al índice de tarjetas: MSK, Abdominal o Urogenital no».
+  // Cada desplegable abre con esa opción; la vista agrupa la región por subzona, y desde ahí se
+  // llega en un toque a fichas de subzonas de una sola ficha (Bazo), que no tienen franja.
+  console.log('\nÍndice de región («Todas las fichas»), 390×844');
+  const regiones = await ev(`[...document.querySelectorAll('.nav-chip-wrapper')].map(w => { const t = w.querySelector('.nav-chip-dropdown').firstElementChild; const zonas = [...w.querySelectorAll('.nav-chip-dropdown button[onclick]')].map(b => b.getAttribute('onclick').match(/'([a-z_]+)'/)[1]); return { primera: t.classList.contains('nav-chip-todas'), texto: t.textContent, fichas: pocusData.filter(a => zonas.includes(a.segment)).length }; })`);
+  comprobar('los cuatro desplegables abren con «Todas las fichas (N)» y N es el número real de fichas', regiones.length === 4 && regiones.every(r => r.primera && r.texto === 'Todas las fichas (' + r.fichas + ')'), regiones);
+  await ev(`document.querySelectorAll('.nav-chip-has-dropdown')[1].click()`);
+  const todasAbd = await centro(`document.querySelector('.nav-chip-todas[data-region="abdominal"]')`);
+  await tocar(todasAbd.x, todasAbd.y);
+  await espera(400);
+  const reg = await ev(`(() => { const v = document.querySelector('#content-area .region-indice'); if (!v) return null; return { grupos: v.querySelectorAll('.region-grupo').length, botones: v.querySelectorAll('.zona-fichas-btn').length, url: location.search, menuAbierto: !!document.querySelector('.nav-chip-dropdown.show') }; })()`);
+  comprobar('un toque en «Todas las fichas» de Abdominal pinta su índice: 6 subzonas y un botón por ficha', !!reg && reg.grupos === 6 && reg.botones === regiones[1].fichas, reg);
+  comprobar('el índice de región escribe ?region=abdominal y cierra el menú', !!reg && reg.url === '?region=abdominal' && !reg.menuAbierto, reg);
+  m = await marcados();
+  comprobar('la barra marca «Abdominal · Todas» y la opción como actual', m.includes('Abdominal · Todas ▾') && m.some(t => t.startsWith('Todas las fichas') && t.endsWith('[actual]')), m);
+  d = await desbordes();
+  comprobar('el índice de región no desborda la página', d.scrollW <= d.vw && d.fuera === 0, d);
+  await captura('movil-region');
+  const bazo = await ev(`(async () => { const b = [...document.querySelectorAll('.region-indice .zona-fichas-btn')].find(x => pocusData.find(a => a.segment === 'luq' && pocusSlug(a.title) === x.dataset.ficha)); b.click(); await new Promise(r => setTimeout(r, 1500)); const t = document.querySelector('#card-luq-0 h3'); return { slug: b.dataset.ficha, url: location.search, foco: document.activeElement === t, zona: !!document.getElementById('card-luq-0') }; })()`);
+  comprobar('desde el índice, la ficha del Bazo (subzona de una sola ficha, sin franja) se abre y recibe el foco', bazo.zona && bazo.foco && bazo.url === '?ficha=' + bazo.slug, bazo);
+  await abrir(base + '?region=msk-reuma', 390, 844, true);
+  const msk = await ev(`(() => { const v = document.querySelector('.region-indice'); return v ? { h2: v.querySelector('h2').textContent.trim(), grupos: v.querySelectorAll('.region-grupo').length } : null; })()`);
+  comprobar('el enlace ?region=msk-reuma abre el índice de MSK/Reuma con sus 8 subzonas', !!msk && msk.h2.startsWith('MSK/Reuma') && msk.grupos === 8, msk);
+  const aZona = await ev(`(async () => { document.querySelector('.region-zona[data-zona="shoulder"]').click(); await new Promise(r => setTimeout(r, 800)); return { url: location.search, franja: !!document.querySelector('.zona-fichas') }; })()`);
+  comprobar('el nombre de una subzona en el índice abre esa zona con su franja', aZona.url === '?zona=shoulder' && aZona.franja, aZona);
+  await abrir(base + '?region=no-existe', 390, 844, true);
+  comprobar('un ?region= desconocido avisa en vez de callar', !!(await ev(`document.querySelector('.deeplink-warning')`)));
 
   // Barrido de TODAS las zonas, con cada pestaña de cada ficha abierta salvo «Vídeo»: no tiene
   // tablas, y abrirla en todas las fichas carga decenas de reproductores de YouTube que dejaban

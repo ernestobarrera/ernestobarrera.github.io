@@ -1927,6 +1927,38 @@
         .zona-fichas-lista::-webkit-scrollbar { display: none; }
         .zona-fichas-lista.al-final { -webkit-mask-image: none; mask-image: none; }
       }
+      /* «Todas las fichas (N)», primera opción de cada desplegable, y la vista de la región que
+         abre (mostrarRegion): las fichas agrupadas por subzona, con los botones de la franja. */
+      .nav-chip-dropdown .nav-chip-todas {
+        font-weight: 700;
+        border-bottom: 1px solid var(--atlas-control);
+        border-radius: 8px 8px 0 0;
+        margin-bottom: 4px;
+      }
+      .region-indice {
+        background: var(--atlas-paper);
+        border-radius: 12px;
+        box-shadow: 0 6px 24px #163c3510;
+        padding: 16px;
+      }
+      .region-indice h2 { margin: 0 0 4px; font-size: 1.4rem; font-weight: 700; color: var(--atlas-deep); }
+      .region-cuenta { margin-left: 8px; font-size: .75rem; font-weight: 600; color: var(--atlas-accent); }
+      .region-grupo { padding: 12px 0; border-top: 1px solid var(--atlas-control); }
+      .region-grupo:first-of-type { border-top: 0; }
+      .region-grupo h3 { display: flex; align-items: baseline; flex-wrap: wrap; margin: 0 0 8px; font-size: 1rem; }
+      .region-zona {
+        background: none;
+        border: 0;
+        padding: 6px 0;
+        min-height: 38px;
+        font: 700 1rem 'Inter', sans-serif;
+        color: var(--atlas-deep);
+        cursor: pointer;
+        text-align: left;
+      }
+      .region-zona:hover { text-decoration: underline; }
+      .region-fichas { display: flex; flex-wrap: wrap; gap: 6px; }
+      .region-fichas .zona-fichas-btn { white-space: normal; text-align: left; }
       .maniqui-fab, .vr-acceso { background: var(--atlas-accent); color: var(--atlas-paper); }
       .anatomy-container .glass-morphism {
         background: var(--atlas-deep);
@@ -13780,6 +13812,13 @@ CONCLUSIÓN / PLAN:
         // La vista de valores de referencia no es una ficha ni una zona: va antes que ambas.
         if ((query.get('vista') || hash.get('vista')) === 'valores') return { tipo: 'valores' };
 
+        // Índice de una región de la barra (Abdominal, MSK…): tampoco es ficha ni zona.
+        var region = query.get('region') || hash.get('region');
+        if (region) {
+          var r = pocusSlug(decodificarSeguro(region));
+          return window.POCUS_REGIONES && window.POCUS_REGIONES[r] ? { tipo: 'region', id: r } : { tipo: 'desconocido', valor: r };
+        }
+
         var ficha = query.get('ficha') || hash.get('ficha');
         if (ficha) return resolverDestinoProfundo(ficha);
 
@@ -13802,7 +13841,9 @@ CONCLUSIÓN / PLAN:
         url.searchParams.delete('ficha');
         url.searchParams.delete('zona');
         url.searchParams.delete('vista');
+        url.searchParams.delete('region');
         if (destino && destino.ficha) url.searchParams.set('ficha', destino.ficha);
+        if (destino && destino.region) url.searchParams.set('region', destino.region);
         if (destino && destino.zona) url.searchParams.set('zona', destino.zona);
         if (destino && destino.vista) url.searchParams.set('vista', destino.vista);
         url.hash = '';
@@ -13898,6 +13939,10 @@ CONCLUSIÓN / PLAN:
         var o = opciones || {};
         if (destino.tipo === 'valores') {
           return Promise.resolve(window.mostrarValoresReferencia({ escribirUrl: true }))
+            .then(function() { return true; });
+        }
+        if (destino.tipo === 'region') {
+          return Promise.resolve(window.mostrarRegion(destino.id, { escribirUrl: true }))
             .then(function() { return true; });
         }
         if (destino.tipo === 'ficha') return window.abrirFicha(destino.slug, { escribirUrl: true, suave: o.suave });
@@ -14041,6 +14086,35 @@ CONCLUSIÓN / PLAN:
         const subzona = chip.querySelector('.nav-chip-subzona');
         if (subzona) subzona.textContent = ' · ' + btn.textContent.trim();
       };
+
+      /* Regiones de la barra (10/12/2026). Las cabeceras con desplegable (Cuello, Abdominal,
+         Urogenital, MSK) no llevaban a ningún índice: había que adivinar la subzona para ver
+         qué fichas tenía. Cada desplegable abre con «Todas las fichas (N)», que pinta la región
+         agrupada por subzona. La tabla región → subzonas se lee de los propios onclick del menú,
+         igual que marcarZonaEnBarra, para no tener una segunda lista que se desincronice. */
+      window.POCUS_REGIONES = {};
+      document.querySelectorAll('.nav-chip-wrapper').forEach(function(wrapper) {
+        const chip = wrapper.querySelector('.nav-chip-has-dropdown');
+        const nombre = chip.textContent.replace('▾', '').trim();
+        const id = pocusSlug(nombre);
+        const zonas = [];
+        wrapper.querySelectorAll('.nav-chip-dropdown button').forEach(function(b) {
+          const m = (b.getAttribute('onclick') || '').match(/navigateToSegment\('([a-z_]+)'\)/);
+          if (m) zonas.push({ id: m[1], etiqueta: b.textContent.trim() });
+        });
+        const total = pocusData.filter(function(d) {
+          return zonas.some(function(z) { return z.id === d.segment; });
+        }).length;
+        window.POCUS_REGIONES[id] = { nombre: nombre, zonas: zonas, total: total };
+        const todas = document.createElement('button');
+        todas.type = 'button';
+        todas.className = 'nav-chip-todas';
+        todas.dataset.region = id;
+        todas.textContent = 'Todas las fichas (' + total + ')';
+        todas.addEventListener('click', function() { window.mostrarRegion(id); });
+        const menu = wrapper.querySelector('.nav-chip-dropdown');
+        menu.insertBefore(todas, menu.firstChild);
+      });
 
       // Al elegir una opción, el menú se cierra aunque el ratón o el foco sigan dentro.
       document.querySelectorAll('.nav-chip-wrapper').forEach(function(wrapper) {
@@ -15327,6 +15401,77 @@ CONCLUSIÓN / PLAN:
           }
         }
         window.mostrarValoresReferencia = mostrarValoresReferencia;
+
+        /* Índice de una región de la barra («Todas las fichas» de Abdominal, MSK…): las fichas
+           agrupadas por subzona, en el orden del menú. Un botón de ficha abre su zona y salta a
+           ella; el nombre de la subzona abre la zona entera. Como la vista de valores, vacía
+           #content-area y no pinta fuentes: las fuentes van con cada ficha. */
+        function mostrarRegion(id, opciones) {
+          const o = opciones || {};
+          const region = window.POCUS_REGIONES[id];
+          if (!region) return;
+          Object.values(window.POCUSApp.videoPlayers).forEach((player) => {
+            try { player.pauseVideo(); } catch (e) {}
+          });
+          window.POCUSApp.videoPlayers = {};
+          // Como navigateToSegment: cabecera a la vista (el desplazamiento resta su altura) y el
+          // maniquí a pantalla completa del móvil, cerrado.
+          const cabecera = document.querySelector('header');
+          if (cabecera) cabecera.classList.remove('cabecera-retirada');
+          if (window.cerrarManiquiMovil) window.cerrarManiquiMovil();
+          document.querySelectorAll('.nav-chip-dropdown.show').forEach((d) => d.classList.remove('show'));
+          document.querySelectorAll('.anatomy-segment').forEach((s) => {
+            s.classList.toggle('active', region.zonas.some((z) => z.id === s.dataset.segment));
+          });
+          window.marcarZonaEnBarra(null);
+          const todas = document.querySelector(`.nav-chip-todas[data-region="${id}"]`);
+          if (todas) {
+            todas.classList.add('active');
+            todas.setAttribute('aria-current', 'true');
+            const chip = todas.closest('.nav-chip-wrapper').querySelector('.nav-chip-has-dropdown');
+            chip.classList.add('active');
+            const subzona = chip.querySelector('.nav-chip-subzona');
+            if (subzona) subzona.textContent = ' · Todas';
+          }
+
+          const fichas = (n) => `${n} ficha${n === 1 ? '' : 's'}`;
+          const grupos = region.zonas.map((z) => {
+            const apps = pocusData.filter((app) => app.segment === z.id);
+            if (!apps.length) return '';
+            const botones = apps
+              .map((app) => `<button type="button" class="zona-fichas-btn" data-ficha="${pocusSlug(app.title)}">${escPocus(app.title)}</button>`)
+              .join('');
+            return `
+              <section class="region-grupo">
+                <h3><button type="button" class="region-zona" data-zona="${z.id}">${escPocus(z.etiqueta)} →</button><span class="region-cuenta">${fichas(apps.length)}</span></h3>
+                <div class="region-fichas">${botones}</div>
+              </section>`;
+          }).join('');
+
+          contentArea.innerHTML = `
+            <nav class="region-indice" aria-label="Fichas de ${escPocus(region.nombre)}">
+              <h2>${escPocus(region.nombre)} <span class="region-cuenta">${fichas(region.total)}</span></h2>
+              ${grupos}
+            </nav>`;
+          renderReferences(new Set());
+
+          contentArea.querySelector('.region-indice').addEventListener('click', (e) => {
+            const ficha = e.target.closest('.zona-fichas-btn');
+            if (ficha) return window.abrirFicha(ficha.dataset.ficha, { enfocar: true });
+            const zona = e.target.closest('.region-zona');
+            if (zona) window.navigateToSegment(zona.dataset.zona);
+          });
+
+          if (o.escribirUrl !== false) escribirUrlProfunda({ region: id });
+          if (o.desplazar !== false) {
+            setTimeout(() => {
+              const headerHeight = document.querySelector('header').offsetHeight || 130;
+              const targetTop = contentArea.getBoundingClientRect().top + window.pageYOffset - headerHeight - 16;
+              window.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+            }, 100);
+          }
+        }
+        window.mostrarRegion = mostrarRegion;
 
         // ── D-6 · Iconografía con licencia abierta ───────────────────────────────────────────
         // Los textos vienen de pocusData (los escribimos nosotros), pero se escapan igual: un
