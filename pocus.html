@@ -361,6 +361,15 @@
         transform: translate(-50%, 0);
       }
 
+      /* El área de fichas es un elemento de la rejilla, y por defecto (min-width: auto) se
+         estira hasta el ancho mínimo de su contenido más ancho: una tabla de tres columnas
+         llevaba la página a 489 px en un móvil de 390, y su envoltorio overflow-x-auto no
+         llegaba a actuar. Con min-width: 0 el área se queda en la columna y cada tabla se
+         desplaza dentro de su envoltorio. */
+      #content-area {
+        min-width: 0;
+      }
+
       /* Estilos originales para las fichas de contenido */
       .content-card {
         display: none;
@@ -1722,6 +1731,11 @@
         }
         .rp-label {
           font-size: 0.78rem;
+          /* Una etiqueta larga («A 8 cm o más de la línea media…», Paracentesis) no cabe en
+             una línea a 390 px: aquí parte en dos en vez de salirse de la tarjeta. */
+          white-space: normal;
+          flex: 0 1 auto;
+          min-width: 0;
         }
       }
 
@@ -1876,6 +1890,43 @@
       .nav-chip.active { box-shadow: inset 0 -3px var(--atlas-accent); }
       .nav-chip-dropdown { background: var(--atlas-paper); border-color: var(--atlas-control); }
       .nav-chip-dropdown button { color: var(--atlas-ink); min-height: 38px; }
+      /* Franja «N fichas en esta zona» (construirFranjaZona): mismo aspecto que los chips de
+         la barra. En escritorio los botones bajan de línea; en móvil, una sola fila (≤56 px)
+         que se desplaza de lado. */
+      .zona-fichas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; }
+      .zona-fichas-cuenta { flex: 0 0 auto; margin-right: 2px; font-size: .75rem; font-weight: 700; color: var(--atlas-deep); }
+      /* En escritorio la lista no hace caja: sus botones siguen a la cuenta en el mismo flujo. */
+      .zona-fichas-lista { display: contents; }
+      .zona-fichas-btn {
+        background: var(--atlas-paper);
+        color: var(--atlas-deep);
+        border: 1px solid var(--atlas-control);
+        border-radius: 9px;
+        min-height: 38px;
+        padding: 5px 10px;
+        font: 600 .77rem 'Inter', sans-serif;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .zona-fichas-btn:is(:hover, :focus-visible) { background: var(--atlas-selection); border-color: var(--atlas-accent); }
+      @media (max-width: 640px) {
+        .zona-fichas { flex-wrap: nowrap; gap: 8px; }
+        .zona-fichas-resto { display: none; }
+        .zona-fichas-btn { min-height: 44px; }
+        .zona-fichas-lista {
+          display: flex;
+          gap: 6px;
+          min-width: 0;
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          scrollbar-width: none;
+          padding-right: 28px;
+          -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+          mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+        }
+        .zona-fichas-lista::-webkit-scrollbar { display: none; }
+        .zona-fichas-lista.al-final { -webkit-mask-image: none; mask-image: none; }
+      }
       .maniqui-fab, .vr-acceso { background: var(--atlas-accent); color: var(--atlas-paper); }
       .anatomy-container .glass-morphism {
         background: var(--atlas-deep);
@@ -1925,7 +1976,7 @@
     </script>
     <!-- Tailwind compilado (v3.4.17), ya no el Play CDN. Va al final del <head>, donde el CDN
          ponía su hoja, para conservar la cascada. Regenerar: node scripts/pocus-tailwind.mjs --escribir -->
-    <link rel="stylesheet" href="assets/css/pocus-tailwind.css?v=b433cd02ec" integrity="sha256-tDPNAuwgw6ZG0sagzNfhud1H4+FF6JZekWZfAxWSU00=" onerror="_pocusHojaFallo()" />
+    <link rel="stylesheet" href="assets/css/pocus-tailwind.css?v=a2747b4d1a" integrity="sha256-onR7TRquOQBosazx7mcwlQdlPkt/UgXOkCG3OAmxy3k=" onerror="_pocusHojaFallo()" />
   </head>
   <body>
     <header
@@ -13789,7 +13840,13 @@ CONCLUSIÓN / PLAN:
         var destino = POCUS_SLUGS.get(slug);
         if (!destino) return Promise.resolve(false);
         var o = opciones || {};
-        return Promise.resolve(window.navigateToSegment(destino.segment, { escribirUrl: false, desplazar: false }))
+        // `repintar: false` (franja de la zona): si la tarjeta ya está en pantalla no se vuelve a
+        // pintar la zona, que vaciaría las pestañas abiertas y los informes a medio rellenar.
+        var yaPintada = o.repintar === false && document.getElementById('card-' + destino.segment + '-' + destino.index);
+        var pintado = yaPintada
+          ? Promise.resolve()
+          : Promise.resolve(window.navigateToSegment(destino.segment, { escribirUrl: false, desplazar: false }));
+        return pintado
           .then(function() {
             var card = document.getElementById('card-' + destino.segment + '-' + destino.index);
             if (!card) return false;
@@ -13801,6 +13858,15 @@ CONCLUSIÓN / PLAN:
               var alto = (header && header.offsetHeight) || 130;
               var top = card.getBoundingClientRect().top + window.pageYOffset - alto - 16;
               window.scrollTo({ top: Math.max(0, top), behavior: o.suave === false ? 'auto' : 'smooth' });
+            }
+            // `enfocar` (franja): el foco salta al título, para que el lector de pantalla y el
+            // teclado sigan desde la ficha elegida y no desde el botón que queda arriba.
+            if (o.enfocar) {
+              var titulo = card.querySelector('h3');
+              if (titulo) {
+                titulo.setAttribute('tabindex', '-1');
+                titulo.focus({ preventScroll: true });
+              }
             }
             if (o.destacar === false) return true;
             // Reinicia la animación si se vuelve a pedir la misma ficha
@@ -15024,6 +15090,33 @@ CONCLUSIÓN / PLAN:
         }
         POCUS_ESCRITORIO.addEventListener("change", function () { ajustarManiqui(); updateZoom(); });
 
+        /* Franja «N fichas en esta zona» (09/12/2026). En móvil, llegar a la última ficha de
+           Partes Blandas costaba 24 pantallas de desplazamiento; el buscador salta directo, pero
+           quien entra por el maniquí o la barra no sabía qué fichas había debajo. Solo con dos
+           fichas o más, se genera de pocusData y no es fija: se va con el contenido. */
+        function construirFranjaZona(data) {
+          const nav = document.createElement("nav");
+          nav.className = "zona-fichas";
+          nav.setAttribute("aria-label", "Fichas de esta zona");
+          const botones = data
+            .map((app) => `<button type="button" class="zona-fichas-btn" data-ficha="${pocusSlug(app.title)}">${app.title}</button>`)
+            .join("");
+          nav.innerHTML = `<span class="zona-fichas-cuenta">${data.length} fichas<span class="zona-fichas-resto"> en esta zona</span></span><div class="zona-fichas-lista">${botones}</div>`;
+          const lista = nav.querySelector(".zona-fichas-lista");
+          // El fundido de la derecha anuncia que hay más botones; al llegar al final se quita
+          // para que el último no quede medio borrado.
+          const marcarFinal = () => {
+            lista.classList.toggle("al-final", lista.scrollLeft + lista.clientWidth >= lista.scrollWidth - 2);
+          };
+          lista.addEventListener("scroll", marcarFinal, { passive: true });
+          requestAnimationFrame(marcarFinal);
+          nav.addEventListener("click", (e) => {
+            const btn = e.target.closest(".zona-fichas-btn");
+            if (btn) window.abrirFicha(btn.dataset.ficha, { repintar: false, enfocar: true });
+          });
+          return nav;
+        }
+
         // Función para renderizar contenido del segmento
         async function renderSegmentContent(segmentId) {
           window.marcarZonaEnBarra(segmentId);
@@ -15043,6 +15136,8 @@ CONCLUSIÓN / PLAN:
             contentArea.innerHTML = `<div class="bg-white rounded-xl shadow-lg p-8 text-center"><p class="text-gray-600">No hay aplicaciones definidas para esta zona todavía.</p></div>`;
             return;
           }
+
+          if (data.length >= 2) contentArea.appendChild(construirFranjaZona(data));
 
           const usedRefs = new Set();
           data.forEach((app, index) => {

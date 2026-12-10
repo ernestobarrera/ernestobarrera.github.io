@@ -217,7 +217,9 @@ async function main() {
   const marcados = () => ev(`[...document.querySelectorAll('#system-nav .active')].map(e => e.innerText.trim().replace(/\\s+/g, ' ') + (e.getAttribute('aria-current') ? ' [actual]' : ''))`);
   const menuVisible = (i) => ev(`getComputedStyle(document.querySelectorAll('.nav-chip-dropdown')[${i}]).display !== 'none'`);
   const centro = (expr) => ev(`(() => { const r = (${expr}).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, bottom: r.bottom }; })()`);
-  const desbordes = () => ev(`(() => { const vw = innerWidth; return { scrollW: document.documentElement.scrollWidth, vw, fuera: [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > vw + 1 && getComputedStyle(e).position !== 'fixed'; }).length }; })()`);
+  // Lo que queda fuera dentro de un contenedor con desplazamiento propio (la franja de fichas de
+  // la zona, una tabla en su envoltorio) no desborda: se ve desplazando ese contenedor.
+  const desbordes = () => ev(`(() => { const vw = innerWidth; const recortado = (e) => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') return true; return false; }; return { scrollW: document.documentElement.scrollWidth, vw, fuera: [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > vw + 1 && getComputedStyle(e).position !== 'fixed' && !recortado(e); }).length }; })()`);
   const MSK = `document.querySelectorAll('.nav-chip-has-dropdown')[3]`;
 
   // ── Móvil ────────────────────────────────────────────────────────────────────────────────
@@ -852,6 +854,39 @@ async function main() {
     return { slug, ok, tardios, sigueClase: !!document.querySelector('.deeplink-target') };
   })()`);
   comprobar(`abrir una ficha por enlace no reinicia su animación de entrada al apagarse el destello («${reinicio && reinicio.slug}»)`, !!reinicio && reinicio.ok && reinicio.tardios.length === 0 && !reinicio.sigueClase, reinicio);
+
+  // ── Franja «N fichas en esta zona» y desbordes por zona (09/12/2026) ──────────────────────
+  // Va detrás del visor A PROPÓSITO: puesto antes, el deslizamiento sintético del visor en móvil
+  // dejaba de llegar a la página (ni un touchstart) aunque, aislado, la misma página desliza bien.
+  // Es fragilidad del orden de este banco, no del atlas; ver la hoja de ruta, 10/12/2026.
+  // Prueba mínima acordada con él: franja ≤56 px en móvil, ausente con una sola ficha, el
+  // título de la 1.ª ficha a la vista sin bajar, cabecera ≤235 px, y un toque en el último botón
+  // deja su título bajo la cabecera, escribe la URL y mueve el foco.
+  console.log('\nFranja de fichas de la zona, 390×844');
+  await abrir(base + '?zona=soft_tissue', 390, 844, true);
+  const fr = await ev(`(() => { const f = document.querySelector('.zona-fichas'); if (!f) return null; const h = document.querySelector('header').getBoundingClientRect(); const t = document.querySelector('#content-area .content-card h3').getBoundingClientRect(); return { alto: Math.round(f.getBoundingClientRect().height), botones: f.querySelectorAll('.zona-fichas-btn').length, fichas: pocusData.filter(a => a.segment === 'soft_tissue').length, cabecera: Math.round(h.height), tituloAbajo: Math.round(t.bottom), vh: innerHeight }; })()`);
+  comprobar('Partes Blandas: hay franja, con un botón por ficha', !!fr && fr.botones === fr.fichas && fr.fichas >= 2, fr);
+  comprobar('la franja mide 56 px o menos en móvil', !!fr && fr.alto <= 56, fr);
+  comprobar('con la franja, la cabecera sigue en 235 px o menos', !!fr && fr.cabecera <= 235, fr);
+  comprobar('el título de la primera ficha se ve sin bajar', !!fr && fr.tituloAbajo < fr.vh, fr);
+  const ultimo = await ev(`(async () => { const bs = [...document.querySelectorAll('.zona-fichas-btn')]; const b = bs[bs.length - 1]; b.click(); await new Promise(r => setTimeout(r, 1500)); const card = document.getElementById('card-soft_tissue-' + (bs.length - 1)); const t = card.querySelector('h3'); return { slug: b.dataset.ficha, url: location.search, foco: document.activeElement === t, tituloTop: Math.round(t.getBoundingClientRect().top), cabecera: Math.round(document.querySelector('header').getBoundingClientRect().bottom), sigueLaFranja: !!document.querySelector('.zona-fichas') }; })()`);
+  comprobar('el último botón escribe ?ficha= en la URL', ultimo.url === '?ficha=' + ultimo.slug, ultimo);
+  comprobar('el último botón mueve el foco al título de su ficha', ultimo.foco, ultimo);
+  comprobar('y deja ese título justo bajo la cabecera', ultimo.tituloTop >= ultimo.cabecera && ultimo.tituloTop <= ultimo.cabecera + 80, ultimo);
+  comprobar('abrir desde la franja no vuelve a pintar la zona', ultimo.sigueLaFranja, ultimo);
+  d = await desbordes();
+  comprobar('la franja no desborda la página', d.scrollW <= d.vw && d.fuera === 0, d);
+  await captura('movil-franja');
+  await abrir(base + '?zona=ocular', 390, 844, true);
+  comprobar('una zona con una sola ficha (Ocular) no lleva franja', (await ev(`document.querySelectorAll('.zona-fichas').length`)) === 0);
+
+  // Barrido de TODAS las zonas, con cada pestaña de cada ficha abierta salvo «Vídeo»: no tiene
+  // tablas, y abrirla en todas las fichas carga decenas de reproductores de YouTube que dejaban
+  // inestable el deslizamiento del visor más abajo. Antes del 09/12 el área de
+  // fichas se estiraba hasta el ancho de su tabla más ancha (489 px en Cuello lateral) y este banco
+  // no visitaba esas zonas; el informe de Paracentesis tenía una etiqueta que no partía.
+  const barrido = await ev(`(async () => { const esp = (ms) => new Promise(r => setTimeout(r, ms)); const malos = []; for (const s of [...new Set(pocusData.map(a => a.segment))]) { await window.renderSegmentContent(s); await esp(120); for (const c of document.querySelectorAll('#content-area .content-card')) { for (const t of [null, ...[...c.querySelectorAll('button.tab-button')].filter(b => !/V[ií]deo/.test(b.textContent))]) { if (t) { t.click(); await esp(20); } const w = document.documentElement.scrollWidth; if (w > innerWidth) malos.push(s + ' › ' + c.querySelector('h3').textContent.trim() + ' › ' + (t ? t.textContent.trim() : 'inicial') + ' (' + w + ' px)'); } } } return malos; })()`);
+  comprobar('ninguna zona ni pestaña desborda a 390 px', barrido.length === 0, barrido.slice(0, 5));
 
   // ── Etapa A del diseño: presupuesto de altura de la cabecera (05/12/2026) ──────────────────
   // Criterio de hecho de Codex (revisión 2): a 390 px, ≤ 235 px en portada y ficha, y ≤ 275 px
