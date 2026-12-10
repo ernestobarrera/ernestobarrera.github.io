@@ -502,7 +502,9 @@ async function main() {
     comprobar(`[${nombre}] sin desborde horizontal con las figuras`, d.scrollW <= d.vw && d.fuera === 0, d);
     if (ancho < 500) comprobar(`[${nombre}] en el móvil las figuras van en una sola columna`, new Set(cargadas.map(c => c.w)).size === 1 && cargadas[0].w >= ancho * 0.7, cargadas.map(c => c.w));
     const saberMas = await ev(`(() => { const t = ${tarjeta}; const ev = t.querySelector('[id^="evidence-"] .pocus-saber-mas'); const hz = t.querySelector('[id^="findings-"] .pocus-saber-mas'); return { enEvidencia: ev ? ev.querySelectorAll('li a[href^="https://"]').length : 0, enHallazgos: !!hz }; })()`);
-    comprobar(`[${nombre}] «Para saber más» va en Evidencia con sus 3 enlaces, no en Hallazgos`, saberMas.enEvidencia === 3 && !saberMas.enHallazgos, saberMas);
+    // Cuántos enlaces, de los datos de la ficha y no fijo: el 10/12 entró el manual del 061 (en español).
+    const nEnlaces = await ev(`(pocusData.find(a => a.title === 'Exploración Pulmonar (Protocolo BLUE)').content.enlaces || []).length`);
+    comprobar(`[${nombre}] «Para saber más» va en Evidencia con sus ${nEnlaces} enlaces, no en Hallazgos`, nEnlaces >= 3 && saberMas.enEvidencia === nEnlaces && !saberMas.enHallazgos, { ...saberMas, nEnlaces });
     await ev(`${tarjeta}.querySelector('.pocus-figura').scrollIntoView({ block: 'start' })`);
     await espera(300);
     await captura(`iconografia-${nombre}`);

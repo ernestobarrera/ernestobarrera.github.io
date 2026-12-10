@@ -2567,7 +2567,7 @@
       // `_refsEstado`: "cargando" | "ok" | "error".
       let references = {};
       let _refsEstado = "cargando";
-      const _refsReady = fetch("assets/data/pocus-refs.json?v=83141a4e64", { integrity: "sha256-gxQaTmSP+HQ0UmBGrP2KBDbjMQ+wrhIlCg2x0FFIsa8=" })
+      const _refsReady = fetch("assets/data/pocus-refs.json?v=b4e0bd0629", { integrity: "sha256-tOC9BimTMfiSff2JFRtY5ZLAs2l9BJeleOYIMhF00QU=" })
         .then((r) => {
           if (!r.ok) throw new Error("HTTP " + r.status);
           return r.json();
@@ -3679,7 +3679,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
           title: "Ecografía Cardíaca Focalizada (FoCUS)",
           keywords: ["corazón", "disnea", "ahogo", "fatiga", "insuficiencia cardíaca", "derrame pericárdico", "taponamiento", "función ventricular", "fracción de eyección", "FEVI", "edemas"],
           refId: "cardiac_seif_2012",
-          refIds: ["pocus_pitfalls_blanco_2016", "echo_bse_robinson_2020", "focus_via_2014"],
+          refIds: ["pocus_pitfalls_blanco_2016", "echo_bse_robinson_2020", "focus_via_2014", "pocus_manual_061_andalucia_2025"],
           content: {
             // Técnica guiada (tanda 1 de extensión, 02/12/2026): esquema + paso a paso + escalera.
             // Fuentes de cada afirmación: Seif 2012, Blanco 2016, guía BSE 2020, Via 2014 y ACEP Sonoguide (ver Evidencia).
@@ -3774,6 +3774,8 @@ CONCLUSIÓN / RECOMENDACIÓN:
                 },
               ],
               trampas: [
+                `<strong>Falsa hiperdinamia:</strong> en un eje corto demasiado cerca de la punta, o en un eje largo que corta el VI de forma tangencial, las paredes parecen juntarse aunque contraigan con normalidad. La contracción se juzga en el eje corto a la altura de los músculos papilares (manual del 061 de Andalucía, 2025, p. 72).`,
+                `<strong>Mitral lejos del septo sin VI deprimido:</strong> en la estenosis mitral o la insuficiencia aórtica la valva anterior se mueve poco aunque el VI contraiga bien. Antes de leerlo como hipocontráctil, mirar si las paredes se acercan y se engrosan en sístole (manual del 061 de Andalucía, 2025, p. 72).`,
                 `<strong>Derrame pleural izquierdo:</strong> en el eje largo paraesternal y en el apical, el pericárdico queda por delante de la aorta descendente; el pleural, por detrás y por fuera.`,
                 `<strong>Grasa epicárdica:</strong> solo en la cara anterior, algo ecogénica y con ecos dentro. Se ve mejor en sístole y casi desaparece en diástole. Confundirla con derrame puede llevar a una pericardiocentesis indebida.`,
                 `<strong>Corte incompleto o acortado:</strong> puede hacer que el VD parezca dilatado. Si los dos ventrículos no se ven enteros, no concluir.`,
@@ -3782,6 +3784,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
             },
             findings: `Las tres preguntas (si hay derrame pericárdico, cómo contrae el VI y si el VD está dilatado) se contestan de forma cualitativa. La escalera las ordena de lo normal a lo más grave; el diagnóstico final es siempre clínico y ecográfico.`,
             evidence: `<p>Identifica rápidamente causas de shock y parada cardíaca. Guía la fluidoterapia y el uso de inotrópicos.</p>
+              <p class="mt-3"><strong>Manual práctico de ecografía clínica en emergencias prehospitalarias (CES 061 de Andalucía, 2025)</strong> — manual docente en español, de acceso libre (CC BY-NC-SA 4.0). De él salen dos trampas de lectura de la contracción (la falsa hiperdinamia y la mitral que se mueve poco sin VI deprimido) y la imagen del eje corto a la altura de los papilares (p. 58 y 72). Es una fuente secundaria: las cifras de esta ficha salen de los estudios citados. <a href="https://doi.org/10.5281/zenodo.17151581" target="_blank" rel="noopener">DOI</a></p>
               <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <strong>Seif et al. (2012, <em>Crit Care Res Pract</em>)</strong>, protocolo RUSH: cuatro ventanas, sonda sectorial, VI hiperdinámico en el shock distributivo y la hipovolemia, derrame por delante de la aorta descendente, cociente VI:VD normal de 1:0,6, VD mayor que el VI como signo de TEP grande en el hipotenso, pared del VD engrosada como signo de cronicidad y signos de taponamiento. <a href="https://doi.org/10.1155/2012/503254" target="_blank" rel="noopener">DOI</a> · <strong>Blanco y Volpicelli (2016, <em>Crit Ultrasound J</em>)</strong>: grasa epicárdica, derrame pleural, dilatación del VD solo con los dos ventrículos bien vistos, y sus causas crónicas. <a href="https://doi.org/10.1186/s13089-016-0052-x" target="_blank" rel="noopener">DOI</a> · <strong>Guía de la British Society of Echocardiography (Robinson et al., 2020, <em>Echo Res Pract</em>)</strong>: decúbito lateral izquierdo, eje corto a la altura de los papilares y VI sin acortar. <a href="https://doi.org/10.1530/ERP-20-0026" target="_blank" rel="noopener">DOI</a> · <strong>Via et al. (2014, <em>J Am Soc Echocardiogr</em>)</strong>, recomendaciones internacionales: el FoCUS como aplicación simplificada de la ecocardiografía. <a href="https://doi.org/10.1016/j.echo.2014.05.001" target="_blank" rel="noopener">DOI</a> · Colocación de la sonda en cada ventana y las dos convenciones de marcador: <a href="https://www.acep.org/sonoguide/basic/cardiac" target="_blank" rel="noopener">Sonoguide de ACEP</a>.</p>`,
             pearls: `<div class="pearls-section"><h5>Errores Comunes</h5><p>Confundir un derrame pleural izquierdo con un derrame pericárdico. El pericardio se ve anterior a la aorta descendente en la vista PSLA, mientras que el derrame pleural es posterior.</p><h5>Impacto Clínico</h5><p>La vista subcostal suele ser la más fácil de obtener en pacientes críticos o con EPOC. Es la vista de elección para detectar derrame pericárdico.</p></div>`,
             // D-6 · Iconografía (tanda 2, 2026-11-26)
@@ -3854,8 +3857,33 @@ CONCLUSIÓN / RECOMENDACIÓN:
                 verificado: "2026-11-26",
                 verificadoPor: "manual: thepocusatlas.com/legal",
               },
+              {
+                src: "assets/pocus/media/corazon-eje-corto-papilares.webp",
+                ancho: 600,
+                alto: 524,
+                titulo: "Eje corto paraesternal a la altura de los papilares",
+                queMirar: "El VI se ve redondo, rodeado por el círculo blanco, y dentro de él los dos músculos papilares (los círculos pequeños). El VD queda por delante, en forma de media luna. Los rótulos, en español, son del manual. Es el corte en el que se juzga la contracción del VI: más cerca de la punta, las paredes parecen juntarse aunque contraigan con normalidad.",
+                alt: "Imagen fija del eje corto paraesternal: ventrículo izquierdo circular con los dos músculos papilares señalados y el ventrículo derecho en media luna, con rótulos en español.",
+                original: "Imagen 64. PEC. Vista músculos papilares",
+                autor: "Grupo de Ecografía Clínica del CES 061 de Andalucía (coords.: Vizcaíno Callejón M, Luque-Hernández MJ)",
+                fuente: "Manual práctico de ecografía clínica en emergencias prehospitalarias (CES 061 de Andalucía, 2025), p. 58",
+                fuenteUrl: "https://doi.org/10.5281/zenodo.17151581",
+                licencia: "CC BY-NC-SA 4.0",
+                licenciaUrl: "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es",
+                cambios: "recortada de la página del PDF y convertida a WebP",
+                verificado: "2026-12-10",
+                verificadoPor: "manual: créditos del PDF (CC BY-NC-SA 4.0) y registro de Zenodo, que dice CC BY-SA 4.0; se aplica la más restrictiva",
+              },
             ],
             enlaces: [
+              {
+                titulo: "Manual práctico de ecografía clínica en emergencias prehospitalarias (061 de Andalucía, 2025), en español: ecocardiografía clínica, p. 51-95",
+                url: "https://doi.org/10.5281/zenodo.17151581",
+                tipo: "Manual",
+                idioma: "español",
+                acceso: "gratuito (CC BY-NC-SA 4.0)",
+                comprobado: "2026-12-10",
+              },
               {
                 titulo: "Cardiac Ultrasound (Echocardiography) Made Easy: guía paso a paso (POCUS 101)",
                 url: "https://www.pocus101.com/cardiac-ultrasound-echocardiography-made-easy-step-by-step-guide/",
@@ -3933,6 +3961,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
           title: "Exploración Pulmonar (Protocolo BLUE)",
           keywords: ["pulmón", "disnea", "ahogo", "dificultad respiratoria", "neumotórax", "derrame pleural", "edema pulmonar", "líneas B", "deslizamiento pleural", "EPOC", "insuficiencia cardíaca", "dolor torácico"],
           refId: "pneumothorax_lichtenstein_2008",
+          refIds: ["pocus_manual_061_andalucia_2025"],
           content: {
             technique: `<ul><li><strong>Sonda:</strong> Convexa (para una visión general y profunda) o lineal (para un mejor detalle de la pleura, como en la búsqueda de neumotórax).</li><li><strong>Técnica (Protocolo BLUE):</strong> Se examinan 3 puntos en cada hemitórax. <strong>Punto 1 y 2 (Anteriores):</strong> En línea medioclavicular, uno superior y otro inferior. <strong>Punto 3 (PLAPS):</strong> En línea axilar posterior, a nivel del diafragma. El examen debe ser bilateral y comparativo.</li></ul>
     
@@ -4018,7 +4047,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
                 </svg>
               </div>
               <div class="mt-2 p-2 bg-red-50 rounded text-xs">
-                <strong>Su ausencia es el primer signo de NEUMOTÓRAX</strong> 🚨
+                <strong>Su ausencia obliga a pensar en NEUMOTÓRAX, pero no lo confirma</strong> 🚨
               </div>
             </div>
           </div>
@@ -4103,7 +4132,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
       <div class="mt-4 p-3 bg-gradient-to-r from-blue-100 to-purple-100 rounded-lg text-center">
         <p class="font-bold text-sm text-blue-800">🧠 Nemotecnia: "DABC del Pulmón"</p>
         <p class="text-xs mt-1 text-gray-700">
-          <strong>D</strong>eslizamiento ausente → Neumotórax |
+          <strong>D</strong>eslizamiento ausente → ¿Neumotórax? |
           <strong>A</strong>-líneas → Normal |
           <strong>B</strong>-líneas → Edema |
           <strong>C</strong>onsolidación → Neumonía
@@ -4118,11 +4147,12 @@ CONCLUSIÓN / RECOMENDACIÓN:
 
       <!-- Perla Clínica -->
       <div class="mt-3 p-2 bg-amber-50 border border-amber-300 rounded text-xs">
-        <p><strong>💡 Perla del Modo M:</strong> El deslizamiento pleural normal muestra el "signo de la playa" (arena abajo = pulmón, mar arriba = pared torácica). Su ausencia muestra el "signo del código de barras" = neumotórax.</p>
+        <p><strong>💡 Perla del Modo M:</strong> El deslizamiento pleural normal muestra el "signo de la playa" (arena abajo = pulmón, mar arriba = pared torácica). Su ausencia muestra el "signo del código de barras", que sugiere neumotórax pero también aparece sobre una bulla grande. El modo M ayuda a documentar; el deslizamiento se juzga en tiempo real, en modo B (manual del 061 de Andalucía, 2025, p. 35).</p>
       </div>
     </div>`,
-            evidence: `<p>La ecografía pulmonar, utilizando protocolos como el BLUE, ha demostrado una alta precisión diagnóstica para las principales causas de insuficiencia respiratoria aguda, superando en muchos casos a la radiografía de tórax portátil.</p>`,
-            pearls: `<div class="pearls-section"><h5>Clave de la Exploración</h5><p>El punto PLAPS (PosteroLateral Alveolar and/or Pleural Syndrome) es el área más sensible para detectar derrames pleurales y consolidaciones basales, que son las más comunes.</p><h5>Errores Comunes</h5><p>Confundir una línea B con una línea Z (más corta, no borra las líneas A). En un neumotórax, asegúrate de buscar el "punto pulmonar" (donde el deslizamiento reaparece), que es patognomónico.</p></div>`,
+            evidence: `<p>La ecografía pulmonar, utilizando protocolos como el BLUE, ha demostrado una alta precisión diagnóstica para las principales causas de insuficiencia respiratoria aguda, superando en muchos casos a la radiografía de tórax portátil.</p>
+              <p class="mt-3"><strong>Manual práctico de ecografía clínica en emergencias prehospitalarias (CES 061 de Andalucía, 2025)</strong> — manual docente en español, de acceso libre (CC BY-NC-SA 4.0). De él salen los matices del deslizamiento abolido (también sin ventilación de ese pulmón y sobre bullas), el pulso pulmonar y el código de barras sobre una bulla (p. 35-36 y 42). Es una fuente secundaria: las cifras de esta ficha salen de los estudios citados. <a href="https://doi.org/10.5281/zenodo.17151581" target="_blank" rel="noopener">DOI</a></p>`,
+            pearls: `<div class="pearls-section"><h5>Clave de la Exploración</h5><p>El punto PLAPS (PosteroLateral Alveolar and/or Pleural Syndrome) es el área más sensible para detectar derrames pleurales y consolidaciones basales, que son las más comunes.</p><h5>Errores Comunes</h5><p>Confundir una línea B con una línea Z (más corta, no borra las líneas A). En un neumotórax, asegúrate de buscar el "punto pulmonar" (donde el deslizamiento reaparece), que es patognomónico.</p><p>Dar por neumotórax un deslizamiento abolido: también falta cuando ese pulmón no ventila (atelectasia, intubación selectiva) y puede faltar sobre las bullas del EPOC avanzado. Si en ese punto se ve el <strong>pulso pulmonar</strong> (la línea pleural late al ritmo del corazón), las dos hojas pleurales están juntas y ahí no hay neumotórax (manual del 061 de Andalucía, 2025, p. 35-36 y 42).</p></div>`,
             videos: [
               {
                 id: "nWyF1SoIeBQ",
@@ -4203,6 +4233,14 @@ CONCLUSIÓN / RECOMENDACIÓN:
               },
             ],
             enlaces: [
+              {
+                titulo: "Manual práctico de ecografía clínica en emergencias prehospitalarias (061 de Andalucía, 2025), en español: pulmón, p. 30-50, y disnea con el BLUE modificado, p. 183-193",
+                url: "https://doi.org/10.5281/zenodo.17151581",
+                tipo: "Manual",
+                idioma: "español",
+                acceso: "gratuito (CC BY-NC-SA 4.0)",
+                comprobado: "2026-12-10",
+              },
               {
                 titulo: "Guías y consenso internacional sobre ecografía pulmonar (Demi et al., J Ultrasound Med 2023)",
                 url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10086956/",
@@ -4294,6 +4332,14 @@ CONCLUSIÓN / RECOMENDACIÓN:
               },
             ],
             enlaces: [
+              {
+                titulo: "Manual práctico de ecografía clínica en emergencias prehospitalarias (061 de Andalucía, 2025), en español: vesícula y vía biliar, p. 115-120",
+                url: "https://doi.org/10.5281/zenodo.17151581",
+                tipo: "Manual",
+                idioma: "español",
+                acceso: "gratuito (CC BY-NC-SA 4.0)",
+                comprobado: "2026-12-10",
+              },
               {
                 titulo: "Abdominal Ultrasound Made Easy, apartado de vesícula (POCUS 101)",
                 url: "https://www.pocus101.com/abdominal-ultrasound-made-easy-step-by-step-guide/",
@@ -4824,6 +4870,14 @@ CONCLUSIÓN / RECOMENDACIÓN:
               },
             ],
             enlaces: [
+              {
+                titulo: "Manual práctico de ecografía clínica en emergencias prehospitalarias (061 de Andalucía, 2025), en español: aorta, p. 136-149",
+                url: "https://doi.org/10.5281/zenodo.17151581",
+                tipo: "Manual",
+                idioma: "español",
+                acceso: "gratuito (CC BY-NC-SA 4.0)",
+                comprobado: "2026-12-10",
+              },
               {
                 titulo: "Aorta Ultrasound Made Easy: guía paso a paso (POCUS 101)",
                 url: "https://www.pocus101.com/aorta-ultrasound-made-easy-step-by-step-guide/",
@@ -5444,6 +5498,14 @@ CONCLUSIÓN / RECOMENDACIÓN:
               },
             ],
             enlaces: [
+              {
+                titulo: "Manual práctico de ecografía clínica en emergencias prehospitalarias (061 de Andalucía, 2025), en español: globo vesical, p. 122-123",
+                url: "https://doi.org/10.5281/zenodo.17151581",
+                tipo: "Manual",
+                idioma: "español",
+                acceso: "gratuito (CC BY-NC-SA 4.0)",
+                comprobado: "2026-12-10",
+              },
               {
                 titulo: "Bladder Ultrasound Made Easy: guía paso a paso (POCUS 101)",
                 url: "https://www.pocus101.com/bladder-ultrasound-made-easy-step-by-step-guide/",
@@ -9043,6 +9105,7 @@ CONCLUSIÓN:`,
           color: "blue",
           title: "Hidronefrosis / Cólico Renal",
           keywords: ["cólico renal", "cólico nefrítico", "dolor lumbar", "dolor en el costado", "dolor en fosa renal", "piedras en el riñón", "litiasis renal", "cálculo renal", "hematuria", "obstrucción urinaria", "riñón", "dolor abdominal"],
+          refIds: ["pocus_manual_061_andalucia_2025"],
           content: {
             // P-10, fila 6: el recuadro «cuándo no aporta» se RETIRÓ el 05/12/2026 tras la revisión de
             // Codex: la tabla de variantes de la ACR califica la ecografía renal-vesical con Doppler como
@@ -9061,6 +9124,7 @@ CONCLUSIÓN:`,
               <li><strong>Leer moderada o grave confirma más de lo que descarta:</strong> en Pathan, frente a la TC, de los casos que la TC daba como ninguna o leve, los médicos de urgencias también los leían así en el 94,6 % (E); de los que la TC daba como moderada o grave, solo reconocían el 34,2 % (S). Con esos valores, leer moderada o grave en POCUS pesa a favor (LR+ 6,33), pero no leerla apenas descarta (LR− 0,69). Para detectar cualquier hidronefrosis, frente al consenso de dos radiólogos sobre los mismos clips: S 85,7 %, E 65,9 %.</li>
               <li><strong>POCUS positivo</strong> (hidronefrosis presente): en adultos de 16 a 65 años con sospecha de cólico renal, se asoció a más complicaciones a 30 días: 11,8 % (22 de 185) frente a 3,8 % (6 de 159) con POCUS negativo o indeterminado; RR 3,13, IC 95 % 1,30–7,53. El desenlace sumaba intervención urológica, sepsis, ingreso o muerte (Sibley 2020). Es una asociación, no la precisión de la prueba: un dato más para decidir, junto con la evolución clínica, si hace falta imagen reglada o valoración urológica; por sí solo no decide.</li>
               <li><strong>POCUS negativo</strong> no excluye obstrucción si la clínica es muy sugestiva (sensibilidad moderada).</li>
+              <li><strong>Lo que la imita o la esconde:</strong> una vejiga muy llena puede dilatar los dos sistemas colectores, y el embarazo avanzado también los dilata. Los quistes junto a la pelvis renal se distinguen porque son redondos y no comunican con los cálices, y los vasos del hilio, porque el Doppler color los llena. La deshidratación puede ocultar una dilatación (manual del 061 de Andalucía, 2025, p. 122).</li>
               <li><strong>Fuera de lo estudiado:</strong> Sibley excluyó fiebre o sospecha de infección urinaria, inestabilidad, embarazo, trasplante y riñón único. En esas situaciones, estas cifras no se aplican.</li>
             </ul>`,
             evidence: `<p><strong>Popat et al. (2024, <em>Cureus</em>)</strong> — Revisión sistemática con metaanálisis del POCUS en urgencias (81 artículos sobre muchas aplicaciones); para la hidronefrosis, S 82%, E 74%. <a href="https://doi.org/10.7759/cureus.52371" target="_blank">DOI</a></p>
@@ -9068,6 +9132,7 @@ CONCLUSIÓN:`,
               <p><strong>Pathan et al. (2018, <em>Acad Emerg Med</em>)</strong> — Análisis secundario de 651 clips de POCUS de un servicio de urgencias con TC en la misma visita. Define el grado por la morfología, sin medir riñón ni cálices. Dos patrones de referencia distintos: frente al consenso de dos radiólogos sobre los mismos clips, los médicos de urgencias detectaron cualquier hidronefrosis con S 85,7 % y E 65,9 %; frente a la TC, al leer moderada o grave frente a ninguna o leve, E 94,6 % y S 34,2 %. <a href="https://doi.org/10.1111/acem.13432" target="_blank">DOI</a></p>
               <p><strong>Al-Balushi et al. (2022)</strong> — Prospectivo, 303 pacientes: S 75,8%, E 55,2% en médicos de urgencias con formación variable. <a href="https://doi.org/10.18295/squmj.9.2021.130" target="_blank">DOI</a></p>
               <p><strong>ACR Appropriateness Criteria (2024, <em>J Am Coll Radiol</em>)</strong> — hidronefrosis vista en una prueba previa y de causa desconocida: en personas sin síntomas, el estudio inicial suele hacerse mejor con uro-TC, uro-RM o gammagrafía MAG3; la ecografía de riñones y vejiga con Doppler es opción en sintomáticos y la preferida en embarazadas. <a href="https://doi.org/10.1016/j.jacr.2024.02.020" target="_blank">DOI</a></p>
+              <p class="mt-3"><strong>Manual práctico de ecografía clínica en emergencias prehospitalarias (CES 061 de Andalucía, 2025)</strong> — manual docente en español, de acceso libre (CC BY-NC-SA 4.0). De él se toman los falsos positivos y negativos de la hidronefrosis (p. 122). Es una fuente secundaria: las cifras de esta ficha salen de los estudios citados. <a href="https://doi.org/10.5281/zenodo.17151581" target="_blank" rel="noopener">DOI</a></p>
               <p><strong>Certeza: Moderada</strong> (precisión para detectar hidronefrosis: varios estudios coherentes) · <strong>Baja</strong> (magnitud de la asociación con complicaciones a 30 días y su traslado a AP: la estimación citada sale de una sola cohorte, como desenlace secundario, con 28 eventos, 69 pérdidas e intervalo amplio)</p>`,
             pearls: `<div class="pearls-section">
               <h5>Uso Asimétrico del Resultado</h5>
@@ -9132,6 +9197,14 @@ CONCLUSIÓN:`,
               },
             ],
             enlaces: [
+              {
+                titulo: "Manual práctico de ecografía clínica en emergencias prehospitalarias (061 de Andalucía, 2025), en español: hidronefrosis y cólico nefrítico, p. 120-124",
+                url: "https://doi.org/10.5281/zenodo.17151581",
+                tipo: "Manual",
+                idioma: "español",
+                acceso: "gratuito (CC BY-NC-SA 4.0)",
+                comprobado: "2026-12-10",
+              },
               {
                 titulo: "Renal Ultrasound Made Easy: guía paso a paso (POCUS 101)",
                 url: "https://www.pocus101.com/renal-ultrasound-made-easy-step-by-step-guide/",
@@ -9363,6 +9436,7 @@ CONCLUSIÓN:`,
           color: "red",
           title: "eFAST Simplificado",
           keywords: ["traumatismo", "trauma", "líquido libre", "hemoperitoneo", "neumotórax", "hemotórax", "accidente", "contusión abdominal", "derrame pericárdico"],
+          refIds: ["pocus_manual_061_andalucia_2025"],
           content: {
             technique: `<ul>
               <li><strong>Sonda convexa 3,5–5 MHz</strong> para ventanas abdominales y pericárdica.</li>
@@ -9383,10 +9457,12 @@ CONCLUSIÓN:`,
               <li><strong>Derrame pericárdico:</strong> Imagen anecogénica rodeando el corazón. S 91%, E 94%.</li>
               <li><strong>Neumotórax:</strong> Ausencia del signo de deslizamiento pleural + líneas B ausentes. S 69%, E 99%.</li>
               <li><strong>Líquido libre intraabdominal:</strong> S 74%, E 98% (adultos normotensos). La especificidad alta hace del eFAST un excelente test de confirmación.</li>
-              <li><strong>Un eFAST negativo</strong> en ventanas abdominales <em>no descarta</em> lesión con la misma seguridad (sensibilidad moderada).</li>
+              <li><strong>Un eFAST negativo</strong> en ventanas abdominales <em>no descarta</em> lesión con la misma seguridad (sensibilidad moderada). Al principio puede no haberse acumulado aún sangre suficiente: si el paciente empeora, se repite (manual del 061 de Andalucía, 2025, p. 198 y 205).</li>
+              <li><strong>Falsos positivos:</strong> un estómago lleno en la ventana esplenorrenal; ascitis o derrame pleural que ya existían; y, en la pelvis del varón, las vesículas seminales, detrás y debajo de la vejiga, que son tubulares, simétricas y con pared, mientras que el líquido libre no tiene pared y rara vez es simétrico. En la mujer en edad fértil puede haber una pequeña cantidad de líquido en el Douglas (manual del 061 de Andalucía, 2025, p. 198 y 203).</li>
             </ul>`,
             evidence: `<p><strong>Netherton et al. (2019, <em>CJEM</em>)</strong> — MA, 75 estudios, 24.350 pacientes: Neumotórax E 99%; Derrame pericárdico S 91%, E 94%; Líquido libre intraabdominal S 74%, E 98% (normotensos). <a href="https://doi.org/10.1017/cem.2019.381" target="_blank">DOI</a></p>
               <p><strong>Popat et al. (2024)</strong> — MA, 81 estudios: confirma el rendimiento del POCUS en urgencias en múltiples condiciones. <a href="https://doi.org/10.7759/cureus.52371" target="_blank">DOI</a></p>
+              <p class="mt-3"><strong>Manual práctico de ecografía clínica en emergencias prehospitalarias (CES 061 de Andalucía, 2025)</strong> — manual docente en español, de acceso libre (CC BY-NC-SA 4.0). De él se toman la repetición del eFAST cuando el paciente empeora y los falsos positivos de las ventanas esplenorrenal y pélvica (p. 198, 203 y 205). Es una fuente secundaria: las cifras de esta ficha salen de los estudios citados. <a href="https://doi.org/10.5281/zenodo.17151581" target="_blank" rel="noopener">DOI</a></p>
               <p><strong>Certeza: Alta</strong> (cuando positivo en cualquier ventana) · <strong>Moderada</strong> (para descartar cuando negativo en ventanas abdominales)</p>`,
             pearls: `<div class="pearls-section">
               <h5>Resultado Asimétrico</h5>
@@ -9469,6 +9545,14 @@ CONCLUSIÓN:`,
             ],
             enlaces: [
               {
+                titulo: "Manual práctico de ecografía clínica en emergencias prehospitalarias (061 de Andalucía, 2025), en español: trauma grave y eFAST, p. 194-210",
+                url: "https://doi.org/10.5281/zenodo.17151581",
+                tipo: "Manual",
+                idioma: "español",
+                acceso: "gratuito (CC BY-NC-SA 4.0)",
+                comprobado: "2026-12-10",
+              },
+              {
                 titulo: "eFAST Ultrasound Exam Made Easy: guía paso a paso (POCUS 101)",
                 url: "https://www.pocus101.com/efast-ultrasound-exam-made-easy-step-by-step-guide/",
                 tipo: "Tutorial",
@@ -9544,6 +9628,7 @@ CONCLUSIÓN:`,
           color: "sky",
           title: "Neumonía / Consolidación Pulmonar",
           keywords: ["neumonía", "tos", "fiebre", "fiebre y tos", "infección respiratoria", "consolidación", "broncograma", "crepitantes", "derrame pleural"],
+          refIds: ["pocus_manual_061_andalucia_2025", "pleura_yang_1992"],
           content: {
             // P-10, fila 4 (04/12/2026): cuándo no aporta en el niño. Matriz en
             // documentos/externos/pocus-trazabilidad-p10.md.
@@ -9557,6 +9642,7 @@ CONCLUSIÓN:`,
               <li><strong>Sonda:</strong> Lineal o convexa según edad/IMC.</li>
               <li><strong>Protocolo de 8–12 zonas</strong> (protocolo BLUE simplificado o adaptado): dividir cada hemitórax en anterior, lateral y posterior.</li>
               <li><strong>Buscar consolidación subpleural</strong> (imagen hepatizada) → Si presente, caracterizar el broncograma aéreo.</li>
+              <li><strong>Solo se ve lo que toca la pleura:</strong> el ultrasonido no atraviesa el pulmón aireado, así que una consolidación central no llega a verse. No encontrar consolidación no descarta una neumonía profunda; por eso se exploran todos los campos (manual del 061 de Andalucía, 2025, p. 37 y 46).</li>
               <li><strong>Broncograma aéreo dinámico</strong> (se mueve con la respiración) → diferencia neumonía de atelectasia.</li>
               <li><strong>El signo de deslizamiento pleural descarta neumotórax</strong> en la zona explorada.</li>
               <li><strong>En niños, cuando sí hace falta imagen:</strong> la ecografía tiene más sensibilidad que la Rx y no irradia.</li>
@@ -9569,13 +9655,15 @@ CONCLUSIÓN:`,
                   <li><em>Estático</em> (no se mueve) → Atelectasia</li>
                 </ul>
               </li>
-              <li><strong>Derrame paraneumónico:</strong> Imagen anecogénica rodeando la consolidación → indicación de antibioterapia o drenaje según tamaño.</li>
+              <li><strong>Derrame paraneumónico:</strong> líquido junto a la consolidación, por encima del diafragma. Su aspecto orienta su naturaleza: con tabiques, con ecos o de ecogenicidad homogénea, es un exudado; anecoico, puede ser trasudado o exudado, así que no lo aclara (Yang 1992). Los ecos finos que flotan y se arremolinan (signo del plancton) apuntan también a exudado (manual del 061 de Andalucía, 2025, p. 45-47).</li>
               <li><strong>Patrón intersticial (líneas B confluentes):</strong> Neumonía intersticial o edema pulmonar.</li>
             </ul>`,
             evidence: `<p><strong>Gentilotti et al. (2021, <em>Clin Microbiol Infect</em>)</strong> — MA, 421 estudios POC en infección respiratoria baja comunitaria: <strong>POCUS S 90%, E 90% para neumonía bacteriana</strong>, superando a la Rx de tórax en sensibilidad en urgencias. <a href="https://doi.org/10.1016/j.cmi.2021.09.025" target="_blank">DOI</a></p>
               <p><strong>Shi et al. (2024, <em>Pediatric Pulmonology</em>)</strong> — MA, 30 estudios, 4.546 niños: S 94%, E 86%, AUC 0,97. Supera a la Rx en sensibilidad, sin radiación ionizante. <a href="https://doi.org/10.1002/ppul.27221" target="_blank">DOI</a></p>
               <p><strong>ACR Appropriateness Criteria (2020, <em>J Am Coll Radiol</em>)</strong> — en el niño inmunocompetente con neumonía adquirida en la comunidad no complicada, el diagnóstico es clínico y la imagen no tiene papel. La imagen se reserva para las complicaciones: la radiografía para buscarlas y la ecografía o la TC para confirmarlas. La precisión de Shi 2024 responde a cómo de bien ve la ecografía, no a cuándo hay que pedirla. <a href="https://doi.org/10.1016/j.jacr.2020.01.033" target="_blank">DOI</a></p>
               <p><strong>Blazic et al. (2023, <em>ERJ Open Research</em>)</strong> — POCUS pulmonar aplicable en AP, urgencias, planta y UCI con dispositivos portátiles. Los patrones de COVID son los mismos que en otras neumonías virales — aprendizaje transferible. <a href="https://doi.org/10.1183/23120541.00196-2022" target="_blank">DOI</a></p>
+              <p class="mt-3"><strong>Yang et al. (1992, <em>AJR</em>)</strong> — Prospectivo, 320 derrames pleurales (224 exudados y 96 trasudados) con la naturaleza confirmada por el estudio del líquido, la biopsia o la evolución: todos los trasudados eran anecoicos, pero un derrame anecoico podía ser cualquiera de los dos; los patrones con tabiques, complejos o ecogénicos homogéneos fueron siempre exudados. <a href="https://doi.org/10.2214/ajr.159.1.1609716" target="_blank" rel="noopener">DOI</a></p>
+              <p class="mt-3"><strong>Manual práctico de ecografía clínica en emergencias prehospitalarias (CES 061 de Andalucía, 2025)</strong> — manual docente en español, de acceso libre (CC BY-NC-SA 4.0). De él se toman el límite de la exploración (solo se ve la consolidación que llega a la pleura), el signo del plancton y la imagen del derrame tabicado (p. 37, 41 y 45-47). Es una fuente secundaria: las cifras de esta ficha salen de los estudios citados. <a href="https://doi.org/10.5281/zenodo.17151581" target="_blank" rel="noopener">DOI</a></p>
               <p><strong>Certeza: Alta</strong> (múltiples MA concordantes para diagnóstico de consolidación neumónica)</p>`,
             pearls: `<div class="pearls-section">
               <h5>Supera a la Rx en Sensibilidad</h5>
@@ -9638,8 +9726,33 @@ CONCLUSIÓN:`,
                 verificado: "2026-11-26",
                 verificadoPor: "manual: thepocusatlas.com/legal",
               },
+              {
+                src: "assets/pocus/media/derrame-pleural-tabicado-empiema.webp",
+                ancho: 700,
+                alto: 437,
+                titulo: "Derrame pleural tabicado (empiema)",
+                queMirar: "Sobre el diafragma hay un derrame cruzado por tabiques finos y brillantes que lo dividen en compartimentos. Las flechas y los rótulos, en español, son del manual. Un derrame con tabiques es un exudado; uno anecoico, en cambio, no distingue entre exudado y trasudado.",
+                alt: "Imagen fija de ecografía torácica con sonda convexa: derrame pleural atravesado por tabiques ecogénicos, con flechas rotuladas «Trabéculas o tabiques» y «Derrame pleural».",
+                original: "Imagen 53. Derrame pleural por empiema",
+                autor: "Grupo de Ecografía Clínica del CES 061 de Andalucía (coords.: Vizcaíno Callejón M, Luque-Hernández MJ)",
+                fuente: "Manual práctico de ecografía clínica en emergencias prehospitalarias (CES 061 de Andalucía, 2025), p. 45",
+                fuenteUrl: "https://doi.org/10.5281/zenodo.17151581",
+                licencia: "CC BY-NC-SA 4.0",
+                licenciaUrl: "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es",
+                cambios: "recortada de la página del PDF y convertida a WebP",
+                verificado: "2026-12-10",
+                verificadoPor: "manual: créditos del PDF (CC BY-NC-SA 4.0) y registro de Zenodo, que dice CC BY-SA 4.0; se aplica la más restrictiva",
+              },
             ],
             enlaces: [
+              {
+                titulo: "Manual práctico de ecografía clínica en emergencias prehospitalarias (061 de Andalucía, 2025), en español: signos de consolidación y de derrame, p. 37-48",
+                url: "https://doi.org/10.5281/zenodo.17151581",
+                tipo: "Manual",
+                idioma: "español",
+                acceso: "gratuito (CC BY-NC-SA 4.0)",
+                comprobado: "2026-12-10",
+              },
               {
                 titulo: "Lung Ultrasound Made Easy: guía paso a paso (POCUS 101)",
                 url: "https://www.pocus101.com/lung-ultrasound-made-easy-step-by-step-guide/",
@@ -11511,6 +11624,14 @@ articulación o reducción]`,
               },
             ],
             enlaces: [
+              {
+                titulo: "Manual práctico de ecografía clínica en emergencias prehospitalarias (061 de Andalucía, 2025), en español: vena cava inferior, p. 65-66",
+                url: "https://doi.org/10.5281/zenodo.17151581",
+                tipo: "Manual",
+                idioma: "español",
+                acceso: "gratuito (CC BY-NC-SA 4.0)",
+                comprobado: "2026-12-10",
+              },
               {
                 titulo: "Sonoguide: protocolo RUSH, que incluye la VCI (ACEP)",
                 url: "https://www.acep.org/sonoguide/advanced/rush",

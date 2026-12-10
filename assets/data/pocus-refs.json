@@ -1031,5 +1031,20 @@
     "pmid": "23546486",
     "verified": "2026-12-04",
     "verifiedBy": "pubmed+crossref"
+  },
+  "pocus_manual_061_andalucia_2025": {
+    "citation": "Vizcaíno Callejón M, Luque-Hernández MJ (coords.). Manual práctico de ecografía clínica en emergencias prehospitalarias. Málaga: Centro de Emergencias Sanitarias 061 (Servicio Andaluz de Salud); 2025. ISBN 978-84-09-74786-3. Licencia CC BY-NC-SA 4.0.",
+    "url": "https://doi.org/10.5281/zenodo.17151581",
+    "doi": "10.5281/zenodo.17151581",
+    "verified": "2026-12-10",
+    "verifiedBy": "zenodo (registro, licencia y md5 del PDF) + lectura del texto"
+  },
+  "pleura_yang_1992": {
+    "citation": "Yang PC, Luh KT, Chang DB, Wu HD, Yu CJ, Kuo SH. Value of sonography in determining the nature of pleural effusion: analysis of 320 cases. AJR Am J Roentgenol. 1992;159(1):29-33.",
+    "url": "https://doi.org/10.2214/ajr.159.1.1609716",
+    "doi": "10.2214/ajr.159.1.1609716",
+    "pmid": "1609716",
+    "verified": "2026-12-10",
+    "verifiedBy": "pubmed"
   }
 }
