@@ -1689,6 +1689,7 @@ class MedCheckApp {
 
 
         searchInput.addEventListener('input', (e) => {
+            this._sustanciaElegida = null;
             this._pintarRecientesBusqueda();
             this._pintarBienvenidaBusqueda();
             if (searchInput.value.trim().length >= 2) {
@@ -2058,6 +2059,14 @@ class MedCheckApp {
             return;
         }
 
+        // Sustancia elegida en el desplegable (ver `searchBySubstance`): la caja dice la
+        // sustancia, pero a CIMA se le pregunta lo que se tecleó, porque buscar por el nombre
+        // de la sustancia pierde registros. Vale mientras la caja siga diciendo exactamente esa
+        // sustancia; si dice otra cosa, la búsqueda es de texto como cualquier otra.
+        const elegida = this._sustanciaElegida?.sustancia === query ? this._sustanciaElegida : null;
+        if (!elegida) this._sustanciaElegida = null;
+        const consulta = elegida ? elegida.consulta : query;
+
         // Una búsqueda nueva define un contexto nuevo: descartar el "medicamento activo"
         // de una ficha abierta antes, para que no se filtre obsoleto a Reacciones/Seguridad
         // (donde se auto-añade). Evita analizar la RAM del fármaco equivocado (H4).
@@ -2111,7 +2120,7 @@ class MedCheckApp {
             };
 
             // Búsqueda inteligente: número por identificador, texto usa búsqueda combinada
-            let rawData = await this._buscarConsulta(query, filters);
+            let rawData = this._acotarASustancia(await this._buscarConsulta(consulta, filters), elegida);
             // Lo que dijo la consulta con el ámbito pedido: el estado vacío explica ESTA (sus
             // cifras son las que verá el médico al pulsar), no la del reintento sin «Comercializado».
             const primera = rawData;
@@ -2122,7 +2131,7 @@ class MedCheckApp {
             if ((!rawData.resultados || rawData.resultados.length === 0) && this.lastSearchFilters.comerc) {
                 // Retry sin filtro comerc — marcado como secundario para no duplicar analítica.
                 // Por el MISMO despacho: antes un CN reintentaba como texto (`nombre=<CN>`).
-                rawData = await this._buscarConsulta(query, {}, { trackPrimary: false });
+                rawData = this._acotarASustancia(await this._buscarConsulta(consulta, {}, { trackPrimary: false }), elegida);
                 if (rawData.resultados && rawData.resultados.length > 0) {
                     retiradosAviso = true;
                 }
@@ -2140,7 +2149,7 @@ class MedCheckApp {
                 this.lastSearchResults = null;
                 this._casillasBuscador(true);
                 resultsContainer.innerHTML = this._htmlSinResultados(query, primera?.ampliada);
-                if (!/^\d+$/.test(query)) this._pintarSugerenciasErrata(query, primera?.ampliada, filters);
+                if (!elegida && !/^\d+$/.test(query)) this._pintarSugerenciasErrata(query, primera?.ampliada, filters);
                 return;
             }
 
@@ -2163,7 +2172,7 @@ class MedCheckApp {
 
             this.displaySearchResults(this.lastSearchResults);
             this._marcarEstadoApi(!rawData.incompleta);
-            if (rawData.ampliada?.sinUsar?.length) this._pintarSugerenciasErrata(query, rawData.ampliada, filters);
+            if (!elegida && rawData.ampliada?.sinUsar?.length) this._pintarSugerenciasErrata(query, rawData.ampliada, filters);
 
             // Avisar si los resultados son de medicamentos no comercializados
             if (retiradosAviso) {
@@ -2186,6 +2195,17 @@ class MedCheckApp {
             this._casillasBuscador(true);
             this.handleSearchError(resultsContainer, error);
         }
+    }
+
+    /**
+     * Deja en una respuesta de búsqueda solo los registros de la sustancia elegida, con
+     * igualdad exacta sobre la misma clave que se ofreció en el desplegable (`_substanceKey`).
+     * Sin sustancia, la devuelve tal cual. Pura.
+     */
+    _acotarASustancia(data, elegida) {
+        if (!elegida || !Array.isArray(data?.resultados)) return data;
+        const resultados = data.resultados.filter(m => this._substanceKey(m) === elegida.sustancia);
+        return { ...data, resultados, totalFilas: resultados.length };
     }
 
     /**
@@ -9559,26 +9579,25 @@ class MedCheckApp {
     /**
      * Ejecuta una sustancia elegida en el autocompletado.
      *
-     * Aquí es donde se paga la deuda de la subcadena, y solo aquí. La búsqueda de texto sigue
-     * siendo generosa —CIMA casa `practiv1` por subcadena, así que "omeprazol" arrastra los 91
-     * esomeprazol de los 174 que devuelve— y encima se aplica la faceta de principio activo con
-     * igualdad exacta sobre la misma clave que se ofreció. El médico ve 81 omeprazol, no 174
-     * mezclados, y esomeprazol sigue estando a un clic en su propio chip: se acota, no se oculta.
+     * Lo canónico, y lo que Ernesto echó en falta el 12/12/2026: tecleando «aba» y eligiendo
+     * abatacept, la caja pasa a decir «abatacept» y la pantalla trae SOLO abatacept. Hasta
+     * entonces la caja seguía diciendo «aba» y la elección se ponía como chip de la faceta de
+     * principio activo, así que la banda seguía ofreciendo apixabán 86, pregabalina 56 y otras
+     * 30 sustancias que solo comparten tres letras: se había elegido una y se veían todas.
      *
-     * Se reutiliza la faceta que ya existe (`activeIngredientFilters`) en lugar de abrir una
-     * ruta de búsqueda nueva: así el contrato único de filtrado, los contadores disyuntivos, el
-     * round-trip por URL y el botón "Limpiar N" siguen valiendo sin tocarlos. Y encaja porque
-     * `_medPrincipiosActivos` cae al mismo `vtm.nombre` que `_substanceKey`: la faceta compara
-     * exactamente la clave que se ofreció.
+     * Lo que NO se hace es buscar en CIMA por el nombre de la sustancia: pierde registros.
+     * Medido el 04/09/2026 y otra vez el 12/12/2026, ya con la búsqueda por palabras:
+     * `ácido acetilsalicílico` trae 22 de los 40 (en `practiv1` va invertido, `ACETILSALICILICO
+     * ACIDO`, y los de marca no lo llevan en el nombre), y las asociaciones (`amoxicilina +
+     * ácido clavulánico`, `abacavir + lamivudina`, `paracetamol + codeína`) traen 0 en la
+     * primera fase. Así que a CIMA se le sigue preguntando lo tecleado —un universo que, por
+     * construcción, es el mismo del que salió el recuento del desplegable— y `performSearch`
+     * se queda solo con los registros cuya clave (`_substanceKey`) es la elegida. La subcadena
+     * se sigue cribando con exactitud: «omeprazol» da los omeprazol, sin los esomeprazol.
      *
-     * NO se reescribe la caja de búsqueda con el nombre de la sustancia, y esto no es pereza:
-     * el nombre del concepto NO siempre es buscable. Medido el 04/09/2026 — `practiv1` con el
-     * nombre entero de una asociación (`amoxicilina + ácido clavulánico`) devuelve 0, porque
-     * CIMA escribe ahí otra cosa; y `ácido acetilsalicílico` también devuelve 0, porque en el
-     * campo de principio activo va invertido (`ACETILSALICILICO ACIDO`). Sustituir el texto
-     * habría dejado en cero justo las asociaciones y los ácidos. Se conserva la consulta que
-     * trajo los resultados y se acota sobre ella, de modo que el recuento que se ofreció en el
-     * desplegable es por construcción el que aparece: los dos salen del mismo universo.
+     * El par {sustancia, consulta} vive en `_sustanciaElegida` mientras la caja diga esa
+     * sustancia: así volver a pulsar Buscar, cambiar «Comercializado» o recargar el enlace
+     * (`?q=abatacept&de=aba`) dan la misma lista. En cuanto se escribe en la caja, se olvida.
      *
      * @param {string} sustancia - clave tal cual la devuelve `_substanceKey`
      */
@@ -9588,27 +9607,16 @@ class MedCheckApp {
         clearTimeout(this.autocompleteTimer);
         if (this.autocompleteAbortController) this.autocompleteAbortController.abort();
 
-        // Testigo para distinguir «la búsqueda ha ido bien» de «la búsqueda no ha dejado nada
-        // nuevo». `performSearch` no devuelve valor y, cuando no hay resultados o salta una
-        // excepción, hace `return` sin tocar `_lastSearchData`: comprobar solo que ese campo
-        // existe habría repintado el universo de la búsqueda ANTERIOR bajo la sustancia recién
-        // elegida — resultados de otra consulta presentados como si fueran de esta. Es el peor
-        // fallo posible aquí, y lo señaló Codex al revisar.
-        const universoPrevio = this._lastSearchData;
-
+        const input = document.getElementById('search-input');
+        if (!input) return;
+        // Si la caja ya era una sustancia elegida, lo que hay que preguntar es su consulta de
+        // origen, no el nombre de la sustancia.
+        const previa = this._sustanciaElegida?.sustancia === input.value.trim() ? this._sustanciaElegida : null;
+        const consulta = previa ? previa.consulta : input.value.trim();
+        if (consulta.length < 2) return;
+        this._sustanciaElegida = { sustancia, consulta };
+        input.value = sustancia;
         await this.performSearch();
-
-        // Después de `performSearch`, nunca antes: una consulta nueva empieza por
-        // `_resetResultFilters()`, que vaciaría la faceta recién puesta.
-        const busquedaValida = this._lastSearchData
-            && this._lastSearchData !== universoPrevio
-            && this.lastSearchResults;
-        if (this.groupingState && busquedaValida) {
-            this.groupingState.activeIngredientFilters.clear();
-            this.groupingState.activeIngredientFilters.add(sustancia);
-            this.displaySearchResults(this._lastSearchData);
-            this.updateURLWithCurrentState({ replace: true });
-        }
     }
 
     searchByPA(pa) {
@@ -20790,6 +20798,9 @@ ${conFT ? this._capitulo5Html() : ''}
         if (!this.lastSearchQuery) return { ...params, ...this._groupingURLParams() };
 
         params.q = this.lastSearchQuery;
+        // `de`: lo que se tecleó antes de elegir la sustancia, para que el enlace pregunte a
+        // CIMA lo mismo y salga la misma lista (ver `searchBySubstance`).
+        if (this._sustanciaElegida?.sustancia === this.lastSearchQuery) params.de = this._sustanciaElegida.consulta;
         params.type = this.lastSearchFilters?.searchType || 'pa';
         if (this.lastSearchFilters?.comerc) params.comerc = '1';
         return { ...params, ...this._facetURLParams(), ...this._groupingURLParams() };
@@ -20988,6 +20999,7 @@ ${conFT ? this._capitulo5Html() : ''}
             if (searchInput) {
                 searchInput.value = params.q;
             }
+            this._sustanciaElegida = params.de ? { sustancia: params.q, consulta: params.de } : null;
 
             // Set search type if provided
             const searchTypeSelect = document.getElementById('search-type');

@@ -381,27 +381,37 @@ check('toda expansión apunta al ion, que es como CIMA lo escribe',
 
 console.log('\n=== Invariante: lo ofrecido es lo que sale ===\n');
 
-// La razón de que esto se pueda garantizar es que `searchBySubstance` NO reescribe la caja de
-// búsqueda: acota el universo que ya trajo la consulta, con la misma clave que ofreció. Se
-// comprueba contra el núcleo REAL de filtrado, no contra una réplica.
+// La razón de que esto se pueda garantizar es que a CIMA se le sigue preguntando lo TECLEADO
+// (buscar por el nombre de la sustancia pierde registros: AAS 22 de 40, asociaciones 0) y
+// `_acotarASustancia` deja de ese universo solo la clave que se ofreció. Desde el 12/12/2026
+// eso es el universo, no una faceta encima. Se comprueba contra el núcleo REAL de filtrado.
 app.filterState = app._emptyFilterState();
 app.initGroupingState();
+const acotar = (universo, sustancia) =>
+    app._acotarASustancia({ resultados: universo, totalFilas: universo.length }, { sustancia, consulta: 'x' }).resultados;
 
 for (const [universo, query] of [[OMEPRA, 'omepra'], [AMOXI, 'amoxi']]) {
     for (const sug of app._extractSubstanceSuggestions(universo, query)) {
-        app.groupingState.activeIngredientFilters = new Set([sug.name]);
-        const salen = app._applyResultFilters(universo, app._filterSnapshot()).length;
+        const salen = app._applyResultFilters(acotar(universo, sug.name), app._filterSnapshot()).length;
         check(`"${query}" → ${sug.name}: ofrece ${sug.count} y salen ${salen}`, salen, sug.count);
     }
 }
 
 // Y la criba es exacta: elegir omeprazol no deja pasar ni un esomeprazol.
-app.groupingState.activeIngredientFilters = new Set(['omeprazol']);
-const soloOme = app._applyResultFilters(OMEPRA, app._filterSnapshot());
+const soloOme = acotar(OMEPRA, 'omeprazol');
 check('elegir omeprazol deja 0 esomeprazol dentro',
     soloOme.filter(m => m.vtm.nombre.includes('esomeprazol')).length,
     0);
-app.groupingState.activeIngredientFilters.clear();
+
+// Lo que vio Ernesto el 12/12: con «aba» y abatacept elegido, la banda de principio activo
+// seguía ofreciendo las otras sustancias. Acotado el universo, la banda solo tiene una y no
+// se pinta (`renderPAFilterChips` exige dos).
+check('acotado a omeprazol, en el universo queda una sola sustancia',
+    [...new Set(soloOme.map(m => app._substanceKey(m)))],
+    ['omeprazol']);
+check('sin sustancia elegida, la respuesta pasa intacta',
+    app._acotarASustancia({ resultados: OMEPRA }, null).resultados.length,
+    OMEPRA.length);
 
 console.log('\n=== Duplicados: el recuento cuenta lo que la lista deja ver ===\n');
 
@@ -427,8 +437,7 @@ check('el filtro de duplicados sí retira el registro paralelo',
     [11, 10]);
 
 for (const sug of app._extractSubstanceSuggestions(universoVisible, 'insulina')) {
-    app.groupingState.activeIngredientFilters = new Set([sug.name]);
-    const salen = app._applyResultFilters(universoVisible, app._filterSnapshot()).length;
+    const salen = app._applyResultFilters(acotar(PARALELO, sug.name), app._filterSnapshot()).length;
     check(`con duplicados fuera, ${sug.name}: ofrece ${sug.count} y salen ${salen}`, salen, sug.count);
 }
 app.groupingState.activeIngredientFilters.clear();
@@ -444,49 +453,50 @@ check('el orden no consulta el historial: mismas cifras con y sin recientes',
     })(),
     true);
 
-console.log('\n=== El gesto completo: elegir no puede reutilizar la búsqueda anterior ===\n');
+console.log('\n=== El gesto completo: la caja dice la sustancia y se pregunta lo tecleado ===\n');
 
-// El fallo que señaló Codex: `performSearch` hace `return` sin tocar `_lastSearchData` cuando no
-// hay resultados o salta una excepción. Comprobar solo que ese campo existe repintaba el
-// universo ANTERIOR bajo la sustancia recién elegida: resultados de otra consulta presentados
-// como si fueran de esta.
-function gesto({ searchOutcome }) {
+// Elegir reescribe la caja y busca UNA vez; la búsqueda lee el par {sustancia, consulta}. No hay
+// repintado posterior, así que el fallo que señaló Codex (repintar el universo ANTERIOR si la
+// búsqueda no dejaba nada) ya no tiene dónde ocurrir.
+function gesto(tecleado) {
     const a = Object.create(MedCheckApp.prototype);
-    a.filterState = a._emptyFilterState();
-    a.initGroupingState();
-    a._lastSearchData = { resultados: OMEPRA, marca: 'BÚSQUEDA ANTERIOR' };
-    a.lastSearchResults = { resultados: OMEPRA };
+    const caja = { value: tecleado };
+    const llamadas = [];
+    const doc = sandbox.document;
     a.autocompleteTimer = null;
-    let pintado = null;
-    a.displaySearchResults = (d) => { pintado = d; };
-    a.updateURLWithCurrentState = () => {};
-    a.performSearch = async () => {
-        if (searchOutcome === 'vacio') { a.lastSearchResults = null; return; }        // `return` seco
-        if (searchOutcome === 'excepcion') return;                                    // catch silencioso
-        a._lastSearchData = { resultados: AMOXI, marca: 'BÚSQUEDA NUEVA' };
-        a.lastSearchResults = { resultados: AMOXI };
+    a.performSearch = async () => { llamadas.push({ caja: caja.value, par: { ...a._sustanciaElegida } }); };
+    const run = async (sustancia) => {
+        sandbox.document = { ...doc, getElementById: (id) => (id === 'search-input' ? caja : null) };
+        try { await a.searchBySubstance(sustancia); } finally { sandbox.document = doc; }
     };
-    return { app: a, run: () => a.searchBySubstance('omeprazol'), pintado: () => pintado };
+    return { app: a, caja, llamadas, run };
 }
 
-for (const [caso, esperado] of [['vacio', null], ['excepcion', null], ['ok', 'BÚSQUEDA NUEVA']]) {
-    const g = gesto({ searchOutcome: caso });
-    await g.run();
-    check(`búsqueda ${caso}: ${esperado ? 'repinta la nueva' : 'NO repinta nada'}`,
-        g.pintado()?.marca ?? null, esperado);
-}
+const g1 = gesto('aba');
+await g1.run('abatacept');
+check('tras elegir, la caja dice la sustancia', g1.caja.value, 'abatacept');
+check('y se busca una vez, preguntando lo tecleado', g1.llamadas,
+    [{ caja: 'abatacept', par: { sustancia: 'abatacept', consulta: 'aba' } }]);
 
-const gOk = gesto({ searchOutcome: 'ok' });
-await gOk.run();
-check('cuando va bien, la faceta queda puesta con la sustancia elegida',
-    [...gOk.app.groupingState.activeIngredientFilters],
-    ['omeprazol']);
+// Desde una caja que ya era una sustancia elegida, el origen sigue siendo lo tecleado: si se
+// preguntara «abatacept», una asociación o el AAS perderían registros.
+await g1.run('abatacept');
+check('reelegir desde una sustancia conserva la consulta de origen',
+    g1.llamadas[1]?.par, { sustancia: 'abatacept', consulta: 'aba' });
 
-const gVacio = gesto({ searchOutcome: 'vacio' });
-await gVacio.run();
-check('cuando no hay resultados, tampoco se ensucia la faceta',
-    [...gVacio.app.groupingState.activeIngredientFilters],
-    []);
+const g2 = gesto('a');
+await g2.run('abatacept');
+check('con menos de 2 caracteres tecleados no se busca', g2.llamadas.length, 0);
+
+// La búsqueda solo honra el par mientras la caja diga exactamente esa sustancia, y la URL lo
+// lleva para que recargar dé la misma lista. Contratos en el fuente, como el del Enter.
+check('performSearch acota solo si la caja dice la sustancia elegida',
+    /this\._sustanciaElegida\?\.sustancia === query \? this\._sustanciaElegida : null/.test(src), true);
+check('escribir en la caja olvida la sustancia elegida',
+    /searchInput\.addEventListener\('input', \(e\) => \{\s*this\._sustanciaElegida = null;/.test(src), true);
+check('la URL lleva lo tecleado (`de`) y al restaurar se recompone el par',
+    /params\.de = this\._sustanciaElegida\.consulta/.test(src)
+        && /this\._sustanciaElegida = params\.de \? \{ sustancia: params\.q, consulta: params\.de \} : null;/.test(src), true);
 
 console.log('\n=== Identidad: la clave ofrecida es una clave que la faceta reconoce ===\n');
 
