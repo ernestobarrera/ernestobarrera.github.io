@@ -354,7 +354,11 @@ class CimaAPI {
      * Alternativas de Suministro. Usar SIEMPRE este helper en vez de un fetch suelto
      * con tamanioPagina>100 cuando se necesite el conjunto completo.
      * @param {Object} params - Mismos params que searchMedicamentos (sin pagina/tamanioPagina)
-     * @param {Object} options - { analyticsOptions, maxPages } (maxPages default 10 = hasta 2000 resultados)
+     * @param {Object} options - { analyticsOptions, maxPages, analyticsResto, paralelo } (maxPages
+     *   default 10 = hasta 2000 resultados). `analyticsResto`: opciones de las páginas 2 y
+     *   siguientes (por defecto, las mismas que la primera); Buscar las marca secundarias para que
+     *   una búsqueda cuente una vez. `paralelo`: pide esas páginas a la vez en vez de una tras otra;
+     *   si falla una, falla la consulta entera (nunca se devuelve una lista con un hueco).
      * `totalDeclarado` es el `totalFilas` tal y como lo dio CIMA, o null si alguna página no lo
      * trajo legible o no trajo el MISMO que la primera; quien necesite AFIRMAR que tiene el
      * conjunto entero compara contra él, no contra `totalFilas`, que a falta de dato vale el número
@@ -362,7 +366,7 @@ class CimaAPI {
      * @returns {Promise<{resultados: Array, totalFilas: number, totalDeclarado: (number|null)}>}
      */
     async searchMedicamentosAll(params, options = {}) {
-        const { analyticsOptions = {}, maxPages = 10 } = options;
+        const { analyticsOptions = {}, maxPages = 10, analyticsResto = analyticsOptions, paralelo = false } = options;
         const pageSize = 200; // tope real de CIMA, no un "máximo razonable" nuestro
 
         const first = await this.searchMedicamentos({ ...params, tamanioPagina: pageSize, pagina: 1 }, analyticsOptions);
@@ -373,10 +377,17 @@ class CimaAPI {
 
         if (totalFilas > allResults.length) {
             const totalPages = Math.min(Math.ceil(totalFilas / actualPageSize), maxPages);
-            for (let pagina = 2; pagina <= totalPages; pagina += 1) {
-                const page = await this.searchMedicamentos({ ...params, tamanioPagina: pageSize, pagina }, analyticsOptions);
+            const pedir = (pagina) => this.searchMedicamentos({ ...params, tamanioPagina: pageSize, pagina }, analyticsResto);
+            const anotar = (page) => {
                 if (page?.totalFilas !== totalDeclarado) totalDeclarado = null;
                 if (page?.resultados?.length) allResults = allResults.concat(page.resultados);
+            };
+            if (paralelo) {
+                const paginas = [];
+                for (let pagina = 2; pagina <= totalPages; pagina += 1) paginas.push(pedir(pagina));
+                (await Promise.all(paginas)).forEach(anotar);
+            } else {
+                for (let pagina = 2; pagina <= totalPages; pagina += 1) anotar(await pedir(pagina));
             }
         }
 

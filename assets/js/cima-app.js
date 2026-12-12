@@ -2288,17 +2288,25 @@ class MedCheckApp {
         // Solo la búsqueda por nombre se registra en analítica; el resto son peticiones
         // secundarias de apoyo marcadas con X-MC-Autocomplete para no inflar conteos.
         const noTrack = { headers: { 'X-MC-Autocomplete': '1' } };
+        // Cada consulta se pide ENTERA (COLA 21, 12/12/2026). CIMA sirve 200 por página y hasta
+        // aquí se pedía una: «atorvastatina» pintaba 207 como si fueran todas y CIMA tiene 297
+        // por principio activo (faltaban las de ezetimiba y la polipíldora); paracetamol 265 → 200,
+        // valsartán 268 → 200. Las páginas 2 y siguientes van a la vez y sin analítica: una
+        // búsqueda cuenta una vez. Si aun así no llega todo (tope de páginas o recuento cambiado
+        // a mitad), `recortada` lo dice en pantalla con sus cifras.
+        const entera = (params, opciones) => this.api.searchMedicamentosAll({ ...params, ...filters },
+            { analyticsOptions: opciones, analyticsResto: noTrack, paralelo: true });
         const primarySearches = [
-            this.api.searchMedicamentos({ nombre: query, ...filters }, trackPrimary ? {} : noTrack),
-            this.api.searchMedicamentos({ practiv1: query, ...filters }, noTrack)
+            entera({ nombre: query }, trackPrimary ? {} : noTrack),
+            entera({ practiv1: query }, noTrack)
         ];
 
         // Añadir búsquedas con sinónimos si son diferentes del original
         if (synonymQuery !== normalizedQuery) {
-            primarySearches.push(this.api.searchMedicamentos({ practiv1: synonymQuery, ...filters }, noTrack));
+            primarySearches.push(entera({ practiv1: synonymQuery }, noTrack));
             // También probar orden invertido (HIERRO SULFATO vs SULFATO HIERRO)
             if (reversedSynonymQuery !== synonymQuery) {
-                primarySearches.push(this.api.searchMedicamentos({ practiv1: reversedSynonymQuery, ...filters }, noTrack));
+                primarySearches.push(entera({ practiv1: reversedSynonymQuery }, noTrack));
             }
         }
 
@@ -2309,10 +2317,20 @@ class MedCheckApp {
         // lista vacía se pintaba como «Sin resultados» (revisión de diseño de Fable, A0). Ahora:
         // todas fallidas → error; alguna fallida → la lista sale marcada como incompleta.
         let consultas = 0, fallidas = 0, ultimoError = null;
+        // Consultas leídas pero no enteras: lo traído no llega a lo que CIMA declaró, o CIMA no dio
+        // el mismo recuento en todas las páginas. Solo las de `searchMedicamentosAll` (traen
+        // `totalDeclarado`); una página suelta no afirma ser el conjunto.
+        const recortes = [];
         const contar = (resultados) => {
             for (const r of resultados) {
                 consultas++;
                 if (r.status === 'rejected' && r.reason?.code !== 'NO_CONTENT') { fallidas++; ultimoError = r.reason; }
+                const v = r.status === 'fulfilled' ? r.value : null;
+                if (v && 'totalDeclarado' in v) {
+                    const traidos = v.resultados?.length || 0;
+                    if (v.totalDeclarado === null) recortes.push({ motivo: 'recuento', traidos, declarados: null });
+                    else if (traidos < v.totalDeclarado) recortes.push({ motivo: 'tope', traidos, declarados: v.totalDeclarado });
+                }
             }
         };
         contar(primaryResults);
@@ -2327,7 +2345,8 @@ class MedCheckApp {
             return {
                 resultados: this._sortMedsByQueryRelevance(lista, query),
                 totalFilas: lista.length,
-                ...(fallidas ? { incompleta: { consultas, fallidas } } : {})
+                ...(fallidas ? { incompleta: { consultas, fallidas } } : {}),
+                ...(recortes.length ? { recortada: recortes } : {})
             };
         };
 
@@ -2436,7 +2455,7 @@ class MedCheckApp {
             const [a, ...otras] = pas;
             const consultas = otras.length
                 ? otras.map(b => pedirTodo({ practiv1: a.consulta, practiv2: b.consulta }))
-                : (resto.length && a.total > a.lista.length ? [pedirTodo({ practiv1: a.consulta })] : []);
+                : (a.total > a.lista.length ? [pedirTodo({ practiv1: a.consulta })] : []);
             const listas = await Promise.allSettled(consultas);
             contar(listas);
             if (!consultas.length) {
@@ -2468,6 +2487,32 @@ class MedCheckApp {
                 porSeparado: enOrden.map(t => ({ termino: t.consulta, total: t.total })),
             },
         };
+    }
+
+    /**
+     * Franja de lista recortada (COLA 21): alguna consulta de Buscar se leyó pero no entera. Con
+     * tope de páginas, dice «declara M y se han traído N» y pide afinar; con recuento cambiado a
+     * mitad, ofrece reintentar. Va DENTRO del render, como la de lista incompleta. Pura.
+     * @param {Array<{motivo: 'tope'|'recuento', traidos: number, declarados: (number|null)}>} recortes
+     */
+    _franjaBusquedaRecortada(recortes) {
+        if (!Array.isArray(recortes) || !recortes.length) return '';
+        const n = (x) => x.toLocaleString('es-ES');
+        const topes = recortes.filter(r => r.motivo === 'tope');
+        if (topes.length) {
+            const mayor = topes.reduce((a, b) => (b.declarados > a.declarados ? b : a));
+            return `
+            <div class="ind-parcial" role="status">
+                <p><i class="fas fa-triangle-exclamation"></i> <strong>Lista incompleta.</strong>
+                CIMA tiene para esta búsqueda más medicamentos de los que MedCheck trae de una vez: una de sus consultas declara ${n(mayor.declarados)} y se han traído ${n(mayor.traidos)}. Escribe un nombre más concreto para verlos todos.</p>
+            </div>`;
+        }
+        return `
+            <div class="ind-parcial" role="status">
+                <p><i class="fas fa-triangle-exclamation"></i> <strong>Lista incompleta.</strong>
+                CIMA cambió su recuento mientras se traían las páginas de esta búsqueda: puede faltar algún medicamento.</p>
+                <button type="button" class="btn btn-sm btn-secondary" onclick="app.performSearch({ preserveFilters: true })"><i class="fas fa-rotate-right"></i> Reintentar</button>
+            </div>`;
     }
 
     /**
@@ -3190,6 +3235,7 @@ class MedCheckApp {
                 No ${inc.fallidas === 1 ? 'respondió 1' : `respondieron ${inc.fallidas}`} de las ${inc.consultas} consultas a CIMA de esta búsqueda: puede faltar algún medicamento.</p>
                 <button type="button" class="btn btn-sm btn-secondary" onclick="app.performSearch({ preserveFilters: true })"><i class="fas fa-rotate-right"></i> Reintentar</button>
             </div>` : '';
+        const franjaRecortada = this._franjaBusquedaRecortada(data.recortada);
 
         // Con resultados, las casillas de debajo de la caja se retiran y sus filtros pasan al
         // panel «Filtros» de la barra (`showEFG`): una sola fila y un solo «Comercializado»
@@ -3200,6 +3246,7 @@ class MedCheckApp {
         this._casillasBuscador(false);
         resultsContainer.innerHTML = `
             ${franjaIncompleta}
+            ${franjaRecortada}
             ${this._franjaBusquedaAmpliada(data.ampliada)}
             ${this._cuerpoListaHtml(lista, data, {
                 barra: { showEFG: true },
