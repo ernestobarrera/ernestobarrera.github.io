@@ -25718,7 +25718,7 @@ ${conFT ? this._capitulo5Html() : ''}
                         icon: 'fa-chart-column',
                         action: { type: 'evidence51' },
                         body: `
-                            <p>La leyenda distingue medidas relativas, diferencias, cifras por grupo, intervalos de confianza y términos estadísticos. Cada marca conserva el texto original y permite leer una explicación.</p>
+                            <p>La leyenda distingue medidas relativas, diferencias, cifras por grupo, intervalos de confianza y términos estadísticos. Va plegada en una línea para que el texto empiece arriba: ábrela para ver el nombre de cada color y el glosario. Cada marca conserva el texto original y permite leer una explicación.</p>
                             <p>Comprueba población, comparador y plazo. Un intervalo de confianza no es una medida de efecto; una cifra sin tipo identificado queda señalada como tal. Puedes desactivar el resaltado y leer la 5.1 completa.</p>
                         `,
                     },
@@ -27475,26 +27475,36 @@ ${conFT ? this._capitulo5Html() : ''}
                     </button>
                 </span>
             </div>
-            <div class="posology-legend ev51-leyenda">
-                ${leyenda.map(c => `<span class="legend-item" title="${this._escapeHtml(c.ayuda)}"><mark class="${c.clase}">${c.etiqueta}</mark></span>`).join('')}
+            <div class="ev51-leyenda">
+                <details class="ev51-leyenda-det">
+                    <summary>
+                        <span class="ev51-leyenda-rotulo">Leyenda</span>
+                        <span class="ev51-muestras" aria-hidden="true">${leyenda.map(c => `<mark class="${c.clase} ev51-muestra">Aa</mark>`).join('')}</span>
+                        <span class="ev51-leyenda-frase">Los colores señalan el tipo de medida, no valoran el resultado.</span>
+                    </summary>
+                    <div class="ev51-leyenda-cuerpo">
+                        <div class="ev51-leyenda-items">
+                            ${leyenda.map(c => `<span class="legend-item" title="${this._escapeHtml(c.ayuda)}"><mark class="${c.clase}">${c.etiqueta}</mark></span>`).join('')}
+                        </div>
+                        <p class="ev51-aviso">
+                            Pueden quedar expresiones sin reconocer: que algo no esté resaltado no significa que la ficha no lo recoja.
+                            Toca o pasa el cursor sobre un término resaltado para ver qué significa.
+                        </p>
+                        <details class="ev51-glosario">
+                            <summary>Qué significa cada tipo de medida</summary>
+                            ${leyenda.map(c => `
+                                <div class="ev51-glosario-grupo">
+                                    <p class="ev51-glosario-titulo"><mark class="${c.clase}">${c.etiqueta}</mark> ${this._escapeHtml(c.ayuda)}</p>
+                                    <dl>${c.terminos.map(t => `<dt>${this._escapeHtml(t.nombre)}</dt><dd>${this._escapeHtml(t.definicion)}</dd>`).join('')}</dl>
+                                </div>`).join('')}
+                        </details>
+                    </div>
+                </details>
+                <!-- Fuera del summary: dentro, pulsarlo abriría también la leyenda. -->
                 <label class="ev51-interruptor" title="Quita el color para leer el texto tal cual; los resaltados vuelven al activarlo">
-                    <input type="checkbox" class="ev51-activar" checked> Resaltar medidas
+                    <input type="checkbox" class="ev51-activar" checked> Resaltar
                 </label>
             </div>
-            <p class="ev51-aviso">
-                <i class="fas fa-info-circle"></i>
-                Resaltar no valora el resultado: señala dónde aparece cada tipo de medida.
-                Pueden quedar expresiones sin reconocer, y que algo no esté resaltado no significa que la ficha no lo recoja.
-                Toca o pasa el cursor sobre un término resaltado para ver qué significa.
-            </p>
-            <details class="ev51-glosario">
-                <summary>Qué significa cada tipo de medida</summary>
-                ${leyenda.map(c => `
-                    <div class="ev51-glosario-grupo">
-                        <p class="ev51-glosario-titulo"><mark class="${c.clase}">${c.etiqueta}</mark> ${this._escapeHtml(c.ayuda)}</p>
-                        <dl>${c.terminos.map(t => `<dt>${this._escapeHtml(t.nombre)}</dt><dd>${this._escapeHtml(t.definicion)}</dd>`).join('')}</dl>
-                    </div>`).join('')}
-            </details>
             <p class="ev51-sin-marcas-aviso" hidden>
                 No se ha reconocido ninguna de estas expresiones en el texto. Eso no significa que el apartado no recoja resultados: pueden estar expresados de otra forma.
             </p>
