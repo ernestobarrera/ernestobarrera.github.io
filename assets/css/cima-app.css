@@ -5614,6 +5614,28 @@ div.section-text th .ft-tras-hueco {
     align-items: flex-start;
 }
 
+/* A11 (14/12/2026): el icono-filtro va detrás del título en el DOM, para que el primer foco de la
+   tarjeta sea el título (Enter abre la ficha). En pantalla sigue a la izquierda. */
+.result-card-main > .med-icon-wrapper {
+    order: -1;
+}
+
+.result-card-title[role="button"] {
+    cursor: pointer;
+}
+
+.result-card-title[role="button"]:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+/* El título de la ficha recibe el foco al abrirla (A7), para que el lector de pantalla diga qué se
+   ha abierto y el tabulador siga desde ahí. No es un control: sin contorno. */
+#ficha-titulo:focus {
+    outline: none;
+}
+
 .med-icon-wrapper {
     width: 36px;
     height: 36px;

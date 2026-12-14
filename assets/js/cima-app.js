@@ -1576,11 +1576,14 @@ class MedCheckApp {
                                placeholder="Buscar medicamento (nombre, principio activo o CN)..." 
                                value="${this._escapeHtml(this.lastSearchQuery)}"
                                autocomplete="off"
+                               role="combobox" aria-autocomplete="list" aria-expanded="false"
+                               aria-controls="search-autocomplete"
+                               aria-label="Buscar medicamento por nombre, principio activo o código nacional"
                                autofocus>
                         <button type="button" id="search-clear" class="search-clear" title="Borrar la búsqueda y empezar de nuevo" aria-label="Borrar la búsqueda"${this.lastSearchQuery ? '' : ' hidden'}>
                             <span aria-hidden="true">×</span>
                         </button>
-                        <div id="search-autocomplete" class="autocomplete-dropdown hidden"></div>
+                        <div id="search-autocomplete" class="autocomplete-dropdown hidden" role="listbox" aria-label="Sugerencias"></div>
                     </div>
                     <div class="search-options">
                         <label class="search-option" title="Solo comercializados">
@@ -1668,7 +1671,13 @@ class MedCheckApp {
                 return;
             }
 
-            if (!hasVisibleItems) return;
+            // A11: con el desplegable cerrado y la lista pintada, ↓ entra en la primera tarjeta
+            // (y Enter la abre). Antes eran 28 tabuladores, y el primer foco era un filtro.
+            if (!hasVisibleItems) {
+                if (e.key === 'ArrowDown' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey
+                    && this._enfocarPrimeraTarjeta()) e.preventDefault();
+                return;
+            }
 
             const currentIndex = Array.from(items).findIndex(item => item.classList.contains('active'));
 
@@ -1686,6 +1695,7 @@ class MedCheckApp {
                 items[prevIndex].scrollIntoView({ block: 'nearest' });
             }
         });
+        this._conectarComboBusqueda(searchInput, document.getElementById('search-autocomplete'));
 
 
         searchInput.addEventListener('input', (e) => {
@@ -3384,7 +3394,86 @@ class MedCheckApp {
                 if (e.target.closest('.badge-clickable, .fav-star-btn, .med-detail-tag--clickable, .atc-clinical-chip--clickable, .med-icon-wrapper--filter, .med-dose-filter, .card-act, .btn')) return;
                 this.openMedDetails(card.dataset.nregistro);
             });
+            // A11: el título es el botón de la tarjeta para el teclado.
+            card.addEventListener('keydown', (e) => {
+                if (!e.target.matches?.('.result-card-title[role="button"]')) return;
+                if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    this.openMedDetails(card.dataset.nregistro);
+                } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    this._moverFocoEntreTarjetas(card, e.key === 'ArrowDown' ? 1 : -1);
+                }
+            });
         });
+    }
+
+    /**
+     * A11 (revisión de Fable, 14/12/2026): ↑ ↓ sobre el título de una tarjeta llevan al de la
+     * anterior o la siguiente, en el mismo orden que J/K (`_tarjetasDeLista`). ↑ en la primera
+     * vuelve a la caja de búsqueda de la vista. Al final de un grupo con «Ver N más», ↓ no lo
+     * despliega: eso lo decide quien lee (J/K sí, porque recorren la lista con la ficha abierta).
+     */
+    _moverFocoEntreTarjetas(card, paso) {
+        const titulos = this._tarjetasDeLista()
+            .map(c => c.querySelector('.result-card-title[role="button"]'))
+            .filter(Boolean);
+        const i = titulos.indexOf(card.querySelector('.result-card-title[role="button"]'));
+        const destino = titulos[i + paso];
+        if (destino) {
+            destino.focus({ preventScroll: true });
+            destino.scrollIntoView({ block: 'nearest' });
+        } else if (paso < 0 && i === 0) {
+            this._cajaBusquedaVista()?.focus();
+        }
+    }
+
+    /**
+     * A7 (revisión de Fable, 14/12/2026): el buscador de Buscar como combobox de WAI-ARIA, para que
+     * un lector de pantalla diga que hay sugerencias, cuántas y cuál está marcada. El foco no sale
+     * del campo: la opción marcada se anuncia con `aria-activedescendant`.
+     *
+     * Se OBSERVA el desplegable en vez de tocar cada sitio que lo abre, lo cierra o lo repinta (son
+     * muchos y repartidos): cuando cambian sus clases o su contenido, se recalcula todo. Solo se
+     * observan `class` e hijos; los atributos que se escriben aquí no vuelven a disparar el observador.
+     * Las otras cinco cajas con desplegable (Equivalencias, Interacciones…) quedan como estaban.
+     */
+    _conectarComboBusqueda(input, dropdown) {
+        if (!input || !dropdown || typeof MutationObserver !== 'function') return;
+        const sincronizar = () => {
+            const items = [...dropdown.querySelectorAll('.autocomplete-item')];
+            const abierto = !dropdown.classList.contains('hidden') && items.length > 0;
+            input.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+            dropdown.querySelectorAll('.autocomplete-section').forEach(sec => sec.setAttribute('role', 'presentation'));
+            let activa = null;
+            items.forEach((item, i) => {
+                item.setAttribute('role', 'option');
+                item.id = `search-ac-opcion-${i}`;
+                // Fuera del tabulador: en un combobox se elige con las flechas desde el campo.
+                item.tabIndex = -1;
+                const marcada = item.classList.contains('active');
+                item.setAttribute('aria-selected', marcada ? 'true' : 'false');
+                if (marcada) activa = item;
+            });
+            if (abierto && activa) input.setAttribute('aria-activedescendant', activa.id);
+            else input.removeAttribute('aria-activedescendant');
+        };
+        new MutationObserver(sincronizar).observe(dropdown, {
+            childList: true, subtree: true, attributes: true, attributeFilter: ['class'],
+        });
+        sincronizar();
+    }
+
+    /** A11: ↓ desde la caja de búsqueda, con el desplegable cerrado, entra en la primera tarjeta. */
+    _enfocarPrimeraTarjeta() {
+        const titulo = this._tarjetasDeLista()
+            .map(c => c.querySelector('.result-card-title[role="button"]'))
+            .find(Boolean);
+        if (!titulo) return false;
+        titulo.focus({ preventScroll: true });
+        titulo.scrollIntoView({ block: 'nearest' });
+        return true;
     }
 
     /**
@@ -5584,14 +5673,17 @@ class MedCheckApp {
         return `
             <div class="result-card${!med.comerc ? ' result-card--no-comerc' : ''}${this._nregEnPanel === String(med.nregistro) && !this.modal.classList.contains('hidden') ? ' result-card--en-panel' : ''}" data-nregistro="${med.nregistro}">
                 <div class="result-card-main">
-                    <button type="button" class="med-icon-wrapper indication med-icon-wrapper--filter${familiaActiva ? ' active' : ''}"
-                            data-galenic="${familia.id}" title="${this._escapeHtml(iconTitle)}"
-                            aria-pressed="${familiaActiva}" aria-label="${this._escapeHtml(`Filtrar por ${familia.label}`)}">
-                        <i class="fas fa-${medIcon}"></i>
-                    </button>
+                    ${/*
+                        A11 (revisión de Fable, 14/12/2026): el TÍTULO es el primer foco de la tarjeta y
+                        Enter abre la ficha, como el clic. Hasta ahora el primero era el icono, que es un
+                        filtro: Enter filtraba la lista. El icono va DETRÁS en el DOM (orden del teclado)
+                        y el CSS lo sigue pintando a la izquierda (`order: -1`). El título no es un
+                        <button> porque recorta a dos líneas con line-clamp, que en un botón no es fiable:
+                        es enfocable con role="button" y su teclado vive en `_engancharLista`.
+                    */''}
                     <div class="med-info-content">
                         <div class="result-card-header">
-                            <span class="result-card-title" title="${this._escapeHtml(med.nombre)}">${cardTitle}</span>
+                            <span class="result-card-title" role="button" tabindex="0" title="${this._escapeHtml(med.nombre)}">${cardTitle}</span>
                             <button class="fav-star-btn ${isFav ? 'active' : ''}"
                                 onclick="event.stopPropagation(); app.toggleFavoriteById('${med.nregistro}', this); app.updateFavoritesBadge();"
                                 title="${isFav ? 'Quitar de Mi vademécum' : 'Guardar en Mi vademécum'}">
@@ -5600,6 +5692,11 @@ class MedCheckApp {
                         </div>
                         ${subLine}
                     </div>
+                    <button type="button" class="med-icon-wrapper indication med-icon-wrapper--filter${familiaActiva ? ' active' : ''}"
+                            data-galenic="${familia.id}" title="${this._escapeHtml(iconTitle)}"
+                            aria-pressed="${familiaActiva}" aria-label="${this._escapeHtml(`Filtrar por ${familia.label}`)}">
+                        <i class="fas fa-${medIcon}"></i>
+                    </button>
                 </div>
 
                 <div class="med-details-inline">
@@ -11521,9 +11618,14 @@ class MedCheckApp {
             this._pestanaPreferida = initialTab;
         }
         this._pestanaTocadaEnFicha = false;
-        // Antes de tocar el DOM: quien tenía el foco es a donde debe volver al cerrar.
+        // Antes de tocar el DOM: quien tenía el foco es a donde debe volver al cerrar. Con la ficha
+        // ya abierta (← →, o un clic en otra tarjeta) el foco suele estar DENTRO del panel, en un
+        // título que se va a repintar: ese no sirve de vuelta y se conserva el que había.
         const focoPrevio = document.activeElement;
-        this._modalReturnFocus = (focoPrevio && focoPrevio !== document.body) ? focoPrevio : null;
+        const yaAbierta = !this.modal.classList.contains('hidden');
+        if (!yaAbierta || (focoPrevio && focoPrevio !== document.body && !this.modal.contains(focoPrevio))) {
+            this._modalReturnFocus = (focoPrevio && focoPrevio !== document.body) ? focoPrevio : null;
+        }
         // Solo tiene sentido con la pestaña de Seguridad abierta, que es donde viven los checks.
         this._pendingFocusContext = (initialTab === 'safety' && options.focusContext) || null;
         this._nregEnPanel = String(nregistro);
@@ -11542,6 +11644,8 @@ class MedCheckApp {
             const salto = tarjetaPulsada.getBoundingClientRect().top - altoAntes;
             if (Math.abs(salto) > 1) window.scrollBy({ top: salto, behavior: 'instant' });
         }
+        // A7: en escritorio el panel deja la lista usable al lado (no es modal); en móvil la tapa.
+        this.modal.querySelector('.modal-content')?.setAttribute('aria-modal', this._esMovil() ? 'true' : 'false');
         this.modalBody.innerHTML = '<div class="loading-spinner"></div>';
         this._loadEml(); // disparo anticipado: el JSON local suele cargar antes que la ficha remota
 
@@ -11698,7 +11802,7 @@ class MedCheckApp {
                     : `<div class="med-thumbnail-placeholder"><i class="fas fa-pills"></i></div>`
                 }
                         <div class="med-header-info">
-                            <h2 class="modal-title">${med.nombre}${med.nosustituible && med.nosustituible.id === 2 ? ' <span class="badge badge-nti" title="Categoría «principios activos de estrecho margen terapéutico» de la lista de no sustituibles de la AEMPS"><i class="fas fa-exclamation-triangle"></i> NTI</span>' : ''}${med.atcs && med.atcs[0] ? ' ' + this._emlBadgeHtml(med.atcs[0].codigo) : ''}</h2>
+                            <h2 class="modal-title" id="ficha-titulo" tabindex="-1">${med.nombre}${med.nosustituible && med.nosustituible.id === 2 ? ' <span class="badge badge-nti" title="Categoría «principios activos de estrecho margen terapéutico» de la lista de no sustituibles de la AEMPS"><i class="fas fa-exclamation-triangle"></i> NTI</span>' : ''}${med.atcs && med.atcs[0] ? ' ' + this._emlBadgeHtml(med.atcs[0].codigo) : ''}</h2>
                             <p class="modal-subtitle">${med.labtitular}</p>
                             <button class="modal-fav-btn ${isModalFav ? 'active' : ''}" onclick="app.toggleFavoriteFromModal('${med.nregistro}', this)" title="${isModalFav ? 'Quitar de Mi vademécum' : 'Guardar en Mi vademécum'}">
                                 <i class="fas fa-star"></i> <span>${isModalFav ? 'En Mi vademécum' : 'Guardar en Mi vademécum'}</span>
@@ -11708,7 +11812,7 @@ class MedCheckApp {
                     </div>
                 </div>
 
-                <div class="modal-tabs">
+                <div class="modal-tabs" role="group" aria-label="Apartados de la ficha">
                     <button class="modal-tab ${isInfoActive ? 'active' : ''}" data-tab="info">Datos del medicamento</button>
                     ${/*
                         El número de sección va en el TÍTULO, no en el rótulo (Ernesto, 21/11/2026):
@@ -11911,6 +12015,12 @@ class MedCheckApp {
 
             this._pestanaALaVista(this.modalBody.querySelector('.modal-tab.active'), { inicial: true });
 
+            // A7 (revisión de Fable, 14/12/2026): el foco entra en la ficha, en su título. Hasta
+            // ahora se quedaba en la página: el tabulador seguía recorriendo la lista de detrás
+            // (ni con 150 pulsaciones se llegaba al panel) y el lector de pantalla no decía qué se
+            // había abierto. Va antes del enfoque de contexto de abajo, que tiene prioridad.
+            this.modalBody.querySelector('#ficha-titulo')?.focus({ preventScroll: true });
+
             // Resumen de financiación en la ficha Información (vistazo rápido; carga diferida + caché 24h)
             if (hasCns) this._hydrateFinancingSummary(med);
 
@@ -11952,7 +12062,7 @@ class MedCheckApp {
         this.modalBody.innerHTML = `
             <div class="modal-header">
                 <div class="med-header-info">
-                    <h2 class="modal-title">${nombre}</h2>
+                    <h2 class="modal-title" id="ficha-titulo" tabindex="-1">${nombre}</h2>
                     ${atc ? `<p class="modal-subtitle">ATC: ${atc}</p>` : ''}
                 </div>
             </div>
@@ -14245,6 +14355,7 @@ ${conFT ? this._capitulo5Html() : ''}
         this.modalBody.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
         btn.classList.add('active');
         div.classList.add('active');
+        this._anunciarPestanaActiva();
         // La 5.1 está en «Índice de la ficha»: al llegar a ella buscando, que el índice no quede vacío.
         if (tab === 'docs' && this._bf?.med) this.loadIndiceFT(this._bf.med);
         if (this._esMovil()) this._pintarBarraApartado(btn);
@@ -17620,6 +17731,7 @@ ${conFT ? this._capitulo5Html() : ''}
             qtBtn.innerHTML = '<i class="fas fa-heartbeat"></i> QT';
             // Delante del botón «Buscar», que cierra la fila (con null, `insertBefore` añade al final).
             tabsBar.insertBefore(qtBtn, tabsBar.querySelector('.modal-tab-buscar'));
+            this._anunciarPestanaActiva();
 
             // Registrar listener de click (reutiliza el mismo patrón del modal)
             qtBtn.addEventListener('click', () => {
@@ -18267,6 +18379,7 @@ ${conFT ? this._capitulo5Html() : ''}
         // Solo sincronizar la URL si había un modal abierto. Llamadas de limpieza
         // (p. ej. searchByPA) no deben empujar una entrada de historial espuria.
         const wasOpen = !this.modal.classList.contains('hidden');
+        const nregCerrado = this._nregEnPanel;
         this.modal.classList.add('hidden');
         this.currentMed = null;
         // «Buscar en esta ficha»: el término sigue de ficha en ficha solo con el panel abierto.
@@ -18289,9 +18402,22 @@ ${conFT ? this._capitulo5Html() : ''}
         // con el modal abierto.
         const volverA = this._modalReturnFocus;
         this._modalReturnFocus = null;
-        if (wasOpen && volverA && volverA.isConnected) {
-            try { volverA.focus(); } catch (_) { /* no enfocable: se queda como estaba */ }
-        }
+        if (wasOpen) this._devolverFocoTrasFicha?.(volverA, nregCerrado); // ?.: bancos con objeto falso
+    }
+
+    /**
+     * A7: a dónde vuelve el foco al cerrar la ficha. Si se abrió desde la lista (o no se sabe desde
+     * dónde), a la tarjeta del producto que estaba en el panel: tras ← → ya no es la que se pulsó,
+     * y es desde ahí desde donde se sigue leyendo. Si se abrió desde otro sitio (el desplegable del
+     * buscador, un enlace de otra vista), vuelve a ese sitio.
+     */
+    _devolverFocoTrasFicha(volverA, nreg) {
+        const vivo = volverA && volverA.isConnected ? volverA : null;
+        const desdeLista = !vivo || vivo.closest?.('.result-card, .fav-card, .combo-ficha-row');
+        const tarjeta = desdeLista && nreg && typeof this._tarjetasDeLista === 'function'
+            ? this._tarjetasDeLista().find(c => c.dataset.nregistro === nreg) : null;
+        const destino = tarjeta?.querySelector('.result-card-title[role="button"]') || vivo;
+        try { destino?.focus({ preventScroll: destino === vivo }); } catch (_) { /* no enfocable: se queda como estaba */ }
     }
 
 
@@ -20572,7 +20698,23 @@ ${conFT ? this._capitulo5Html() : ''}
      * que se hubiera bajado en la anterior. En móvil pone además al día la barra fina del apartado;
      * en escritorio las pestañas van pegadas arriba del panel (`_vigilarCabeceraFicha`).
      */
+    /**
+     * A7 (revisión de Fable, 14/12/2026): las pestañas de la ficha se anuncian como botones
+     * «pulsado / no pulsado», no con el patrón de pestañas de WAI-ARIA. Ese patrón pide que ← →
+     * cambien de pestaña, y en la ficha ← → cambian de PRODUCTO (decisión de Ernesto del 14/12:
+     * «flechas para producto»). Declarar role="tab" prometería un manejo que no tienen.
+     * Se recorren con Tab y se abren con Enter. Lo llama todo cambio de pestaña.
+     */
+    _anunciarPestanaActiva() {
+        if (typeof this.modalBody?.querySelectorAll !== 'function') return; // bancos con objeto falso
+        this.modalBody.querySelectorAll('.modal-tab').forEach(t => {
+            t.type = 'button';
+            t.setAttribute('aria-pressed', t.classList.contains('active') ? 'true' : 'false');
+        });
+    }
+
     _pestanaALaVista(tab, { inicial = false } = {}) {
+        this._anunciarPestanaActiva();
         if (!tab) return;
         const movil = this._esMovil();
         if (movil) this._pintarBarraApartado(tab);
@@ -25246,7 +25388,7 @@ ${conFT ? this._capitulo5Html() : ''}
                         body: `
                             <p>Escribe un nombre comercial, principio activo, código nacional o número de registro CIMA. El <span class="guide-highlight">autocompletado</span> ayuda a elegir el término; confirma la búsqueda para ver el listado.</p>
                             <p>La <span class="guide-key">×</span> borra el término y reinicia la búsqueda. El logo <span class="guide-key">MedCheck</span> vuelve a Buscar limpio desde cualquier vista.</p>
-                            <p>Con el teclado, <span class="guide-key">/</span> lleva a la caja de búsqueda de la vista en la que estés.</p>
+                            <p>Con el teclado, <span class="guide-key">/</span> lleva a la caja de búsqueda de la vista en la que estés. Con la lista ya pintada, <span class="guide-key">↓</span> entra en el primer resultado y <span class="guide-key">Intro</span> abre su ficha.</p>
                             <p class="guide-case"><strong>Caso</strong>Te traen una caja: busca su nombre y abre <span class="guide-key">Indicaciones</span> para consultar el uso autorizado.</p>
                         `,
                         position: 'bottom',
@@ -26350,6 +26492,14 @@ ${conFT ? this._capitulo5Html() : ''}
                     { teclas: [['/']], que: 'Ir a la caja de búsqueda de la vista en la que estás' },
                     { teclas: [[ctrl, 'Z']], que: 'Tras «Limpiar» los filtros, deshacerlo (mientras se ve el aviso)' },
                     { teclas: [['Esc']], que: 'Cerrar lo último que se abrió: la barra de la selección, el buscador de la ficha o la ficha' },
+                ],
+            },
+            {
+                // A11 (14/12/2026). Solo en Buscar e Indicaciones, que son las tarjetas con título enfocable.
+                donde: 'En la lista de resultados', items: [
+                    { teclas: [['↓']], que: 'Desde la caja de Buscar, con las sugerencias cerradas: ir al primer resultado' },
+                    { teclas: [['↓'], ['↑']], que: 'Pasar al resultado siguiente o al anterior (desde el primero, ↑ vuelve a la caja)' },
+                    { teclas: [['Intro']], que: 'Abrir la ficha del resultado; al cerrarla, se vuelve al que estaba abierto' },
                 ],
             },
             {

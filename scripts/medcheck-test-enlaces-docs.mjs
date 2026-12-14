@@ -165,7 +165,7 @@ console.log('\n7e) orden estable de las pestañas (mejora 9, 05/12/2026)');
     // Las que tiene toda ficha van primero; las que dependen del medicamento, detrás. Antes Alertas y
     // Farmacogenómica salían entre «Otros documentos» y «Evidencia» y movían Evidencia y Consultar IA
     // hasta 373 y 456 px de una ficha a otra (medido el 05/12 a 1280 px).
-    const barra = APP.slice(APP.indexOf('<div class="modal-tabs">'), APP.indexOf('${this._bfBotonHtml()}', APP.indexOf('<div class="modal-tabs">')));
+    const barra = APP.slice(APP.indexOf('<div class="modal-tabs"'), APP.indexOf('${this._bfBotonHtml()}', APP.indexOf('<div class="modal-tabs"')));
     const orden = [...barra.matchAll(/data-tab="([a-z]+)"/g)].map(m => m[1]);
     const esperado = ['info', 'indications', 'posology', 'interactions', 'adverse', 'safety', 'docs', 'documentacion',
         'evidence', 'consult', 'financing', 'utilizacion', 'alerts', 'pgx'];
