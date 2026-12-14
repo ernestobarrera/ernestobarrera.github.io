@@ -16,6 +16,7 @@
  *
  *   node scripts/pocus-audit.mjs
  *   node scripts/pocus-audit.mjs --enlaces   (imprime además el enlace ?ficha= de cada ficha)
+ *   node scripts/pocus-audit.mjs --registrar-slugs   (inventaría los slugs de las fichas nuevas)
  */
 
 import fs from 'fs';
@@ -157,6 +158,65 @@ data.forEach((a, i) => {
 for (const s of slugs)
   if (conFicha.has(s.replace(/-/g, '_')))
     problemas.push(`el slug «${s}» choca con la zona «${s.replace(/-/g, '_')}»: ?zona= dejaría de alcanzarla`);
+
+/* ── IDs estables (14/12/2026, punto 10 de la revisión 1 de Codex) ──────────────────────────
+   El slug sale del título, así que renombrar una ficha cambia su enlace aunque no choque con
+   nada: los enlaces ya compartidos (WhatsApp, «probar», manuales) llevarían al aviso de enlace
+   roto. `scripts/baselines/pocus-slugs.json` inventaría cada slug que ha existido; aquí se exige
+   que todos sigan resolviendo, sea como ficha actual o por un alias de `POCUS_ALIAS_FICHAS` en
+   pocus.html. Una ficha nueva se inventaría con `--registrar-slugs`; sin eso, bloquea, porque
+   un slug fuera del inventario podría renombrarse más tarde sin que nadie lo viera. */
+const INVENTARIO = path.join(RAIZ, 'scripts', 'baselines', 'pocus-slugs.json');
+{
+  if (!fs.existsSync(INVENTARIO)) inconcluso(`no encuentro el inventario de slugs ${INVENTARIO}`);
+  let inventario;
+  try {
+    inventario = JSON.parse(fs.readFileSync(INVENTARIO, 'utf8'));
+  } catch (e) {
+    inconcluso(`el inventario de slugs no es JSON válido: ${e.message}`);
+  }
+  if (!Array.isArray(inventario.slugs)) inconcluso('el inventario de slugs no tiene la lista `slugs`');
+
+  let alias = null;
+  const literalAlias = extraerObjeto(html, 'var POCUS_ALIAS_FICHAS = {');
+  if (!literalAlias) {
+    problemas.push('pocus.html ya no declara `var POCUS_ALIAS_FICHAS = {`: un renombre no tendría dónde dejar su alias');
+  } else {
+    try {
+      alias = eval(`(${literalAlias})`);
+    } catch (e) {
+      inconcluso(`\`POCUS_ALIAS_FICHAS\` no evalúa: ${e.message}`);
+    }
+  }
+
+  const actuales = new Set(slugs);
+  for (const [viejo, nuevo] of Object.entries(alias || {})) {
+    if (actuales.has(viejo))
+      problemas.push(`el alias «${viejo}» es el slug de una ficha actual: nunca se usaría (el resolutor prueba antes la ficha)`);
+    if (!actuales.has(nuevo))
+      problemas.push(`el alias «${viejo}» apunta a «${nuevo}», que no es ninguna ficha: el enlace viejo saldría roto`);
+  }
+
+  for (const s of inventario.slugs) {
+    if (actuales.has(s)) continue;
+    const destino = alias && Object.prototype.hasOwnProperty.call(alias, s) ? alias[s] : null;
+    if (!destino || !actuales.has(destino))
+      problemas.push(
+        `el enlace publicado ?ficha=${s} ya no abre ninguna ficha: si se renombró, añade ` +
+        `'${s}': '<slug nuevo>' a POCUS_ALIAS_FICHAS en pocus.html`
+      );
+  }
+
+  const nuevos = slugs.filter((s) => !inventario.slugs.includes(s));
+  if (nuevos.length && process.argv.includes('--registrar-slugs')) {
+    inventario.slugs = [...inventario.slugs, ...nuevos].sort();
+    fs.writeFileSync(INVENTARIO, JSON.stringify(inventario, null, 2) + '\n');
+    console.log(`Inventario de slugs: ${nuevos.length} nuevo(s) registrado(s): ${nuevos.join(', ')}`);
+  } else {
+    for (const s of nuevos)
+      problemas.push(`la ficha ?ficha=${s} no está en el inventario de slugs: node scripts/pocus-audit.mjs --registrar-slugs`);
+  }
+}
 
 /* Enlaces entre fichas dentro del contenido (`href="#ficha=…"`, desde el 09/12/2026, bocio ⇄
    nódulo tiroideo). El slug sale del título, así que renombrar la ficha de destino deja el

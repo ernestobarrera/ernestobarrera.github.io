@@ -14102,9 +14102,10 @@ CONCLUSIÓN / PLAN:
          o `?zona=neck-lateral` también encuentran destino.
 
          `CONTRATO:` el slug se DERIVA del título de la ficha; no hay un campo aparte que
-         mantener. La contrapartida es que renombrar una ficha rompe sus enlaces antiguos, y
-         por eso `scripts/pocus-audit.mjs` imprime el mapa con `--enlaces` y bloquea si dos
-         títulos colapsan en el mismo slug.
+         mantener. La contrapartida es que renombrar una ficha rompería sus enlaces antiguos:
+         por eso los slugs publicados se inventarían y un renombre lleva alias (ver
+         POCUS_ALIAS_FICHAS). `scripts/pocus-audit.mjs` imprime el mapa con `--enlaces` y
+         bloquea si dos títulos colapsan en el mismo slug.
 
          La URL se reescribe con replaceState, nunca pushState: la barra de direcciones queda
          siempre lista para copiar, pero el botón «atrás» sigue saliendo de la página en vez de
@@ -14131,6 +14132,14 @@ CONCLUSIÓN / PLAN:
         return mapa;
       })();
 
+      /* Alias de enlaces viejos (IDs estables, 14/12/2026). El slug sigue saliendo del título
+         (D-4), pero cada slug que llega a publicarse queda inventariado en
+         scripts/baselines/pocus-slugs.json, y pocus-audit.mjs bloquea si alguno deja de
+         resolver. Al renombrar una ficha ya publicada se añade aquí `'slug-viejo': 'slug-nuevo'`:
+         el enlace antiguo abre la ficha nueva y la URL se reescribe con el slug actual. Vacío
+         porque ninguna ficha ha cambiado de título desde que existen los enlaces (22/08/2026). */
+      var POCUS_ALIAS_FICHAS = {};
+
       var POCUS_ZONAS = new Set(pocusData.map(function(d) { return d.segment; }));
 
       /* El hash NO viene decodificado (a diferencia de lo que devuelve URLSearchParams), así que
@@ -14149,6 +14158,9 @@ CONCLUSIÓN / PLAN:
         var s = pocusSlug(decodificarSeguro(valor));
         if (!s) return null;
         if (POCUS_SLUGS.has(s)) return { tipo: 'ficha', slug: s };
+        // Un alias solo vale si su destino existe: uno roto cae a «desconocido» y sale el aviso.
+        var alias = Object.prototype.hasOwnProperty.call(POCUS_ALIAS_FICHAS, s) ? POCUS_ALIAS_FICHAS[s] : null;
+        if (alias && POCUS_SLUGS.has(alias)) return { tipo: 'ficha', slug: alias };
         var zona = s.replace(/-/g, '_');
         if (POCUS_ZONAS.has(zona)) return { tipo: 'zona', segmento: zona };
         return { tipo: 'desconocido', valor: s };

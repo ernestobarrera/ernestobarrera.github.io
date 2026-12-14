@@ -98,9 +98,11 @@ const bloque = html.slice(INI, FIN);
 
 const replaceStates = [];
 
-function nuevaCaja(href) {
+// `opciones.datos` y `opciones.bloque` permiten probar un renombre: otras fichas y otro alias
+// sobre el mismo resolutor real.
+function nuevaCaja(href, opciones = {}) {
   const caja = {
-    pocusData,
+    pocusData: opciones.datos || pocusData,
     URL,
     URLSearchParams,
     console,
@@ -123,7 +125,7 @@ function nuevaCaja(href) {
   };
   vm.createContext(caja);
   vm.runInContext(
-    bloque + '\nglobalThis.__api = { pocusSlug, resolverDestinoProfundo, leerDestinoProfundo, escribirUrlProfunda, POCUS_SLUGS, POCUS_ZONAS, window };',
+    (opciones.bloque || bloque) + '\nglobalThis.__api = { pocusSlug, resolverDestinoProfundo, leerDestinoProfundo, escribirUrlProfunda, POCUS_SLUGS, POCUS_ZONAS, window };',
     caja,
     { filename: 'pocus-enlaces.js' }
   );
@@ -234,6 +236,34 @@ comprobar('un ?code= ajeno no se pierde al reescribir',
 comprobar('enlace absoluto de una ficha',
   nuevaCaja(`${BASE}?ficha=lipoma`).window.enlaceDeFicha('lipoma'),
   'https://ernestobarrera.github.io/pocus.html?ficha=lipoma');
+
+/* 9 bis. IDs estables (14/12/2026). Se renombra de verdad una ficha en una copia de los datos
+   («Lipoma» → «Lipoma Subcutáneo») y se le pone su alias al bloque real: el enlace viejo tiene
+   que llegar a la ficha nueva, con el slug nuevo, que es el que luego se escribe en la URL. */
+const DECL_ALIAS = 'var POCUS_ALIAS_FICHAS = {};';
+if (!bloque.includes(DECL_ALIAS)) {
+  console.log('  FALLA  el bloque ya no declara `var POCUS_ALIAS_FICHAS = {};` (vacío): no puedo probar los alias');
+  fallos++;
+} else {
+  const datosRenombrados = pocusData.map((a) => (a.title === 'Lipoma' ? { ...a, title: 'Lipoma Subcutáneo' } : a));
+  const conAlias = (alias) => ({ datos: datosRenombrados, bloque: bloque.replace(DECL_ALIAS, `var POCUS_ALIAS_FICHAS = ${JSON.stringify(alias)};`) });
+  const renombre = conAlias({ lipoma: 'lipoma-subcutaneo' });
+  const destinoRenombre = (href, o) => nuevaCaja(href, o).leerDestinoProfundo();
+  comprobar('renombre: el enlace viejo ?ficha= llega a la ficha nueva',
+    destinoRenombre(`${BASE}?ficha=lipoma`, renombre), { tipo: 'ficha', slug: 'lipoma-subcutaneo' });
+  comprobar('renombre: también el #slug desnudo viejo',
+    destinoRenombre(`${BASE}#lipoma`, renombre), { tipo: 'ficha', slug: 'lipoma-subcutaneo' });
+  comprobar('renombre: el slug nuevo resuelve directo',
+    destinoRenombre(`${BASE}?ficha=lipoma-subcutaneo`, renombre), { tipo: 'ficha', slug: 'lipoma-subcutaneo' });
+  comprobar('renombre sin alias: el enlace viejo sale como desconocido (y con aviso)',
+    destinoRenombre(`${BASE}?ficha=lipoma`, { datos: datosRenombrados }), { tipo: 'desconocido', valor: 'lipoma' });
+  comprobar('un alias a una ficha que no existe no inventa destino',
+    destinoRenombre(`${BASE}?ficha=lipoma`, conAlias({ lipoma: 'no-existe' })), { tipo: 'desconocido', valor: 'lipoma' });
+  comprobar('un alias no puede secuestrar una ficha que existe',
+    destinoRenombre(`${BASE}?ficha=varicocele`, conAlias({ varicocele: 'lipoma-subcutaneo' })), { tipo: 'ficha', slug: 'varicocele' });
+  comprobar('un nombre heredado de Object no es un alias',
+    destinoRenombre(`${BASE}?ficha=constructor`, renombre), { tipo: 'desconocido', valor: 'constructor' });
+}
 
 /* 10. Deriva entre las dos normalizaciones. pocus-audit.mjs reimplementa `pocusSlug` para poder
    bloquear los slugs duplicados sin cargar la página; si las dos copias divergen, el
