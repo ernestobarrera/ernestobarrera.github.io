@@ -4126,6 +4126,25 @@ a.badge-seguimiento:focus-visible {
     font-weight: 600;
 }
 
+/* Paginación de 50 en 50 (A10, 14/12/2026) */
+.supply-mas-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--space-md);
+}
+.supply-mas-wrap:empty { display: none; }
+.supply-mas-quedan {
+    color: var(--text-muted);
+    font-weight: 400;
+}
+.supply-vacio {
+    text-align: center;
+    color: var(--text-muted);
+    padding: var(--space-lg) var(--space-sm);
+}
+.supply-card:focus { outline: 2px solid var(--border-active); outline-offset: 2px; }
+.supply-card:focus:not(:focus-visible) { outline: none; }
+
 /* Count bar */
 .supply-count-bar {
     text-align: center;

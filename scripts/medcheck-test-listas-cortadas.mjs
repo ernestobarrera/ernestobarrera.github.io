@@ -218,16 +218,21 @@ console.log('\n— Suministro (h3), capa de datos —');
 // ── 2. Suministro, pantalla ──────────────────────────────────────────────────────────────────
 console.log('\n— Suministro (h3), pantalla —');
 {
+    // Desde el 14/12/2026 (A10) el contador se rellena aparte, en su nodo `supply-count-bar`,
+    // cuando se pinta la tanda de 50: la pantalla es la vista más ese nodo.
+    const pantalla = (app) => `${app.content.innerHTML}${nodo('supply-count-bar').innerHTML}`;
     red = redSuministro(919);
+    nodo('supply-count-bar').innerHTML = '';
     const app = nuevaApp();
     await app.renderSupply();
-    const h = app.content.innerHTML;
+    const h = pantalla(app);
     ok('completa: sin aviso y «de 919 problemas»', !h.includes('Lista incompleta') && h.includes('de 919 problemas') && !h.includes('CIMA declara'), h.slice(0, 200));
 
     red = redSuministro(919, { 2: 'CORTE', 4: 'CORTE' });
+    nodo('supply-count-bar').innerHTML = '';
     const app2 = nuevaApp();
     await app2.renderSupply();
-    const h2 = app2.content.innerHTML;
+    const h2 = pantalla(app2);
     ok('incompleta: «Lista incompleta», 519 de 919 y Reintentar', h2.includes('Lista incompleta') && h2.includes('declara 919') && h2.includes('solo han llegado 519') && h2.includes('app.renderSupply()'), h2.slice(0, 400));
     ok('incompleta: el contador dice «recibidos (CIMA declara 919)»', h2.includes('recibidos (CIMA declara 919)'));
 

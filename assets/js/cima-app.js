@@ -10130,7 +10130,7 @@ class MedCheckApp {
                             <option value="fini-desc">Más recientes primero</option>
                             <option value="ffin-asc">Próximos a resolverse</option>
                             <option value="nombre-asc">Orden alfabético</option>
-                            <option value="urgency">Por urgencia</option>
+                            <option value="urgency">Sin fecha fin primero</option>
                         </select>
                     </div>
                 </div>
@@ -10143,17 +10143,17 @@ class MedCheckApp {
                     ${foreignOption.length > 0 ? `<button class="supply-filter-tag" data-filter="foreign" onclick="app.setSupplyFilter('foreign', this)">Med. extranjero</button>` : ''}
                 </div>
 
-                <div id="supply-list">
-                    ${data.map(item => this.renderSupplyCard(item)).join('')}
-                </div>
+                <div id="supply-list"></div>
+                <div id="supply-mas-wrap" class="supply-mas-wrap"></div>
 
-                <div class="supply-count-bar">
-                    Mostrando <span id="supply-visible-count">${data.length}</span> de ${data.length} problemas${data.completo === false && Number.isInteger(data.declaradas) ? ` recibidos (CIMA declara ${data.declaradas})` : ''}
-                </div>
+                <div class="supply-count-bar" id="supply-count-bar" role="status"></div>
             `;
 
             this._supplyData = data;
             this._supplyFilter = 'all';
+            this._supplyTexto = '';
+            this._supplyOrden = 'fini-desc';
+            this._pintarSupplyLista();
 
         } catch (error) {
             this.handleSearchError(this.content, error);
@@ -10263,70 +10263,140 @@ class MedCheckApp {
         `;
     }
 
-    filterSupplyList(searchText) {
-        if (!this._supplyData) return;
-        const items = document.querySelectorAll('#supply-list .supply-card');
-        const text = searchText.toLowerCase().trim();
-        let visible = 0;
-        items.forEach(card => {
-            const nombre = card.dataset.nombre || '';
-            const obs = card.querySelector('.supply-card-obs')?.textContent.toLowerCase() || '';
-            const matchesText = !text || nombre.includes(text) || obs.includes(text);
-            const matchesFilter = this._supplyMatchesFilter(card);
-            const show = matchesText && matchesFilter;
-            card.style.display = show ? '' : 'none';
-            if (show) visible++;
+    /**
+     * Suministro se pinta de 50 en 50 (A10 de la revisión de Fable, 14/12/2026). Antes pintaba la
+     * lista entera —948 tarjetas, 138.616 px en escritorio y 251.551 en móvil— y el buscador, los
+     * chips y el orden escondían o movían tarjetas ya pintadas. Ahora el estado vive en la instancia
+     * (texto, chip, orden y cuántas se ven), la lista se calcula sobre `_supplyData` y solo se
+     * pintan las primeras `_supplyLimite`. El buscador y los chips siguen mirando las 948: lo que
+     * se recorta es lo pintado, nunca lo que se busca.
+     */
+    static SUPPLY_PAGINA = 50;
+
+    /** Lo que cumple el texto y el chip, en el orden elegido. */
+    _supplyItemsVisibles() {
+        const texto = (this._supplyTexto || '').toLowerCase().trim();
+        const filtro = this._supplyFilter || 'all';
+        const ahora = new Date();
+        const items = (this._supplyData || []).filter(item => {
+            const observ = item.observ || '';
+            if (texto) {
+                const nombre = (item.nombre || '').toLowerCase();
+                const obs = observ.replace(/<[^>]*>/g, '').toLowerCase();
+                if (!nombre.includes(texto) && !obs.includes(texto)) return false;
+            }
+            if (filtro === 'alternatives') return /principio activo/i.test(observ);
+            if (filtro === 'no-end') return !item.ffin;
+            if (filtro === 'ending-soon') {
+                if (!item.ffin) return false;
+                const dias = Math.ceil((new Date(item.ffin) - ahora) / (1000 * 60 * 60 * 24));
+                return dias >= 0 && dias <= 30;
+            }
+            if (filtro === 'foreign') return /extranjero/i.test(observ);
+            return true;
         });
-        const countEl = document.getElementById('supply-visible-count');
-        if (countEl) countEl.textContent = visible;
+        const orden = this._supplyOrden || 'fini-desc';
+        const fini = item => new Date(item.fini || 0).getTime();
+        const porFini = (a, b) => fini(b) - fini(a);
+        if (orden === 'ffin-asc') {
+            items.sort((a, b) => {
+                if (!a.ffin && !b.ffin) return porFini(a, b);
+                if (!a.ffin) return 1;
+                if (!b.ffin) return -1;
+                return (new Date(a.ffin) - new Date(b.ffin)) || porFini(a, b);
+            });
+        } else if (orden === 'nombre-asc') {
+            items.sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '', 'es'));
+        } else if (orden === 'urgency') {
+            // Criterio mecánico, sin valorar: sin fecha fin, fin en 30 días, resto (ver
+            // `_supplyUrgencyScore`). Dentro de cada grupo, los más recientes primero.
+            items.sort((a, b) => (this._supplyUrgencyScore(b) - this._supplyUrgencyScore(a)) || porFini(a, b));
+        } else {
+            items.sort(porFini);
+        }
+        return items;
     }
 
-    _supplyMatchesFilter(card) {
-        const filter = this._supplyFilter || 'all';
-        if (filter === 'all') return true;
-        if (filter === 'alternatives') return card.dataset.hasAlternatives === '1';
-        if (filter === 'no-end') return card.dataset.noEnd === '1';
-        if (filter === 'ending-soon') return card.dataset.endingSoon === '1';
-        if (filter === 'foreign') return card.dataset.foreign === '1';
-        return true;
+    /** Pinta la lista desde cero (cambio de texto, chip u orden): vuelve a las primeras 50. */
+    _pintarSupplyLista() {
+        const list = document.getElementById('supply-list');
+        if (!list || !this._supplyData) return;
+        this._supplyLimite = MedCheckApp.SUPPLY_PAGINA;
+        const items = this._supplyItemsVisibles();
+        list.innerHTML = items.length
+            ? items.slice(0, this._supplyLimite).map(item => this.renderSupplyCard(item)).join('')
+            : '<p class="supply-vacio">Ningún problema de suministro coincide con el filtro.</p>';
+        this._pintarSupplyPie(items.length);
+    }
+
+    /** «Mostrar 50 más»: añade las siguientes sin repintar las que ya se ven, y deja el foco en la primera nueva. */
+    mostrarMasSupply() {
+        const list = document.getElementById('supply-list');
+        if (!list || !this._supplyData) return;
+        const items = this._supplyItemsVisibles();
+        const desde = this._supplyLimite;
+        this._supplyLimite = desde + MedCheckApp.SUPPLY_PAGINA;
+        list.insertAdjacentHTML('beforeend',
+            items.slice(desde, this._supplyLimite).map(item => this.renderSupplyCard(item)).join(''));
+        this._pintarSupplyPie(items.length);
+        const primeraNueva = list.querySelectorAll('.supply-card')[desde];
+        if (primeraNueva) {
+            primeraNueva.setAttribute('tabindex', '-1');
+            primeraNueva.focus({ preventScroll: true });
+        }
+    }
+
+    /** Contador y botón: cuántas se ven, de cuántas cumplen el filtro, y del total recibido. */
+    _pintarSupplyPie(cumplen) {
+        const data = this._supplyData;
+        const vistas = Math.min(this._supplyLimite, cumplen);
+        const filtrado = !!(this._supplyTexto || '').trim() || (this._supplyFilter || 'all') !== 'all';
+        const recibidos = data.completo === false && Number.isInteger(data.declaradas)
+            ? ` recibidos (CIMA declara ${data.declaradas})` : '';
+        const contador = document.getElementById('supply-count-bar');
+        if (contador) {
+            contador.innerHTML = filtrado
+                ? `Mostrando <span id="supply-visible-count">${vistas}</span> de ${cumplen} que cumplen el filtro · ${data.length} problemas${recibidos} en total`
+                : `Mostrando <span id="supply-visible-count">${vistas}</span> de ${data.length} problemas${recibidos}`;
+        }
+        const wrap = document.getElementById('supply-mas-wrap');
+        if (wrap) {
+            const quedan = cumplen - vistas;
+            wrap.innerHTML = quedan > 0
+                ? `<button type="button" id="supply-mas" class="btn btn-secondary supply-mas-btn" onclick="app.mostrarMasSupply()">
+                        Mostrar ${Math.min(MedCheckApp.SUPPLY_PAGINA, quedan)} más <span class="supply-mas-quedan">· quedan ${quedan}</span>
+                   </button>`
+                : '';
+        }
+    }
+
+    filterSupplyList(searchText) {
+        if (!this._supplyData) return;
+        this._supplyTexto = searchText || '';
+        this._pintarSupplyLista();
     }
 
     setSupplyFilter(filter, btn) {
         this._supplyFilter = filter;
         document.querySelectorAll('.supply-filter-tag').forEach(b => b.classList.remove('active'));
         if (btn) btn.classList.add('active');
-        this.filterSupplyList(document.getElementById('supply-search')?.value || '');
+        this._supplyTexto = document.getElementById('supply-search')?.value || '';
+        this._pintarSupplyLista();
     }
 
     sortSupplyList(sortBy) {
         if (!this._supplyData) return;
-        const list = document.getElementById('supply-list');
-        if (!list) return;
-        const cards = Array.from(list.querySelectorAll('.supply-card'));
-        cards.sort((a, b) => {
-            const itemA = this._supplyData.find(i => i.nombre.toLowerCase() === a.dataset.nombre);
-            const itemB = this._supplyData.find(i => i.nombre.toLowerCase() === b.dataset.nombre);
-            if (!itemA || !itemB) return 0;
-            if (sortBy === 'fini-desc') {
-                return (new Date(itemB.fini || 0)) - (new Date(itemA.fini || 0));
-            } else if (sortBy === 'ffin-asc') {
-                if (!itemA.ffin && !itemB.ffin) return 0;
-                if (!itemA.ffin) return 1;
-                if (!itemB.ffin) return -1;
-                return new Date(itemA.ffin) - new Date(itemB.ffin);
-            } else if (sortBy === 'nombre-asc') {
-                return itemA.nombre.localeCompare(itemB.nombre, 'es');
-            } else if (sortBy === 'urgency') {
-                return this._supplyUrgencyScore(itemB) - this._supplyUrgencyScore(itemA);
-            }
-            return 0;
-        });
-        cards.forEach(card => list.appendChild(card));
+        this._supplyOrden = sortBy;
+        this._pintarSupplyLista();
     }
 
+    /**
+     * Clave del orden «Sin fecha fin primero»: sin fecha de fin, luego fin en 30 días o menos, luego
+     * el resto. Hasta el 14/12/2026 había un primer escalón para «sin alternativas» en las
+     * observaciones, pero CIMA no usa esa frase (0 de 948 medido ese día): el grupo estaba siempre
+     * vacío y el rótulo lo habría prometido. Se retiró para que el rótulo diga lo que ordena.
+     */
     _supplyUrgencyScore(item) {
-        const observ = item.observ || '';
-        if (/sin alternativas/i.test(observ)) return 4;
         if (!item.ffin) return 3;
         const now = new Date();
         const daysRemaining = Math.ceil((new Date(item.ffin) - now) / (1000 * 60 * 60 * 24));
@@ -26318,6 +26388,7 @@ ${conFT ? this._capitulo5Html() : ''}
                         icon: 'fa-boxes',
                         body: `
                             <p>Lista los problemas de suministro <span class="guide-highlight">activos</span> publicados por la AEMPS, con su estado y fechas, sin tener que entrar medicamento por medicamento.</p>
+                            <p>Se ven de 50 en 50, con <span class="guide-key">Mostrar 50 más</span> al final; el filtro de texto y los chips buscan en la lista entera, no solo en lo que se ve.</p>
                             <p class="guide-case"><strong>Caso</strong>Una pasada por la lista te dice qué presentaciones tienen hoy un problema de suministro activo, antes de que te lo pregunten.</p>
                         `,
                         position: 'bottom',
