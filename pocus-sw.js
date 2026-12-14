@@ -31,9 +31,9 @@
 // por tanto, Cache Storage: cada worker borra SOLO las cachés de su prefijo.
 
 // <nucleo> — generado por scripts/pocus-pwa.mjs; no editar a mano
-const VERSION = 'c3f570b09b98';
+const VERSION = '5ec834e4a783';
 const NUCLEO = [
-    { url: '/pocus.html', sha256: '4f98b5817d45768b34bbec11243439603c906b6102065a16ff60c6dc48a13d62' },
+    { url: '/pocus.html', sha256: '0ffca2303894f74b59a215056900f7a1cb458e8e292801635b0e0e1301023efa' },
     { url: '/assets/css/pocus-tailwind.css?v=a2747b4d1a', sha256: 'a2747b4d1aae390068b1acf1ee67309507653e4b7f5205ce9021b73809b1cb79' },
     { url: '/assets/data/pocus-refs.json?v=d8925fd6f9', sha256: 'd8925fd6f98a27f3e89b57755e0c5818bceff400d1583ec6b5a7f0f73f6d2f2f' },
     { url: '/pocus-manifest.json', sha256: '553d6adcf686ca62e17c7a8e8325325dbaab94e273e8c7bdd05e16b8aab4f0fb' },
