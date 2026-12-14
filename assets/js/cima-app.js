@@ -1611,6 +1611,7 @@ class MedCheckApp {
                 </div>
                 <div id="search-recientes" class="search-recientes" hidden></div>
                 <div id="search-bienvenida" class="search-bienvenida" hidden></div>
+                <div id="search-inicio" class="search-inicio" hidden></div>
             </div>
             <div id="search-results"></div>
         `;
@@ -1702,6 +1703,7 @@ class MedCheckApp {
             this._sustanciaElegida = null;
             this._pintarRecientesBusqueda();
             this._pintarBienvenidaBusqueda();
+            this._pintarInicioBusqueda();
             if (searchInput.value.trim().length >= 2) {
                 this.showSearchAutocomplete(searchInput.value.trim());
             } else {
@@ -1755,6 +1757,7 @@ class MedCheckApp {
         }
         this._pintarRecientesBusqueda();
         this._pintarBienvenidaBusqueda();
+        this._pintarInicioBusqueda();
     }
 
     /** Se guarda solo que ya se buscó algo una vez (sin qué): la bienvenida no vuelve. */
@@ -1821,6 +1824,69 @@ class MedCheckApp {
         caja.querySelectorAll('.search-reciente').forEach(b =>
             b.addEventListener('click', () => this.openMedDetails(b.dataset.nregistro)));
         caja.querySelector('.search-recientes-olvidar')?.addEventListener('click', () => this.clearRecentMeds());
+    }
+
+    /** Tope de favoritos en la pantalla inicial; el resto, en Mi vademécum. */
+    get INICIO_FAVORITOS_MAX() { return 8; }
+
+    /**
+     * Pantalla inicial de Buscar para quien VUELVE (A6, revisión de diseño de Fable 14/11): con la
+     * caja vacía y sin resultados, debajo del buscador quedaba el 80 % de la pantalla en blanco.
+     * La bienvenida (mejora 12) solo sale hasta la primera búsqueda; esto es lo que queda después,
+     * y no sale mientras la bienvenida está a la vista, para no repetir los ejemplos.
+     *
+     * Dos cosas, sin contenido clínico propio:
+     * - **Favoritos**, los que más abres (`viewCount`, que ya se lleva). Son curación explícita y
+     *   ya persisten. Los recientes NO se guardan entre sesiones (ver `rememberRecentMed`): ese
+     *   límite es de privacidad en un PC compartido y aquí no se toca.
+     * - **Qué admite el buscador**, como ejemplos pulsables: principio activo, nombre comercial y
+     *   código nacional. Son FORMAS de consulta, no sugerencias: nada de «más buscados».
+     *   Descartados por no funcionar (comprobado el 14/12): «enalapril 20», porque CIMA busca el
+     *   texto entero y devuelve cero, y un código ATC, porque Buscar no pasa por
+     *   `CimaAPI.smartSearch` (la única que lo reconoce) y «C09AA02» da «Sin resultados».
+     *
+     * Sin fecha de los datos: cada índice se descarga cuando se usa, y pintarla aquí obligaría a
+     * bajar cientos de KB al entrar. La fecha va con cada dato, en la ficha.
+     */
+    _pintarInicioBusqueda() {
+        const caja = document.getElementById('search-inicio');
+        const input = document.getElementById('search-input');
+        const bienvenida = document.getElementById('search-bienvenida');
+        if (!caja || !input) return;
+        const ver = !input.value.trim() && !this.lastSearchResults?.resultados && (!bienvenida || bienvenida.hidden);
+        caja.hidden = !ver;
+        if (!ver) { caja.innerHTML = ''; return; }
+        const esc = v => this._escapeHtml(String(v ?? ''));
+        const corto = n => (n.length > 42 ? `${n.slice(0, 40).trimEnd()}…` : n);
+        const favs = this.getFavorites()
+            .filter(f => f && f.nregistro && f.nombre)
+            .map((f, i) => ({ f, i }))
+            .sort((a, b) => (b.f.viewCount || 0) - (a.f.viewCount || 0) || a.i - b.i)
+            .map(({ f }) => f);
+        const vistos = favs.slice(0, this.INICIO_FAVORITOS_MAX);
+        const resto = favs.length - vistos.length;
+        const ejemplos = [
+            ['enalapril', 'principio activo'],
+            ['Sintrom', 'nombre comercial'],
+            ['654179', 'código nacional'],
+        ];
+        caja.innerHTML = `
+            ${vistos.length ? `<div class="inicio-fila inicio-favoritos">
+                <span class="search-recientes-label" title="Los que más abres. Todos, en Mi vademécum">Favoritos</span>
+                ${vistos.map(f => `<button type="button" class="search-reciente" data-nregistro="${esc(f.nregistro)}" title="${esc(f.nombre)}">${esc(corto(f.nombre))}</button>`).join('')}
+                ${resto > 0 ? `<button type="button" class="bienvenida-enlace inicio-ver-todos">y ${resto} más en Mi vademécum</button>` : ''}
+            </div>` : ''}
+            <div class="inicio-fila inicio-formas">
+                <span class="bienvenida-rotulo">Puedes buscar por:</span>
+                ${ejemplos.map(([q, tipo]) => `<button type="button" class="bienvenida-ejemplo" data-q="${q}">${q} <small>${tipo}</small></button>`).join('')}
+            </div>`;
+        caja.querySelectorAll('.search-reciente').forEach(b =>
+            b.addEventListener('click', () => this.openMedDetails(b.dataset.nregistro)));
+        caja.querySelector('.inicio-ver-todos')?.addEventListener('click', () => this.loadView('profile'));
+        caja.querySelectorAll('.bienvenida-ejemplo').forEach(b => b.addEventListener('click', () => {
+            input.value = b.dataset.q;
+            this.performSearch();
+        }));
     }
 
     /**
@@ -2068,6 +2134,9 @@ class MedCheckApp {
             this.showToast('Introduce al menos 2 caracteres', 'warning');
             return;
         }
+        // A6: con una búsqueda en marcha, la pantalla inicial se aparta (vuelve al vaciar la caja).
+        const inicio = document.getElementById('search-inicio');
+        if (inicio) inicio.hidden = true;
 
         // Sustancia elegida en el desplegable (ver `searchBySubstance`): la caja dice la
         // sustancia, pero a CIMA se le pregunta lo que se tecleó, porque buscar por el nombre
@@ -22502,6 +22571,8 @@ ${conFT ? this._capitulo5Html() : ''}
         const count = this.getFavorites().length;
         badge.textContent = count;
         badge.classList.toggle('hidden', count === 0);
+        // Los favoritos de la pantalla inicial de Buscar (A6) siguen al alta o baja.
+        this._pintarInicioBusqueda();
     }
 
     // ============================================
@@ -25458,6 +25529,7 @@ ${conFT ? this._capitulo5Html() : ''}
                         body: `
                             <p>Escribe un nombre comercial, principio activo, código nacional o número de registro CIMA. El <span class="guide-highlight">autocompletado</span> ayuda a elegir el término; confirma la búsqueda para ver el listado.</p>
                             <p>La <span class="guide-key">×</span> borra el término y reinicia la búsqueda. El logo <span class="guide-key">MedCheck</span> vuelve a Buscar limpio desde cualquier vista.</p>
+                            <p>Con la caja vacía, debajo tienes <span class="guide-highlight">tus favoritos</span> (los que más abres), lo abierto en esta sesión y un ejemplo de cada forma de consulta.</p>
                             <p>Con el teclado, <span class="guide-key">/</span> lleva a la caja de búsqueda de la vista en la que estés. Con la lista ya pintada, <span class="guide-key">↓</span> entra en el primer resultado y <span class="guide-key">Intro</span> abre su ficha.</p>
                             <p class="guide-case"><strong>Caso</strong>Te traen una caja: busca su nombre y abre <span class="guide-key">Indicaciones</span> para consultar el uso autorizado.</p>
                         `,

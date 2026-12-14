@@ -17394,6 +17394,31 @@ body:has(#med-modal:not(.hidden)) .atajo-cabecera { display: none; }
     font-size: 0.85rem;
 }
 
+/* Pantalla inicial de Buscar para quien vuelve (A6): favoritos y formas de consulta */
+.search-inicio {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-default);
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+}
+
+.search-inicio[hidden] { display: none; }
+
+.inicio-fila {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+}
+
+.inicio-ver-todos {
+    font-size: 0.8rem;
+}
+
 /* ============================================
    Acabado de escritorio (09/12/2026)
    ============================================

@@ -968,6 +968,64 @@ console.log('\n— «Abiertos en esta sesión» bajo la caja de Buscar —');
         'se repinta al abrir una ficha y al olvidar');
 }
 
+console.log('\n— Pantalla inicial de Buscar para quien vuelve (A6, 14/12/2026) —');
+{
+    const caja = { hidden: true, innerHTML: '', querySelectorAll: () => [], querySelector: () => null };
+    const input = { value: '' };
+    const bienvenida = { hidden: true };
+    const getById = sandbox.document.getElementById;
+    sandbox.document.getElementById = id => ({ 'search-inicio': caja, 'search-input': input, 'search-bienvenida': bienvenida }[id] || null);
+    const ini = Object.create(sandbox.window.__MedCheckAppClass.prototype);
+    ini._escapeHtml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    const favs = Array.from({ length: 11 }, (_, i) => ({ nregistro: String(2000 + i), nombre: `FAV ${i}`, viewCount: i === 9 ? 50 : 0 }));
+    ini.getFavorites = () => favs;
+
+    ini._pintarInicioBusqueda();
+    const chips = caja.innerHTML.match(/class="search-reciente" data-nregistro="(\d+)"/g) || [];
+    ok(!caja.hidden && chips.length === 8, 'con la caja vacía enseña los favoritos, ocho como mucho', String(chips.length));
+    ok(/data-nregistro="2009"/.test(chips[0] || ''), 'primero el que más se abre');
+    ok(/data-nregistro="2000"/.test(chips[1] || ''), 'y a igualdad, en el orden guardado (estable, no salta)');
+    ok(/y 3 más en Mi vademécum/.test(caja.innerHTML), 'el resto se nombra y lleva a Mi vademécum');
+    for (const t of ['principio activo', 'nombre comercial', 'código nacional']) {
+        ok(caja.innerHTML.includes(t), `enseña la forma «${t}»`);
+    }
+    ok(!/más buscad|popular|recomend|enalapril 20|código ATC/i.test(caja.innerHTML), 'formas de consulta, no sugerencias; y sin los dos ejemplos que no funcionan (dosis en el texto, ATC)');
+
+    input.value = 'omep';
+    ini._pintarInicioBusqueda();
+    ok(caja.hidden && caja.innerHTML === '', 'con la caja escrita no sale');
+
+    input.value = '';
+    bienvenida.hidden = false;
+    ini._pintarInicioBusqueda();
+    ok(caja.hidden, 'mientras se ve la bienvenida de la primera visita no sale (no repite ejemplos)');
+
+    bienvenida.hidden = true;
+    ini.lastSearchResults = { resultados: [{}] };
+    ini._pintarInicioBusqueda();
+    ok(caja.hidden, 'con resultados en pantalla no sale');
+
+    ini.lastSearchResults = null;
+    ini.getFavorites = () => [];
+    ini._pintarInicioBusqueda();
+    ok(!caja.hidden && !/Favoritos/.test(caja.innerHTML) && /código nacional/.test(caja.innerHTML),
+        'sin favoritos queda solo la línea de formas, no un rótulo vacío');
+
+    ini.getFavorites = () => [{ nregistro: '1', nombre: 'A <img src=x onerror=alert(1)> "B"' }];
+    ini._pintarInicioBusqueda();
+    ok(!/<img/.test(caja.innerHTML) && /&lt;img/.test(caja.innerHTML), 'el nombre del favorito se escapa');
+    sandbox.document.getElementById = getById;
+
+    const app6 = fuenteApp(ROOT);
+    ok(/id="search-inicio" class="search-inicio" hidden/.test(app6), 'la caja está en la plantilla de Buscar');
+    ok(/updateFavoritesBadge\(\) \{[\s\S]{0,400}this\._pintarInicioBusqueda\(\);/.test(app6),
+        'se repinta al guardar o quitar un favorito');
+    ok(/performSearch\([\s\S]{0,900}getElementById\('search-inicio'\);\s*if \(inicio\) inicio\.hidden = true;/.test(app6),
+        'al buscar se aparta');
+    ok(/sessionStorage\.setItem\(this\.RECENT_MEDS_KEY/.test(app6) && !/localStorage\.setItem\(this\.RECENT_MEDS_KEY/.test(app6),
+        'los recientes siguen siendo de la sesión: A6 no los hace persistir');
+}
+
 console.log('\n— La ficha cuenta sobre la lista entera (A3, 15/11/2026) —');
 {
     // enalapril: «81 resultados» y la ficha decía «1 / 47», porque contaba solo lo visible
