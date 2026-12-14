@@ -611,7 +611,8 @@
             style="margin-top: 1rem; padding: 0.8rem; background: var(--bg-primary); border-left: 3px solid var(--accent); border-radius: 4px; color: var(--text-secondary); font-size: 0.9rem;">
             <strong>⚠️ Privacidad:</strong> Los términos seleccionados se envían a los proveedores de búsqueda externos
             (Google, PubMed, etc.). Por prudencia básica, se recomienda no seleccionar texto que contenga datos
-            identificativos de pacientes.
+            identificativos de pacientes. La última búsqueda se recuerda solo en esa pestaña durante 30 minutos
+            y se borra al cerrarla.
           </div>
         </div>
       </section>
@@ -686,7 +687,6 @@
               <ul class="compact-list">
                 <li>ClinicalTrials.gov</li>
                 <li>WHO ICTRP</li>
-                <li>EU Clinical Trials</li>
                 <li>INAHTA Database</li>
               </ul>
             </div>
@@ -713,19 +713,20 @@
           <h4 style="color: var(--accent); margin: 0.75rem 0">Uso básico</h4>
           <ol class="compact-list">
             <li>
-              <strong>Sin selección:</strong> Aparecerá un cuadro para
-              introducir términos
+              <strong>Sin selección:</strong> Escribe el término en el campo
+              del panel; los enlaces se actualizan mientras escribes.
+              <kbd>Enter</kbd> busca en Google
             </li>
             <li>
-              <strong>Con selección:</strong> Busca directamente el texto
-              seleccionado
+              <strong>Con selección:</strong> El panel se abre con el texto
+              seleccionado ya escrito
             </li>
             <li>
-              <strong>Click normal:</strong> Abre el recurso y cierra el menú
+              <strong>Clic normal:</strong> Abre el recurso y cierra el panel
             </li>
             <li>
-              <strong>Click con rueda:</strong> Abre sin cerrar (búsqueda
-              múltiple)
+              <strong>Clic con rueda o <kbd>Ctrl</kbd>+clic:</strong> Abre sin
+              cerrar (búsqueda múltiple)
             </li>
           </ol>
 
@@ -734,12 +735,17 @@
           </h4>
           <ul class="compact-list">
             <li>
-              <strong>Enlaces visitados:</strong> Cambian de color para
-              tracking
+              <strong>Teclado:</strong> <kbd>↓</kbd> pasa del campo a la
+              lista, las flechas te mueven, <kbd>Enter</kbd> abre y
+              <kbd>Esc</kbd> cierra
             </li>
             <li>
-              <strong>Búsqueda contextual:</strong> Detecta idioma y adapta
-              recursos
+              <strong>Panel movible:</strong> Arrástralo por la barra gris y
+              recuerda la posición; doble clic lo devuelve a la esquina
+            </li>
+            <li>
+              <strong>Ayuda integrada:</strong> Botón «Ayuda» en el panel; deja
+              el cursor sobre un buscador para ver su descripción y operadores
             </li>
             <li>
               <strong>Normalización:</strong> Gestiona tildes y caracteres
