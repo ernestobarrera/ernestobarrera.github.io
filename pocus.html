@@ -2567,7 +2567,7 @@
       // `_refsEstado`: "cargando" | "ok" | "error".
       let references = {};
       let _refsEstado = "cargando";
-      const _refsReady = fetch("assets/data/pocus-refs.json?v=b4e0bd0629", { integrity: "sha256-tOC9BimTMfiSff2JFRtY5ZLAs2l9BJeleOYIMhF00QU=" })
+      const _refsReady = fetch("assets/data/pocus-refs.json?v=d8925fd6f9", { integrity: "sha256-2JJf1vmKJ/Pom1d1XgxYGLzv9ADRWD7Gtafw9z9tLy8=" })
         .then((r) => {
           if (!r.ok) throw new Error("HTTP " + r.status);
           return r.json();
@@ -7187,6 +7187,7 @@ CONCLUSIÓN / PLAN:
               <li><strong>Sinovitis, que no es lo mismo:</strong> engrosamiento hipoecoico <strong>no desplazable ni compresible</strong>, que puede captar señal en Doppler potencia. El derrame no capta Doppler. Pueden coexistir.</li>
               <li><strong>Contenido ecogénico, septos o detritos:</strong> orienta a hemartros, derrame inflamatorio de alta celularidad o material purulento. <em>No permite distinguir séptico de no séptico.</em></li>
               <li><strong>Buscar además:</strong> quiste de Baker en la fosa poplítea, que puede acompañar al derrame y se comunica con la articulación.</li>
+              <li><strong>Dolor en la cara interna, por debajo de la interlínea:</strong> mirar también la pata de ganso, que tiene <a href="#ficha=bursitis-de-la-pata-de-ganso">ficha propia</a>.</li>
               <li><strong>Dato accionable:</strong> confirmar el derrame y localizar el mayor acúmulo permite <strong>dirigir la artrocentesis</strong> cuando está indicada.</li>
             </ul>
             <div class="mt-4 p-4 bg-indigo-50 rounded-lg border border-indigo-200">
@@ -7292,6 +7293,235 @@ Otros hallazgos: [texto libre]
 CONCLUSIÓN / IMPRESIÓN DIAGNÓSTICA:
 [Con / sin derrame articular. Si procede: valorar artrocentesis diagnóstica.
 La ecografía no distingue derrame séptico de no séptico]`,
+          },
+        },
+        {
+          // Ficha nueva (14/12/2026), a petición suya del 06/12. Redactada desde las fuentes
+          // leídas; matriz en documentos/externos/pocus-trazabilidad-pata-ganso.md. El eje es la
+          // discordancia: el síndrome clínico casi nunca tiene la bolsa distendida en la eco.
+          segment: "knee",
+          system: "Musculoesquelético",
+          color: "indigo",
+          title: "Bursitis de la Pata de Ganso",
+          keywords: ["pata de ganso", "bursitis anserina", "síndrome anserino", "tendinitis de la pata de ganso", "tendinobursitis anserina", "pes anserinus", "dolor medial de rodilla", "dolor en la cara interna de la rodilla", "dolor de rodilla al subir escaleras"],
+          refId: "pes_anserine_tani_2026",
+          refIds: ["pes_anserine_uson_2000", "pes_anserine_yoon_2005", "pes_anserine_unlu_2003", "pes_anserine_uysal_2015", "pes_anserine_toktas_2015", "pes_anserine_atici_2022", "knee_guo_2026", "knee_cysts_vanhoenacker_2026", "pes_anserine_shapiro_2017", "pes_anserine_finnoff_2010", "pes_anserine_lee_2019"],
+          content: {
+            technique: `<ul>
+              <li><strong>Sonda:</strong> lineal de alta frecuencia; los estudios usaron de 7 a 10 MHz.</li>
+              <li><strong>Posición:</strong> decúbito supino, cadera en rotación externa y rodilla en ligera flexión, para dejar a la vista la cara medial.</li>
+              <li><strong>Empezar en la interlínea medial</strong> y bajar después a la tibia: el dolor de la cara interna tiene varios orígenes y algunos están en la interlínea.</li>
+              <li><strong>Apoyar sin presión y con gel abundante.</strong> Una colección pequeña se vacía bajo la sonda.</li>
+              <li><strong>Las dos rodillas, en el mismo corte.</strong> Los estudios compararon siempre con el lado sin dolor.</li>
+              <li><strong>Doppler</strong> sobre cualquier imagen oscura antes de llamarla líquido.</li>
+            </ul>`,
+            pasos: [
+              {
+                corte: "Ligamento colateral medial e interlínea",
+                clave: "Coronal sobre la interlínea medial · barrer de delante atrás",
+                paciente: `Decúbito supino, cadera en rotación externa y rodilla en ligera flexión.`,
+                sonda: `En el plano coronal, sobre la interlínea medial, con un extremo en el fémur y el otro en la tibia. Barrer de delante atrás.`,
+                referencia: `La banda superficial del <strong>ligamento colateral medial</strong>, que va del fémur a la tibia, y debajo de ella el menisco medial, en forma de triángulo.`,
+                normal: `Ligamento continuo y sin líquido alrededor; ninguna colección junto al menisco.`,
+                error: `Quedarse aquí. La bolsa anserina no está en la interlínea, sino unos centímetros más abajo, sobre la tibia.`,
+              },
+              {
+                corte: "Pata de ganso sobre la tibia",
+                clave: "Bajar 2-3 cm por la cara anteromedial de la tibia · sonda oblicua",
+                paciente: `Igual, sin cambiar la postura.`,
+                sonda: `Bajar por el ligamento hasta la cara anteromedial de la tibia, 2-3 cm por debajo de la interlínea, y girar la sonda hasta que quede en el eje de los tendones, que bajan en oblicuo.`,
+                referencia: `Los tendones del sartorio, el grácil y el semitendinoso, que se juntan y se insertan en la tibia por encima del extremo distal del ligamento colateral. La bolsa está debajo de ellos.`,
+                normal: `Tendones con patrón fibrilar sobre la cortical de la tibia y el ligamento. <strong>La bolsa sana no se ve.</strong>`,
+                error: `Apretar con la sonda: una colección fina desaparece. Apoyar sin presión.`,
+              },
+              {
+                corte: "Corte transversal, Doppler y el otro lado",
+                clave: "Girar 90° sobre el hallazgo · Doppler · comparar con la otra rodilla",
+                paciente: `Igual.`,
+                sonda: `Sobre el punto de más dolor o sobre el hallazgo, girar 90°. Después, Doppler y el mismo recorrido en la rodilla sin dolor.`,
+                referencia: `En los dos cortes, la relación de lo que se vea con tres planos: tendones encima, cortical de la tibia y ligamento debajo.`,
+                normal: `Sin colección en ninguno de los dos cortes y con el mismo aspecto que la otra rodilla.`,
+                error: `Llamar bursitis a un vaso. La arteria geniculada inferomedial pasa por esta zona: con Doppler se aclara.`,
+              },
+              {
+                corte: "Prueba dinámica, solo si hay chasquido",
+                clave: "Sobre los tendones · flexión y extensión activas",
+                paciente: `Se le pide que flexione y extienda la rodilla despacio.`,
+                sonda: `Quieta sobre los tendones del grácil y el semitendinoso mientras mueve la rodilla.`,
+                referencia: `Los tendones y el relieve óseo sobre el que pasan.`,
+                normal: `Los tendones se deslizan sin saltar.`,
+                error: `Explorar solo en reposo: el chasquido de la pata de ganso solo se ve con el movimiento.`,
+              },
+            ],
+            findings: `Lo primero que hay que saber: en la mayoría de los pacientes con el síndrome clínico (dolor en la cara interna de la tibia, por debajo de la interlínea, que aumenta al subir escaleras) <strong>la bolsa no se ve</strong>. La ecografía no confirma ni descarta ese diagnóstico, que es clínico. Lo que sí hace es enseñar si hay líquido, dónde está y si el dolor puede venir de la interlínea.`,
+            escalera: {
+              peldanos: [
+                {
+                  nivel: "Normal",
+                  clave: "No se ve la bolsa",
+                  ve: `Tendones oblicuos sobre la tibia y el extremo del ligamento colateral, sin líquido entre ellos.`,
+                  lectura: `Es lo más frecuente también en el síndrome clínico: <strong>no lo descarta</strong>.`,
+                },
+                {
+                  nivel: "Inserción engrosada",
+                  clave: "Más gruesa que en el otro lado y sin patrón fibrilar",
+                  ve: `Tendones engrosados en la inserción, con pérdida del patrón fibrilar, comparados con la otra rodilla.`,
+                  lectura: `Compatible con tendinopatía de la inserción. El grosor solo engaña: la inserción es más gruesa en la rodilla con artrosis aunque no haya síntomas anserinos.`,
+                },
+                {
+                  nivel: "Bolsa distendida",
+                  clave: "Líquido anecoico entre los tendones y la tibia",
+                  ve: `Colección anecoica bien delimitada, entre los tendones (encima) y la cortical de la tibia y el ligamento (debajo). Puede estar tabicada.`,
+                  lectura: `Es la bursitis estructural. Un estudio la definió como una colección de 2 mm o más, pero <strong>no hay un umbral validado</strong>: lo que cuenta es el líquido en ese plano y la diferencia con la otra rodilla.`,
+                },
+                {
+                  nivel: "Líquido en otro plano",
+                  clave: "En la interlínea, bajo el ligamento o hacia el hueco poplíteo",
+                  ve: `Una colección a la altura de la interlínea, entre las capas del ligamento colateral, junto al menisco o en la cara posteromedial.`,
+                  lectura: `No es la bolsa anserina. Valorar derrame articular, bolsa del ligamento colateral medial (entre su capa superficial y la profunda), quiste de menisco o quiste de Baker, que tiene <a href="#ficha=quiste-de-baker">ficha propia</a>.`,
+                },
+              ],
+              trampas: [
+                `<strong>Compresión con la sonda:</strong> vacía una bolsa con poco líquido y la hace parecer normal.`,
+                `<strong>Un vaso no es una bolsa:</strong> la arteria geniculada inferomedial cruza la zona. Doppler antes de decidir.`,
+                `<strong>El quiste del menisco medial puede quedar lejos de la interlínea.</strong> La clave es encontrar la rotura del menisco y la comunicación con ella.`,
+                `<strong>Si hay duda de que sea líquido</strong> (partes sólidas, flujo dentro), no se da por bursitis: necesita otra prueba de imagen. Unos ecos finos no bastan para dudar: los dan la sangre o las proteínas.`,
+              ],
+            },
+            media: [
+              {
+                src: "assets/pocus/media/rodilla-pata-ganso-bursitis.webp",
+                ancho: 560,
+                alto: 498,
+                titulo: "Bursitis de la pata de ganso, corte longitudinal",
+                queMirar: "La flecha señala una colección negra, fina y alargada, que se aloja entre los tendones de la pata de ganso, encima, y la línea brillante de la cortical de la tibia, debajo. Es el aspecto de una bolsa distendida; la bolsa sana no se vería. Paciente con diabetes tipo 2 de un estudio de ecografía musculoesquelética.",
+                alt: "Ecografía longitudinal de la cara medial de la tibia proximal: colección anecoica fina entre los tendones de la pata de ganso y la cortical, señalada con una flecha.",
+                original: "Fig. 1D: Representative gray-scale ultrasound images demonstrating structural entheseal abnormalities in patients with type 2 diabetes mellitus",
+                autor: "Azzam AI, Aladrosy TI, Ghanem S, et al. (Adv Rheumatol, 2026)",
+                fuente: "PubMed Central",
+                fuenteUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13488817/",
+                licencia: "CC BY 4.0",
+                licenciaUrl: "https://creativecommons.org/licenses/by/4.0/deed.es",
+                cambios: "recortado el panel D de la figura 1 sin la letra del panel, reducido a 560 px y convertido a WebP",
+                verificado: "2026-12-14",
+                verificadoPor: "api: Europe PMC fullTextXML (licencia del artículo)",
+              },
+            ],
+            enlaces: [
+              {
+                titulo: "Guía de ecografía de rodilla de USMSIT/NMUSIT, con la cara medial y la pata de ganso (Guo et al., 2026)",
+                url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13674891/",
+                tipo: "Guía",
+                idioma: "inglés",
+                acceso: "gratuito",
+                comprobado: "2026-12-14",
+              },
+              {
+                titulo: "Quistes y lesiones quísticas de la rodilla en ecografía y RM, con la bolsa anserina y sus diferenciales (Vanhoenacker et al., 2026)",
+                url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13787152/",
+                tipo: "Atlas de casos",
+                idioma: "inglés",
+                acceso: "gratuito",
+                comprobado: "2026-12-14",
+              },
+            ],
+            evidence: `<p><strong>Uson et al. (2000, <em>Scand J Rheumatol</em>)</strong>: 29 mujeres con el síndrome clínico, atendidas en reumatología en Madrid (el 93 % tenía artrosis radiográfica). La ecografía encontró tendinitis en una sola rodilla con dolor y bursitis en dos con dolor y en una sin dolor. Conclusión de los autores: estos pacientes rara vez tienen tendinitis o bursitis en la ecografía. <a href="https://doi.org/10.1080/030097400750002076" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Yoon et al. (2005, <em>J Korean Med Sci</em>)</strong>: 26 pacientes con artrosis de rodilla y el síndrome clínico; hallazgos ecográficos en solo 2 (una tendinitis y una colección en la bolsa). Las dos únicas pacientes con alivio completo tras la infiltración, de las 17 infiltradas, eran esas dos. Serie muy pequeña. <a href="https://doi.org/10.3346/jkms.2005.20.1.109" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Unlu et al. (2003, <em>J Rheumatol</em>)</strong>: 48 pacientes con diabetes tipo 2; el síndrome clínico se encontró en el 29,1 %, y signos ecográficos de tendinitis en solo 4 pacientes (8,3 %). En los que tenían el síndrome eran más frecuentes los cambios del menisco medial, el derrame y la artrosis. <a href="https://pubmed.ncbi.nlm.nih.gov/12563695/" target="_blank" rel="noopener noreferrer">PubMed</a></p>
+              <p><strong>Uysal et al. (2015, <em>Clin Rheumatol</em>)</strong>: 170 rodillas de 85 pacientes con artrosis sintomática, ecografía hecha sin conocer la exploración: bursitis en el 20 % de las rodillas, más en mujeres y con más grado de artrosis. <a href="https://doi.org/10.1007/s10067-014-2653-8" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Toktas et al. (2015, <em>Mod Rheumatol</em>)</strong>: 314 rodillas con artrosis de 157 mujeres y 30 controles. La inserción era más gruesa en las rodillas con artrosis que en los controles, con síndrome anserino o sin él, y más cuanto mayor era el grado. Las rodillas con el síndrome tenían más bursitis. <a href="https://doi.org/10.3109/14397595.2014.931909" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Atici et al. (2022, <em>Indian J Orthop</em>)</strong>: en 156 pacientes, el diagnóstico clínico del síndrome frente a la RM tuvo una sensibilidad del 41,2 % y una especificidad del 59,5 %. La exploración sola tampoco es fiable. <a href="https://doi.org/10.1007/s43465-021-00424-3" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Tani et al. (2026, <em>Orthop Res Rev</em>)</strong>, revisión narrativa: el diagnóstico es clínico y la imagen lo apoya. La ecografía distingue una bolsa distendida de un derrame articular, pero la bolsa sana no se ve y no hay umbral validado. La radiografía es la que descarta osteocondroma, exóstosis o fractura de estrés de la tibia proximal. <a href="https://doi.org/10.2147/ORR.S643100" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Técnica y diferenciales:</strong> la guía de Guo et al. (2026) describe la posición, la exploración de la cara medial y la relación de la bolsa con los tendones y el ligamento <a href="https://doi.org/10.4103/jmu.JMU-D-26-00013" target="_blank" rel="noopener noreferrer">DOI</a>; Vanhoenacker et al. (2026), las colecciones de la rodilla con las que se confunde y por qué el quiste del menisco medial puede alejarse de la interlínea <a href="https://doi.org/10.15557/jou.2026.0028" target="_blank" rel="noopener noreferrer">DOI</a>; Shapiro et al. (2017), el valor de la prueba dinámica en la pata de ganso que chasquea <a href="https://doi.org/10.4103/jcis.JCIS_45_17" target="_blank" rel="noopener noreferrer">DOI</a>.</p>
+              <p><strong>Precisión de la punción:</strong> si se decide infiltrar, la ecografía lleva la aguja a la bolsa con más acierto que la técnica a ciegas: 11 de 12 frente a 2 de 12 en cadáver (Finnoff et al., 2010) <a href="https://doi.org/10.1016/j.pmrj.2010.03.014" target="_blank" rel="noopener noreferrer">DOI</a>, y en todas las guiadas frente a 4 de 22 a ciegas en un ensayo con 47 pacientes (Lee et al., 2019) <a href="https://doi.org/10.1002/jcu.22661" target="_blank" rel="noopener noreferrer">DOI</a>.</p>
+              <p><strong>Certeza: Baja</strong> para confirmar o descartar el síndrome clínico (series pequeñas, sin patrón de referencia común). La anatomía de la bolsa y de sus diferenciales está bien descrita, pero no hay estudios de exactitud diagnóstica de la ecografía en este síndrome.</p>`,
+            pearls: `<div class="pearls-section">
+              <h5>Una ecografía normal es lo esperable</h5>
+              <p>En las series de pacientes con el síndrome clínico, la bolsa distendida es la excepción. Una ecografía normal <strong>no descarta</strong> el diagnóstico, y encontrar líquido tampoco lo confirma por sí solo: se lee junto con la clínica.</p>
+              <h5>Mirar la interlínea antes de bajar</h5>
+              <p>El dolor de la cara interna de la rodilla tiene varios orígenes, y algunos se ven en la misma exploración: derrame, quiste del menisco, ligamento colateral. Un hallazgo en la interlínea cambia la lectura del dolor anserino.</p>
+              <h5>El grosor engaña en la artrosis</h5>
+              <p>La inserción de la pata de ganso es más gruesa en las rodillas con artrosis, tengan o no síntomas anserinos. Un tendón grueso, sin pérdida del patrón fibrilar ni diferencia con el otro lado, no basta para hablar de tendinopatía.</p>
+              <h5>Lo que la ecografía no responde</h5>
+              <p>Una masa ósea bajo los tendones, como un osteocondroma de la tibia proximal en un adolescente, o una fractura de estrés, se descartan con radiografía.</p>
+            </div>`,
+            reportChecklist: [
+              'Indicación anotada (dolor en la cara interna, por debajo de la interlínea)',
+              'Decúbito supino, cadera en rotación externa y rodilla en ligera flexión',
+              'Interlínea medial explorada: ligamento colateral, menisco y líquido',
+              'Pata de ganso explorada en corte longitudinal y transversal',
+              'Explorado sin presión de la sonda',
+              'Doppler aplicado sobre cualquier imagen oscura',
+              'Comparación con la rodilla contralateral',
+              'Conclusión documentada'
+            ],
+            reportFields: [
+              {
+                id: 'lado', label: 'Rodilla explorada', type: 'select',
+                options: [
+                  { value: 'dcha', label: 'Derecha', cls: 'badge-empty', badge: 'Derecha' },
+                  { value: 'izda', label: 'Izquierda', cls: 'badge-empty', badge: 'Izquierda' },
+                  { value: 'ambas', label: 'Ambas', cls: 'badge-empty', badge: 'Ambas' }
+                ]
+              },
+              {
+                id: 'bolsa', label: 'Bolsa anserina', type: 'select',
+                options: [
+                  { value: 'no_visible', label: 'No se ve', cls: 'badge-normal', badge: 'No visible', interpretation: 'La bolsa sana no se ve; no descarta el síndrome clínico' },
+                  { value: 'distendida', label: 'Colección anecoica entre tendones y tibia', cls: 'badge-warn', badge: 'Distendida', interpretation: 'Compatible con bursitis; leer junto con la clínica' },
+                  { value: 'otro_plano', label: 'Colección en otro plano', cls: 'badge-warn', badge: 'Otro plano', interpretation: 'No es la bolsa anserina: valorar derrame, bolsa del colateral, quiste de menisco o de Baker' }
+                ]
+              },
+              {
+                // Sin umbrales a propósito: no hay punto de corte validado para la bolsa
+                // anserina. El «2 mm» es la definición de un estudio (Yoon 2005), no un criterio.
+                id: 'diametro', label: 'Diámetro máximo de la colección', type: 'number', unit: 'mm', step: 0.5, min: 0, max: 80
+              },
+              {
+                id: 'insercion', label: 'Inserción de los tendones', type: 'select',
+                options: [
+                  { value: 'simetrica', label: 'Igual que en la otra rodilla', cls: 'badge-normal', badge: 'Simétrica', interpretation: 'Sin datos de tendinopatía' },
+                  { value: 'engrosada', label: 'Engrosada y sin patrón fibrilar', cls: 'badge-warn', badge: 'Engrosada', interpretation: 'Compatible con tendinopatía de la inserción; el grosor solo también aumenta con la artrosis' },
+                  { value: 'no_valorada', label: 'No comparada', cls: 'badge-empty', badge: 'No comparada', interpretation: 'Sin comparación contralateral' }
+                ]
+              },
+              {
+                id: 'doppler', label: 'Doppler', type: 'select',
+                options: [
+                  { value: 'sin_flujo', label: 'Sin flujo en la colección', cls: 'badge-normal', badge: 'Sin flujo', interpretation: 'Compatible con líquido' },
+                  { value: 'pared', label: 'Flujo en la pared', cls: 'badge-warn', badge: 'Flujo en la pared', interpretation: 'Sugiere inflamación de la pared' },
+                  { value: 'vaso', label: 'Es un vaso', cls: 'badge-empty', badge: 'Vaso', interpretation: 'No es una colección' },
+                  { value: 'no_valorado', label: 'No valorado', cls: 'badge-empty', badge: 'No valorado', interpretation: 'Doppler no aplicado' }
+                ]
+              },
+              {
+                id: 'interlinea', label: 'Hallazgos en la interlínea medial', type: 'boolean', yesIsAlert: true,
+                yesLabel: 'PRESENTES', noLabel: 'Ausentes',
+                yesInterpretation: 'Valorar como origen alternativo o añadido del dolor', noInterpretation: 'Ligamento y menisco sin hallazgos visibles'
+              }
+            ],
+            reportTemplate: `POCUS RODILLA — PATA DE GANSO
+Fecha: ${new Date().toLocaleDateString('es-ES')}    Explorador: ____________________
+
+INDICACIÓN:
+[Dolor en la cara interna de la rodilla, por debajo de la interlínea]
+
+TÉCNICA:
+Sonda lineal alta frecuencia. Supino, cadera en rotación externa, rodilla en ligera flexión.
+Interlínea medial y pata de ganso en longitudinal y transversal, sin compresión.
+Doppler aplicado. Rodilla contralateral comparada.
+
+HALLAZGOS:
+Rodilla explorada: [[lado]]
+Bolsa anserina: [[bolsa]]
+Diámetro máximo de la colección: [[diametro]]
+Inserción de los tendones: [[insercion]]
+Doppler: [[doppler]]
+Hallazgos en la interlínea medial: [[interlinea]]
+Otros hallazgos: [texto libre]
+
+CONCLUSIÓN:
+[La ausencia de bolsa visible no descarta el síndrome anserino clínico]`,
           },
         },
         {
