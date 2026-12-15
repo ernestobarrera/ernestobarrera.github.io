@@ -771,11 +771,52 @@ console.log('\n— Sin contexto de paciente: atajos sin estado en la pestaña Se
     ok(cont.innerHTML === '' && !cont.dataset.context && botones.every(b => b.pressed === 'false'),
         'pulsarlo otra vez lo cierra');
 
+    // Del atajo a «Buscar en esta ficha» (15/12/2026): la línea dice qué apartados leyó y ofrece
+    // la palabra corta en toda la ficha, con la familia de `BF_FAMILIAS` (no un vocabulario aparte).
+    const Clase = sandbox.window.__MedCheckAppClass;
+    const buscarFicha = Clase._ATAJOS_BUSCAR_FICHA || {};
+    const conBoton = montar(async () => ({ checks: [checkEmb] }));
+    await conBoton.a.verAtajoSeguridad('pregnancy');
+    ok(/^\s*<p class="safety-atajo-buscar">Aquí se leen solo el apartado 4\.6\.[\s\S]*onclick="app\.buscarDesdeAtajo\('pregnancy'\)"[\s\S]*Buscar «embarazo» en toda la ficha[\s\S]*safety-check-item/.test(conBoton.cont.innerHTML),
+        'ENCIMA de los pasajes (debajo no se veía con pasajes largos): qué apartado se leyó y el botón con su palabra');
+    ok(/los apartados 4\.2 y 4\.4\./.test(a._atajoBuscarFichaHtml('renal', '4.2 y 4.4'))
+        && /Buscar «renal» en toda la ficha/.test(a._atajoBuscarFichaHtml('renal', '4.2 y 4.4')),
+        'renal: «los apartados 4.2 y 4.4» y la palabra «renal», no «insuficiencia renal» (deja fuera función renal, anúrica)');
+    ok(a._atajoBuscarFichaHtml('dysphagia', '3, 4.2 y 6.6') === '' && !buscarFicha.dysphagia,
+        'disfagia no lleva botón: no tiene una palabra natural');
+    ok(atajos.filter(([c]) => c !== 'dysphagia').every(([c]) => buscarFicha[c]?.termino),
+        'los demás atajos llevan palabra');
+    ok(Object.values(buscarFicha).every(b => Clase.bfRaicesDe(b.termino)?.ampliada === true),
+        'cada palabra activa su familia en `BF_FAMILIAS`',
+        Object.values(buscarFicha).filter(b => !Clase.bfRaicesDe(b.termino)?.ampliada).map(b => b.termino).join(', '));
+    ok(/que no aparezca no significa que la ficha no diga nada/.test(a._atajoBuscarFichaHtml('renal', '4.2 y 4.4')),
+        'el title dice que es una búsqueda de palabras, no un veredicto');
+    {
+        const abiertos = [];
+        let buscado = 0, enfocado = 0;
+        const input = { value: '', focus() { enfocado++; } };
+        const b = Object.create(Clase.prototype);
+        b._bf = { literal: true, abierto: false };
+        b.modalBody = { querySelector: () => input };
+        b.bfAbrir = (o) => abiertos.push(o);
+        b._bfBuscar = () => { buscado++; };
+        b.buscarDesdeAtajo('renal');
+        ok(b._bf.literal === false && abiertos.length === 1 && abiertos[0].termino === 'renal',
+            'el botón abre el buscador con «renal» y CON familia aunque se hubiera dejado «Solo lo escrito»');
+        b._bf.abierto = true; b._bf.literal = true; input.value = 'renal';
+        b.buscarDesdeAtajo('renal');
+        ok(abiertos.length === 1 && buscado === 1 && enfocado === 1 && b._bf.literal === false,
+            'con el buscador ya abierto en «renal», vuelve a buscar con familia en vez de no hacer nada');
+        b.buscarDesdeAtajo('dysphagia');
+        ok(abiertos.length === 1 && buscado === 1, 'un contexto sin palabra no abre nada');
+    }
+    
     // Un fallo de lectura no es «la ficha no dice nada».
     const fallo = montar(async () => { throw new Error('CIMA 500'); });
     await fallo.a.verAtajoSeguridad('renal');
     ok(/No se pudo leer/.test(fallo.cont.innerHTML) && /reintento: true/.test(fallo.cont.innerHTML),
         'si CIMA falla, dice que no se pudo leer y ofrece Reintentar');
+    ok(!/buscarDesdeAtajo/.test(fallo.cont.innerHTML), 'sin lectura no hay línea de «Aquí se leen»: no se leyó nada');
     const vacio = montar(async () => ({ checks: [{ ...checkEmb, context: 'renal', status: 'unknown' }] }));
     await vacio.a.verAtajoSeguridad('renal');
     ok(/No se pudo leer/.test(vacio.cont.innerHTML) && !/safety-check-item/.test(vacio.cont.innerHTML),

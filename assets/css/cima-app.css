@@ -7217,6 +7217,37 @@ div.section-text th .ft-tras-hueco {
     margin-bottom: 0.75rem;
 }
 
+/* Del atajo a «Buscar en esta ficha» (15/12/2026): dice qué apartados se leyeron y ofrece toda la ficha. */
+.safety-atajo-buscar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.6rem;
+    margin: 0 0 0.5rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.safety-atajo-buscar-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 32px;
+    padding: 0.3rem 0.6rem;
+    background: transparent;
+    border: 1px solid var(--primary);
+    border-radius: var(--radius-md);
+    color: var(--primary);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.safety-atajo-buscar-btn:hover {
+    background: var(--primary-light);
+}
+
 .safety-atajo-cargando {
     display: flex;
     align-items: center;

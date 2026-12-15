@@ -13546,7 +13546,9 @@ ${conFT ? this._capitulo5Html() : ''}
             </div>`;
             return;
         }
-        cont.innerHTML = this._renderSafetyCheckItem(med, check, true);
+        // La línea va ENCIMA de los pasajes, bajo el atajo pulsado: debajo quedaba fuera de la vista
+        // en cuanto el pasaje era largo (furosemida, renal), justo cuando más falta hace.
+        cont.innerHTML = this._atajoBuscarFichaHtml(ctx, secciones) + this._renderSafetyCheckItem(med, check, true);
         const item = cont.querySelector('.safety-check-item');
         // Solo se desplaza si hace falta. Si el principio del resultado ya se ve (lo normal al abrir
         // Seguridad: la fila está arriba y el resultado debajo), mover el panel solo condensaba la
@@ -13556,6 +13558,38 @@ ${conFT ? this._capitulo5Html() : ''}
             && item.getBoundingClientRect().top - panel.getBoundingClientRect().top < panel.clientHeight * 0.6;
         if (visible) item.focus({ preventScroll: true });
         else this._enfocarCheckSeguridad(item, this.modalBody.querySelector('.safety-atajos'));
+    }
+
+    /**
+     * DEL ATAJO A «BUSCAR EN ESTA FICHA» (15/12/2026, idea de Ernesto). El atajo lee solo sus
+     * apartados, y lo que importa puede estar en otro: en furosemida, el atajo renal (4.2 y 4.4)
+     * enseña el síndrome hepatorrenal y los prematuros, y la contraindicación («insuficiencia renal
+     * anúrica») está en la 4.3 y la farmacocinética en la 5.2. La línea dice qué apartados se
+     * leyeron y ofrece la palabra corta en toda la ficha, con su familia (renal → riñón, nefro-).
+     * Es una búsqueda de palabras: no aparecer no es un veredicto, y el `title` lo dice.
+     */
+    _atajoBuscarFichaHtml(ctx, secciones) {
+        const b = MedCheckApp._ATAJOS_BUSCAR_FICHA[ctx];
+        if (!b) return '';
+        const termino = this._escapeHtml(b.termino);
+        const apartados = /^[\d.]+$/.test(secciones) ? `el apartado ${secciones}` : `los apartados ${secciones}`;
+        return `<p class="safety-atajo-buscar">Aquí se leen solo ${apartados}.
+            <button type="button" class="safety-atajo-buscar-btn" onclick="app.buscarDesdeAtajo('${ctx}')"
+                title="Abre «Buscar en esta ficha» con «${termino}» y las palabras de su familia (${this._escapeHtml(b.familia)}) en todos los apartados, la 5.1 y el prospecto. Busca palabras: que no aparezca no significa que la ficha no diga nada que aplicar."><i class="fas fa-search" aria-hidden="true"></i> Buscar «${termino}» en toda la ficha</button></p>`;
+    }
+
+    /** Abre «Buscar en esta ficha» con la palabra del atajo, SIEMPRE con familia: es lo que promete el botón. */
+    buscarDesdeAtajo(ctx) {
+        const b = MedCheckApp._ATAJOS_BUSCAR_FICHA[ctx];
+        if (!b || !this._bf) return;
+        this._bf.literal = false;
+        const q = this.modalBody?.querySelector('#bf-barra .bf-campo input');
+        if (this._bf.abierto && q && q.value.trim() === b.termino) {
+            this._bfBuscar();
+            q.focus();
+            return;
+        }
+        this.bfAbrir({ termino: b.termino });
     }
 
     _renderSafetyCheckItem(med, check, esFoco = false) {
@@ -25597,6 +25631,7 @@ ${conFT ? this._capitulo5Html() : ''}
                         body: `
                             <p>En <span class="guide-key">Seguridad</span>, cada atajo lleva a lo que la ficha técnica dice sobre embarazo, lactancia, edad avanzada, conducción, insuficiencia renal o hepática, y disfagia o sonda: los pasajes de sus apartados oficiales, con enlace a CIMA.</p>
                             <p>Se abre uno cada vez y no se queda puesto al pasar a otra ficha. Si no aparece ningún pasaje, eso no significa que la ficha no diga nada: el enlace lleva al apartado completo.</p>
+                            <p>Cada atajo lee solo sus apartados. Debajo, <span class="guide-key">Buscar «renal» en toda la ficha</span> (o la palabra de ese atajo) abre el buscador de la ficha con esa palabra y su familia —riñón, nefro-— en <span class="guide-highlight">todos los apartados</span>, la 5.1 y el prospecto: lo que importa puede estar en otro apartado, como las contraindicaciones de la 4.3.</p>
                             <p class="guide-case"><strong>Caso</strong>Duda sobre un antibiótico en el embarazo: abres su ficha, pulsas «Embarazo» y lees lo que dice su 4.6, sin buscarlo en el PDF.</p>
                         `,
                     },
@@ -30418,6 +30453,18 @@ MedCheckApp._ATAJOS_SEGURIDAD = Object.freeze([
     ['hepatic', 'disease', 'Insuficiencia hepática', '4.2 y 4.4'],
     ['dysphagia', 'glass-water', 'Disfagia o sonda', '3, 4.2 y 6.6'],
 ].map(a => Object.freeze(a)));
+
+// Palabra que cada atajo lleva a «Buscar en esta ficha», y ejemplos de su familia para el `title`.
+// La familia la pone `BF_FAMILIAS` (no hay un vocabulario aparte): el banco comprueba que cada
+// palabra la activa. Disfagia no tiene una palabra natural (triturar, sonda, masticar…) y no lleva.
+MedCheckApp._ATAJOS_BUSCAR_FICHA = Object.freeze({
+    pregnancy: Object.freeze({ termino: 'embarazo', familia: 'gestación, gestante' }),
+    lactation: Object.freeze({ termino: 'lactancia', familia: 'amamantar' }),
+    elderly: Object.freeze({ termino: 'ancianos', familia: 'geriátricos, edad avanzada, mayores de 65' }),
+    driving: Object.freeze({ termino: 'conducir', familia: 'máquinas, vehículos' }),
+    renal: Object.freeze({ termino: 'renal', familia: 'riñón, nefro-' }),
+    hepatic: Object.freeze({ termino: 'hepática', familia: 'hígado, hepato-' }),
+});
 
 MedCheckApp._CONTEXT_ANALYTICS_MAP = {
     pregnancy: 'embarazo',
