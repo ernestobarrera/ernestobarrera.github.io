@@ -308,20 +308,6 @@
       line-height: 1.5;
     }
 
-    /* Two Column Layout para mejor uso del espacio */
-    .two-column {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
-      margin: 0.75rem 0;
-    }
-
-    @media (max-width: 768px) {
-      .two-column {
-        grid-template-columns: 1fr;
-      }
-    }
-
     /* Demo Section Optimizada */
     .demo-container {
       margin: 1rem 0;
@@ -335,20 +321,268 @@
       display: block;
     }
 
-    /* Genially Container */
-    .genially-container {
-      width: 100%;
-      height: 500px;
-      border-radius: 8px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      margin: 1rem 0;
+    /* Mapa de recursos: se pinta desde assets/data/buscadores-recursos.json,
+       que sale del mismo fuente que el marcador. Reproduce el panel desplegado. */
+    .mapa-intro {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 0.75rem;
     }
 
-    .genially-container iframe {
+    .mapa {
+      position: relative;
+      max-width: 720px;
+      margin: 0 auto;
+      background: #fff;
+      color: #111827;
+      border: 1px solid #9ca3af;
+      border-radius: 8px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      font: 400 13.5px/18px "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    .mapa-cab {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      padding: 8px;
+      background: #f3f4f6;
+      border-bottom: 1px solid #d1d5db;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .mapa-filtro {
+      flex: 1 1 220px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 10px;
+      background: #fff;
+      border: 1px solid #9ca3af;
+      border-radius: 6px;
+      cursor: text;
+    }
+
+    .mapa-filtro:focus-within {
+      border-color: #1d4ed8;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.22);
+    }
+
+    .mapa-filtro svg {
+      flex: none;
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: #4b5563;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+    }
+
+    .mapa-filtro input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font: 500 14.5px "Segoe UI", system-ui, sans-serif;
+      color: #111827;
+    }
+
+    .mapa-filtro input::placeholder {
+      color: #6b7280;
+      font-weight: 400;
+    }
+
+    .mapa-probar {
+      flex: none;
+      height: 34px;
+      padding: 0 12px;
+      border: 1px solid #1d4ed8;
+      border-radius: 6px;
+      background: #1d4ed8;
+      color: #fff;
+      font: 600 13px "Segoe UI", system-ui, sans-serif;
+      cursor: pointer;
+    }
+
+    .mapa-probar:hover {
+      background: #1e40af;
+    }
+
+    .mapa-probar:focus-visible {
+      outline: 2px solid #1d4ed8;
+      outline-offset: 2px;
+    }
+
+    .mapa-sec {
+      --c: #1d4ed8;
+      --t: #eff6ff;
+      border-top: 3px solid var(--c);
+    }
+
+    .mapa-sec:first-child {
+      border-top-width: 0;
+      box-shadow: inset 0 3px 0 var(--c);
+    }
+
+    .mapa-sec[hidden],
+    .mapa-k[hidden] {
+      display: none;
+    }
+
+    .mapa-t {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      border: 0;
+      background: none;
+      padding: 6px 12px 3px;
+      font: 700 12px/16px "Segoe UI", system-ui, sans-serif;
+      color: var(--c);
+      letter-spacing: 0.02em;
+    }
+
+    button.mapa-t {
+      cursor: help;
+    }
+
+    button.mapa-t:hover > span:first-child,
+    button.mapa-t[aria-expanded="true"] > span:first-child {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    button.mapa-t:focus-visible {
+      outline: 2px solid var(--c);
+      outline-offset: -2px;
+      border-radius: 4px;
+    }
+
+    .mapa-i {
+      flex: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--c);
+      color: #fff;
+      font: italic 700 12px/18px Georgia, serif;
+      text-align: center;
+    }
+
+    button.mapa-t:hover .mapa-i,
+    button.mapa-t[aria-expanded="true"] .mapa-i {
+      box-shadow: 0 0 0 3px var(--t), 0 0 0 4px var(--c);
+    }
+
+    .mapa-l {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: 0 0 5px;
+    }
+
+    .mapa-k {
+      display: block;
       width: 100%;
-      height: 100%;
-      border: none;
+      padding: 1px 10px 1px 9px;
+      border: 0;
+      border-left: 3px solid transparent;
+      background: none;
+      color: #111827;
+      font: inherit;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: help;
+    }
+
+    .mapa-k:hover,
+    .mapa-k:focus,
+    .mapa-k[aria-expanded="true"] {
+      background: var(--t);
+      border-left-color: var(--c);
+      color: var(--c);
+      outline: none;
+    }
+
+    .mapa-k:focus-visible {
+      box-shadow: inset 0 0 0 1.5px var(--c);
+    }
+
+    .mapa-tip {
+      --c: #1d4ed8;
+      position: absolute;
+      z-index: 5;
+      width: min(360px, calc(100% - 16px));
+      padding: 9px 12px 10px;
+      background: #fff;
+      color: #1f2937;
+      border: 1px solid #9ca3af;
+      border-top: 3px solid var(--c);
+      border-radius: 6px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+      font: 400 13px/1.45 "Segoe UI", system-ui, sans-serif;
+    }
+
+    .mapa-tip[hidden] {
+      display: none;
+    }
+
+    .mapa-tip strong {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--c);
+      font-weight: 700;
+    }
+
+    .mapa-tip p {
+      margin: 0 0 3px;
+    }
+
+    .mapa-tip.grupo {
+      width: min(480px, calc(100% - 16px));
+      font-size: 13.5px;
+    }
+
+    .mapa-tip .mapa-sub {
+      display: block;
+      margin: -2px 0 6px;
+      color: #4b5563;
+      font-size: 12px;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .mapa-tip b {
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .mapa-tip ul {
+      margin: 0 0 3px;
+      padding-left: 1.1rem;
+    }
+
+    .mapa-estado {
+      max-width: 720px;
+      min-height: 1.25rem;
+      margin: 0.4rem auto 0.75rem;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .mapa-vacio {
+      padding: 1rem;
+      color: #4b5563;
+    }
+
+    @media (max-width: 520px) {
+      .mapa-l {
+        grid-template-columns: 1fr;
+      }
     }
 
     /* Lists Compactas */
@@ -475,10 +709,6 @@
 
       .nav-tabs {
         overflow-x: scroll;
-      }
-
-      .genially-container {
-        height: 350px;
       }
     }
 
@@ -643,86 +873,40 @@
       <section id="recursos" class="content-section">
         <div class="section-card">
           <h2 class="section-title">Recursos disponibles</h2>
-
-          <div class="two-column">
-            <div>
-              <h4 style="
-                    color: var(--accent);
-                    margin-bottom: 0.5rem;
-                    font-size: 1rem;
-                  ">
-                📚 Bases de datos
-              </h4>
-              <ul class="compact-list">
-                <li>PubMed / PubMed Central</li>
-                <li>Cochrane Library</li>
-                <li>Google Scholar</li>
-                <li>TRIP Database</li>
-                <li>BVS / LILACS</li>
-                <li>Epistemonikos</li>
-              </ul>
+          <p class="mapa-intro">
+            Así se ve el panel de la versión <span id="mapa-version">2.4</span>
+            con todos sus recursos. Pasa el ratón por el nombre de un grupo
+            (o toca su <strong>i</strong> en el móvil) para saber qué reúne, y por
+            un recurso para ver qué hace y qué sintaxis admite.
+          </p>
+          <div class="mapa" id="mapa">
+            <div class="mapa-cab">
+              <label class="mapa-filtro">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="10.5" cy="10.5" r="6.5"></circle>
+                  <path d="M15.5 15.5 21 21"></path>
+                </svg>
+                <input type="search" id="mapa-filtro" autocomplete="off"
+                  placeholder="Filtrar: pubmed, guías, ensayos, español…"
+                  aria-label="Filtrar recursos por nombre o descripción" />
+              </label>
+              <button type="button" class="mapa-probar" id="mapa-probar">
+                Probar el panel aquí
+              </button>
             </div>
-
-            <div>
-              <h4 style="
-                    color: var(--accent);
-                    margin-bottom: 0.5rem;
-                    font-size: 1rem;
-                  ">
-                💊 Farmacología
-              </h4>
-              <ul class="compact-list">
-                <li>CIMA - AEMPS</li>
-                <li>EMA (European Medicines)</li>
-                <li>WHO ATC/DDD</li>
-                <li>SIDER Effects</li>
-                <li>Alquimia Farma</li>
-              </ul>
+            <div id="mapa-recursos">
+              <p class="mapa-vacio">Cargando la lista de recursos…</p>
             </div>
-
-            <div>
-              <h4 style="
-                    color: var(--accent);
-                    margin-bottom: 0.5rem;
-                    font-size: 1rem;
-                  ">
-                📋 Guías clínicas
-              </h4>
-              <ul class="compact-list">
-                <li>GuíaSalud</li>
-                <li>NICE Guidelines</li>
-                <li>SIGN Guidelines</li>
-                <li>Fisterra</li>
-                <li>UpToDate</li>
-                <li>PREEVID</li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 style="
-                    color: var(--accent);
-                    margin-bottom: 0.5rem;
-                    font-size: 1rem;
-                  ">
-                🔬 Ensayos clínicos
-              </h4>
-              <ul class="compact-list">
-                <li>ClinicalTrials.gov</li>
-                <li>WHO ICTRP</li>
-                <li>INAHTA Database</li>
-              </ul>
-            </div>
+            <div class="mapa-tip" id="mapa-tip" role="tooltip" hidden></div>
           </div>
-        </div>
-
-        <div class="section-card">
-          <h3 class="section-title">Mapa interactivo de recursos</h3>
-          <div class="genially-container">
-            <iframe src="https://view.genial.ly/5ba902b9304be1592031172c" allowfullscreen="true"></iframe>
-          </div>
+          <p class="mapa-estado" id="mapa-estado" aria-live="polite"></p>
+          <noscript>
+            <p class="mapa-vacio">El mapa necesita JavaScript; el marcador también.</p>
+          </noscript>
           <div class="tip-box">
-            <strong>ℹ️</strong> Pulsa los botones de información en cada
-            categoría para ver detalles
+            <strong>ℹ️</strong> «Probar el panel aquí» abre el panel real en esta
+            página, sin instalar nada. Para usarlo en cualquier web, arrastra el
+            botón de la pestaña Inicio a tu barra de marcadores.
           </div>
         </div>
       </section>
@@ -876,6 +1060,183 @@
     }
 
     // Bookmarklet configurado directamente en el HTML
+
+    // Mapa de recursos. El JSON lo genera build-bookmarklet.mjs desde el mismo
+    // fuente que el marcador, así que el mapa no puede contar otra cosa que el panel.
+    (function () {
+      const mapa = document.getElementById("mapa");
+      const caja = document.getElementById("mapa-recursos");
+      const tip = document.getElementById("mapa-tip");
+      const filtro = document.getElementById("mapa-filtro");
+      const estado = document.getElementById("mapa-estado");
+      const probar = document.getElementById("mapa-probar");
+      const norm = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const el = (tag, cls, txt) => {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (txt != null) e.textContent = txt;
+        return e;
+      };
+      // **negrita** de los textos de grupo, sin innerHTML
+      const rico = (tag, texto) => {
+        const e = el(tag);
+        texto.split("**").forEach((trozo, i) => {
+          if (trozo) e.appendChild(i % 2 ? el("b", null, trozo) : document.createTextNode(trozo));
+        });
+        return e;
+      };
+      const info = new WeakMap(); // botón → { titulo, lineas, color }
+      let items = [];
+      let total = 0;
+      let activo = null; // botón cuyo tooltip está abierto
+      let fijado = false; // abierto con clic o toque: no se cierra al salir el ratón
+
+      function mostrar(boton, fijar) {
+        const d = info.get(boton);
+        if (activo && activo !== boton) activo.setAttribute("aria-expanded", "false");
+        tip.textContent = "";
+        tip.style.setProperty("--c", d.color);
+        tip.classList.toggle("grupo", !!d.sub);
+        tip.appendChild(el("strong", null, d.titulo));
+        if (d.sub) tip.appendChild(el("span", "mapa-sub", d.sub));
+        let lista = null;
+        d.lineas.forEach((l) => {
+          if (l.startsWith("- ")) {
+            if (!lista) lista = tip.appendChild(el("ul"));
+            lista.appendChild(rico("li", l.slice(2)));
+          } else {
+            lista = null;
+            tip.appendChild(rico("p", l));
+          }
+        });
+        tip.hidden = false;
+        const r = boton.getBoundingClientRect();
+        const m = mapa.getBoundingClientRect();
+        const izq = Math.max(8, Math.min(r.left - m.left, m.width - tip.offsetWidth - 8));
+        let arriba = r.bottom - m.top + 4;
+        if (arriba + tip.offsetHeight > m.height && r.top - m.top > tip.offsetHeight + 4) {
+          arriba = r.top - m.top - tip.offsetHeight - 4;
+        }
+        tip.style.left = izq + "px";
+        tip.style.top = arriba + "px";
+        boton.setAttribute("aria-expanded", "true");
+        activo = boton;
+        fijado = fijar;
+        // Con toque o clic, que no quede fuera de la pantalla (en el móvil pasa abajo)
+        if (fijar) tip.scrollIntoView({ block: "nearest" });
+      }
+
+      function ocultar() {
+        tip.hidden = true;
+        if (activo) activo.setAttribute("aria-expanded", "false");
+        activo = null;
+        fijado = false;
+      }
+
+      function conTooltip(boton, datos) {
+        info.set(boton, datos);
+        boton.setAttribute("aria-expanded", "false");
+        boton.setAttribute("aria-describedby", "mapa-tip");
+        boton.addEventListener("pointerenter", (e) => {
+          if (e.pointerType === "mouse" && !fijado) mostrar(boton, false);
+        });
+        boton.addEventListener("pointerleave", (e) => {
+          if (e.pointerType === "mouse" && !fijado) ocultar();
+        });
+        boton.addEventListener("focus", () => { if (!fijado) mostrar(boton, false); });
+        boton.addEventListener("blur", () => { if (!fijado) ocultar(); });
+        boton.addEventListener("click", () => {
+          if (activo === boton && fijado) ocultar();
+          else mostrar(boton, true);
+        });
+      }
+
+      function pintar(datos) {
+        document.getElementById("mapa-version").textContent = datos.version;
+        caja.textContent = "";
+        datos.secciones.forEach((sec) => {
+          const s = el("section", "mapa-sec");
+          s.style.setProperty("--c", sec.color.c);
+          s.style.setProperty("--t", sec.color.t);
+          let t;
+          if (sec.grupo) {
+            // El nombre del grupo y su i son un solo botón: basta pasar por el nombre
+            t = el("button", "mapa-t");
+            t.type = "button";
+            t.appendChild(el("span", null, sec.nombre));
+            t.appendChild(el("span", "mapa-i", "i")).setAttribute("aria-hidden", "true");
+            t.setAttribute("aria-label", sec.nombre + ": qué reúne este grupo");
+            conTooltip(t, {
+              titulo: sec.nombre,
+              sub: sec.grupo.titulo + " · " + sec.recursos.length + " recursos",
+              lineas: sec.grupo.lineas,
+              color: sec.color.c,
+            });
+          } else {
+            t = el("div", "mapa-t", sec.nombre);
+          }
+          s.appendChild(t);
+          const l = el("div", "mapa-l");
+          sec.recursos.forEach((r) => {
+            const k = el("button", "mapa-k", r.nombre);
+            k.type = "button";
+            conTooltip(k, { titulo: r.nombre, lineas: r.descripcion, color: sec.color.c });
+            l.appendChild(k);
+            items.push({ k, texto: norm(r.nombre + " " + r.descripcion.join(" ")) });
+          });
+          s.appendChild(l);
+          caja.appendChild(s);
+        });
+        total = items.length;
+        contar(total);
+      }
+
+      function contar(n) {
+        estado.textContent = n === total
+          ? total + " recursos en " + caja.children.length + " grupos"
+          : n + " de " + total + " recursos" + (n ? "" : ": prueba con otra palabra");
+      }
+
+      filtro.addEventListener("input", () => {
+        ocultar();
+        const q = norm(filtro.value.trim());
+        let n = 0;
+        items.forEach((x) => {
+          const ok = !q || x.texto.includes(q);
+          x.k.hidden = !ok;
+          if (ok) n++;
+        });
+        caja.querySelectorAll(".mapa-sec").forEach((s) => {
+          s.hidden = !s.querySelector(".mapa-k:not([hidden])");
+        });
+        contar(n);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (activo && !e.target.closest(".mapa-k, .mapa-t, .mapa-tip")) ocultar();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && activo) ocultar();
+      });
+
+      // Ejecuta exactamente el código del botón de instalación: es el panel real.
+      probar.addEventListener("click", () => {
+        const href = document.getElementById("bookmarklet-link").getAttribute("href");
+        new Function(decodeURIComponent(href.slice("javascript:".length)))();
+      });
+
+      fetch("assets/data/buscadores-recursos.json?v=2.4")
+        .then((r) => {
+          if (!r.ok) throw new Error(r.status);
+          return r.json();
+        })
+        .then(pintar)
+        .catch(() => {
+          caja.textContent = "";
+          caja.appendChild(el("p", "mapa-vacio",
+            "No se pudo cargar la lista. «Probar el panel aquí» la muestra completa."));
+        });
+    })();
   </script>
 </body>
 

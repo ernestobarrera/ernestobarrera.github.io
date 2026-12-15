@@ -1,0 +1,509 @@
+{
+ "version": "2.4",
+ "total": 62,
+ "secciones": [
+  {
+   "nombre": "General",
+   "clave": "gen",
+   "color": {
+    "c": "#1d4ed8",
+    "t": "#eff6ff"
+   },
+   "grupo": {
+    "titulo": "Información general",
+    "lineas": [
+     "Para buscar en recursos generales: Google, Bing, diccionarios, Wikipedia, imágenes, vídeos, direcciones en Google Maps, texto dentro de libros, redes sociales (X, Bluesky) y **Google con su modo de inteligencia artificial**.",
+     "**Enter** en el campo del panel busca directamente en Google.",
+     "«En la web» busca con Google dentro de la web que se está visitando, con el operador site:."
+    ]
+   },
+   "recursos": [
+    {
+     "nombre": "GOOGLE",
+     "descripcion": [
+      "Busca con Google (español).",
+      "Búsqueda avanzada: site: after:/before:(yyyy-mm-dd) filetype:",
+      "OR con paréntesis, -(NOT), entrecomillar para exacto"
+     ],
+     "marca": "q"
+    },
+    {
+     "nombre": "EN LA WEB",
+     "descripcion": [
+      "Busca dentro de la web actual con el comando site: de Google"
+     ],
+     "marca": "d"
+    },
+    {
+     "nombre": "DRAE",
+     "descripcion": [
+      "Diccionario de la lengua española (RAE)"
+     ]
+    },
+    {
+     "nombre": "IEDRA",
+     "descripcion": [
+      "Búsqueda inversa, etimológica, sinónimos.",
+      "Usa definiciones del DRAE y del Diccionario de uso del español de María Moliner"
+     ]
+    },
+    {
+     "nombre": "BING",
+     "descripcion": [
+      "Buscador Bing de Microsoft"
+     ]
+    },
+    {
+     "nombre": "GOOGLE MAPS",
+     "descripcion": [
+      "Busca con Google Maps"
+     ]
+    },
+    {
+     "nombre": "PINTEREST",
+     "descripcion": [
+      "Búsqueda de imágenes en Pinterest"
+     ]
+    },
+    {
+     "nombre": "X (Twitter)",
+     "descripcion": [
+      "Busca en X.",
+      "Búsqueda avanzada: from:@usuario, since:/until:(yyyy/mm/dd)",
+      "filter:(link,media), min_retweets:(n), min_faves:(n)"
+     ]
+    },
+    {
+     "nombre": "WIKIPEDIA (es)",
+     "descripcion": [
+      "Wikipedia edición española"
+     ]
+    },
+    {
+     "nombre": "BLUESKY",
+     "descripcion": [
+      "Red social de microblogging, alternativa a X"
+     ]
+    },
+    {
+     "nombre": "Diccionario Español jurídico",
+     "descripcion": [
+      "Diccionario panhispánico del español jurídico (RAE)"
+     ]
+    },
+    {
+     "nombre": "YOUTUBE",
+     "descripcion": [
+      "Busca en YouTube.",
+      "Búsqueda avanzada: AND, entrecomillado exacto",
+      "after/before (yyyy/mm/dd), intitle:(término), -(NOT)"
+     ]
+    },
+    {
+     "nombre": "GOOGLE BOOKS",
+     "descripcion": [
+      "Búsqueda dentro de Google Books"
+     ]
+    },
+    {
+     "nombre": "GOOGLE IA",
+     "descripcion": [
+      "Google con experiencia generativa de IA activada"
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "Farmacología",
+   "clave": "far",
+   "color": {
+    "c": "#047857",
+    "t": "#ecfdf5"
+   },
+   "grupo": {
+    "titulo": "Información de medicamentos",
+    "lineas": [
+     "Buscadores útiles para la búsqueda de **información técnica y literatura gris sobre medicamentos**: fichas técnicas de CIMA (AEMPS), la EMA, efectos adversos, información independiente y el índice ATC/DDD de la OMS."
+    ]
+   },
+   "recursos": [
+    {
+     "nombre": "AEMPS – CIMA por Google",
+     "descripcion": [
+      "CIMA (AEMPS) vía Google.",
+      "Entrecomillar para exactos; admite OR y exclusiones con -"
+     ]
+    },
+    {
+     "nombre": "SIDER (Side Effects Resource)",
+     "descripcion": [
+      "Buscador de efectos adversos (EMBL)"
+     ]
+    },
+    {
+     "nombre": "EMA (Principio Activo o Marca)",
+     "descripcion": [
+      "Agencia Europea de Medicamentos por principio activo.",
+      "Permite entrecomillado, truncamiento (*), AND/OR/NOT (mayúsculas)"
+     ]
+    },
+    {
+     "nombre": "EMA (EPAR por Marca)",
+     "descripcion": [
+      "EPAR (informe público europeo de evaluación) en la EMA por nombre de producto"
+     ]
+    },
+    {
+     "nombre": "ALQUIMIA",
+     "descripcion": [
+      "Buscador especializado en información independiente sobre selección y posicionamiento terapéutico de medicamentos"
+     ]
+    },
+    {
+     "nombre": "Información Farmacoterapéutica",
+     "descripcion": [
+      "Buscador personalizado de información independiente sobre fármacos"
+     ]
+    },
+    {
+     "nombre": "WHOCC-ATC/DDD (Principio Activo)",
+     "descripcion": [
+      "Índice ATC/DDD de la OMS por nombre de sustancia (mínimo 3 letras, preferible DCI).",
+      "5 niveles jerárquicos · 14 grupos principales"
+     ]
+    },
+    {
+     "nombre": "WHOCC-ATC/DDD (código ATC)",
+     "descripcion": [
+      "Índice ATC/DDD de la OMS por código ATC (todos los niveles jerárquicos)"
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "Evidencia clínica",
+   "clave": "evi",
+   "color": {
+    "c": "#b91c1c",
+    "t": "#fef2f2"
+   },
+   "grupo": {
+    "titulo": "Buscadores MBE",
+    "lineas": [
+     "Buscadores federados, metabuscadores y otros motores de búsqueda especializados de especial interés para buscar **información ya revisada**, **bases de datos de ensayos clínicos** o recursos de mayor calidad científica en ámbitos asistenciales, técnicos o de investigación."
+    ]
+   },
+   "recursos": [
+    {
+     "nombre": "INAHTA Database",
+     "descripcion": [
+      "Base de datos internacional de HTA (Evaluación de Tecnologías Sanitarias).",
+      "Evaluaciones de agencias de todo el mundo (Red INAHTA). Incluye literatura gris"
+     ]
+    },
+    {
+     "nombre": "Clinical Trials International (WHO)",
+     "descripcion": [
+      "Plataforma de Registro Internacional de Ensayos Clínicos (ICTRP, OMS).",
+      "Combina datos de múltiples registros de ensayos clínicos mundiales"
+     ]
+    },
+    {
+     "nombre": "ClinicalTrials.gov",
+     "descripcion": [
+      "Base de datos de ensayos clínicos (U.S. National Library of Medicine).",
+      "AND(espacio)/OR/NOT, paréntesis, búsqueda facetada"
+     ]
+    },
+    {
+     "nombre": "Cochrane",
+     "descripcion": [
+      "Biblioteca Cochrane. REQUIERE confirmar búsqueda desde la web.",
+      "Admite NOT/AND/OR, NEAR, NEAR/X, NEXT, truncamiento ? o *",
+      "Opción PICO y filtro por facetas"
+     ]
+    },
+    {
+     "nombre": "Epistemonikos",
+     "descripcion": [
+      "Base de datos colaborativa multilingüe de evidencia en salud.",
+      "Fuente de revisiones sistemáticas para toma de decisiones"
+     ]
+    },
+    {
+     "nombre": "Fisterra",
+     "descripcion": [
+      "Guías clínicas, algoritmos, técnicas AP, calculadoras, medicamentos, cursos"
+     ]
+    },
+    {
+     "nombre": "GPC y Recomendaciones \"No Hacer\"",
+     "descripcion": [
+      "GuíaSalud (SNS España): GPC vigentes, No Hacer, OPBE, jornadas, metodología"
+     ]
+    },
+    {
+     "nombre": "NICE (NHS)",
+     "descripcion": [
+      "National Institute for Health and Care Excellence (NHS, Reino Unido).",
+      "Evaluaciones de tecnología, orientaciones clínicas y normas de calidad"
+     ]
+    },
+    {
+     "nombre": "Pedro (Physiotherapy Evidence)",
+     "descripcion": [
+      "Búsqueda en fisioterapia con calidad evaluada por escala PEDro.",
+      "Filtra por calidad de ensayos; los más válidos y con información suficiente"
+     ]
+    },
+    {
+     "nombre": "PREEVID (Murcia Salud)",
+     "descripcion": [
+      "Respuestas rápidas basadas en evidencia desde actividad asistencial.",
+      "Incluye recomendaciones No Hacer y taxonomía clínica orientada a práctica"
+     ]
+    },
+    {
+     "nombre": "Red Eval. Tecnol. Sanitarias (España)",
+     "descripcion": [
+      "Red de Agencias de Evaluación de Tecnologías Sanitarias del SNS (España)"
+     ]
+    },
+    {
+     "nombre": "SIGN Guidelines (Scottish)",
+     "descripcion": [
+      "Scottish Intercollegiate Guidelines Network (SIGN, Reino Unido)"
+     ]
+    },
+    {
+     "nombre": "TRIP Database",
+     "descripcion": [
+      "Motor de búsqueda de evidencia clínica basada en la práctica"
+     ]
+    },
+    {
+     "nombre": "UpToDate",
+     "descripcion": [
+      "Contenido clínico actualizado y revisado por expertos en >25 especialidades.",
+      ">11.000 temas con últimos avances. Recomendado para background questions"
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "Bibliometría y académico",
+   "clave": "bib",
+   "color": {
+    "c": "#6d28d9",
+    "t": "#f5f3ff"
+   },
+   "grupo": {
+    "titulo": "Buscadores de bibliografía y otros",
+    "lineas": [
+     "Para buscar en **bases de datos bibliográficas** de interés sanitario y recursos relacionados.",
+     "Se incluyen buscadores más recientes o con un **interés especial** para encontrar resultados por un criterio de relevancia o métricas alternativas (p. ej., Altmetric).",
+     "Se incorporan **filtros adaptados a los buscadores generales y especializados**: metodológicos, temáticos y temporales. Estos filtros presentan resultados más específicos gracias a sintaxis de búsqueda avanzadas, operadores combinados y cálculo de fechas dinámico (para buscar, por ejemplo, desde el año anterior hasta el día en que se hace la búsqueda)."
+    ]
+   },
+   "recursos": [
+    {
+     "nombre": "PubMed",
+     "descripcion": [
+      "Base de datos NLM (USA). Búsqueda avanzada:",
+      "AND/OR/NOT, palabra[ti](Título), [TIAB](Título+Resumen)",
+      "Fecha: yyyy/mm/dd[dp], \"last X days\"[dp], rango yyyy:yyyy[dp]",
+      "MeSH: \"término\"[mesh], [mesh:noexp], [Majr], [sh]"
+     ]
+    },
+    {
+     "nombre": "PubMed – TITLE/ABSTRACT",
+     "descripcion": [
+      "PubMed filtrado: término en título o resumen del artículo"
+     ]
+    },
+    {
+     "nombre": "PubMed – GUIDELINES",
+     "descripcion": [
+      "PubMed con filtro avanzado para Guías de Práctica Clínica"
+     ]
+    },
+    {
+     "nombre": "PubMed Clinical Queries",
+     "descripcion": [
+      "Filtros de consultas clínicas en PubMed:",
+      "diagnóstico, tratamiento, etiología, pronóstico"
+     ]
+    },
+    {
+     "nombre": "PubMed Syst Rev/HTA",
+     "descripcion": [
+      "PubMed con filtro avanzado para Revisiones Sistemáticas, Metanálisis e Informes HTA"
+     ]
+    },
+    {
+     "nombre": "PubMed PubReMiner",
+     "descripcion": [
+      "Minería de datos PubMed: análisis por autor, año, palabras clave, MeSH.",
+      "Presenta resultados en tablas interactivas"
+     ]
+    },
+    {
+     "nombre": "Google Scholar",
+     "descripcion": [
+      "Búsqueda académica Google.",
+      "OR con paréntesis, -(NOT), entrecomillar exacto",
+      "intitle: (título), Author: (autor), source: (revista)"
+     ]
+    },
+    {
+     "nombre": "MeSH",
+     "descripcion": [
+      "Medical Subject Headings: términos controlados para indexación en PubMed.",
+      "Jerarquía de árbol para búsquedas precisas"
+     ]
+    },
+    {
+     "nombre": "DeCS: MeSH Español → Inglés",
+     "descripcion": [
+      "Versión en español de MeSH (BVS/OPS).",
+      "Incluye términos MeSH traducidos y términos específicos en español"
+     ]
+    },
+    {
+     "nombre": "BASE desde hace 5 años",
+     "descripcion": [
+      "Repositorios académicos mundiales. Búsqueda multilingüe, acceso abierto.",
+      "Filtrado a últimos cinco años"
+     ]
+    },
+    {
+     "nombre": "Dimensions",
+     "descripcion": [
+      "Base bibliográfica gratuita: artículos, libros, preprints, actas.",
+      "Ordena por Altmetric, fecha, citas. Búsqueda facetada"
+     ]
+    },
+    {
+     "nombre": "LENS desde hace 5 años",
+     "descripcion": [
+      "Life Sciences Search Engine: biomedicina y ciencias de la vida.",
+      "Filtros y descubrimiento de áreas emergentes. Filtrado a últimos cinco años"
+     ]
+    },
+    {
+     "nombre": "Crossref",
+     "descripcion": [
+      "DOIs y metadatos de publicaciones académicas.",
+      "Identificación y enlace persistente entre publicaciones"
+     ]
+    },
+    {
+     "nombre": "Allie (abreviaturas biomédicas)",
+     "descripcion": [
+      "Busca abreviaturas y sus formas largas en títulos y resúmenes de todo PubMed"
+     ]
+    },
+    {
+     "nombre": "re3data (repositorios datos invest.)",
+     "descripcion": [
+      "Repositorios de datos de investigación clasificados por tipo, campo y geografía.",
+      "Promueve transparencia y accesibilidad de datos de investigación"
+     ]
+    },
+    {
+     "nombre": "Grey Literature",
+     "descripcion": [
+      "Motor personalizado Google para literatura gris en >2.500 webs mundiales:",
+      "organizaciones sanitarias, instituciones gubernamentales, proveedores de literatura gris"
+     ]
+    },
+    {
+     "nombre": "ERIC (Recursos Educativos)",
+     "descripcion": [
+      "Base bibliográfica de educación (ERIC).",
+      "Entrecomillado, pubyear:/pubyearmin:/pubyearmax: abstract: -(NOT) AND(espacio) OR"
+     ]
+    },
+    {
+     "nombre": "BVS (Biblioteca Virtual Salud)",
+     "descripcion": [
+      "Iniciativa OPS: revistas, libros, tesis, guías de salud.",
+      "Búsqueda simultánea en múltiples bases, varios idiomas"
+     ]
+    },
+    {
+     "nombre": "BVS → solo artículos en español",
+     "descripcion": [
+      "BVS con filtro para encontrar solo artículos en español"
+     ]
+    },
+    {
+     "nombre": "Europeana",
+     "descripcion": [
+      "Acceso digital a patrimonio cultural europeo: arte, libros, música, vídeos"
+     ]
+    },
+    {
+     "nombre": "Biomedical Image Open Access",
+     "descripcion": [
+      "Open-i (NLM): imágenes biomédicas en literatura de acceso abierto.",
+      "Radiografías, tablas, gráficos, imágenes clínicas de artículos de PubMed Central"
+     ]
+    },
+    {
+     "nombre": "FACTA Data Mining Search",
+     "descripcion": [
+      "Extracción de información biomédica con NLP (NaCTeM, U. Manchester).",
+      "Identifica genes, proteínas, enfermedades, fármacos y relaciones entre entidades"
+     ]
+    },
+    {
+     "nombre": "CC.AA. del último año",
+     "descripcion": [
+      "Búsqueda Google en webs de servicios de salud de todas las CC.AA. de España.",
+      "Filtrada al año anterior a la fecha de búsqueda"
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "Utilidades",
+   "clave": "uti",
+   "color": {
+    "c": "#92400e",
+    "t": "#fffbeb"
+   },
+   "grupo": {
+    "titulo": "Otras utilidades",
+    "lineas": [
+     "- **Gmail**: para buscar dentro de la propia cuenta de Gmail.",
+     "- **DeepL**: para utilizar el traductor.",
+     "- **Sugerencias**: para proponer buscadores o avisar de un fallo."
+    ]
+   },
+   "recursos": [
+    {
+     "nombre": "TRADUCTOR DeepL (multilingüe)",
+     "descripcion": [
+      "Traducción IA de alta calidad.",
+      "Permite modificar términos sobre la traducción y ofrece modificación contextual"
+     ]
+    },
+    {
+     "nombre": "Buscar en Gmail",
+     "descripcion": [
+      "Busca en Gmail.",
+      "Búsqueda avanzada: from: to: before:/after:(yyyy/mm/dd) size: entrecomillar"
+     ]
+    },
+    {
+     "nombre": "Versión 2.4 → Sugerencias",
+     "descripcion": [
+      "Formulario del autor para sugerencias y mejoras del bookmarklet"
+     ],
+     "marca": "n"
+    }
+   ]
+  }
+ ]
+}

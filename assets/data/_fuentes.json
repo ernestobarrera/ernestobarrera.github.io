@@ -108,6 +108,13 @@
       "campo_fecha_fuente": "_meta.fecha_fuente",
       "degradacion": "Si el índice no carga, la pestaña Documentación no afirma que no haya IPT: enlaza la página oficial de IPT de la AEMPS. Un registro sin entrada se dice como «no consta en la lista de la AEMPS», nunca como «sin evaluar».",
       "nota": "El ETL corre cada semana pero solo commitea si cambia el contenido (sin _meta), así que el fichero puede pasar semanas sin tocarse con la fuente parada: la AEMPS publica en tandas (la del 31/07/2026 fue la última hasta el 30/09). 120 días es para esa cadencia; que el ETL esté vivo lo vigila el latido (check-runs), no la edad del fichero. desfase_dato_max_days es null a propósito: fecha_fuente es el Last-Modified de la AEMPS y su silencio no es un fallo nuestro."
+    },
+    "buscadores-recursos.json": {
+      "fuente": "Lista de recursos del marcador Buscadores (array DATA del fuente, repo privado Buscadores), exportada por su build-bookmarklet.mjs; la pinta el mapa de buscadores.html",
+      "mantenimiento": "humano",
+      "campo_fecha": null,
+      "max_age_days": null,
+      "nota": "Cambia solo con una versión nueva del marcador; se copia a mano junto con el enlace del botón de instalación."
     }
   }
 }
