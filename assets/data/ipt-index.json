@@ -6,24 +6,22 @@
  "source_page": "https://www.aemps.gob.es/medicamentos-de-uso-humano/evaluacion-de-tecnologias-sanitarias/informes-de-posicionamiento-terapeutico/",
  "fecha_fuente": "2026-12-02",
  "etag": "W/\"6b0fe8f5-5e6ef\"",
- "generated_at": "2026-12-08",
+ "generated_at": "2026-12-16",
  "entradas": 844,
  "versiones_duplicadas_retiradas": 1,
  "de_marca": 838,
- "resueltas": 827,
+ "resueltas": 826,
  "de_clase": 4,
  "verificacion": {
-  "dci": 3016,
+  "dci": 3015,
   "atc": 4
  },
  "consultas_cima": 518,
  "errores_cima": 0,
- "registros_con_ipt": 1537,
+ "registros_con_ipt": 1540,
  "novedades": {
   "nuevos": [],
-  "actualizados": [
-   "ipt-d8f9dc6f3e"
-  ]
+  "actualizados": []
  },
  "sin_resolver": [
   {
@@ -66,6 +64,13 @@
    "t": "Informe de Posicionamiento Terapéutico de simeprevir (Olysio®)",
    "marcas": [
     "Olysio"
+   ]
+  },
+  {
+   "id": "ipt-ff37150283",
+   "t": "Informe de Posicionamiento Terapéutico de necitumumab (Portrazza®) en cáncer de pulmón no microcítico de histología escamosa",
+   "marcas": [
+    "Portrazza"
    ]
   },
   {
@@ -1108,6 +1113,8 @@
 "90694":["ipt-34f9dfa483","ipt-cd0e9ce3b6"],
 "90740":["ipt-34f9dfa483","ipt-cd0e9ce3b6"],
 "90741":["ipt-34f9dfa483","ipt-cd0e9ce3b6"],
+"90830":["ipt-34f9dfa483","ipt-cd0e9ce3b6"],
+"90832":["ipt-34f9dfa483","ipt-cd0e9ce3b6"],
 "90844":["ipt-34f9dfa483","ipt-cd0e9ce3b6"],
 "90845":["ipt-34f9dfa483","ipt-cd0e9ce3b6"],
 "90908":["ipt-34f9dfa483","ipt-cd0e9ce3b6"],
@@ -1116,6 +1123,8 @@
 "91170":["ipt-34f9dfa483","ipt-cd0e9ce3b6"],
 "91224":["ipt-34f9dfa483","ipt-cd0e9ce3b6"],
 "91225":["ipt-34f9dfa483","ipt-cd0e9ce3b6"],
+"91620":["ipt-34f9dfa483","ipt-cd0e9ce3b6"],
+"91621":["ipt-34f9dfa483","ipt-cd0e9ce3b6"],
 "1151035":["ipt-eb93533bfb"],
 "1191360":["ipt-98241e2ff3"],
 "1191373":["ipt-c952706593","ipt-4323a8a6ca"],
@@ -1484,7 +1493,6 @@
 "1151083008":["ipt-bec49ea92b"],
 "1151083009":["ipt-bec49ea92b"],
 "1151083010":["ipt-bec49ea92b"],
-"1151084001":["ipt-ff37150283"],
 "1151085001":["ipt-ff1ff32551","ipt-90ff37b97d","ipt-d2019e8120","ipt-6fa2d1c43a"],
 "1151085004":["ipt-ff1ff32551","ipt-90ff37b97d","ipt-d2019e8120","ipt-6fa2d1c43a"],
 "1161086001":["ipt-529a08846a","ipt-c4117edafb","ipt-6bd3c59172","ipt-5f378887c1","ipt-d838b5c1a9"],
@@ -2676,7 +2684,6 @@
 "164511000140104":["ipt-2c656aa558"],
 "164791000140101":["ipt-0615c0f280"],
 "164801000140100":["ipt-529a08846a","ipt-c4117edafb","ipt-6bd3c59172","ipt-5f378887c1","ipt-d838b5c1a9"],
-"165271000140107":["ipt-ff37150283"],
 "171121000140106":["ipt-41bc901c26"],
 "171371000140109":["ipt-fbe5bdbb1a","ipt-1949eebaf3","ipt-a31c057d01"],
 "171651000140108":["ipt-ff1ff32551","ipt-90ff37b97d","ipt-d2019e8120","ipt-6fa2d1c43a"],
