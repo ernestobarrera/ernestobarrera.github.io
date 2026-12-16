@@ -112,3 +112,8 @@ workers/
 # Artefactos de Python (los scripts del watchdog se importan en pruebas locales)
 __pycache__/
 *.pyc
+
+# Ficheros de trabajo de agentes (scripts, borradores, trazabilidad): nunca en el repo público.
+# El trabajo de RP va a Responsabilidad-Patrimonial/trabajo/; esto es solo la red.
+_trabajo*/
+*.log
