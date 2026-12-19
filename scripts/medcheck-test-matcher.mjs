@@ -338,6 +338,42 @@ check('resolver sin matches → none', api.resolveIndicationCandidates([]).mode 
         !sug('presión').some((m) => m.term === 'heridas'), sug('presión').map((m) => m.term).join(' | '));
 }
 
+// --- Sondeo del 18/12/2026: consultas típicas de AP que no devolvían nada ---
+// La ficha técnica y la RAE escriben «posherpética», sin t; la ontología solo tenía «postherpética».
+// Los negativos fijan los efectos colaterales que se descartaron al construirlo: un sinónimo con una
+// palabra genérica («estado febril», «náuseas por quimioterapia») ejecutaba en silencio con una sola.
+{
+    const resolver = (q) => api.resolveIndicationCandidates(real(q), sug(q));
+    const ejecuta = (q, termino) => {
+        const r = resolver(q);
+        check(`sondeo AP: «${q}» → ${termino}`, r.mode === 'execute' && r.match.term === termino,
+            r.mode === 'execute' ? r.match.term : r.mode);
+    };
+    const noEjecuta = (q, termino) => {
+        const r = resolver(q);
+        check(`sondeo AP: «${q}» NO ejecuta ${termino} sin preguntar`, !(r.mode === 'execute' && r.match.term === termino),
+            r.mode === 'execute' ? r.match.term : r.mode);
+    };
+    for (const q of ['neuralgia posherpética', 'posherpética', 'neuralgia post-herpética', 'post herpética',
+        'neuralgia postherpética', 'neuralgia postzostérica']) ejecuta(q, 'dolor neuropático');
+    for (const q of ['fiebre', 'antitérmicos', 'antipiréticos', 'febril']) ejecuta(q, 'fiebre');
+    ejecuta('fiebre amarilla', 'vacuna fiebre amarilla');
+    for (const q of ['diabetes tipo 2', 'diabetes mellitus', 'dm2']) ejecuta(q, 'diabetes');
+    for (const q of ['diabetes tipo 1', 'dm1']) ejecuta(q, 'diabetes tipo 1');
+    ejecuta('diabetes', 'diabetes');
+    ejecuta('dependencia del alcohol', 'dependencia del alcohol');
+    ejecuta('alcoholismo', 'dependencia del alcohol');
+    ejecuta('enfermedad de crohn', 'enfermedad inflamatoria intestinal');
+    ejecuta('candidiasis vaginal', 'candidiasis');
+    ejecuta('hipertrigliceridemia', 'dislipemia');
+    ejecuta('anticoncepción de urgencia', 'anticoncepción');
+    noEjecuta('estado', 'fiebre');
+    noEjecuta('quimioterapia', 'náuseas');
+    noEjecuta('herpética', 'dolor neuropático');
+    // «NPH» es también la insulina NPH: no se asigna a la neuralgia.
+    check('sondeo AP: «NPH» no ejecuta dolor neuropático', resolver('NPH').mode !== 'execute', resolver('NPH').mode);
+}
+
 // --- Resumen ---
 if (failures > 0) {
     console.log(`\n${failures} caso(s) en rojo.`);

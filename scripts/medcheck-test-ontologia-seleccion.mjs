@@ -73,6 +73,22 @@ const FICHAS = [
     ["86402", "V01AA03", "ACTAIR 100 IR & 300 IR COMPRIMIDOS SUBLINGUALES", "Indicaciones terapéuticas Actair está indicado en adolescentes (de 12 a 17 años) y en adultos para el tratamiento de la rinitis con o sin conjuntivitis alérgica"],
     ["58775", "L02AB01", "BOREA 160 mg COMPRIMIDOS", " asociada a neoplasia avanzada. el tratamiento paliativo del cáncer avanzado de mama o endometrio."],
     ["60783", "L02AB01", "MAYGACE ALTAS DOSIS 40 mg/ml SUSPENSION ORAL", "Indicaciones terapéuticas Maygace Altas Dosis 40 mg/ml suspensión oral está indicado en el tratamiento de la anorexia-caquexia, o una significativa pérdida de p"],
+    // 19/12/2026 (sondeo de consultas de AP): dolor neuropático + apósito de lidocaína, fiebre y diabetes tipo 1.
+    ["71848", "N01BB02", "VERSATIS 700 MG APOSITO ADHESIVO MEDICAMENTOSO", "Versatis está indicado para el alivio sintomático del dolor neuropático asociado a infección previa por herpes zóster (neuralgia posherpética, NPH) en adultos."],
+    ["69207", "N01BB02", "LIDOCAINA NORMON 10 mg/ml SOLUCION INYECTABLE EFG", "Este medicamento está indicado para su uso en anestesia por infiltración, anestesia regional intravenosa, bloqueo de nervios y anestesia epidural."],
+    ["34009_382_856_7_3", "N01BB02", "VERSATIS 700 MG APOSITO ADHESIVO MEDICAMENTOSO", null],
+    ["49302", "N02BE01", "APIRETAL 100 mg/ml SOLUCION ORAL", "Tratamiento sintomático de la fiebre y dolor de intensidad l"],
+    ["52806", "N02BE01", "EFFERALGAN 500 MG CÁPSULAS DURAS", "Este medicamento está indicado para el tratamiento sintomático del dolor ocasional leve o moderado, en adultos y niños a partir de 12 años."],
+    ["67939", "M01AE01", "IBUPROFENO (ARGININA) CINFA 600 mg GRANULADO PARA SOLUCION ORAL EFG", "Tratamiento sintomático de la fiebre. Tratamiento del dolor "],
+    ["61618", "M01AE01", "NEOBRUFEN RETARD 800 mg COMPRIMIDOS DE LIBERACION PROLONGADA", "En adultos y adolescentes a partir de 12 años, para: Tratamiento sintomático de la artritis reumatoide (incluyendo artritis reumatoide juvenil), espondilitis anquilosante, artrosis y otros procesos reumáticos agudos o crónicos. Tr"],
+    ["68435", "M01AE02", "NAPROXENO NORMON 500 mg COMPRIMIDOS EFG", "Alivio de los síntomas y signos de la artritis reumatoide, artrosis, episodios agudos de gota, espondilitis anquilosante, síndromes reumatoides y dismenorrea, así como en aquellas alteraciones musculoesqueléticas que cursan con do"],
+    // Algi-Mabo está codificado en CIMA solo hasta N02BB (nivel 4, sin ATC5): por eso la entrada pide N02BB y no N02BB02.
+    ["51345", "N02BB", "ALGI-MABO 0,4 G/ML SOLUCIÓN INYECTABLE Y PARA PERFUSIÓN", "Dolor agudo moderado o intenso post-operatorio o post-traumático, de tipo cólico o de origen tumoral. Fiebre alta que no responda a otras medidas terapéuticas incluidos antipiréticos de primera elección."],
+    ["14517", "N02BB54", "OPTALIDON 500 MG/75MG SUPOSITORIOS", "Indicado en adultos y adolescentes mayores de 12 años para el alivio sintomático del dolor ocasional leve o moderado."],
+    ["63894", "R05X", "FRENADOL JUNIOR GRANULADO PARA SOLUCION ORAL", "Alivio sintomático de los catarros y gripes que cursan con dolor leve o moderado como dolor de cabeza, fiebre, tos improductiva (tos "],
+    ["22051", "R05X", "VAPORUB POMADA", "Alivio sintomático de la tos y la congestión nasal existente en el resfriado y la gripe."],
+    // Xultophy (A10AE56) no está comercializado hoy: el caso fija que, el día que lo esté, no entra en «diabetes tipo 1».
+    ["114947003", "A10AE56", "XULTOPHY 100 U/ML + 3,6 MG/ML SOLUCION INYECTABLE", "Xultophy está indicado en el tratamiento de adultos con diabetes mellitus tipo 2 que no han sido controlados adecuadamente para mejorar el control glucémico, como complemento de la dieta y el ejercicio"],
 ];
 // De la misma entrada, pero fuera del alcance de su criba: tienen que entrar SIN leer su ficha.
 const SIN_CRIBAR = [
@@ -81,6 +97,9 @@ const SIN_CRIBAR = [
     ['DIENOGEST', 'G03DB08', 'VISANNE 2 mg COMPRIMIDOS'],
     ['ESTRADIOL', 'G03CA03', 'ESTRADERM MATRIX 50'],
     ['SALBUTAMOL', 'R03AC02', 'VENTOLIN 100 microgramos INHALADOR'],
+    ['PREGABALINA', 'N02BF02', 'LYRICA 75 mg CAPSULAS DURAS'],
+    ['AAS', 'N02BA01', 'ASPIRINA 500 mg COMPRIMIDOS'],
+    ['INSULINA', 'A10AB05', 'NOVORAPID FLEXPEN 100 U/ML'],
 ];
 
 const CASOS = {
@@ -92,6 +111,9 @@ const CASOS = {
     'menopausia': { entran: ['60814', '60879', 'ESTRADIOL'], salen: ['88298', '82250', '78108', '55868'], sinLeer: ['ESTRADIOL'] },
     'asma': { entran: ['81213', 'SALBUTAMOL'], salen: ['86402'], sinLeer: ['SALBUTAMOL'] },
     'cáncer de mama': { entran: ['58775'], salen: ['60783'] },
+    'dolor neuropático': { entran: ['71848', 'PREGABALINA'], salen: ['69207'], sinVerificar: ['34009_382_856_7_3'], sinLeer: ['PREGABALINA'] },
+    'fiebre': { entran: ['49302', '67939', '51345', '63894', 'AAS'], salen: ['52806', '61618', '68435', '14517', '22051'], sinLeer: ['AAS'] },
+    'diabetes tipo 1': { entran: ['INSULINA'], salen: ['114947003'], sinLeer: ['INSULINA'] },
 };
 
 const TODOS = [...FICHAS, ...SIN_CRIBAR.map(([n, a, nombre]) => [n, a, nombre, 'Indicación de su grupo.'])];
