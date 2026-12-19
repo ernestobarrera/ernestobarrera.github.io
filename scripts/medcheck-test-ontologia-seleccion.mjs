@@ -89,6 +89,37 @@ const FICHAS = [
     ["22051", "R05X", "VAPORUB POMADA", "Alivio sintomático de la tos y la congestión nasal existente en el resfriado y la gripe."],
     // Xultophy (A10AE56) no está comercializado hoy: el caso fija que, el día que lo esté, no entra en «diabetes tipo 1».
     ["114947003", "A10AE56", "XULTOPHY 100 U/ML + 3,6 MG/ML SOLUCION INYECTABLE", "Xultophy está indicado en el tratamiento de adultos con diabetes mellitus tipo 2 que no han sido controlados adecuadamente para mejorar el control glucémico, como complemento de la dieta y el ejercicio"],
+    // 19/12/2026 (COLA 30 e): Helicobacter, cinetosis, insuficiencia suprarrenal, hiponatremia, caquexia y tricomoniasis.
+    ["63983", "A02BC01", "OMEPRAZOL CINFA 20 mg CAPSULAS DURAS GASTRORRESISTENTES EFG", "En combinación con antibióticos apropiados, erradicación de Helicobacter pylori (H. Pylori) en úlceras pépticas. Tratamiento de úlceras gástricas y duodenales a"],
+    ["64004", "A02BC01", "GASTROMEL 20 MG CAPSULAS DURAS GASTRORRESISTENTES EFG", "Indicaciones terapéuticas Omeprazol está indicado en adultos para el tratamiento de los síntomas de reflujo (por ejemplo, ardor, regurgitación ácida)."],
+    // Importación paralela con número extranjero: CIMA no tiene su ficha segmentada ni la del original.
+    ["BE215826", "A02BC05", "NEXIUM MUPS 20 MG COMPRIMIDOS GASTRORRESISTENTES", null],
+    ["67639", "J01FA09", "CLARITROMICINA CINFA 500 mg COMPRIMIDOS RECUBIERTOS CON PELICULA EFG", "cobacterium kansasii. Úlcera gástrica y duodenal asociada a Helicobacter pylori. Claritromicina también está indicada en la prevención de las infecciones disemi"],
+    ["71852", "J01FA09", "CLARITROMICINA ALTAN 500 mg LIOFILIZADO PARA SOLUCION PARA PERFUSION EFG", "Indicaciones terapéuticas Tratamiento parenteral de las siguientes infecciones causadas por microorganismos sensibles a la claritromicina en adultos y adolescentes (ver s"],
+    ["74036", "J01FA09", "CLARITROMICINA UNIDIA KERN PHARMA 500 mg COMPRIMIDOS DE LIBERACION MODIFICADA EFG", "Indicaciones terapéuticas Claritromicina Unidía está indicado en el tratamiento de las siguientes infecciones causadas por microorganismos sensibles en adultos, adolescen"],
+    ["67650", "V04CX", "UBTEST 100 mg COMPRIMIDOS RECUBIERTOS CON PELÍCULA", "a el diagnóstico in vivo de la infección gastroduodenal por Helicobacter pylori."],
+    ["84708", "V04CX", "ESPIKUR 50 MG COMPRIMIDOS", "vivo de la infección gastroduodenal primaria o residual por Helicobacter pylori."],
+    ["60839", "R06AA02", "CINFAMAR 50 mg COMPRIMIDOS RECUBIERTOS", "en la prevención y tratamiento de los síntomas asociados al mareo por locomoción marítima, terrestre o aérea, tales como náuseas, vómitos y/o vértigos para adul"],
+    // Normostop cafeína está codificado en CIMA solo hasta R06AA (sin ATC5): por eso la entrada pide R06AA y no R06AA02/R06AA52.
+    ["83545", "R06AA", "NORMOSTOP CAFEINA 50 MG/50 MG COMPRIMIDOS RECUBIERTOS CON PELICULA", "ticas Prevención y tratamiento de los síntomas asociados al mareo por locomoción marítima, terrestre o aérea, tales como náuseas, vómitos y/o vértigos, en adult"],
+    ["83321", "R06AA09", "DORMIGEN 25 MG COMPRIMIDOS RECUBIERTOS CON PELICULA", "Indicaciones terapéuticas Tratamiento sintomático a corto plazo del insomnio ocasional en mayores de 18 años."],
+    ["88756", "R06AA59", "BONJESTA 20 MG/20 MG COMPRIMIDOS DE LIBERACIÓN MODIFICADA", "Indicaciones terapéuticas Este medicamento está indicado para el tratamiento sintomático de las náuseas y vómitos del embarazo (NVP) en mujeres embarazadas ≥ 18 años que "],
+    ["24612", "H02AB07", "DACORTIN 5 mg COMPRIMIDOS", " tipo y severidad: Tratamiento sustitutivo en insuficiencia adrenal incluyendo enfermedad de Addison, Insuficiencia pituitaria anterior, condiciones de estrés d"],
+    ["32729", "H02AB04", "URBASON 4 mg COMPRIMIDOS", "terapéuticas Tratamiento de sustitución en la insuficiencia adrenal, para reponer la falta de hormonas endógenas. A dosis farmacológicas por su acción antiinfla"],
+    ["40628", "H02AB01", "CELESTONE CRONODOSE SUSPENSION INYECTABLE", "Indicaciones terapéuticas Celestone Cronodose está indicado en las afecciones que responden al tratamiento local o sistémico con corticosteroides cuando se requiere un ef"],
+    ["73873", "H02AB13", "DEFLAZACORT CINFA 30 mg COMPRIMIDOS EFG", "Indicaciones terapéuticas - Enfermedades reumáticas y del colágeno: tratamiento de las agudizaciones y/o terapia de mantenimiento de la artritis reumatoide y de la artrit"],
+    ["73850", "H02AB13", "DEFLAZACORT NORMON 30 mg COMPRIMIDOS EFG", null],
+    ["48921", "H02AA02", "ASTONIN 0,1 mg COMPRIMIDOS", "Indicaciones terapéuticas Tratamiento sustitutivo mineralocorticoide en insuficiencias suprarrenales primarias o secundarias, tales como la enfermedad de Addison y la hip"],
+    ["09539001", "C03XA01", "SAMSCA 15 mg COMPRIMIDOS", "icas Samsca está indicado en adultos para el tratamiento de hiponatremia secundaria al síndrome de secreción inadecuada de hormona antidiurética (SIHAD)."],
+    ["1151000001", "C03XA01", "JINARC 15 mg COMPRIMIDOS", "Indicaciones terapéuticas Jinarc está indicado para ralentizar la progresión del desarrollo de quistes y la insuficiencia renal asociada a poliquistosis renal autosómica "],
+    ["67553", "B05XA03", "CLORURO DE SODIO FRESENIUS KABI 5,84% SOLUCION INYECTABLE", "Indicaciones terapéuticas - Tratamiento de la hiponatremia severa de diferentes causas"],
+    ["65306", "B05XA03", "VIAFLO CLORURO SODICO 0,9% SOLUCION PARA PERFUSION", "Indicaciones terapéuticas Viaflo Cloruro Sódico 0,9% está indicado para: - Tratamiento de la deshidratación isotónica extracelular. - Tratamiento de la depleción de sodio"],
+    ["50671", "N02CX01", "MOSEGOR 0,5 mg/10 ml SOLUCION ORAL", "Indicaciones terapéuticas Anorexias de origen somático o psicógeno en pacientes con bajo peso, como tratamiento complementario"],
+    ["35034", "J01XD01", "FLAGYL 250 MG COMPRIMIDOS RECUBIERTOS CON PELICULA", " perfringens y otras bacterias anaerobias. - Afecciones por Trichomonas (uretritis, vaginitis) Deben tenerse en cuenta las recomendaciones oficiales referentes "],
+    ["34985", "G01AF01", "FLAGYL 500 mg COMPRIMIDOS VAGINALES", "Indicaciones terapéuticas Afecciones por Trichomonas (uretritis, vaginitis)."],
+    ["89284", "G01AF01", "INTIZOL VAGINAL 1.000 MG OVULOS", "Indicaciones terapéuticas Intizol vaginal está indicado para el tratamiento de la vaginosis bacteriana en mujeres adultas. Se deben tener en cuenta las recomendaciones of"],
+    ["59662", "J01XD01", "METRONIDAZOL B.BRAUN 5 MG/ML SOLUCIÓN PARA PERFUSIÓN", "Indicaciones terapéuticas Este medicamento es únicamente para uso hospitalario. Este medicamento está indicado para el tratamiento y profilaxis de las infecciones causada"],
+    ["52568", "P01AB02", "TRICOLAM COMPRIMIDOS", null],
 ];
 // De la misma entrada, pero fuera del alcance de su criba: tienen que entrar SIN leer su ficha.
 const SIN_CRIBAR = [
@@ -100,6 +131,12 @@ const SIN_CRIBAR = [
     ['PREGABALINA', 'N02BF02', 'LYRICA 75 mg CAPSULAS DURAS'],
     ['AAS', 'N02BA01', 'ASPIRINA 500 mg COMPRIMIDOS'],
     ['INSULINA', 'A10AB05', 'NOVORAPID FLEXPEN 100 U/ML'],
+    ['AMOXICILINA', 'J01CA04', 'AMOXICILINA CINFA 500 MG CÁPSULAS DURAS EFG'],
+    ['PYLERA', 'A02BD08', 'PYLERA 140 mg/125 mg/125 mg CAPSULAS'],
+    ['CHICLIDA', 'R06AE05', 'CHICLIDA 25 mg COMPRIMIDOS PARA CHUPAR'],
+    ['UREA', 'C03XW91', 'UREA NM 15 G POLVO PARA SOLUCION ORAL'],
+    ['PRANZO', 'A15ZZ', 'PRANZO 62,5 / 1,25 / 0,5 mg/ml SOLUCION ORAL'],
+    ['DAPOXETINA', 'G04BX14', 'PRILIGY 30 mg COMPRIMIDOS RECUBIERTOS CON PELICULA'],
 ];
 
 const CASOS = {
@@ -114,6 +151,13 @@ const CASOS = {
     'dolor neuropático': { entran: ['71848', 'PREGABALINA'], salen: ['69207'], sinVerificar: ['34009_382_856_7_3'], sinLeer: ['PREGABALINA'] },
     'fiebre': { entran: ['49302', '67939', '51345', '63894', 'AAS'], salen: ['52806', '61618', '68435', '14517', '22051'], sinLeer: ['AAS'] },
     'diabetes tipo 1': { entran: ['INSULINA'], salen: ['114947003'], sinLeer: ['INSULINA'] },
+    'helicobacter pylori': { entran: ['63983', '67639', '67650', '84708', 'AMOXICILINA', 'PYLERA'], salen: ['64004', '71852', '74036'], sinVerificar: ['BE215826'], sinLeer: ['AMOXICILINA', 'PYLERA'] },
+    'cinetosis': { entran: ['60839', '83545', 'CHICLIDA'], salen: ['83321', '88756'], sinLeer: ['CHICLIDA'] },
+    'insuficiencia suprarrenal': { entran: ['24612', '32729', '48921'], salen: ['40628', '73873'], sinVerificar: ['73850'], sinLeer: ['48921'] },
+    'hiponatremia': { entran: ['09539001', '67553', 'UREA'], salen: ['1151000001', '65306'], sinLeer: ['UREA'] },
+    'caquexia': { entran: ['60783', '50671', 'PRANZO'], sinLeer: ['PRANZO'] },
+    'tricomoniasis': { entran: ['35034', '34985'], salen: ['89284', '59662'], sinVerificar: ['52568'] },
+    'eyaculación precoz': { entran: ['DAPOXETINA'] },
 };
 
 const TODOS = [...FICHAS, ...SIN_CRIBAR.map(([n, a, nombre]) => [n, a, nombre, 'Indicación de su grupo.'])];

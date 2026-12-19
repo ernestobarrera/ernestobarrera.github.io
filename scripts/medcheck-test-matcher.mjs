@@ -374,6 +374,36 @@ check('resolver sin matches → none', api.resolveIndicationCandidates([]).mode 
     check('sondeo AP: «NPH» no ejecuta dolor neuropático', resolver('NPH').mode !== 'execute', resolver('NPH').mode);
 }
 
+// --- COLA 30 (e), 19/12/2026: indicaciones de AP que no tenían entrada ---
+// Los negativos fijan lo que se corrigió al construirlas: con sinónimos de varias palabras, una
+// palabra suelta («secreción», «inadecuada», «estimulante», «falta») ejecutaba la entrada en
+// silencio; hiponatremia y caquexia pasan a matchMode exact.
+{
+    const resolver = (q) => api.resolveIndicationCandidates(real(q), sug(q));
+    const ejecuta = (q, termino) => {
+        const r = resolver(q);
+        check(`COLA 30 e: «${q}» → ${termino}`, r.mode === 'execute' && r.match.term === termino,
+            r.mode === 'execute' ? r.match.term : r.mode);
+    };
+    const noEjecuta = (q) => {
+        const r = resolver(q);
+        check(`COLA 30 e: «${q}» no ejecuta nada sin preguntar`, r.mode !== 'execute',
+            r.mode === 'execute' ? r.match.term : r.mode);
+    };
+    for (const q of ['helicobacter', 'helicobacter pylori', 'h. pylori', 'pylori', 'erradicación de helicobacter pylori',
+        'infección por helicobacter']) ejecuta(q, 'helicobacter pylori');
+    for (const q of ['cinetosis', 'mareo cinético', 'mareo del viaje', 'mareo en barco', 'chiclida']) ejecuta(q, 'cinetosis');
+    for (const q of ['insuficiencia suprarrenal', 'enfermedad de addison', 'addison', 'insuficiencia adrenal',
+        'crisis suprarrenal']) ejecuta(q, 'insuficiencia suprarrenal');
+    for (const q of ['eyaculación precoz', 'eyaculación prematura', 'dapoxetina']) ejecuta(q, 'eyaculación precoz');
+    for (const q of ['hiponatremia', 'siadh', 'sihad', 'secreción inadecuada de ADH']) ejecuta(q, 'hiponatremia');
+    for (const q of ['caquexia', 'anorexia', 'pérdida de apetito', 'falta de apetito', 'inapetencia',
+        'estimulante del apetito', 'megestrol']) ejecuta(q, 'caquexia');
+    for (const q of ['tricomoniasis', 'trichomonas', 'tricomonas', 'trichomonas vaginalis']) ejecuta(q, 'tricomoniasis');
+    for (const q of ['secreción', 'inadecuada', 'estimulante', 'estimulantes', 'falta', 'pérdida', 'mareo',
+        'insuficiencia', 'crisis', 'hormona', 'anorexia nerviosa']) noEjecuta(q);
+}
+
 // --- Resumen ---
 if (failures > 0) {
     console.log(`\n${failures} caso(s) en rojo.`);
