@@ -77,6 +77,20 @@ ok(trozos('ver sección 4.4 y 4x4', '4.4').length === 1, 'patrón: el punto es l
 ok(trozos('dosis (oral) y dosis oral', '(oral)').length === 1, 'patrón: paréntesis literales');
 ok(trozos('suplementos   de\npotasio', 'suplementos de potasio').length === 1, 'patrón: un espacio del término casa con cualquier hueco del texto');
 
+// ---------- Alternativas: | , O , OR (20/12/2026) ----------
+{
+    const t = 'Depresión, ansiedad e insomnio. Puede aparecer ansiedad.';
+    ok(trozos(t, 'depresión | ansiedad | insomnio').length === 4, 'alternativas: «|» busca cualquiera de los términos');
+    ok(trozos(t, 'depresion O insomnio').length === 2 && trozos(t, 'depresion OR insomnio').length === 2, 'alternativas: «O» y «OR» en mayúsculas separan');
+    ok(trozos('dolor o malestar', 'dolor o malestar').length === 1, 'alternativas: la «o» minúscula es texto, no operador');
+    ok(trozos(t, 'ansiedad|insomnio').length === 3, 'alternativas: «|» sin espacios también separa');
+    ok(A.bfPatron('ansiedad | ') !== null && trozos(t, 'ansiedad | ').length === 2, 'alternativas: una alternativa vacía al teclear no rompe la búsqueda');
+    ok(A.bfPatron(' | k | ') === null, 'alternativas: si ninguna llega a 2 letras, no busca');
+    ok(trozos('dolor de cabeza intenso', 'dolor | dolor de cabeza')[0] === 'dolor de cabeza', 'alternativas: la más larga gana (se marca la frase entera)');
+    ok(trozos('a.b y axb', 'a.b | zz').length === 1, 'alternativas: cada término sigue escapado (el punto es literal)');
+    ok(A.bfTerminos('ORINA | OÍDO').join('/') === 'ORINA/OÍDO' && A.bfTerminos('SODIO').length === 1, 'alternativas: «OR» y «O» dentro de una palabra no separan');
+}
+
 // ---------- Coincidencias en el texto original ----------
 ok(JSON.stringify(trozos('El POTÁSICO y el potasio', 'potasico')) === '["POTÁSICO"]', 'coincidencias: sin tildes encuentra con tildes y devuelve el texto real');
 ok(JSON.stringify(trozos('hiperpotasemia y potasio', 'potas')) === '["potas","potas"]', 'coincidencias: subcadena dentro de palabra');

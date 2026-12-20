@@ -124,6 +124,14 @@ ok(A.bfRaicesDe('dos palabras') === null && A.bfRaicesDe('dolor de cabeza')?.rai
     'varias palabras: solo si son una frase de la tabla');
 ok(A.bfRaicesDe('hi') === null, 'menos de 3 letras: sin familia');
 {
+    const r = A.bfRaicesDe('hígado | riñón');
+    ok(r?.raices.includes('hepat') && r.raices.includes('nefr') && r.excluir.includes('epinefr'),
+        'alternativas: la familia es la unión de las de cada término (y sus falsos amigos)');
+    const ex = anade(A, 'Insuficiencia hepática y nefrotoxicidad. Hígado y riñón.', 'hígado | riñón');
+    ok(ex.includes('hepática') && ex.includes('nefrotoxicidad'), 'alternativas: cada término trae su familia en la ficha');
+    ok(A.bfRaicesDe('hi | ri') === null, 'alternativas: si ninguna tiene familia, no hay modo ampliado');
+}
+{
     const F = A.BF_FAMILIAS;
     const plegada = e => (e[0] === '!' || e[0] === '=' ? e[0] + A.bfPlegar(e.slice(1)).f : A.bfPlegar(e).f);
     const malas = F.flat().filter(e => e !== plegada(e));

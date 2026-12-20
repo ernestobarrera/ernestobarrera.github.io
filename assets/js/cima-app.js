@@ -13789,11 +13789,29 @@ ${conFT ? this._capitulo5Html() : ''}
         return { f, pos };
     }
 
-    /** Patrón de búsqueda del término, o null si tiene menos de 2 letras. Espacios = cualquier hueco. */
+    /**
+     * Las alternativas de lo escrito (20/12/2026, idea de Ernesto): `|`, `O` u `OR` separan términos
+     * que se buscan a la vez («depresión | ansiedad | insomnio»). `O` y `OR` solo en MAYÚSCULAS y entre
+     * espacios: la «o» minúscula es una palabra del texto de la ficha («dolor o malestar») y tiene que
+     * poder buscarse tal cual. Las alternativas vacías (al teclear «dolor | ») se descartan.
+     */
+    static bfTerminos(termino) {
+        return String(termino ?? '').split(/\s*\|\s*|\s+OR?\s+/).map(s => s.trim()).filter(Boolean);
+    }
+
+    /**
+     * Patrón de búsqueda del término, o null si tiene menos de 2 letras. Espacios = cualquier hueco.
+     * Con alternativas (`bfTerminos`), casa cualquiera de ellas; las de menos de 2 letras no cuentan.
+     * Las más largas van primero, para que «dolor | dolor de cabeza» marque la frase entera.
+     */
     static bfPatron(termino) {
-        const t = MedCheckApp.bfPlegar(termino).f.trim().replace(/ +/g, ' ');
-        if (t.replace(/ /g, '').length < 2) return null;
-        return new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, ' +'), 'g');
+        const alts = MedCheckApp.bfTerminos(termino)
+            .map(s => MedCheckApp.bfPlegar(s).f.trim().replace(/ +/g, ' '))
+            .filter(t => t.replace(/ /g, '').length >= 2)
+            .sort((a, b) => b.length - a.length)
+            .map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, ' +'));
+        if (!alts.length) return null;
+        return new RegExp([...new Set(alts)].join('|'), 'g');
     }
 
     /** Coincidencias de `re` en `texto`, como pares [inicio, fin) en índices del texto ORIGINAL. */
@@ -13933,8 +13951,16 @@ ${conFT ? this._capitulo5Html() : ''}
     /**
      * Raíces y frases de la familia de lo escrito, o null si no hay familia (varias palabras que no son
      * una frase de `BF_FAMILIAS`, o menos de 3 letras). `ampliada`: si entra la capa 2 o la 3.
+     * Con alternativas (`bfTerminos`), la unión de las familias de cada una.
      */
     static bfRaicesDe(termino) {
+        const alts = MedCheckApp.bfTerminos(termino);
+        if (alts.length > 1) {
+            const partes = alts.map(a => MedCheckApp.bfRaicesDe(a)).filter(Boolean);
+            if (!partes.length) return null;
+            const unir = k => [...new Set(partes.flatMap(p => p[k]))];
+            return { raices: unir('raices'), frases: unir('frases'), excluir: unir('excluir'), ampliada: partes.some(p => p.ampliada) };
+        }
         const t = MedCheckApp.bfPlegar(termino).f.trim().replace(/ +/g, ' ');
         if (t.replace(/ /g, '').length < 3) return null;
         const familias = MedCheckApp.BF_FAMILIAS;
@@ -14023,7 +14049,7 @@ ${conFT ? this._capitulo5Html() : ''}
                 <div id="bf-barra" class="bf-barra" role="search" hidden>
                     <label class="bf-campo">
                         <i class="fas fa-search" aria-hidden="true"></i>
-                        <input type="search" placeholder="Buscar en esta ficha" aria-label="Buscar en esta ficha" autocomplete="off" spellcheck="false" enterkeyhint="search">
+                        <input type="search" placeholder="Buscar en esta ficha" aria-label="Buscar en esta ficha" title="Varias palabras a la vez, separadas por | o por O en mayúscula: depresión | ansiedad | insomnio" autocomplete="off" spellcheck="false" enterkeyhint="search">
                     </label>
                     <span class="bf-cont" aria-live="polite"></span>
                     <button type="button" class="bf-btn bf-ant" aria-label="Aparición anterior" title="Anterior (Mayús+Intro, Mayús+F3)" disabled><i class="fas fa-chevron-up" aria-hidden="true"></i></button>
@@ -14037,7 +14063,7 @@ ${conFT ? this._capitulo5Html() : ''}
                         </div>
                         <span class="bf-fuera-estado"></span>
                     </div>
-                    <p class="bf-atajos"><kbd>Intro</kbd> siguiente · <kbd>Mayús</kbd>+<kbd>Intro</kbd> anterior · <kbd>F3</kbd> siguiente desde cualquier sitio · <kbd>Esc</kbd> cerrar · con una palabra seleccionada, <kbd>${this._bfTeclaCtrl()} F</kbd> la busca · <button type="button" class="bf-atajos-todos" onclick="app.showAtajos()"><kbd>?</kbd> todos los atajos</button></p>
+                    <p class="bf-atajos"><kbd>Intro</kbd> siguiente · <kbd>Mayús</kbd>+<kbd>Intro</kbd> anterior · <kbd>F3</kbd> siguiente desde cualquier sitio · <kbd>Esc</kbd> cerrar · varias a la vez con <kbd>|</kbd> u <kbd>O</kbd> (ansiedad | insomnio) · con una palabra seleccionada, <kbd>${this._bfTeclaCtrl()} F</kbd> la busca · <button type="button" class="bf-atajos-todos" onclick="app.showAtajos()"><kbd>?</kbd> todos los atajos</button></p>
                 </div>`;
     }
 
@@ -25814,7 +25840,7 @@ ${conFT ? this._capitulo5Html() : ''}
                         action: { type: 'modalTab', tab: 'interactions' },
                         body: `
                             <p><span class="guide-key">Buscar</span> (o <span class="guide-key">Ctrl+F</span> con la ficha abierta; con una palabra seleccionada, la busca) encuentra una palabra en <span class="guide-highlight">todas las pestañas a la vez</span>, también en lo que no se ve: el texto completo de 4.4, 4.6 y 4.7, la 5.1 de Índice de la ficha (se despliega al llegar a ella), el resto de la ficha técnica y el prospecto.</p>
-                            <p>Cada pestaña dice cuántas veces aparece, y las flechas (o <span class="guide-key">Intro</span> y <span class="guide-key">F3</span>) saltan de una a otra. En <span class="guide-key">Lo encontrado</span> se ven los párrafos con la palabra y su epígrafe, y lo demás queda plegado en su sitio; <span class="guide-key">Todo</span> enseña la sección entera. Al pasar a otra ficha de la lista, sigue buscando lo mismo. Lo que escribes no sale de tu navegador.</p>
+                            <p>Cada pestaña dice cuántas veces aparece, y las flechas (o <span class="guide-key">Intro</span> y <span class="guide-key">F3</span>) saltan de una a otra. En <span class="guide-key">Lo encontrado</span> se ven los párrafos con la palabra y su epígrafe, y lo demás queda plegado en su sitio; <span class="guide-key">Todo</span> enseña la sección entera. Al pasar a otra ficha de la lista, sigue buscando lo mismo. Para buscar <span class="guide-highlight">varias palabras a la vez</span>, sepáralas con <span class="guide-key">|</span> o con <span class="guide-key">O</span> en mayúscula: «ansiedad | insomnio». Lo que escribes no sale de tu navegador.</p>
                             <p>Al <span class="guide-highlight">seleccionar una palabra</span> de la ficha aparece una barra junto a ella: <span class="guide-key">Buscar en MedCheck</span> abre sus medicamentos (Atrás vuelve a la ficha; con Ctrl+clic, en otra pestaña) y <span class="guide-key">En esta ficha</span> la busca aquí.</p>
                             <p class="guide-case"><strong>Caso</strong>¿Qué dice la ficha del potasio? Escribes «potasio» y ves sus párrafos en Posología, Interacciones y Seguridad; debajo, «hiperpotasemia», que la ficha usa en otros sitios.</p>
                         `,
