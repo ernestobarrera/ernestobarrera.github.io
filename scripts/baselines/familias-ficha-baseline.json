@@ -1,5 +1,5 @@
 {
- "revisado": "2026-12-06",
+ "revisado": "2026-12-20",
  "fichas": 106,
  "familias": {
   "higad": [
@@ -564,6 +564,7 @@
    "articulacion",
    "articulaciones",
    "artralgia",
+   "artralgias",
    "artritis",
    "artropatia",
    "artroplastia",
@@ -617,6 +618,13 @@
    "fotosensibilizantes",
    "solar",
    "solares"
+  ],
+  "comida": [
+   "alimento",
+   "alimentos",
+   "comida",
+   "comidas",
+   "desayuno"
   ]
  }
 }

@@ -74,6 +74,11 @@ const CASOS = [
     ['trombosis', 'Con otros antitrombóticos aumenta el riesgo.', 'antitrombóticos'],
     ['potasio', 'Vigilar la hiperpotasemia.', 'hiperpotasemia'],
     ['desmayo', 'Se han notificado casos de síncope.', 'síncope'],
+    // Frases de situación (COLA 33): frases reales de la 4.2 de la muestra de 106 fichas.
+    ['comidas', 'Clopidogrel puede administrarse con o sin alimentos.', 'alimentos'],
+    ['alimentos', 'Tomar con las comidas para reducir las molestias digestivas.', 'comidas'],
+    ['comidas', 'Se recomienda administrar los comprimidos con el estómago vacío.', 'estómago vacío'],
+    ['comida', 'De 30 a 120 mg por vía oral en una única toma con el desayuno.', 'desayuno'],
 ];
 for (const [termino, texto, debe] of CASOS) {
     const t = encuentra(A, texto, termino);
@@ -104,6 +109,10 @@ const FALSOS = [
     ['crisis', 'Valores críticos y criterios.', /critic|crític|criteri/],
     ['visión', 'Sin previsión de cambios.', /previsi/],
     ['pulmón', 'Vacuna frente a neumococos.', /neumococ/],
+    // COLA 33: medidos en ficha y prospecto de las 106 fichas; ninguno habla de cuándo tomarlo.
+    ['comidas', 'Sobredosis o ingestión accidental. Dolor de estómago. Glucemia en ayunas. Sensación de estómago lleno. Debe comer más.',
+        /ingesti|estómago|ayunas|comer/],
+    ['alimentos', 'Administrar por sonda de alimentación; tracto alimentario.', /alimentaci|alimentari/],
 ];
 for (const [termino, texto, malo] of FALSOS) {
     const t = encuentra(A, texto, termino);
@@ -113,6 +122,16 @@ ok(JSON.stringify(A.bfVocabulario('Mujer, sexo femenino; niños y niñas.', A.bf
     'raíz: casa al principio de la palabra, no en medio (fila «Palabras de esta ficha»)',
     JSON.stringify(A.bfVocabulario('Mujer, sexo femenino; niños y niñas.', A.bfRaiz('niño'))));
 ok(A.bfVocabulario('Hiperpotasemia e hipopotasemia.', 'potas').length === 2, 'raíz: dentro de la palabra solo tras un prefijo culto (hiper-, hipo-)');
+
+// ---------- 2b. Frases de familia: se dicen con la forma de la ficha (COLA 33) ----------
+ok(JSON.stringify(A.bfFrasesEnTexto('Tomar con el Estómago  vacío. Con el estómago vacío.', ['estomago vacio'])) === '[["estómago vacío",2]]',
+    'frases: se listan con sus tildes y sus veces, aunque la ficha las parta con dos espacios',
+    JSON.stringify(A.bfFrasesEnTexto('Tomar con el Estómago  vacío. Con el estómago vacío.', ['estomago vacio'])));
+ok(A.bfFrasesEnTexto('Con el estómago vacío.', ['estomago vacio'], A.bfPatron('estómago vacío')).length === 0,
+    'frases: la que ya es lo escrito no sale como relacionada');
+ok(A.bfFrasesEnTexto('Sin nada.', ['estomago vacio']).length === 0, 'frases: si la ficha no la tiene, no sale');
+ok(A.bfSustituirAlternativa('comidas | potasio', 'comidas | potasio', 'estómago vacío') === 'estómago vacío | potasio',
+    'frases: pulsar una frase sustituye solo la alternativa de su familia');
 
 // ---------- 3. Activación ----------
 ok(!anade(A, 'Control de la glucosa y del azúcar.', 'hiperglucemia').some(w => /glucosa|azucar|azúcar/.test(w)),
@@ -156,6 +175,7 @@ ok(A.bfRaicesDe('hi') === null, 'menos de 3 letras: sin familia');
 ok(/mark\.bf-hit\.bf-hit-familia\s*\{[^}]*dashed/.test(readFileSync(join(ROOT, 'assets/css/cima-app.css'), 'utf8')), 'contrato: lo de la familia se marca con borde discontinuo');
 // Sin recuento desde COLA 32 (20/12): contaba en toda la ficha y obligaba a sumar (80 = 71 + 9).
 ok(/modo\('Con su familia'[\s\S]{0,400}modo\('Solo lo escrito'/.test(FUENTE), 'contrato: la barra ofrece «Con su familia» y «Solo lo escrito», tras «Palabras relacionadas»');
+ok(/frasesF\.slice\(0, 3\)\.forEach\(\(\[fr, n\]\) => chip\(fr, n, true/.test(FUENTE), 'contrato: las frases de la familia salen en «Palabras relacionadas», marcadas como de la familia');
 ok(/if \(nuevo\) \{ q\.value = termino; this\._bf\.vocabDe = null; \}/.test(FUENTE), 'contrato: un término nuevo (Ctrl+F con selección) trae su propia familia, no la anterior');
 
 console.log(fallos ? `\n${fallos} fallo(s)` : '\nTodo en verde');

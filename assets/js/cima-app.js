@@ -13931,6 +13931,12 @@ ${conFT ? this._capitulo5Html() : ''}
             ['desmay', 'sincop'],
             ['ahogo', 'disnea', 'falta de aire', 'dificultad para respirar'],
             ['solar', 'fotosensib', 'exposicion al sol'],
+            // Frases de situación (COLA 33, 20/12): una por pregunta frecuente de una pestaña. Medido en
+            // 106 fichas: la 4.2 habla de comidas en 65; «comidas» lo encontraba en 32, con esta fila en
+            // 65 («con o sin alimentos» no salía). Fuera, por medición: aliment- (sonda de alimentación),
+            // ingesta (ingestión accidental), estómago (dolor de estómago), estómago lleno (síntoma),
+            // ayunas (glucemia en ayunas), comer (debe comer más). Boceto y cifras: COLA 33.
+            ['=comida', '=alimento', 'estomago vacio', '=desayuno', '=almuerzo', '=cena'],
         ];
     }
 
@@ -14009,6 +14015,20 @@ ${conFT ? this._capitulo5Html() : ''}
         const alt = [...palabras.map(esc), ...frases.map(fr => esc(fr).replace(/ /g, ' +'))];
         const re = new RegExp(`${lit.source}|\\b(?:${alt.join('|')})\\b`, 'g');
         return { re, literal: lit, extra, frases };
+    }
+
+    /**
+     * Frases de familia que salen en `texto`, con la forma de la ficha (tildes incluidas) y sus veces,
+     * de más a menos frecuente. Sin la que ya es lo escrito: esa no es «relacionada», es la búsqueda.
+     */
+    static bfFrasesEnTexto(texto, frases, literal = null) {
+        const src = String(texto ?? '');
+        const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return (frases || []).map(fr => {
+            if (literal) { literal.lastIndex = 0; if (literal.test(fr)) return null; }
+            const c = MedCheckApp.bfCoincidencias(src, new RegExp(`\\b${esc(fr).replace(/ /g, ' +')}\\b`, 'g'));
+            return c.length ? [src.slice(c[0][0], c[0][1]).toLowerCase().replace(/\s+/g, ' '), c.length] : null;
+        }).filter(Boolean).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
     }
 
     /** Texto legible de un HTML de CIMA, sin DOM: quita etiquetas (separando bloques) y entidades. */
@@ -14897,7 +14917,7 @@ ${conFT ? this._capitulo5Html() : ''}
             const fam = MedCheckApp.bfRaicesDe(a);
             const raices = fam ? fam.raices : [MedCheckApp.bfRaiz(a)].filter(Boolean);
             if (fam?.excluir.some(x => w.startsWith(x))) return false;
-            return raices.some(r => MedCheckApp.bfCasaEntrada(w, r)) || w === MedCheckApp.bfPlegar(a).f.trim();
+            return raices.some(r => MedCheckApp.bfCasaEntrada(w, r)) || (fam?.frases || []).includes(w) || w === MedCheckApp.bfPlegar(a).f.trim();
         });
         if (i < 0) return palabra;
         alts[i] = palabra;
@@ -14943,6 +14963,10 @@ ${conFT ? this._capitulo5Html() : ''}
         st.vocabDe = { termino: base };
         const baseF = MedCheckApp.bfPlegar(base).f.trim();
         const enBase = baseF === actual;
+        // Las frases de la familia («estómago vacío») también se dicen (COLA 33): antes se encontraban
+        // y se marcaban, pero no salían en la fila, y una marca sin explicación es una marca muda.
+        const frasesF = familia ? MedCheckApp.bfFrasesEnTexto(texto, familia.frases, familia.literal) : [];
+        const relacionadas = [...(familia?.extra || []).map(([w]) => w), ...frasesF.map(([fr]) => `«${fr}»`)];
         // Las palabras que se buscan ahora tal cual (con varias, cada alternativa).
         const ahora = new Set(MedCheckApp.bfTerminos(st.termino).map(a => MedCheckApp.bfPlegar(a).f.trim()));
         const deBase = new Set(MedCheckApp.bfTerminos(base).map(a => MedCheckApp.bfPlegar(a).f.trim()));
@@ -14964,7 +14988,7 @@ ${conFT ? this._capitulo5Html() : ''}
         flecha.setAttribute('aria-hidden', 'true');
         btnRel.append(' ', flecha);
         btnRel.title = familia
-            ? `Se busca «${base}»${enBase && !st.literal ? ` y las palabras de su familia en esta ficha (${familia.extra.slice(0, 4).map(([w]) => w).join(', ')}${familia.extra.length > 4 ? '…' : ''}), con borde discontinuo` : ''}. Pulsa para ver las palabras y cambiar de modo`
+            ? `Se busca «${base}»${enBase && !st.literal ? ` y las palabras de su familia en esta ficha (${relacionadas.slice(0, 4).join(', ')}${relacionadas.length > 4 ? '…' : ''}), con borde discontinuo` : ''}. Pulsa para ver las palabras y cambiar de modo`
             : 'Palabras de esta ficha con la misma raíz';
         if (!st.relAbierto) return;
         caja.hidden = false;
@@ -14977,17 +15001,18 @@ ${conFT ? this._capitulo5Html() : ''}
             this._bfBuscar();
             q.focus();
         };
-        if (lista.length && !soloUna) {
+        const conPalabras = lista.length && !soloUna;
+        if (conPalabras || frasesF.length) {
             const rotulo = document.createElement('span');
             rotulo.textContent = 'En esta ficha:';
             rotulo.title = 'Cuántas veces sale cada palabra en toda la ficha técnica (pestañas y resto)';
             caja.appendChild(rotulo);
-            lista.slice(0, 6).forEach(([w, n]) => {
+            const chip = (w, n, deLaFamilia, cola) => {
                 const b = document.createElement('button');
                 b.type = 'button';
                 const wf = MedCheckApp.bfPlegar(w).f;
-                b.title = `${n} ${n === 1 ? 'vez' : 'veces'} en toda la ficha técnica${deFamilia.has(w) ? `. De la familia de «${base}»: no contiene lo escrito` : ''}`;
-                if (deFamilia.has(w)) b.className = 'bf-de-familia';
+                b.title = `${n} ${n === 1 ? 'vez' : 'veces'} en toda la ficha técnica${deLaFamilia ? `. De la familia de «${base}»: ${cola}` : ''}`;
+                if (deLaFamilia) b.className = 'bf-de-familia';
                 b.setAttribute('aria-pressed', String(ahora.has(wf) && !deBase.has(wf)));
                 b.append(`${w} `);
                 const num = document.createElement('b');
@@ -14995,7 +15020,9 @@ ${conFT ? this._capitulo5Html() : ''}
                 b.appendChild(num);
                 b.addEventListener('click', () => ir(MedCheckApp.bfSustituirAlternativa(base, st.termino, w)));
                 caja.appendChild(b);
-            });
+            };
+            if (conPalabras) lista.slice(0, 6).forEach(([w, n]) => chip(w, n, deFamilia.has(w), 'no contiene lo escrito'));
+            frasesF.slice(0, 3).forEach(([fr, n]) => chip(fr, n, true, 'frase que dice lo mismo con otras palabras'));
         }
         if (familia) {
             const modos = document.createElement('span');
@@ -26041,7 +26068,7 @@ ${conFT ? this._capitulo5Html() : ''}
                         action: { type: 'modalTab', tab: 'interactions' },
                         body: `
                             <p><span class="guide-key">Buscar</span> (o <span class="guide-key">Ctrl+F</span> con la ficha abierta; con una palabra seleccionada, la busca) encuentra una palabra en <span class="guide-highlight">todas las pestañas a la vez</span>, también en lo que no se ve: el texto completo de 4.4, 4.6 y 4.7, la 5.1 de Índice de la ficha (se despliega al llegar a ella), el resto de la ficha técnica y el prospecto.</p>
-                            <p>Cada pestaña dice cuántas veces aparece; el contador, cuántas hay en las pestañas («3 de 71 en pestañas»), y debajo, cuántas en el resto de la ficha y en el prospecto. Las flechas (o <span class="guide-key">Intro</span> y <span class="guide-key">F3</span>) saltan de una a otra; en una tabla, como la de Reacciones adversas, se ve con la cabecera de su columna (la frecuencia) y si no cabe, la barra la escribe. En <span class="guide-key">Lo encontrado</span> se ven los párrafos con la palabra y su epígrafe, y lo demás queda plegado en su sitio; <span class="guide-key">Todo</span> enseña la sección entera. Al pasar a otra ficha de la lista, sigue buscando lo mismo. Para buscar <span class="guide-highlight">varias palabras a la vez</span>, sepáralas con <span class="guide-key">|</span> o con <span class="guide-key">O</span> en mayúscula: «ansiedad | insomnio». <span class="guide-key">Palabras relacionadas</span> dice si se busca también la familia de lo escrito (riñón: renal, nefropatía) y despliega esas palabras para elegir una. Lo que escribes no sale de tu navegador.</p>
+                            <p>Cada pestaña dice cuántas veces aparece; el contador, cuántas hay en las pestañas («3 de 71 en pestañas»), y debajo, cuántas en el resto de la ficha y en el prospecto. Las flechas (o <span class="guide-key">Intro</span> y <span class="guide-key">F3</span>) saltan de una a otra; en una tabla, como la de Reacciones adversas, se ve con la cabecera de su columna (la frecuencia) y si no cabe, la barra la escribe. En <span class="guide-key">Lo encontrado</span> se ven los párrafos con la palabra y su epígrafe, y lo demás queda plegado en su sitio; <span class="guide-key">Todo</span> enseña la sección entera. Al pasar a otra ficha de la lista, sigue buscando lo mismo. Para buscar <span class="guide-highlight">varias palabras a la vez</span>, sepáralas con <span class="guide-key">|</span> o con <span class="guide-key">O</span> en mayúscula: «ansiedad | insomnio». <span class="guide-key">Palabras relacionadas</span> dice si se busca también la familia de lo escrito (riñón: renal, nefropatía; comidas: alimentos, «con el estómago vacío») y despliega esas palabras para elegir una. Lo que escribes no sale de tu navegador.</p>
                             <p>Al <span class="guide-highlight">seleccionar una palabra</span> de la ficha aparece una barra junto a ella: <span class="guide-key">Buscar en MedCheck</span> abre sus medicamentos (Atrás vuelve a la ficha; con Ctrl+clic, en otra pestaña) y <span class="guide-key">En esta ficha</span> la busca aquí.</p>
                             <p class="guide-case"><strong>Caso</strong>¿Qué dice la ficha del potasio? Escribes «potasio» y ves sus párrafos en Posología, Interacciones y Seguridad; en <span class="guide-key">Palabras relacionadas</span>, «hiperpotasemia», que la ficha usa en otros sitios.</p>
                         `,
