@@ -3344,7 +3344,8 @@ class MedCheckApp {
             relanzarComerc: (marcada) => {
                 const deArriba = document.getElementById('filter-comerc');
                 if (deArriba) deArriba.checked = marcada;
-                this.performSearch({ preserveFilters: true });
+                // Se devuelve la promesa: el foco se repone cuando llega la lista (COLA 34).
+                return this.performSearch({ preserveFilters: true });
             },
         });
     }
@@ -3441,6 +3442,10 @@ class MedCheckApp {
      * @param {object} vista  ver `_wireControlesLista`
      */
     _engancharLista(contenedor, data, vista) {
+        // COLA 34: un filtro pulsado con el teclado repinta la lista entera y su botón desaparece
+        // con ella; el foco caía a la página. Ahora vuelve al mismo control ya repintado.
+        const conFoco = (fn) => (...args) => this._conservandoFoco(contenedor, () => fn(...args));
+        vista = { ...vista, repintar: conFoco(vista.repintar), relanzarComerc: conFoco(vista.relanzarComerc) };
         this._wireControlesLista(contenedor, vista);
         this.setupGroupedResultsEventListeners(contenedor);
         this._wirePASubgrupos(contenedor);
@@ -3494,8 +3499,65 @@ class MedCheckApp {
             destino.focus({ preventScroll: true });
             destino.scrollIntoView({ block: 'nearest' });
         } else if (paso < 0 && i === 0) {
-            this._cajaBusquedaVista()?.focus();
+            // En Indicaciones con el selector recogido, la caja no se ve: se vuelve a «Cambiar
+            // indicación», que es desde donde ↓ entró (COLA 34).
+            const cambiar = this.currentView === 'indications'
+                ? document.querySelector('#indication-selector-summary:not(.hidden) #indication-selector-change') : null;
+            (cambiar || this._cajaBusquedaVista())?.focus();
         }
+    }
+
+    /**
+     * COLA 34 (20/12/2026): repinta la lista sin perder el foco. Cada filtro reescribe el
+     * contenedor entero, así que el botón o la casilla que se acaba de pulsar con el teclado
+     * desaparece y el foco caía a la página (medido: chip de subgrupo y casilla, en Indicaciones;
+     * Buscar comparte este código). Se apunta qué control era y se enfoca su gemelo repintado. Si
+     * ya no existe («Limpiar» desaparece tras limpiar), el foco va al contenedor, para que el
+     * siguiente Tab siga dentro de la lista y no en la cabecera. Admite repintados asíncronos
+     * («Comercializado» repite la consulta): se repone cuando llega la lista.
+     */
+    _conservandoFoco(contenedor, repintar) {
+        const previo = document.activeElement;
+        const clave = previo && previo !== document.body && contenedor?.contains(previo)
+            ? this._claveFoco(previo) : null;
+        const res = repintar();
+        if (!clave) return res;
+        const reponer = () => {
+            const ahora = document.activeElement;
+            if (ahora && ahora !== document.body && ahora.isConnected) return; // alguien ya lo puso
+            const raiz = contenedor.isConnected ? contenedor : document.getElementById(contenedor.id);
+            if (raiz) this._reponerFoco(raiz, clave);
+        };
+        if (res && typeof res.then === 'function') return res.finally(reponer);
+        reponer();
+        return res;
+    }
+
+    /** Cómo reconocer un control tras repintar: id; o etiqueta, primera clase, data-* y valor. */
+    _claveFoco(el) {
+        const esc = (s) => (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(String(s)) : String(s).replace(/["\\]/g, '\\$&'));
+        if (el.id) return { selector: `#${esc(el.id)}` };
+        const datos = [...el.attributes]
+            .filter(a => a.name.startsWith('data-'))
+            .map(a => `[${a.name}="${esc(a.value)}"]`).join('');
+        const clase = el.classList[0] ? `.${esc(el.classList[0])}` : '';
+        const valor = el.matches('input') && el.value ? `[value="${esc(el.value)}"]` : '';
+        return {
+            selector: `${el.tagName.toLowerCase()}${clase}${datos}${valor}`,
+            nreg: el.closest('[data-nregistro]')?.dataset.nregistro || null,
+            texto: (el.textContent || '').trim(),
+        };
+    }
+
+    _reponerFoco(raiz, clave) {
+        const visible = (el) => el.getClientRects().length > 0;
+        let candidatos = [];
+        try { candidatos = [...raiz.querySelectorAll(clave.selector)].filter(visible); } catch (_) { /* selector raro */ }
+        if (clave.nreg) candidatos = candidatos.filter(el => el.closest('[data-nregistro]')?.dataset.nregistro === clave.nreg);
+        const destino = candidatos.find(el => (el.textContent || '').trim() === clave.texto) || candidatos[0];
+        if (destino) { destino.focus({ preventScroll: true }); return; }
+        if (!raiz.hasAttribute('tabindex')) raiz.setAttribute('tabindex', '-1');
+        raiz.focus({ preventScroll: true });
     }
 
     /**
@@ -3507,8 +3569,9 @@ class MedCheckApp {
      * muchos y repartidos): cuando cambian sus clases o su contenido, se recalcula todo. Solo se
      * observan `class` e hijos; los atributos que se escriben aquí no vuelven a disparar el observador.
      * Las otras cinco cajas con desplegable (Equivalencias, Interacciones…) quedan como estaban.
+     * Desde el 20/12 (COLA 34) también la de Indicaciones, con su propio prefijo de id.
      */
-    _conectarComboBusqueda(input, dropdown) {
+    _conectarComboBusqueda(input, dropdown, prefijo = 'search-ac-opcion') {
         if (!input || !dropdown || typeof MutationObserver !== 'function') return;
         const sincronizar = () => {
             const items = [...dropdown.querySelectorAll('.autocomplete-item')];
@@ -3518,7 +3581,7 @@ class MedCheckApp {
             let activa = null;
             items.forEach((item, i) => {
                 item.setAttribute('role', 'option');
-                item.id = `search-ac-opcion-${i}`;
+                item.id = `${prefijo}-${i}`;
                 // Fuera del tabulador: en un combobox se elige con las flechas desde el campo.
                 item.tabIndex = -1;
                 const marcada = item.classList.contains('active');
@@ -3985,8 +4048,9 @@ class MedCheckApp {
         this.content.innerHTML = `
             <div id="indication-selector-summary" class="indication-selector-summary hidden">
                 <i class="fas fa-stethoscope" aria-hidden="true"></i>
-                <span class="indication-selector-label"></span>
-                <button type="button" id="indication-selector-change" class="indication-selector-change">
+                <span class="indication-selector-label" id="indication-selector-label"></span>
+                <button type="button" id="indication-selector-change" class="indication-selector-change"
+                        aria-describedby="indication-selector-label">
                     <i class="fas fa-pen" aria-hidden="true"></i> Cambiar indicación
                 </button>
             </div>
@@ -4000,9 +4064,12 @@ class MedCheckApp {
                         <input type="text" id="indication-input" class="search-input"
                                placeholder="Ej: hipertensión, diabetes..."
                                value="${this.lastIndicationQuery}"
-                               autocomplete="off">
+                               autocomplete="off"
+                               role="combobox" aria-autocomplete="list" aria-expanded="false"
+                               aria-controls="autocomplete-results"
+                               aria-label="Buscar por indicación o grupo terapéutico">
                         <button id="indication-btn" class="search-btn">Buscar</button>
-                        <div id="autocomplete-results" class="autocomplete-dropdown hidden"></div>
+                        <div id="autocomplete-results" class="autocomplete-dropdown hidden" role="listbox" aria-label="Sugerencias"></div>
                     </div>
                     <div class="indication-chips-inline">
                         ${chipsHtml}
@@ -4029,10 +4096,14 @@ class MedCheckApp {
         const searchBtn = document.getElementById('indication-btn');
 
         searchBtn.addEventListener('click', () => this.performIndicationSearch());
-        searchInput.addEventListener('keyup', (e) => {
-            if (e.key === 'Enter') this.performIndicationSearch();
-            else this.showIndicationAutocomplete(e.target.value);
-        });
+        // COLA 34 (20/12/2026): el mismo teclado que la caja de Buscar (A7 + A11). Hasta hoy las
+        // sugerencias se repintaban en cada `keyup`, también al pulsar una flecha, así que no se
+        // podían recorrer; Intro buscaba lo tecleado («hiperten» daba «puede referirse a varias
+        // cosas») y Esc no las cerraba. Se sugiere con `input`, que no salta con flechas, Tab ni
+        // Esc, y además ve lo pegado con el ratón.
+        searchInput.addEventListener('input', (e) => this.showIndicationAutocomplete(e.target.value));
+        searchInput.addEventListener('keydown', (e) => this._tecladoCajaIndicacion(e));
+        this._conectarComboBusqueda(searchInput, document.getElementById('autocomplete-results'), 'ind-ac-opcion');
         searchInput.addEventListener('blur', () => {
             setTimeout(() => {
                 document.getElementById('autocomplete-results')?.classList.add('hidden');
@@ -4051,8 +4122,14 @@ class MedCheckApp {
         document.getElementById('open-indication-catalog')
             ?.addEventListener('click', () => this.openIndicationCatalog());
 
-        document.getElementById('indication-selector-change')
-            ?.addEventListener('click', () => this._abrirSelectorIndicacion());
+        const cambiar = document.getElementById('indication-selector-change');
+        cambiar?.addEventListener('click', () => this._abrirSelectorIndicacion());
+        // COLA 34: es donde queda el foco tras elegir (`_plegarSelectorIndicacion`); ↓ entra en la
+        // lista, igual que desde la caja de Buscar con las sugerencias cerradas.
+        cambiar?.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey
+                && this._enfocarPrimeraTarjeta()) e.preventDefault();
+        });
 
         // Category card click handlers - clear search state when using ATC navigation
         document.querySelectorAll('.atc-category-card').forEach(card => {
@@ -4087,11 +4164,23 @@ class MedCheckApp {
      * usuario lo haya abierto (`_selectorIndAbierto`): las facetas vuelven a pintar la lista y no
      * deben cerrarle lo que acaba de abrir. La marca se borra al entrar en un universo nuevo
      * (`_enterIndicationUniverse` sin `preserveFilters`), que es elegir otra cosa.
+     *
+     * COLA 34 (20/12/2026): al plegarse, el foco no puede quedarse dentro de lo que se oculta. Se
+     * elegía con Intro en la caja, un atajo o una sugerencia, el selector desaparecía con el foco
+     * dentro y este caía a la página: el siguiente Tab volvía a empezar por la cabecera, a más de
+     * 80 pulsaciones de la primera tarjeta. Ahora va a «Cambiar indicación», que ocupa su sitio y
+     * dice qué se eligió; desde ahí ↓ entra en la lista. Solo si el foco estaba en el selector o ya
+     * se había perdido (un chip de «puede referirse a varias cosas» desaparece con el spinner):
+     * a quien está en la ficha o en un filtro no se le mueve.
      */
     _plegarSelectorIndicacion(plegado) {
         const layout = document.querySelector('.indications-two-col-layout');
         const resumen = document.getElementById('indication-selector-summary');
         if (!layout || !resumen) return;
+        const seRecoge = !!plegado && !layout.classList.contains('is-folded');
+        const activo = document.activeElement;
+        const focoEnSelector = !!activo && layout.contains(activo);
+        const focoPerdido = !activo || activo === document.body;
         layout.classList.toggle('is-folded', !!plegado);
         resumen.classList.toggle('hidden', !plegado);
         if (plegado) {
@@ -4099,6 +4188,50 @@ class MedCheckApp {
             // textContent, no innerHTML: la etiqueta puede venir de lo que se tecleó.
             if (etiqueta) etiqueta.textContent = this._etiquetaSelectorIndicacion();
         }
+        if (seRecoge && (focoEnSelector || focoPerdido) && !this.guideActive) {
+            resumen.querySelector('#indication-selector-change')?.focus({ preventScroll: true });
+        }
+    }
+
+    /**
+     * COLA 34: teclado de la caja de Indicaciones, el mismo que el de Buscar. ↑ ↓ marcan una
+     * sugerencia sin sacar el foco del campo (combobox, `_conectarComboBusqueda`); Intro ejecuta la
+     * marcada —con su criba 4.1, por el mismo camino que el clic— o, sin marcada, lo tecleado; Esc
+     * cierra las sugerencias. Con ellas cerradas y una lista debajo, ↓ entra en la primera tarjeta.
+     */
+    _tecladoCajaIndicacion(e) {
+        const dropdown = document.getElementById('autocomplete-results');
+        const items = dropdown ? [...dropdown.querySelectorAll('.autocomplete-item')] : [];
+        const abierto = items.length > 0 && !dropdown.classList.contains('hidden');
+        const modificador = e.altKey || e.ctrlKey || e.metaKey || e.shiftKey;
+
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            // Una sugerencia que llegara tarde no debe reabrirse encima de la lista.
+            this._indAcTurno = (this._indAcTurno || 0) + 1;
+            const marcada = abierto ? dropdown.querySelector('.autocomplete-item.active') : null;
+            dropdown?.classList.add('hidden');
+            if (marcada) marcada.click();
+            else this.performIndicationSearch();
+            return;
+        }
+        if (e.key === 'Escape') {
+            dropdown?.classList.add('hidden');
+            return;
+        }
+        if (modificador || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+        if (!abierto) {
+            if (e.key === 'ArrowDown' && this._enfocarPrimeraTarjeta()) e.preventDefault();
+            return;
+        }
+        e.preventDefault();
+        const i = items.findIndex(item => item.classList.contains('active'));
+        const j = e.key === 'ArrowDown'
+            ? (i < items.length - 1 ? i + 1 : 0)
+            : (i > 0 ? i - 1 : items.length - 1);
+        items[i]?.classList.remove('active');
+        items[j].classList.add('active');
+        items[j].scrollIntoView({ block: 'nearest' });
     }
 
     /** Lo elegido, como se rotula en la línea plegada: el término o «código · nombre» del ATC. */
@@ -4226,8 +4359,14 @@ class MedCheckApp {
             </div>`;
         document.body.appendChild(overlay);
 
+        // COLA 34: al cerrar, el foco vuelve a quien abrió el catálogo; antes caía a la página.
+        const abridor = document.activeElement;
         const onKey = (e) => { if (e.key === 'Escape') close(); };
-        const close = () => { overlay.remove(); document.removeEventListener('keydown', onKey); };
+        const close = () => {
+            overlay.remove();
+            document.removeEventListener('keydown', onKey);
+            if (abridor?.isConnected && abridor !== document.body) abridor.focus({ preventScroll: true });
+        };
         overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
         overlay.querySelector('#catalog-close').addEventListener('click', close);
         document.addEventListener('keydown', onKey);
@@ -4274,7 +4413,10 @@ class MedCheckApp {
 
         // Asegurar la ontología externalizada cargada antes de sugerir (cold-load: la precarga del
         // constructor suele bastar; si el usuario teclea muy rápido al entrar, esto lo cubre).
+        const turno = this._indAcTurno;
         await this.api._loadClinicalOntology();
+        // Intro mientras se cargaba: ya se buscó, y las sugerencias no se abren encima (COLA 34).
+        if (turno !== this._indAcTurno) return;
 
         const matches = this.api.findIndicationMatches(query.toLowerCase());
 
@@ -11340,6 +11482,12 @@ class MedCheckApp {
                 && !e.target.closest?.('input, textarea, select, [contenteditable="true"]')
                 && !document.querySelector('.modal-overlay:not(.hidden)')
                 && !document.getElementById('guide-overlay')?.classList.contains('active')) {
+                // Indicaciones con el selector recogido: su caja está oculta, y «/» lo vuelve a
+                // abrir en vez de no hacer nada (COLA 34).
+                if (this.currentView === 'indications'
+                    && document.querySelector('.indications-two-col-layout.is-folded')) {
+                    this._abrirSelectorIndicacion({ foco: false });
+                }
                 const caja = this._cajaBusquedaVista();
                 if (caja) {
                     e.preventDefault();
@@ -19046,7 +19194,19 @@ ${conFT ? this._capitulo5Html() : ''}
             btn.addEventListener('click', (event) => {
                 event.preventDefault();
                 event.stopPropagation();
+                // COLA 34: el botón desaparece al desplegar; con el foco en él, este pasa al primer
+                // producto que acaba de aparecer, que es lo que se quería leer.
+                // Por posición: la tarjeta justo antes del botón, y tras desplegar, la siguiente a
+                // ella (la lista sin agrupar no tiene un contenedor de grupo con id).
+                const conFoco = document.activeElement === btn;
+                const previa = conFoco ? this._tarjetasDeLista()
+                    .filter(c => c.compareDocumentPosition(btn) & Node.DOCUMENT_POSITION_FOLLOWING).pop() : null;
                 this.expandGroup(btn.dataset.groupId);
+                if (!previa) return;
+                const lista = this._tarjetasDeLista();
+                const i = lista.findIndex(c => c.dataset.nregistro === previa.dataset.nregistro);
+                const nuevo = i >= 0 ? lista[i + 1]?.querySelector('.result-card-title[role="button"]') : null;
+                if (nuevo) { nuevo.focus({ preventScroll: true }); nuevo.scrollIntoView({ block: 'nearest' }); }
             });
         });
     }
@@ -21067,7 +21227,7 @@ ${conFT ? this._capitulo5Html() : ''}
             repintar: () => this._applyIndicationFacet(data, searchQuery),
             relanzarComerc: (marcada) => {
                 this.lastSearchFilters.comerc = marcada;
-                this._relanzarIndicacion();
+                return this._relanzarIndicacion(); // promesa: el foco se repone al llegar (COLA 34)
             },
         });
     }
@@ -26608,7 +26768,7 @@ ${conFT ? this._capitulo5Html() : ''}
                         title: 'Escribir la indicación',
                         icon: 'fa-keyboard',
                         body: `
-                            <p>Teclea una indicación o síntoma y elige una sugerencia. Revisa qué grupos se han consultado y si la cabecera indica verificación por ficha técnica.</p>
+                            <p>Teclea una indicación o síntoma y elige una sugerencia (con el ratón, o con <span class="guide-key">↓</span> <span class="guide-key">↑</span> e <span class="guide-key">Intro</span>). Revisa qué grupos se han consultado y si la cabecera indica verificación por ficha técnica.</p>
                             <p class="guide-case"><strong>Caso</strong>Buscas rosácea para explorar opciones y contrastas la sección 4.1 del producto que vas a valorar.</p>
                         `,
                     },
@@ -26640,7 +26800,7 @@ ${conFT ? this._capitulo5Html() : ''}
                         body: `
                             <p>Los principios activos se reparten en cajas por <span class="guide-highlight">subgrupo terapéutico</span> (nivel 4 del ATC). El nombre de la caja filtra por el subgrupo entero; cada chip, por su principio activo; <span class="guide-key">Ctrl+clic</span> suma varios.</p>
                             <p class="guide-case"><strong>Caso</strong>Buscas estreñimiento —el ejemplo de la guía si no había lista— y ves de un vistazo osmóticos, laxantes de contacto y formadores de volumen.</p>
-                            <p>Arriba, el selector queda recogido en una línea; <span class="guide-key">Cambiar indicación</span> lo vuelve a abrir.</p>
+                            <p>Arriba, el selector queda recogido en una línea; <span class="guide-key">Cambiar indicación</span> lo vuelve a abrir. Con el teclado, al elegir el foco queda en ese botón y <span class="guide-key">↓</span> entra en la lista.</p>
                         `,
                     },
                     {
@@ -26932,9 +27092,16 @@ ${conFT ? this._capitulo5Html() : ''}
             },
             {
                 // A11 (14/12/2026). Solo en Buscar e Indicaciones, que son las tarjetas con título enfocable.
+                // COLA 34 (20/12/2026): las sugerencias y la entrada a la lista, también en Indicaciones.
+                donde: 'En la caja de Buscar o de Indicaciones', items: [
+                    { teclas: [['↓'], ['↑']], que: 'Recorrer las sugerencias; Intro elige la marcada y Esc las cierra' },
+                    { teclas: [['↓']], que: 'Con las sugerencias cerradas: ir al primer resultado' },
+                ],
+            },
+            {
                 donde: 'En la lista de resultados', items: [
-                    { teclas: [['↓']], que: 'Desde la caja de Buscar, con las sugerencias cerradas: ir al primer resultado' },
-                    { teclas: [['↓'], ['↑']], que: 'Pasar al resultado siguiente o al anterior (desde el primero, ↑ vuelve a la caja)' },
+                    { teclas: [['↓']], que: 'En Indicaciones, desde «Cambiar indicación» (donde queda el foco al elegir): ir al primer resultado' },
+                    { teclas: [['↓'], ['↑']], que: 'Pasar al resultado siguiente o al anterior (desde el primero, ↑ vuelve a la caja o a «Cambiar indicación»)' },
                     { teclas: [['Intro']], que: 'Abrir la ficha del resultado; al cerrarla, se vuelve al que estaba abierto' },
                 ],
             },

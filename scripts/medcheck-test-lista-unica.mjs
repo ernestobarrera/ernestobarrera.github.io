@@ -286,7 +286,8 @@ console.log('— 4. Tras pintar —');
         app[n] = (...a) => hecho.push([n, ...a]);
     }
     app.openMedDetails = (...a) => hecho.push(['abrir', ...a]);
-    const repintar = () => {};
+    let repintados = 0;
+    const repintar = () => { repintados++; };
     const datos = { resultados: [{}] };
     app._engancharLista(contenedor, datos, { repintar, relanzarComerc() {} });
     ok('engancha grupos, subgrupos, envases, financiación y excipientes sobre el contenedor',
@@ -294,7 +295,9 @@ console.log('— 4. Tras pintar —');
             .every(n => hecho.some(h => h[0] === n && h[1] === contenedor))
         && hecho.some(h => h[0] === '_hydrateFinancingTags' && h[2] === datos.resultados));
     ok('el icono galénico filtra con el repintado de la vista',
-        hecho.some(h => h[0] === '_wireGalenicIcons' && h[1] === contenedor && h[2] === repintar));
+        // Desde la COLA 34 llega ENVUELTO para conservar el foco: se comprueba que repinta la vista.
+        hecho.some(h => h[0] === '_wireGalenicIcons' && h[1] === contenedor && typeof h[2] === 'function'
+            && (h[2](), repintados === 1)));
     const pulsar = (cierra) => tarjeta.disparar('click', { target: { closest: (sel) => cierra(sel) } });
     pulsar(() => null);
     ok('pulsar la tarjeta abre su ficha', hecho.some(h => h[0] === 'abrir' && h[1] === '78940' && h[2] === undefined));

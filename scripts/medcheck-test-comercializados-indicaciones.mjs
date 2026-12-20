@@ -185,11 +185,12 @@ console.log('\n— El selector se pliega cuando hay lista —');
 function domSelector({ coarse = false } = {}) {
     const clases = (ini = []) => {
         const s = new Set(ini);
-        return { has: (c) => s.has(c), toggle: (c, on) => { if (on) s.add(c); else s.delete(c); return on; } };
+        return { has: (c) => s.has(c), contains: (c) => s.has(c), toggle: (c, on) => { if (on) s.add(c); else s.delete(c); return on; } };
     };
     const etiqueta = { textContent: '' };
     const input = { enfocado: false, seleccionado: false, focus() { this.enfocado = true; }, select() { this.seleccionado = true; } };
-    const layout = { classList: clases() };
+    // `contains`: desde la COLA 34 el pliegue mira si el foco estaba dentro del selector.
+    const layout = { classList: clases(), contains: () => false };
     const resumen = { classList: clases(['hidden']), querySelector: (s) => (s === '.indication-selector-label' ? etiqueta : null) };
     sandbox.document.querySelector = (s) => (s === '.indications-two-col-layout' ? layout : null);
     sandbox.document.getElementById = (id) => ({ 'indication-selector-summary': resumen, 'indication-input': input }[id] || null);

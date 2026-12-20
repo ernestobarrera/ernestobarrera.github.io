@@ -17,6 +17,10 @@
  *  4. Al cerrar, el foco vuelve a la tarjeta del producto que estaba en el panel (EJECUTADO).
  *  5. El buscador de Buscar es un combobox; ↓ con el desplegable cerrado entra en la lista.
  *  6. Los atajos nuevos están en el panel «?» (regla de la paradoja del usuario activo).
+ *  7. Indicaciones (COLA 34, 20/12/2026): la caja es otro combobox con el mismo teclado; al elegir,
+ *     el foco va a «Cambiar indicación» y ↓ entra en la lista; los filtros, «Ver N más», «/» y el
+ *     catálogo no lo pierden. Medido antes en Chrome: tras elegir, el foco caía a la página y
+ *     84 tabuladores separaban de la primera tarjeta; las flechas no recorrían las sugerencias.
  *
  * Uso: node scripts/medcheck-test-teclado.mjs
  */
@@ -133,7 +137,7 @@ console.log('\n5) el buscador de Buscar es un combobox; ↓ entra en la lista');
     ok(/aria-label="Buscar medicamento/.test(input), 'y tiene nombre (el placeholder no lo es)');
     ok(/<div id="search-autocomplete" class="autocomplete-dropdown hidden" role="listbox"/.test(FUENTE), 'el desplegable es un listbox');
     ok(/this\._conectarComboBusqueda\(searchInput, document\.getElementById\('search-autocomplete'\)\);/.test(FUENTE), 'la sincronización se engancha al crear el campo');
-    const combo = cuerpo('    _conectarComboBusqueda(input, dropdown) {') || '';
+    const combo = cuerpo("    _conectarComboBusqueda(input, dropdown, prefijo = 'search-ac-opcion') {") || '';
     ok(/attributeFilter: \['class'\]/.test(combo), 'observa solo clases e hijos: lo que escribe no lo vuelve a disparar');
     ok(/item\.tabIndex = -1/.test(combo) && /aria-activedescendant/.test(combo), 'las opciones salen del tabulador y la marcada se anuncia desde el campo');
     ok(/if \(!hasVisibleItems\) \{\s*if \(e\.key === 'ArrowDown'[\s\S]{0,140}this\._enfocarPrimeraTarjeta\(\)\) e\.preventDefault\(\);/.test(FUENTE),
@@ -144,7 +148,189 @@ console.log('\n6) los atajos nuevos están en el panel «?»');
 {
     const atajos = FUENTE.slice(FUENTE.indexOf('static ATAJOS('), FUENTE.indexOf('_cajaBusquedaVista() {'));
     ok(/donde: 'En la lista de resultados'/.test(atajos), 'grupo «En la lista de resultados»');
-    ok(/teclas: \[\['↓'\]\], que: 'Desde la caja de Buscar/.test(atajos) && /teclas: \[\['Intro'\]\], que: 'Abrir la ficha del resultado/.test(atajos), '↓ desde la caja e Intro para abrir');
+    ok(/donde: 'En la caja de Buscar o de Indicaciones'/.test(atajos) && /que: 'Con las sugerencias cerradas: ir al primer resultado'/.test(atajos) && /teclas: \[\['Intro'\]\], que: 'Abrir la ficha del resultado/.test(atajos), '↓ desde la caja e Intro para abrir');
+}
+
+console.log('\n7) Indicaciones con teclado (COLA 34)');
+{
+    const docOriginal = globalThis.document;
+    try {
+        // 7a. La caja es un combobox, y las sugerencias se piden con `input`, no con `keyup`.
+        const input = FUENTE.match(/<input type="text" id="indication-input"[\s\S]*?>/)?.[0] || '';
+        ok(/role="combobox"/.test(input) && /aria-expanded="false"/.test(input) && /aria-controls="autocomplete-results"/.test(input) && /aria-autocomplete="list"/.test(input) && /aria-label="/.test(input),
+            'la caja de Indicaciones declara combobox, expanded, controls, autocomplete y nombre');
+        ok(/<div id="autocomplete-results" class="autocomplete-dropdown hidden" role="listbox"/.test(FUENTE), 'su desplegable es un listbox');
+        ok(/this\._conectarComboBusqueda\(searchInput, document\.getElementById\('autocomplete-results'\), 'ind-ac-opcion'\);/.test(FUENTE),
+            'se sincroniza con el mismo observador, con ids propios');
+        ok(/searchInput\.addEventListener\('input', \(e\) => this\.showIndicationAutocomplete\(e\.target\.value\)\);/.test(FUENTE)
+            && !/searchInput\.addEventListener\('keyup'[\s\S]{0,120}showIndicationAutocomplete/.test(FUENTE),
+            'sugiere con «input»: una flecha ya no repinta la lista y borra la marca');
+        const sugerir = cuerpo('    async showIndicationAutocomplete(query) {') || '';
+        ok(/const turno = this\._indAcTurno;\s*await this\.api\._loadClinicalOntology\(\);[\s\S]{0,160}if \(turno !== this\._indAcTurno\) return;/.test(sugerir),
+            'una sugerencia que llega tras Intro no se abre encima de la lista');
+
+        // 7b. Teclado de la caja (ejecutado con un desplegable falso).
+        try {
+        const teclado = new Function('e', cuerpo('    _tecladoCajaIndicacion(e) {') || 'throw new Error("sin método")');
+        const item = () => {
+            const cl = new Set();
+            return { clics: 0, classList: { contains: c => cl.has(c), add: c => cl.add(c), remove: c => cl.delete(c) }, click() { this.clics++; }, scrollIntoView() {} };
+        };
+        const items = [item(), item(), item()];
+        const dd = {
+            oculto: false,
+            classList: { contains: c => c === 'hidden' && dd.oculto, add: c => { if (c === 'hidden') dd.oculto = true; } },
+            querySelectorAll: () => items,
+            querySelector: () => items.find(i => i.classList.contains('active')) || null,
+        };
+        globalThis.document = { getElementById: id => (id === 'autocomplete-results' ? dd : null) };
+        const ev = (key, mods = {}) => ({ key, ...mods, prevenido: false, preventDefault() { this.prevenido = true; } });
+        const marcada = () => items.findIndex(i => i.classList.contains('active'));
+        const ctx = { busquedas: 0, entradas: 0, performIndicationSearch() { this.busquedas++; }, _enfocarPrimeraTarjeta() { this.entradas++; return true; } };
+
+        let e = ev('ArrowDown'); teclado.call(ctx, e);
+        ok(marcada() === 0 && e.prevenido, 'ejecutado: ↓ marca la primera sugerencia sin mover el cursor');
+        teclado.call(ctx, ev('ArrowDown'));
+        ok(marcada() === 1, 'ejecutado: ↓ otra vez, la segunda');
+        teclado.call(ctx, ev('ArrowUp')); teclado.call(ctx, ev('ArrowUp'));
+        ok(marcada() === 2, 'ejecutado: ↑ desde la primera da la vuelta a la última');
+        e = ev('ArrowDown', { shiftKey: true }); teclado.call(ctx, e);
+        ok(marcada() === 2 && !e.prevenido, 'ejecutado: con Mayús no se toca (seleccionar texto)');
+        teclado.call(ctx, ev('Enter'));
+        ok(items[2].clics === 1 && ctx.busquedas === 0 && dd.oculto, 'ejecutado: Intro ejecuta la MARCADA (por su clic, con su criba 4.1), no lo tecleado', `clics ${items[2].clics}, búsquedas ${ctx.busquedas}`);
+        ok(ctx._indAcTurno === 1, 'ejecutado: e invalida la sugerencia que estuviera en camino');
+        items.forEach(i => i.classList.remove('active')); dd.oculto = false;
+        teclado.call(ctx, ev('Enter'));
+        ok(ctx.busquedas === 1, 'ejecutado: sin marcada, Intro busca lo tecleado');
+        dd.oculto = false;
+        teclado.call(ctx, ev('Escape'));
+        ok(dd.oculto, 'ejecutado: Esc cierra las sugerencias');
+        e = ev('ArrowDown'); teclado.call(ctx, e);
+        ok(ctx.entradas === 1 && e.prevenido, 'ejecutado: con las sugerencias cerradas, ↓ entra en la primera tarjeta');
+
+        } catch (err) { ok(false, 'ejecutado: teclado de la caja', err.message); }
+
+        // 7c. Al plegarse el selector, el foco pasa a «Cambiar indicación» (ejecutado).
+        try {
+        const plegar = new Function('plegado', cuerpo('    _plegarSelectorIndicacion(plegado) {') || 'throw new Error("sin método")');
+        const clases = () => { const c = new Set(); return { contains: x => c.has(x), toggle: (x, on) => (on ? c.add(x) : c.delete(x)), add: x => c.add(x) }; };
+        const montar = ({ foco, plegado = false }) => {
+            const enfocados = [];
+            const dentro = { nombre: 'caja' };
+            const layout = { classList: clases(), contains: el => el === dentro };
+            if (plegado) layout.classList.add('is-folded');
+            const boton = { focus() { enfocados.push('cambiar'); } };
+            const resumen = { classList: clases(), querySelector: s => (s === '#indication-selector-change' ? boton : { textContent: '' }) };
+            const body = { nombre: 'body' };
+            const activo = foco === 'selector' ? dentro : foco === 'body' ? body : { nombre: 'ficha' };
+            globalThis.document = {
+                body, activeElement: activo,
+                querySelector: s => (s === '.indications-two-col-layout' ? layout : null),
+                getElementById: id => (id === 'indication-selector-summary' ? resumen : null),
+            };
+            return enfocados;
+        };
+        const base = { _etiquetaSelectorIndicacion: () => 'Hipertensión', guideActive: false };
+        let enf = montar({ foco: 'selector' }); plegar.call(base, true);
+        ok(enf.join() === 'cambiar', 'ejecutado: elegido desde el selector, el foco va a «Cambiar indicación»');
+        enf = montar({ foco: 'body' }); plegar.call(base, true);
+        ok(enf.join() === 'cambiar', 'ejecutado: también si ya se había perdido (chip de «varias cosas» borrado por el spinner)');
+        enf = montar({ foco: 'ficha' }); plegar.call(base, true);
+        ok(enf.length === 0, 'ejecutado: a quien está en la ficha o en un filtro no se le mueve');
+        enf = montar({ foco: 'selector', plegado: true }); plegar.call(base, true);
+        ok(enf.length === 0, 'ejecutado: si ya estaba recogido (un filtro repinta), nada');
+        enf = montar({ foco: 'selector' }); plegar.call({ ...base, guideActive: true }, true);
+        ok(enf.length === 0, 'ejecutado: con la guía en marcha, nada');
+        enf = montar({ foco: 'selector' }); plegar.call(base, false);
+        ok(enf.length === 0, 'ejecutado: al desplegar, nada');
+        } catch (err) { ok(false, 'ejecutado: foco al plegar el selector', err.message); }
+        ok(/cambiar\?\.addEventListener\('keydown'[\s\S]{0,200}e\.key === 'ArrowDown'[\s\S]{0,160}this\._enfocarPrimeraTarjeta\(\)\) e\.preventDefault\(\);/.test(FUENTE),
+            'desde «Cambiar indicación», ↓ entra en la lista');
+        ok(/aria-describedby="indication-selector-label"/.test(FUENTE) && /id="indication-selector-label"/.test(FUENTE),
+            'y el botón dice qué se eligió (aria-describedby a la etiqueta)');
+        const mover = cuerpo('    _moverFocoEntreTarjetas(card, paso) {') || '';
+        ok(/#indication-selector-summary:not\(\.hidden\) #indication-selector-change/.test(mover) && /\(cambiar \|\| this\._cajaBusquedaVista\(\)\)\?\.focus\(\)/.test(mover),
+            '↑ desde la primera tarjeta vuelve a «Cambiar indicación» si la caja está recogida');
+
+        // 7d. Un filtro repinta la lista sin perder el foco (ejecutado). Buscar comparte el código.
+        try {
+        const ctxF = {};
+        ctxF._claveFoco = new Function('el', cuerpo('    _claveFoco(el) {') || 'throw new Error("sin método")');
+        ctxF._reponerFoco = new Function('raiz', 'clave', cuerpo('    _reponerFoco(raiz, clave) {') || 'throw new Error("sin método")');
+        const conservar = new Function('contenedor', 'repintar', cuerpo('    _conservandoFoco(contenedor, repintar) {') || 'throw new Error("sin método")');
+        const body = { nombre: 'body' };
+        const enfocadosF = [];
+        const control = ({ tag = 'button', clases: cls = ['pa-chip'], data = {}, id = '', texto = '', nombre }) => ({
+            nombre, tagName: tag.toUpperCase(), id, classList: cls, textContent: texto, value: '', isConnected: true,
+            attributes: Object.entries(data).map(([k, v]) => ({ name: `data-${k}`, value: v })),
+            matches: s => s === 'input' && tag === 'input', closest: () => null, getClientRects: () => [1],
+            focus() { enfocadosF.push(nombre); globalThis.document.activeElement = this; },
+        });
+        const lista = (actuales) => {
+            const c = {
+                id: 'indication-results', isConnected: true, actuales, attrs: {},
+                contains: el => c.actuales.includes(el),
+                querySelectorAll: sel => c.actuales.filter(el => ctxF._claveFoco(el).selector === sel),
+                hasAttribute: k => k in c.attrs, setAttribute(k, v) { c.attrs[k] = v; },
+                focus() { enfocadosF.push('lista'); globalThis.document.activeElement = c; },
+            };
+            return c;
+        };
+        const viejo = control({ data: { pa: 'enalapril' }, texto: 'enalapril 42', nombre: 'viejo' });
+        const gemelo = control({ data: { pa: 'enalapril' }, texto: 'enalapril 42', nombre: 'gemelo' });
+        const otro = control({ data: { pa: 'captopril' }, texto: 'captopril 9', nombre: 'otro' });
+        let cont = lista([viejo, otro]);
+        globalThis.document = { body, activeElement: viejo, getElementById: () => cont };
+        conservar.call(ctxF, cont, () => { cont.actuales = [otro, gemelo]; globalThis.document.activeElement = body; });
+        ok(enfocadosF.join() === 'gemelo', 'ejecutado: el chip pulsado recupera el foco en su gemelo repintado', enfocadosF.join());
+
+        enfocadosF.length = 0;
+        const limpiar = control({ clases: ['btn'], id: 'clear-filters-btn', nombre: 'limpiar' });
+        cont = lista([limpiar, otro]);
+        globalThis.document = { body, activeElement: limpiar, getElementById: () => cont };
+        conservar.call(ctxF, cont, () => { cont.actuales = [otro]; globalThis.document.activeElement = body; });
+        ok(enfocadosF.join() === 'lista' && cont.attrs.tabindex === '-1', 'ejecutado: si el control ya no existe, el foco se queda en la lista (no en la cabecera)', enfocadosF.join());
+
+        enfocadosF.length = 0;
+        const fuera = control({ nombre: 'fuera' });
+        cont = lista([otro]);
+        globalThis.document = { body, activeElement: fuera, getElementById: () => cont };
+        conservar.call(ctxF, cont, () => { globalThis.document.activeElement = body; });
+        ok(enfocadosF.length === 0, 'ejecutado: si el foco no estaba en la lista (el aviso de «Deshacer»), no se toca');
+
+        enfocadosF.length = 0;
+        const casilla = control({ tag: 'input', clases: [], id: 'comerc-filter', nombre: 'casilla' });
+        const casillaNueva = control({ tag: 'input', clases: [], id: 'comerc-filter', nombre: 'casilla-nueva' });
+        cont = lista([casilla]);
+        globalThis.document = { body, activeElement: casilla, getElementById: () => cont };
+        await conservar.call(ctxF, cont, () => new Promise(r => setTimeout(() => { cont.actuales = [casillaNueva]; globalThis.document.activeElement = body; r(); }, 5)));
+        ok(enfocadosF.join() === 'casilla-nueva', 'ejecutado: «Comercializado» repite la consulta y el foco vuelve cuando llega la lista', enfocadosF.join());
+
+        } catch (err) { ok(false, 'ejecutado: conservar el foco al repintar', err.message); }
+
+        const enganche = cuerpo('    _engancharLista(contenedor, data, vista) {') || '';
+        ok(/vista = \{ \.\.\.vista, repintar: conFoco\(vista\.repintar\), relanzarComerc: conFoco\(vista\.relanzarComerc\) \};\s*this\._wireControlesLista\(contenedor, vista\);/.test(enganche),
+            'el enganche común envuelve repintar y relanzar ANTES de cablear los controles');
+        ok(/return this\._relanzarIndicacion\(\);/.test(FUENTE) && /return this\.performSearch\(\{ preserveFilters: true \}\);/.test(FUENTE),
+            'las dos vistas devuelven la promesa del relanzado');
+        ok(/#search-results:focus,\s*#indication-results:focus \{\s*outline: none;/.test(CSS), 'la lista aparcada no pinta anillo');
+
+        // 7e. «Ver N más», «/» y el catálogo.
+        ok(/const conFoco = document\.activeElement === btn;[\s\S]{0,400}this\.expandGroup\(btn\.dataset\.groupId\);[\s\S]{0,400}lista\[i \+ 1\]\?\.querySelector\('\.result-card-title\[role="button"\]'\)/.test(FUENTE),
+            '«Ver N más» con el foco en él lleva al primer producto que aparece');
+        ok(/this\.currentView === 'indications'\s*&& document\.querySelector\('\.indications-two-col-layout\.is-folded'\)\) \{\s*this\._abrirSelectorIndicacion\(\{ foco: false \}\);\s*\}\s*const caja = this\._cajaBusquedaVista\(\);/.test(FUENTE),
+            '«/» con el selector recogido lo vuelve a abrir y va a la caja');
+        ok(/const abridor = document\.activeElement;[\s\S]{0,400}if \(abridor\?\.isConnected && abridor !== document\.body\) abridor\.focus/.test(FUENTE),
+            'al cerrar el catálogo, el foco vuelve a quien lo abrió');
+
+        // 7f. Paradoja del usuario activo: en el panel «?» y en la guía.
+        const atajos = FUENTE.slice(FUENTE.indexOf('static ATAJOS('), FUENTE.indexOf('_cajaBusquedaVista() {'));
+        ok(/que: 'Recorrer las sugerencias; Intro elige la marcada y Esc las cierra'/.test(atajos), 'panel «?»: recorrer las sugerencias');
+        ok(/que: 'En Indicaciones, desde «Cambiar indicación»/.test(atajos), 'panel «?»: ↓ desde «Cambiar indicación»');
+        ok(/al elegir el foco queda en ese botón y <span class="guide-key">↓<\/span> entra en la lista/.test(FUENTE), 'guía de Indicaciones: dónde queda el foco y cómo entrar');
+    } finally {
+        globalThis.document = docOriginal;
+    }
 }
 
 console.log(fallos ? `\n${fallos} fallo(s)` : '\nTodo en verde');

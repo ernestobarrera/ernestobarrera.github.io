@@ -6523,6 +6523,13 @@ div.section-text th .ft-tras-hueco {
     color: var(--on-fill);
 }
 
+/* COLA 34: si el control pulsado ya no existe tras repintar, el foco se aparca en la lista
+   (`_reponerFoco`) para que el siguiente Tab siga dentro. No es un control: sin anillo. */
+#search-results:focus,
+#indication-results:focus {
+    outline: none;
+}
+
 .indications-search-panel {
     flex: 1;
     min-width: 280px;
