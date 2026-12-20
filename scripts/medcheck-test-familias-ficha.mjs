@@ -79,6 +79,7 @@ const CASOS = [
     ['alimentos', 'Tomar con las comidas para reducir las molestias digestivas.', 'comidas'],
     ['comidas', 'Se recomienda administrar los comprimidos con el estómago vacío.', 'estómago vacío'],
     ['comida', 'De 30 a 120 mg por vía oral en una única toma con el desayuno.', 'desayuno'],
+    ['ayunas', 'Deben ser ingeridos enteros con algo de agua 1 hora antes de una de las comidas principales.', 'comidas'],
 ];
 for (const [termino, texto, debe] of CASOS) {
     const t = encuentra(A, texto, termino);
@@ -112,6 +113,7 @@ const FALSOS = [
     // COLA 33: medidos en ficha y prospecto de las 106 fichas; ninguno habla de cuándo tomarlo.
     ['comidas', 'Sobredosis o ingestión accidental. Dolor de estómago. Glucemia en ayunas. Sensación de estómago lleno. Debe comer más.',
         /ingesti|estómago|ayunas|comer/],
+    ['alimentos', 'Glucemia en ayunas y estado de ayuno.', /ayun/],
     ['alimentos', 'Administrar por sonda de alimentación; tracto alimentario.', /alimentaci|alimentari/],
 ];
 for (const [termino, texto, malo] of FALSOS) {
@@ -152,12 +154,14 @@ ok(A.bfRaicesDe('hi') === null, 'menos de 3 letras: sin familia');
 }
 {
     const F = A.BF_FAMILIAS;
-    const plegada = e => (e[0] === '!' || e[0] === '=' ? e[0] + A.bfPlegar(e.slice(1)).f : A.bfPlegar(e).f);
+    const plegada = e => ('!=>'.includes(e[0]) ? e[0] + A.bfPlegar(e.slice(1)).f : A.bfPlegar(e).f);
     const malas = F.flat().filter(e => e !== plegada(e));
     ok(!malas.length, 'tabla: todas las entradas están plegadas (sin tildes ni mayúsculas)', JSON.stringify(malas));
-    const cortas = F.flat().filter(e => !e.includes(' ') && e.replace(/^[=!]/, '').length < 4 && e[0] !== '=');
+    const cortas = F.flat().filter(e => !e.includes(' ') && e.replace(/^[=!>]/, '').length < 4 && e[0] !== '=');
     ok(!cortas.length, 'tabla: ninguna raíz de menos de 4 letras (casarían con cualquier cosa)', JSON.stringify(cortas));
-    ok(F.every(f => f.some(e => e[0] !== '!')), 'tabla: ninguna familia hecha solo de exclusiones');
+    ok(F.every(f => f.some(e => e[0] !== '!' && e[0] !== '>')), 'tabla: ninguna familia hecha solo de exclusiones o de entradas que solo activan');
+    ok(!A.bfRaicesDe('comidas').raices.some(r => r.replace(/^[=>]/, '').startsWith('ayun')) && A.bfRaicesDe('ayunas')?.raices.includes('=comida'),
+        'solo activa: «ayunas» trae la familia de «comidas», y «comidas» no busca «ayunas»');
 }
 
 // ---------- 4. Mutante: sin tabla, la capa 3 deja de encontrar ----------

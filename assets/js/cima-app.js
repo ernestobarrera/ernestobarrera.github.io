@@ -13879,7 +13879,9 @@ ${conFT ? this._capitulo5Html() : ''}
     /**
      * Palabra común ↔ forma culta. Cada entrada, plegada (sin tildes, ñ → n): `raíz` casa al principio
      * (o tras prefijo); `=palabra` solo esa palabra y su plural (piel ≠ pielonefritis); con espacio, la
-     * frase entera; `!raíz`, falso amigo medido que no entra (epi-nefr-ina es adrenalina, no riñón).
+     * frase entera; `!raíz`, falso amigo medido que no entra (epi-nefr-ina es adrenalina, no riñón);
+     * `>raíz`, solo activa: escribirla trae la familia, pero la familia no la busca (ayunas → comidas;
+     * comidas no trae «ayunas», que casi siempre es «glucemia en ayunas»).
      * Se activa cuando lo escrito casa con cualquiera de sus entradas.
      */
     static get BF_FAMILIAS() {
@@ -13936,7 +13938,9 @@ ${conFT ? this._capitulo5Html() : ''}
             // 65 («con o sin alimentos» no salía). Fuera, por medición: aliment- (sonda de alimentación),
             // ingesta (ingestión accidental), estómago (dolor de estómago), estómago lleno (síntoma),
             // ayunas (glucemia en ayunas), comer (debe comer más). Boceto y cifras: COLA 33.
-            ['=comida', '=alimento', 'estomago vacio', '=desayuno', '=almuerzo', '=cena'],
+            // Las fichas de IBP dicen «antes de las comidas», nunca «en ayunas»: quien escribe «ayunas» las
+            // encuentra; al revés no (ver `>raíz` arriba).
+            ['=comida', '=alimento', 'estomago vacio', '=desayuno', '=almuerzo', '=cena', '>ayun'],
         ];
     }
 
@@ -13949,7 +13953,7 @@ ${conFT ? this._capitulo5Html() : ''}
 
     /** ¿La palabra plegada `w` casa con una entrada de familia (`raíz`, `=palabra`)? Las frases no. */
     static bfCasaEntrada(w, e) {
-        if (e.includes(' ') || e[0] === '!') return false;
+        if (e.includes(' ') || e[0] === '!' || e[0] === '>') return false;
         if (e[0] === '=') { const b = e.slice(1); return w === b || w === `${b}s` || w === `${b}es`; }
         return MedCheckApp.bfCasaRaiz(w, e);
     }
@@ -13972,7 +13976,7 @@ ${conFT ? this._capitulo5Html() : ''}
         const familias = MedCheckApp.BF_FAMILIAS;
         if (t.includes(' ')) {
             const fam = familias.find(f => f.includes(t));
-            return fam ? { raices: fam.filter(e => !e.includes(' ') && e[0] !== '!'), frases: fam.filter(e => e.includes(' ')),
+            return fam ? { raices: fam.filter(e => !e.includes(' ') && e[0] !== '!' && e[0] !== '>'), frases: fam.filter(e => e.includes(' ')),
                 excluir: fam.filter(e => e[0] === '!').map(e => e.slice(1)), ampliada: true } : null;
         }
         const raices = new Set([MedCheckApp.bfRaiz(t)]);
@@ -13986,10 +13990,10 @@ ${conFT ? this._capitulo5Html() : ''}
         // (el prefijo cambia el sentido); al revés sí, «azúcar» encuentra hipo- e hiperglucemia.
         // Si la hay, sus entradas sustituyen a la raíz automática, que es más tosca: «cefalea» → «cefale»
         // traería cefalosporinas; la entrada «cefalea» ya recoge el plural.
-        const deFamilia = familias.filter(fam => fam.some(e => !e.includes(' ') && (e[0] === '=' ? MedCheckApp.bfCasaEntrada(t, e) : t.startsWith(e))));
+        const deFamilia = familias.filter(fam => fam.some(e => !e.includes(' ') && (e[0] === '=' ? MedCheckApp.bfCasaEntrada(t, e) : t.startsWith(e.replace(/^>/, '')))));
         if (deFamilia.length) raices.delete(MedCheckApp.bfRaiz(t));
         for (const fam of deFamilia) {
-            fam.forEach(e => (e[0] === '!' ? excluir.add(e.slice(1)) : (e.includes(' ') ? frases : raices).add(e)));
+            fam.forEach(e => { if (e[0] !== '>') (e[0] === '!' ? excluir.add(e.slice(1)) : (e.includes(' ') ? frases : raices).add(e)); });
         }
         const r = [...raices];
         return { raices: r, frases: [...frases], excluir: [...excluir], ampliada: r.length > 1 || frases.size > 0 };
