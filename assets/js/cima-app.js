@@ -14929,7 +14929,17 @@ ${conFT ? this._capitulo5Html() : ''}
         const fuera = w => (fam?.excluir || []).some(x => MedCheckApp.bfPlegar(w).f.startsWith(x));
         const lista = MedCheckApp.bfVocabulario(texto, raices).filter(([w]) => !fuera(w));
         const soloUna = lista.length === 1 && MedCheckApp.bfPlegar(lista[0][0]).f === actual;
-        if ((!lista.length || soloUna) && !familia) return;
+        // Sin nada que ofrecer, el botón SE QUEDA y lo dice (Ernesto, 20/12): si desaparecía, con
+        // «náuseas» no salía y con «náus» sí (que es completar la palabra), y no se entendía por qué.
+        if ((!lista.length || soloUna) && !familia) {
+            btnRel.hidden = false;
+            btnRel.disabled = true;
+            btnRel.setAttribute('aria-expanded', 'false');
+            btnRel.textContent = 'Sin palabras relacionadas en esta ficha';
+            btnRel.title = 'En esta ficha no hay otras palabras con la misma raíz ni de su familia: se busca solo lo escrito';
+            return;
+        }
+        btnRel.disabled = false;
         st.vocabDe = { termino: base };
         const baseF = MedCheckApp.bfPlegar(base).f.trim();
         const enBase = baseF === actual;

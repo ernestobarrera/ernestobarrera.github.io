@@ -175,6 +175,7 @@ ok(/class="bf-kbd"/.test(BLOQUE) && /class="bf-atajos"/.test(BLOQUE), 'contrato:
     ok(/'Resto de la ficha'/.test(BLOQUE) && /'Prospecto'/.test(BLOQUE), 'contrato D2: el segundo alcance nombra los dos documentos, también con cero');
     ok(/class="bf-rel-btn" aria-expanded="false"/.test(BLOQUE) && /'con su familia'/.test(BLOQUE) && /'solo lo escrito'/.test(BLOQUE), 'contrato D2: «Palabras relacionadas» pliega la familia y dice el modo en que se busca');
     ok(/if \(!st\.relAbierto\) return;/.test(BLOQUE), 'contrato D2: plegada, la fila de palabras no se pinta');
+    ok(/'Sin palabras relacionadas en esta ficha'/.test(BLOQUE) && /btnRel\.disabled = true/.test(BLOQUE), 'contrato D2: sin palabras relacionadas el botón se queda y lo dice (no aparece y desaparece según se complete la palabra)');
     ok(/this\._bfEncuadrar\(h\.marks\[0\], \{ suave \}\)/.test(BLOQUE) && !/_bfIr\(i[\s\S]{0,900}marks\[0\]\.scrollIntoView/.test(BLOQUE), 'contrato D1: saltar a una aparición encuadra (no centra a ciegas)');
     ok(/tabla\?\.rows\?\.\[0\]/.test(BLOQUE) && /colSpan/.test(BLOQUE) && /Columna/.test(BLOQUE) && /Fila «/.test(BLOQUE), 'contrato D1: en una tabla se busca la cabecera de la columna (con colspan) y, si no cabe, se escribe fila y columna');
 }

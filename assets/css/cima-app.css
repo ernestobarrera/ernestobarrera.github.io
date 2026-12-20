@@ -16505,6 +16505,12 @@ a.ipt-item:hover {
     cursor: pointer;
 }
 
+.bf-rel-btn:disabled {
+    border-style: dashed;
+    color: var(--text-muted);
+    cursor: default;
+}
+
 .bf-rel-btn[aria-expanded="true"] {
     border-color: var(--bf);
     color: var(--text-primary);
