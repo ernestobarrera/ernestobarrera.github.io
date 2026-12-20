@@ -25,6 +25,7 @@ import { fuenteApp } from './lib/cargar-app.mjs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FUENTE = fuenteApp(ROOT);
@@ -91,6 +92,20 @@ ok(trozos('suplementos   de\npotasio', 'suplementos de potasio').length === 1, '
     ok(A.bfTerminos('ORINA | OÍDO').join('/') === 'ORINA/OÍDO' && A.bfTerminos('SODIO').length === 1, 'alternativas: «OR» y «O» dentro de una palabra no separan');
 }
 
+// ---------- Pulsar una palabra con varias alternativas (COLA 32, 20/12/2026) ----------
+{
+    const S = A.bfSustituirAlternativa;
+    ok(typeof S === 'function', 'existe MedCheckApp.bfSustituirAlternativa');
+    if (typeof S === 'function') {
+        ok(S('riñón | hígado', 'riñón | hígado', 'renal') === 'renal | hígado', 'pulsar con varias: «renal» sustituye solo a «riñón» (antes, toda la consulta)', S('riñón | hígado', 'riñón | hígado', 'renal'));
+        ok(S('riñón | hígado', 'renal | hígado', 'hepática') === 'renal | hepática', 'pulsar con varias: la segunda pulsación respeta la primera');
+        ok(S('riñón O hígado', 'riñón O hígado', 'nefropatía') === 'nefropatía | hígado', 'pulsar con varias: también con «O»');
+        ok(S('potasio', 'potasio', 'hiperpotasemia') === 'hiperpotasemia', 'pulsar con una sola palabra: sustituye la consulta, como siempre');
+        ok(S('riñón | hígado', 'riñón | hígado | x', 'renal') === 'renal', 'pulsar con varias: si no casan las posiciones, toda la consulta (nunca una mezcla)');
+        ok(S('riñón | hígado', 'riñón | hígado', 'epinefrina') === 'epinefrina', 'pulsar con varias: un falso amigo de la familia no sustituye a esa alternativa');
+    }
+}
+
 // ---------- Coincidencias en el texto original ----------
 ok(JSON.stringify(trozos('El POTÁSICO y el potasio', 'potasico')) === '["POTÁSICO"]', 'coincidencias: sin tildes encuentra con tildes y devuelve el texto real');
 ok(JSON.stringify(trozos('hiperpotasemia y potasio', 'potas')) === '["potas","potas"]', 'coincidencias: subcadena dentro de palabra');
@@ -148,6 +163,21 @@ ok(/saveData[\s\S]{0,200}'omitido'/.test(BLOQUE), 'contrato: con «ahorro de dat
 ok(/this\._cargarFT51\(st\.med, det, html\)/.test(BLOQUE) && /async _cargarFT51\(med, details, precargado = null\)/.test(FUENTE),
     'contrato: al desplegar la 5.1 se reutiliza lo ya descargado (Keytruda: 4,7 MB no se bajan dos veces)');
 ok(/class="bf-kbd"/.test(BLOQUE) && /class="bf-atajos"/.test(BLOQUE), 'contrato: los atajos de teclado están a la vista (botón y barra), no solo en un title');
+// COLA 32: UX de la ficha (D1-D3), contrastada con Codex el 20/12.
+{
+    const CSS = readFileSync(join(ROOT, 'assets/css/cima-app.css'), 'utf8');
+    const tactil = (CSS.match(/@media \(hover: none\), \(pointer: coarse\) \{[^@]*?\}\s*\}/g) || []).join('\n');
+    ok(/class="bf-pista"/.test(BLOQUE) && /ansiedad \| insomnio/.test(BLOQUE.match(/class="bf-pista"[^\n]*/)?.[0] || ''), 'contrato D3: la pista de las varias palabras está en la barra, con un ejemplo');
+    ok(tactil.length > 0 && !/bf-pista/.test(tactil), 'contrato D3: la pista NO se oculta en táctil (la línea de atajos sí)');
+    ok(/aria-describedby="bf-pista"/.test(BLOQUE), 'contrato D3: la caja anuncia la pista a los lectores de pantalla');
+    ok(/O \(u OR\) en mayúscula[^"]*o minúscula se busca tal cual/.test(BLOQUE), 'contrato D3: la ayuda de la caja dice que O/OR van en mayúscula y que la o minúscula es texto');
+    ok(/\$\{n\} en pestañas/.test(BLOQUE) && /'Ninguna en pestañas'/.test(BLOQUE), 'contrato D2: el contador dice su alcance («1 de 71 en pestañas»)');
+    ok(/'Resto de la ficha'/.test(BLOQUE) && /'Prospecto'/.test(BLOQUE), 'contrato D2: el segundo alcance nombra los dos documentos, también con cero');
+    ok(/class="bf-rel-btn" aria-expanded="false"/.test(BLOQUE) && /'con su familia'/.test(BLOQUE) && /'solo lo escrito'/.test(BLOQUE), 'contrato D2: «Palabras relacionadas» pliega la familia y dice el modo en que se busca');
+    ok(/if \(!st\.relAbierto\) return;/.test(BLOQUE), 'contrato D2: plegada, la fila de palabras no se pinta');
+    ok(/this\._bfEncuadrar\(h\.marks\[0\], \{ suave \}\)/.test(BLOQUE) && !/_bfIr\(i[\s\S]{0,900}marks\[0\]\.scrollIntoView/.test(BLOQUE), 'contrato D1: saltar a una aparición encuadra (no centra a ciegas)');
+    ok(/tabla\?\.rows\?\.\[0\]/.test(BLOQUE) && /colSpan/.test(BLOQUE) && /Columna/.test(BLOQUE) && /Fila «/.test(BLOQUE), 'contrato D1: en una tabla se busca la cabecera de la columna (con colspan) y, si no cabe, se escribe fila y columna');
+}
 ok(/_bfActivarPestana[\s\S]{0,900}classList\.add\('active'\)/.test(BLOQUE)
     && !/_bfActivarPestana\(tab\) \{[\s\S]{0,700}\.click\(\)/.test(BLOQUE), 'contrato: saltar de pestaña no usa el clic (que registra analítica y cambia la URL)');
 ok(/\(e\.ctrlKey \|\| e\.metaKey\)[\s\S]{0,600}this\.bfAbrir\(\{ termino: this\._bfSeleccion\(\) \}\)/.test(FUENTE), 'contrato: Ctrl+F con la ficha abierta abre el buscador, con lo seleccionado como término');

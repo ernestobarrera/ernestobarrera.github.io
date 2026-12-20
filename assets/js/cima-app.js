@@ -14044,26 +14044,42 @@ ${conFT ? this._capitulo5Html() : ''}
                     onclick="app.bfAlternar()"><i class="fas fa-search" aria-hidden="true"></i> Buscar <kbd class="bf-kbd">${ctrl} F</kbd></button>`;
     }
 
+    /**
+     * UX de la ficha (COLA 32, 20/12/2026; contraste con Codex en `2026-12-20_ux-ficha/`). Tres
+     * líneas como mucho, y cada número con su alcance escrito:
+     *  1. caja · «1 de 71 en pestañas · Posología» · ↑ ↓ ×
+     *  2. la pista de las varias palabras, a la vista también en móvil (antes iba en la línea de
+     *     atajos, que en táctil se oculta) — y, si la aparición está en una tabla cuya cabecera o
+     *     primera columna no caben en lo que se ve, de qué fila y columna es (`_bfEncuadrar`)
+     *  3. Lo encontrado | Todo · «Resto de la ficha 9 · Prospecto 18» · Palabras relacionadas ·
+     *     y, con teclado, los atajos de esta barra bajo sus botones y «? Atajos» para el resto
+     * Las palabras de la familia y los dos modos van plegados tras «Palabras relacionadas», que dice
+     * el modo en que se busca: el recuento de cada modo se quitó porque contaba en TODA la ficha y
+     * obligaba a sumar para entenderlo (80 = 71 en pestañas + 9 en el resto).
+     */
     _bfBarraHtml() {
         return `
                 <div id="bf-barra" class="bf-barra" role="search" hidden>
                     <label class="bf-campo">
                         <i class="fas fa-search" aria-hidden="true"></i>
-                        <input type="search" placeholder="Buscar en esta ficha" aria-label="Buscar en esta ficha" title="Varias palabras a la vez, separadas por | o por O en mayúscula: depresión | ansiedad | insomnio" autocomplete="off" spellcheck="false" enterkeyhint="search">
+                        <input type="search" placeholder="Buscar en esta ficha" aria-label="Buscar en esta ficha" aria-describedby="bf-pista" title="Varias palabras a la vez, separadas por | o por O (u OR) en mayúscula: depresión | ansiedad | insomnio. La o minúscula se busca tal cual" autocomplete="off" spellcheck="false" enterkeyhint="search">
                     </label>
                     <span class="bf-cont" aria-live="polite"></span>
                     <button type="button" class="bf-btn bf-ant" aria-label="Aparición anterior" title="Anterior (Mayús+Intro, Mayús+F3)" disabled><i class="fas fa-chevron-up" aria-hidden="true"></i></button>
                     <button type="button" class="bf-btn bf-sig" aria-label="Aparición siguiente" title="Siguiente (Intro, F3)" disabled><i class="fas fa-chevron-down" aria-hidden="true"></i></button>
                     <button type="button" class="bf-btn bf-cerrar" aria-label="Cerrar el buscador" title="Cerrar (Esc)"><i class="fas fa-times" aria-hidden="true"></i></button>
-                    <div class="bf-vocab"></div>
+                    <p class="bf-pista" id="bf-pista">Varias a la vez: <b>ansiedad | insomnio</b><span class="bf-pista-o">, o con <b>O</b> mayúscula</span></p>
+                    <p class="bf-ctx" aria-live="polite" hidden></p>
                     <div class="bf-fila2">
                         <div class="bf-vista" role="radiogroup" aria-label="Qué se ve de cada sección">
                             <button type="button" role="radio" data-vista="encontrado" aria-checked="true" title="Los párrafos con la palabra y su epígrafe; lo demás queda plegado en su sitio">Lo encontrado</button>
                             <button type="button" role="radio" data-vista="todo" aria-checked="false" title="La sección entera, con lo encontrado marcado">Todo</button>
                         </div>
                         <span class="bf-fuera-estado"></span>
+                        <button type="button" class="bf-rel-btn" aria-expanded="false" aria-controls="bf-vocab" hidden></button>
+                        <p class="bf-atajos"><kbd>Intro</kbd> siguiente · <kbd>Mayús</kbd>+<kbd>Intro</kbd> anterior · <kbd>Esc</kbd> cerrar · <button type="button" class="bf-atajos-todos" onclick="app.showAtajos()" title="Todos los atajos: F3 desde cualquier sitio, ${this._bfTeclaCtrl()}+F con una palabra seleccionada…"><kbd>?</kbd> Atajos</button></p>
                     </div>
-                    <p class="bf-atajos"><kbd>Intro</kbd> siguiente · <kbd>Mayús</kbd>+<kbd>Intro</kbd> anterior · <kbd>F3</kbd> siguiente desde cualquier sitio · <kbd>Esc</kbd> cerrar · varias a la vez con <kbd>|</kbd> u <kbd>O</kbd> (ansiedad | insomnio) · con una palabra seleccionada, <kbd>${this._bfTeclaCtrl()} F</kbd> la busca · <button type="button" class="bf-atajos-todos" onclick="app.showAtajos()"><kbd>?</kbd> todos los atajos</button></p>
+                    <div class="bf-vocab" id="bf-vocab" hidden></div>
                 </div>`;
     }
 
@@ -14077,10 +14093,12 @@ ${conFT ? this._capitulo5Html() : ''}
         const solo = this._bf ? this._bf.solo !== false : true;
         // «Solo lo escrito» o «con su familia» (COLA 24): se mantiene de ficha en ficha, como la vista.
         const literal = !!this._bf?.literal;
+        // «Palabras relacionadas» abierto o plegado: lo elige quien busca y se mantiene, como la vista.
+        const relAbierto = !!this._bf?.relAbierto;
         this._bf = {
             nreg: String(med?.nregistro || ''), med, abierto: false, termino: '', hits: [], actual: -1,
             fuentes: null, desplegados: new WeakSet(), temp: null, solo, irA: null,
-            literal, vocabDe: null, patron: null,
+            literal, vocabDe: null, patron: null, relAbierto,
         };
         this.modal?.querySelector('.modal-content')?.classList.remove('bf-abierta');
         const barra = this.modalBody?.querySelector('#bf-barra');
@@ -14111,8 +14129,13 @@ ${conFT ? this._capitulo5Html() : ''}
             this._bf.solo = b.dataset.vista === 'encontrado';
             this._bfPintarVista();
             this._bfFiltrar();
-            this._bf.hits[this._bf.actual]?.marks[0]?.scrollIntoView?.({ block: 'center' });
+            const mk = this._bf.hits[this._bf.actual]?.marks[0];
+            if (mk) this._bfEncuadrar(mk, { suave: false });
         }));
+        barra.querySelector('.bf-rel-btn').addEventListener('click', () => {
+            this._bf.relAbierto = !this._bf.relAbierto;
+            this._bfPintarVocab();
+        });
         this._bfPintarVista();
         // Sin robar el foco: con él en el campo, J/K y las flechas dejarían de pasar de ficha.
         if (sigue) this.bfAbrir({ termino: sigue, foco: false });
@@ -14463,6 +14486,8 @@ ${conFT ? this._capitulo5Html() : ''}
         body.querySelectorAll('.bf-plegado, .bf-aviso').forEach(e => e.remove());
         body.querySelectorAll('.bf-oculto').forEach(e => e.classList.remove('bf-oculto'));
         body.querySelectorAll('.modal-tab[data-bf-n]').forEach(t => t.removeAttribute('data-bf-n'));
+        const ctx = body.querySelector('#bf-barra .bf-ctx');
+        if (ctx) { ctx.hidden = true; ctx.textContent = ''; }
         this._bf.hits = [];
         this._bf.actual = -1;
     }
@@ -14576,8 +14601,99 @@ ${conFT ? this._capitulo5Html() : ''}
         const det = h.marks[0].closest('details');
         if (det && !det.open) det.open = true;
         h.marks.forEach(m => m.classList.add('bf-actual'));
-        if (desplazar) h.marks[0].scrollIntoView?.({ behavior: suave ? 'smooth' : 'auto', block: 'center' });
+        if (desplazar) this._bfEncuadrar(h.marks[0], { suave });
         this._bfPintarEstado();
+    }
+
+    /** Contenedor que desplaza en vertical a `el` (el panel de la ficha), o null. */
+    _bfDesplazador(el) {
+        for (let p = el?.parentElement; p && p !== document.body; p = p.parentElement) {
+            const oy = getComputedStyle(p).overflowY;
+            if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight + 1) return p;
+        }
+        return null;
+    }
+
+    /**
+     * Lleva a la vista una aparición (D1 de COLA 32). Fuera de una tabla, al centro, como siempre.
+     * Dentro, la celda sola no basta: en la 4.8 «insomnio» no dice nada sin su frecuencia, que es la
+     * cabecera de la columna, ni sin su órgano, que es la primera celda de la fila; centrar la marca
+     * con la barra fija dejaba la cabecera tapada (captura 06, 20/12). Así que se encuadra:
+     *  - en horizontal, si la tabla desplaza, desde su borde izquierdo cuando la celda cabe con la
+     *    primera columna; si no cabe, lo justo para ver la celda;
+     *  - en vertical, la fila de cabecera justo bajo la barra si cabe con la marca; si no, la marca
+     *    al centro.
+     * Todo se decide con medidas tomadas ANTES de desplazar (las distancias no cambian al desplazar),
+     * y lo que no ha cabido se escribe en la barra con el texto de la propia tabla: «Fila
+     * «Trastornos psiquiátricos» · columna «Poco frecuentes»». Lo que cuenta es lo que se VE, no lo
+     * que está en el DOM: la cabecera siempre estuvo en el DOM.
+     */
+    _bfEncuadrar(mk, { suave = true } = {}) {
+        const barra = this.modalBody?.querySelector('#bf-barra');
+        const ctx = barra?.querySelector('.bf-ctx');
+        if (ctx) { ctx.hidden = true; ctx.textContent = ''; }
+        const centrar = () => mk.scrollIntoView?.({ behavior: suave ? 'smooth' : 'auto', block: 'center' });
+        const celda = mk.closest('td, th');
+        const fila = celda?.parentElement;
+        const tabla = celda?.closest('table');
+        const cab = tabla?.rows?.[0];
+        if (!celda || !fila || !cab || fila === cab || typeof getComputedStyle !== 'function') { centrar(); return; }
+        const caja = r => r.getBoundingClientRect();
+        // Columna de la celda contando los colspan, y la celda de la cabecera que la cubre.
+        const colDe = (tr, td) => { let c = 0; for (const x of tr.cells) { if (x === td) return c; c += x.colSpan || 1; } return -1; };
+        const col = colDe(fila, celda);
+        let celdaCab = null;
+        { let c = 0; for (const x of cab.cells) { const n = x.colSpan || 1; if (col >= c && col < c + n) { celdaCab = x; break; } c += n; } }
+        const primera = fila.cells[0] !== celda ? fila.cells[0] : null;
+        const texto = el => (el?.textContent || '').replace(/\s+/g, ' ').trim();
+        const corto = t => (t.length > 48 ? `${t.slice(0, 47).trimEnd()}…` : t);
+        let veoPrimera = true;
+        let veoCab = true;
+
+        const envol = tabla.closest('.table-scroll-wrapper');
+        if (envol && envol.scrollWidth > envol.clientWidth + 1) {
+            const er = caja(envol);
+            const izq = caja(celda).left - er.left + envol.scrollLeft;
+            const der = izq + caja(celda).width;
+            if (der <= envol.clientWidth) envol.scrollLeft = 0;
+            else { envol.scrollLeft = Math.max(0, Math.min(izq - 8, der - envol.clientWidth + 8)); veoPrimera = !primera; }
+        }
+        // La fila se escribe ANTES de medir la barra: la línea que añade cambia lo que tapa.
+        const pintar = () => {
+            const partes = [];
+            if (!veoPrimera && texto(primera)) partes.push(`Fila «${corto(texto(primera))}»`);
+            if (!veoCab && texto(celdaCab) && celdaCab !== celda) partes.push(`${partes.length ? 'columna' : 'Columna'} «${corto(texto(celdaCab))}»`);
+            if (ctx && partes.length) { ctx.textContent = partes.join(' · '); ctx.hidden = false; }
+        };
+        pintar();
+
+        const desp = this._bfDesplazador(tabla);
+        if (desp && barra) {
+            // Lo que tapan, ya pegados: pestañas y barra en escritorio (el `top` de la barra es el alto
+            // de las pestañas); solo la barra en móvil.
+            const dr = caja(desp);
+            const altoBarra = barra.offsetHeight;
+            const arriba = dr.top + (parseFloat(getComputedStyle(barra).top) || 0) + altoBarra + 8;
+            const abajo = dr.top + desp.clientHeight - 8;
+            const cabTop = caja(cab).top;
+            const mkBottom = caja(mk).bottom;
+            const filaTop = caja(fila).top;
+            if (mkBottom - cabTop <= abajo - arriba) {
+                desp.scrollBy?.({ top: cabTop - arriba, behavior: suave ? 'smooth' : 'auto' });
+            } else if (mkBottom - filaTop <= abajo - arriba) {
+                // La cabecera queda lejos («Todo»): al menos la fila desde arriba, con su órgano.
+                veoCab = false;
+                pintar();
+                const crece = Math.max(0, barra.offsetHeight - altoBarra); // la línea de la columna
+                desp.scrollBy?.({ top: filaTop - arriba - crece, behavior: suave ? 'smooth' : 'auto' });
+            } else {
+                // Ni eso (una fila más alta que lo que se ve): la marca al centro, y fila y columna escritas.
+                veoCab = false;
+                veoPrimera = !primera;
+                pintar();
+                centrar();
+            }
+        } else { veoCab = false; pintar(); centrar(); }
     }
 
     /** Pestañas con texto de ficha sin el término: dicho una vez arriba de cada una. */
@@ -14611,9 +14727,11 @@ ${conFT ? this._capitulo5Html() : ''}
         const cont = barra.querySelector('.bf-cont');
         if (!st.termino) { cont.textContent = ''; return; }
         if (!MedCheckApp.bfPatron(st.termino)) { cont.textContent = 'Mín. 2 letras'; return; }
-        if (!n) { cont.textContent = this._bfPestanasCargando().length ? 'Buscando…' : 'Ninguna'; return; }
+        if (!n) { cont.textContent = this._bfPestanasCargando().length ? 'Buscando…' : 'Ninguna en pestañas'; return; }
+        // Con su alcance escrito (D2 de COLA 32): sin «en pestañas», el 71 se confundía con el total
+        // de la ficha, y el resto de la ficha y el prospecto se cuentan aparte, debajo.
         const rotulo = this._bfRotulo(st.hits[st.actual]?.tab);
-        cont.textContent = `${st.actual + 1} de ${n}${rotulo ? ` · ${rotulo}` : ''}`;
+        cont.textContent = `${st.actual + 1} de ${n} en pestañas${rotulo ? ` · ${rotulo}` : ''}`;
     }
 
     // ---------- Filtro «Solo párrafos con el término» ----------
@@ -14739,22 +14857,66 @@ ${conFT ? this._capitulo5Html() : ''}
     /**
      * Patrón con el que se busca ahora: lo escrito y, salvo «Solo lo escrito» o una palabra pulsada en
      * la fila, su familia en ESTA ficha (COLA 24). `familia`: la familia añade algo; null si no hay término.
+     *
+     * Con varias palabras y una pulsada en la fila (COLA 32), la pulsada va tal cual y las demás
+     * conservan su familia: de «riñón | hígado», pulsar «renal» busca «renal» y la familia de «hígado»
+     * (hepática, hepatitis), no «hígado» a secas.
      */
     _bfPatronActivo(termino) {
         const st = this._bf;
         const lit = MedCheckApp.bfPatron(termino);
         if (!lit) return null;
-        const fam = MedCheckApp.bfFamilia(this._bfTextoFicha(), termino);
+        const texto = this._bfTextoFicha();
+        const fam = MedCheckApp.bfFamilia(texto, termino);
         const pulsada = !!st?.vocabDe && st.vocabDe.termino !== termino;
+        if (pulsada && !st.literal) {
+            const norma = a => MedCheckApp.bfPlegar(a).f.trim().replace(/ +/g, ' ');
+            const deBase = new Set(MedCheckApp.bfTerminos(st.vocabDe.termino).map(norma));
+            const alts = MedCheckApp.bfTerminos(termino);
+            const siguen = alts.filter(a => deBase.has(norma(a)));
+            const famS = siguen.length && siguen.length < alts.length ? MedCheckApp.bfFamilia(texto, siguen.join(' | ')) : null;
+            if (famS) return { re: new RegExp(`${lit.source}|${famS.re.source}`, 'g'), familia: famS, disponible: fam };
+        }
         if (!fam || st?.literal || pulsada) return { re: lit, familia: null, disponible: fam };
         return { re: fam.re, familia: fam, disponible: fam };
     }
 
+    /**
+     * Con varias palabras, pulsar una de la fila sustituye SOLO la alternativa de cuya familia es
+     * (antes sustituía la consulta entera: de «riñón | hígado», «renal» dejaba «renal» y se perdía
+     * «hígado»). Las alternativas actuales van en el mismo orden que las de `base` (la fila se suelta
+     * al escribir a mano), así que se sustituye por posición. Si es de varias familias, la primera;
+     * si no es de ninguna, toda la consulta, como con una sola palabra.
+     */
+    static bfSustituirAlternativa(base, actual, palabra) {
+        const altsBase = MedCheckApp.bfTerminos(base);
+        const alts = MedCheckApp.bfTerminos(actual);
+        if (altsBase.length < 2 || alts.length !== altsBase.length) return palabra;
+        const w = MedCheckApp.bfPlegar(palabra).f;
+        const i = altsBase.findIndex(a => {
+            const fam = MedCheckApp.bfRaicesDe(a);
+            const raices = fam ? fam.raices : [MedCheckApp.bfRaiz(a)].filter(Boolean);
+            if (fam?.excluir.some(x => w.startsWith(x))) return false;
+            return raices.some(r => MedCheckApp.bfCasaEntrada(w, r)) || w === MedCheckApp.bfPlegar(a).f.trim();
+        });
+        if (i < 0) return palabra;
+        alts[i] = palabra;
+        return alts.join(' | ');
+    }
+
+    /**
+     * «Palabras relacionadas» (D2 de COLA 32): un botón en la línea de abajo que dice en qué modo se
+     * busca («con su familia» o «solo lo escrito») y despliega las palabras de la ficha y los dos modos.
+     * Plegado por defecto: en la consulta, lo primero es leer, y el modo ya se dice en el botón.
+     */
     _bfPintarVocab() {
         const st = this._bf;
         const caja = this.modalBody?.querySelector('#bf-barra .bf-vocab');
-        if (!st || !caja) return;
+        const btnRel = this.modalBody?.querySelector('#bf-barra .bf-rel-btn');
+        if (!st || !caja || !btnRel) return;
         caja.replaceChildren();
+        caja.hidden = true;
+        btnRel.hidden = true;
         const actual = MedCheckApp.bfPlegar(st.termino).f.trim();
         if (!MedCheckApp.bfPatron(st.termino)) return;
         // La fila es de lo ESCRITO: al pulsar una de sus palabras se queda (si no, no habría vuelta de
@@ -14769,6 +14931,34 @@ ${conFT ? this._capitulo5Html() : ''}
         const soloUna = lista.length === 1 && MedCheckApp.bfPlegar(lista[0][0]).f === actual;
         if ((!lista.length || soloUna) && !familia) return;
         st.vocabDe = { termino: base };
+        const baseF = MedCheckApp.bfPlegar(base).f.trim();
+        const enBase = baseF === actual;
+        // Las palabras que se buscan ahora tal cual (con varias, cada alternativa).
+        const ahora = new Set(MedCheckApp.bfTerminos(st.termino).map(a => MedCheckApp.bfPlegar(a).f.trim()));
+        const deBase = new Set(MedCheckApp.bfTerminos(base).map(a => MedCheckApp.bfPlegar(a).f.trim()));
+
+        // El botón, con el modo en que se busca: lo ampliado se dice, no se cuela.
+        const modoTxt = !familia ? '' : (enBase && !st.literal ? 'con su familia' : (enBase ? 'solo lo escrito' : 'palabra elegida'));
+        btnRel.hidden = false;
+        btnRel.setAttribute('aria-expanded', String(!!st.relAbierto));
+        btnRel.replaceChildren();
+        btnRel.append('Palabras relacionadas');
+        if (modoTxt) {
+            const m = document.createElement('span');
+            m.className = 'bf-rel-modo';
+            m.textContent = modoTxt;
+            btnRel.append(': ', m);
+        }
+        const flecha = document.createElement('i');
+        flecha.className = `fas fa-chevron-${st.relAbierto ? 'up' : 'down'}`;
+        flecha.setAttribute('aria-hidden', 'true');
+        btnRel.append(' ', flecha);
+        btnRel.title = familia
+            ? `Se busca «${base}»${enBase && !st.literal ? ` y las palabras de su familia en esta ficha (${familia.extra.slice(0, 4).map(([w]) => w).join(', ')}${familia.extra.length > 4 ? '…' : ''}), con borde discontinuo` : ''}. Pulsa para ver las palabras y cambiar de modo`
+            : 'Palabras de esta ficha con la misma raíz';
+        if (!st.relAbierto) return;
+        caja.hidden = false;
+
         const deFamilia = new Set((familia?.extra || []).map(([w]) => w));
         const ir = (valor, { literal = st.literal } = {}) => {
             st.literal = literal;
@@ -14779,45 +14969,42 @@ ${conFT ? this._capitulo5Html() : ''}
         };
         if (lista.length && !soloUna) {
             const rotulo = document.createElement('span');
-            rotulo.textContent = 'Palabras de esta ficha:';
+            rotulo.textContent = 'En esta ficha:';
+            rotulo.title = 'Cuántas veces sale cada palabra en toda la ficha técnica (pestañas y resto)';
             caja.appendChild(rotulo);
             lista.slice(0, 6).forEach(([w, n]) => {
                 const b = document.createElement('button');
                 b.type = 'button';
-                if (deFamilia.has(w)) { b.className = 'bf-de-familia'; b.title = `De la familia de «${base}»: no contiene lo escrito`; }
-                b.setAttribute('aria-pressed', String(MedCheckApp.bfPlegar(w).f === actual && actual !== MedCheckApp.bfPlegar(base).f.trim()));
+                const wf = MedCheckApp.bfPlegar(w).f;
+                b.title = `${n} ${n === 1 ? 'vez' : 'veces'} en toda la ficha técnica${deFamilia.has(w) ? `. De la familia de «${base}»: no contiene lo escrito` : ''}`;
+                if (deFamilia.has(w)) b.className = 'bf-de-familia';
+                b.setAttribute('aria-pressed', String(ahora.has(wf) && !deBase.has(wf)));
                 b.append(`${w} `);
                 const num = document.createElement('b');
                 num.textContent = String(n);
                 b.appendChild(num);
-                b.addEventListener('click', () => ir(w));
+                b.addEventListener('click', () => ir(MedCheckApp.bfSustituirAlternativa(base, st.termino, w)));
                 caja.appendChild(b);
             });
         }
-        // Los dos modos, con su recuento en toda la ficha: lo ampliado se dice, no se cuela.
         if (familia) {
-            const cuenta = re => MedCheckApp.bfCoincidencias(texto, re).length;
-            const enBase = MedCheckApp.bfPlegar(base).f.trim() === actual;
             const modos = document.createElement('span');
             modos.className = 'bf-modos';
             modos.setAttribute('role', 'group');
             modos.setAttribute('aria-label', 'Qué se busca');
-            const modo = (rotulo, n, pulsado, titulo, alPulsar) => {
+            const modo = (rotulo, pulsado, titulo, alPulsar) => {
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.setAttribute('aria-pressed', String(pulsado));
                 b.title = titulo;
-                b.append(`${rotulo} `);
-                const num = document.createElement('b');
-                num.textContent = String(n);
-                b.appendChild(num);
+                b.textContent = rotulo;
                 b.addEventListener('click', alPulsar);
                 modos.appendChild(b);
             };
-            modo('Con su familia', cuenta(familia.re), enBase && !st.literal,
-                `«${base}» y las palabras de su familia en esta ficha (${familia.extra.slice(0, 4).map(([w]) => w).join(', ')}${familia.extra.length > 4 ? '…' : ''}). Las de la familia, con borde discontinuo`,
+            modo('Con su familia', enBase && !st.literal,
+                `«${base}» y las palabras de su familia en esta ficha. Las de la familia, con borde discontinuo`,
                 () => ir(base, { literal: false }));
-            modo(`Solo «${base}»`, cuenta(familia.literal), enBase && st.literal, 'Solo lo escrito, tal cual', () => ir(base, { literal: true }));
+            modo('Solo lo escrito', enBase && st.literal, `Solo «${base}», tal cual`, () => ir(base, { literal: true }));
             caja.appendChild(modos);
         }
     }
@@ -15041,16 +15228,20 @@ ${conFT ? this._capitulo5Html() : ''}
             caja.appendChild(sec);
         }
         caja.hidden = false;
-        const total = cuenta.ft + cuenta.p;
-        if (total) {
+        // El segundo alcance (D2 de COLA 32), con los dos documentos siempre nombrados y su número,
+        // también el cero: «Resto de la ficha 9 · Prospecto 18». Dicho por su nombre: «fuera de las
+        // pestañas» obligaba a bajar para saber qué era. Un documento que no se pudo leer no da cero.
+        const parte = (nombre, n, sin) => (sin ? `${nombre}: no se pudo leer` : `${nombre} ${n}`);
+        const resumen = `${parte('Resto de la ficha', cuenta.ft, f.sinFt)} · ${parte('Prospecto', cuenta.p, f.sinP)}`;
+        if (cuenta.ft + cuenta.p) {
             const b = document.createElement('button');
             b.type = 'button';
-            // Dicho por su nombre: «fuera de las pestañas» obligaba a bajar para saber qué era.
-            b.textContent = `${[cuenta.ft && `${cuenta.ft} en el resto de la ficha`, cuenta.p && `${cuenta.p} en el prospecto`].filter(Boolean).join(' · ')} ↓`;
+            b.title = 'Apariciones fuera de las pestañas: en las secciones de la ficha técnica que no tienen pestaña y en el prospecto. Se listan al final';
+            b.textContent = `${resumen} ↓`;
             b.addEventListener('click', () => caja.scrollIntoView({ behavior: 'smooth', block: 'start' }));
             estado.appendChild(b);
         } else {
-            estado.textContent = st.hits.length ? 'Nada más en el resto de la ficha ni en el prospecto' : 'Tampoco en el resto de la ficha ni en el prospecto';
+            estado.textContent = resumen;
         }
         if (f.s51?.estado === 'cargando' || f.s51?.estado === 'pendiente') estado.append(' · mirando la 5.1…');
     }
@@ -25840,9 +26031,9 @@ ${conFT ? this._capitulo5Html() : ''}
                         action: { type: 'modalTab', tab: 'interactions' },
                         body: `
                             <p><span class="guide-key">Buscar</span> (o <span class="guide-key">Ctrl+F</span> con la ficha abierta; con una palabra seleccionada, la busca) encuentra una palabra en <span class="guide-highlight">todas las pestañas a la vez</span>, también en lo que no se ve: el texto completo de 4.4, 4.6 y 4.7, la 5.1 de Índice de la ficha (se despliega al llegar a ella), el resto de la ficha técnica y el prospecto.</p>
-                            <p>Cada pestaña dice cuántas veces aparece, y las flechas (o <span class="guide-key">Intro</span> y <span class="guide-key">F3</span>) saltan de una a otra. En <span class="guide-key">Lo encontrado</span> se ven los párrafos con la palabra y su epígrafe, y lo demás queda plegado en su sitio; <span class="guide-key">Todo</span> enseña la sección entera. Al pasar a otra ficha de la lista, sigue buscando lo mismo. Para buscar <span class="guide-highlight">varias palabras a la vez</span>, sepáralas con <span class="guide-key">|</span> o con <span class="guide-key">O</span> en mayúscula: «ansiedad | insomnio». Lo que escribes no sale de tu navegador.</p>
+                            <p>Cada pestaña dice cuántas veces aparece; el contador, cuántas hay en las pestañas («3 de 71 en pestañas»), y debajo, cuántas en el resto de la ficha y en el prospecto. Las flechas (o <span class="guide-key">Intro</span> y <span class="guide-key">F3</span>) saltan de una a otra; en una tabla, como la de Reacciones adversas, se ve con la cabecera de su columna (la frecuencia) y si no cabe, la barra la escribe. En <span class="guide-key">Lo encontrado</span> se ven los párrafos con la palabra y su epígrafe, y lo demás queda plegado en su sitio; <span class="guide-key">Todo</span> enseña la sección entera. Al pasar a otra ficha de la lista, sigue buscando lo mismo. Para buscar <span class="guide-highlight">varias palabras a la vez</span>, sepáralas con <span class="guide-key">|</span> o con <span class="guide-key">O</span> en mayúscula: «ansiedad | insomnio». <span class="guide-key">Palabras relacionadas</span> dice si se busca también la familia de lo escrito (riñón: renal, nefropatía) y despliega esas palabras para elegir una. Lo que escribes no sale de tu navegador.</p>
                             <p>Al <span class="guide-highlight">seleccionar una palabra</span> de la ficha aparece una barra junto a ella: <span class="guide-key">Buscar en MedCheck</span> abre sus medicamentos (Atrás vuelve a la ficha; con Ctrl+clic, en otra pestaña) y <span class="guide-key">En esta ficha</span> la busca aquí.</p>
-                            <p class="guide-case"><strong>Caso</strong>¿Qué dice la ficha del potasio? Escribes «potasio» y ves sus párrafos en Posología, Interacciones y Seguridad; debajo, «hiperpotasemia», que la ficha usa en otros sitios.</p>
+                            <p class="guide-case"><strong>Caso</strong>¿Qué dice la ficha del potasio? Escribes «potasio» y ves sus párrafos en Posología, Interacciones y Seguridad; en <span class="guide-key">Palabras relacionadas</span>, «hiperpotasemia», que la ficha usa en otros sitios.</p>
                         `,
                     },
                     {

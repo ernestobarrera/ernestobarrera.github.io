@@ -16461,8 +16461,62 @@ a.ipt-item:hover {
     font-size: 0.8rem;
 }
 
-.bf-vocab:empty {
+.bf-vocab:empty,
+.bf-vocab[hidden],
+.bf-ctx[hidden],
+.bf-rel-btn[hidden] {
     display: none;
+}
+
+/* COLA 32 (D3): la pista de las varias palabras, bajo la caja y también en táctil. */
+.bf-pista {
+    flex: 1 0 100%;
+    margin: -2px 0 0;
+    color: var(--text-muted);
+    font-size: 0.74rem;
+    line-height: 1.3;
+}
+
+.bf-pista b {
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+/* COLA 32 (D1): de qué fila y columna es la aparición, solo cuando no caben en lo que se ve. */
+.bf-ctx {
+    flex: 1 0 100%;
+    margin: 0;
+    padding-left: 8px;
+    border-left: 2px solid var(--bf);
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    line-height: 1.3;
+}
+
+/* COLA 32 (D2): «Palabras relacionadas: con su familia», que despliega la fila de palabras. */
+.bf-rel-btn {
+    padding: 1px 8px;
+    border: 1px solid var(--border-hover);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.bf-rel-btn[aria-expanded="true"] {
+    border-color: var(--bf);
+    color: var(--text-primary);
+}
+
+.bf-rel-modo {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.bf-rel-btn i {
+    font-size: 0.65rem;
 }
 
 .bf-vocab button {
@@ -16518,7 +16572,7 @@ a.ipt-item:hover {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 16px;
+    gap: 4px 12px;
     font-size: 0.82rem;
 }
 
@@ -16582,9 +16636,9 @@ a.ipt-item:hover {
     margin-left: 2px;
 }
 
+/* En la línea de abajo, a la derecha: bajo los botones a los que se refieren (D3 de COLA 32). */
 .bf-atajos {
-    flex: 1 0 100%;
-    margin: 0;
+    margin: 0 0 0 auto;
     color: var(--text-muted);
     font-size: 0.74rem;
 }
@@ -17037,8 +17091,10 @@ tr.bf-plegado button::after {
         text-align: left;
     }
 
-    .bf-vocab { order: 6; }
+    .bf-pista,
+    .bf-ctx { order: 6; }
     .bf-fila2 { order: 7; }
+    .bf-vocab { order: 8; }
 
     .bf-abierta .ficha-apartado {
         display: none;

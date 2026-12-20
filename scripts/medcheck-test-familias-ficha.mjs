@@ -154,7 +154,8 @@ ok(A.bfRaicesDe('hi') === null, 'menos de 3 letras: sin familia');
 
 // ---------- Contratos del código ----------
 ok(/mark\.bf-hit\.bf-hit-familia\s*\{[^}]*dashed/.test(readFileSync(join(ROOT, 'assets/css/cima-app.css'), 'utf8')), 'contrato: lo de la familia se marca con borde discontinuo');
-ok(/'Con su familia'[\s\S]{0,600}`Solo «\$\{base\}»`/.test(FUENTE), 'contrato: la barra ofrece «Con su familia» y «Solo «lo escrito»», con su recuento');
+// Sin recuento desde COLA 32 (20/12): contaba en toda la ficha y obligaba a sumar (80 = 71 + 9).
+ok(/modo\('Con su familia'[\s\S]{0,400}modo\('Solo lo escrito'/.test(FUENTE), 'contrato: la barra ofrece «Con su familia» y «Solo lo escrito», tras «Palabras relacionadas»');
 ok(/if \(nuevo\) \{ q\.value = termino; this\._bf\.vocabDe = null; \}/.test(FUENTE), 'contrato: un término nuevo (Ctrl+F con selección) trae su propia familia, no la anterior');
 
 console.log(fallos ? `\n${fallos} fallo(s)` : '\nTodo en verde');
