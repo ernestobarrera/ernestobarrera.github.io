@@ -16589,6 +16589,61 @@ a.ipt-item:hover {
     font-size: 0.82rem;
 }
 
+/* Paso a Varias fichas con la búsqueda puesta (COLA 39), o cómo se sigue si ya se está en ella. */
+.bf-lista:empty {
+    display: none;
+}
+
+.bf-lista-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    border: 1px solid var(--border-hover);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.bf-lista-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.bf-lista-pista {
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+}
+
+.combo-volver {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+    margin-top: var(--space-sm);
+}
+
+.combo-volver-nota {
+    flex: 1 1 14rem;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+}
+
+@media (max-width: 768px) {
+    .bf-lista-btn {
+        min-height: 36px;
+    }
+
+    .combo-volver .btn {
+        min-height: 40px;
+        padding: 0 0.9rem;
+        font-size: 0.85rem;
+    }
+}
+
 /* La × del propio campo de búsqueda del navegador sobra: hay un solo «cerrar», el de la barra. */
 .bf-campo input::-webkit-search-cancel-button {
     -webkit-appearance: none;

@@ -49,7 +49,7 @@ function almacen() {
 }
 
 function montar({ session = almacen(), local = almacen(), detalle = null, sessionRoto = false } = {}) {
-    const window = {};
+    const window = { scrollTo() {} };
     Object.defineProperty(window, 'sessionStorage', { get() { if (sessionRoto) throw new Error('SecurityError'); return session; } });
     window.localStorage = local;
     const sandbox = {
@@ -220,6 +220,80 @@ await (async () => {
         ok('con CIMA caído lo intenta una sola vez por medicamento (sin bucle)', f.peticiones() === 1 && !f.app._repintados);
     } catch (e) {
         ok('alta con detalle de CIMA', false, e.message);
+    }
+
+    // --- «Continuar en Varias fichas» (COLA 39, 21/12/2026) -----------------------------------
+    // El término lo escribe el usuario, viaja solo en memoria y se olvida en cuanto no se reanuda.
+    try {
+        const MED = { nregistro: '51064', nombre: 'TRYPTIZOL <b> 10 mg', ...DETALLE_ENALAPRIL };
+        const lector = ({ tapa, escrito = 'melatonina', termino = 'melato' }) => {
+            const m = montar({ detalle: DETALLE_ENALAPRIL });
+            const { app } = m;
+            const pasos = [];
+            app._bf = { nreg: '51064', med: MED, abierto: true, termino, solo: false, literal: true, relAbierto: true, hits: [] };
+            app._nregEnPanel = '51064';
+            app.currentView = 'search';
+            app.modalBody = { querySelector: s => (s.includes('.bf-campo') ? { value: escrito } : s.includes('.modal-tab.active') ? { dataset: { tab: 'interactions' } } : null) };
+            app._fichaTapaLista = () => tapa;
+            app._bfBuscar = () => { app._bf.termino = escrito; };
+            app._bfPintarLista = () => {};
+            app.updateURL = p => pasos.push(['url', JSON.stringify(p)]);
+            app.closeModal = () => { app._bf.abierto = false; app._nregEnPanel = null; pasos.push(['cerrar', app.currentView]); };
+            app.loadView = async v => { app.currentView = v; pasos.push(['vista', v]); };
+            app.openMedDetails = (n, t) => pasos.push(['abrir', n, t]);
+            return { ...m, pasos };
+        };
+        const ancho = lector({ tapa: false });
+        await ancho.app.bfSeguirEnLista();
+        ok('con sitio: entra en la lista, cambia la vista y NO cierra la ficha',
+            ancho.app.comboDrugList.length === 1 && ancho.app.currentView === 'combo' && !ancho.pasos.some(p => p[0] === 'cerrar') && !ancho.app._lecturaPendiente);
+        ok('con sitio: la URL lleva la ficha y la pestaña, nunca el término',
+            ancho.pasos.some(p => p[0] === 'url' && /51064/.test(p[1])) && !JSON.stringify(ancho.pasos).includes('melato'));
+        await ancho.app.bfSeguirEnLista();
+        ok('repetir no la duplica', ancho.app.comboDrugList.length === 1);
+
+        const movil = lector({ tapa: true });
+        movil.app.renderCombination = () => {};
+        await movil.app.bfSeguirEnLista();
+        const p = movil.app._lecturaPendiente;
+        ok('si tapa la lista: cierra y guarda lo ESCRITO (no lo que iba 140 ms por detrás), con sus opciones',
+            p?.termino === 'melatonina' && p.nreg === '51064' && p.tab === 'interactions' && p.solo === false && p.literal === true);
+        ok('una sola entrada de historial: se cierra ya en la vista de la lista', movil.pasos.find(x => x[0] === 'cerrar')?.[1] === 'combo');
+        ok('el término no toca ningún almacén',
+            ![movil.session, movil.local].some(s => [movil.clave, movil.app.RECENT_MEDS_KEY].some(k => (s.getItem(k) || '').includes('melatonina'))));
+        const html = movil.app._lecturaPendienteHtml();
+        ok('el aviso escapa el nombre y ofrece volver', html.includes('Volver a TRYPTIZOL') && !html.includes('<b>'));
+        p.termino = '<img src=x>';
+        ok('y escapa el término', !movil.app._lecturaPendienteHtml().includes('<img'));
+        p.termino = 'melatonina';
+        movil.app.reanudarLectura();
+        ok('volver abre esa ficha en su pestaña, buscando lo mismo, y se consume',
+            JSON.stringify(movil.pasos.at(-1)) === '["abrir","51064","interactions"]' && movil.app._bf.abierto && movil.app._bf.termino === 'melatonina' && !movil.app._lecturaPendiente);
+
+        for (const [nombre, hacer] of [
+            ['quitar su fila', a => a.removeComboDrug(0)],
+            ['limpiar la lista', a => a.clearComboDrugs()],
+        ]) {
+            const q = lector({ tapa: true });
+            await q.app.bfSeguirEnLista();
+            hacer(q.app);
+            ok(`${nombre} descarta la lectura pendiente`, q.app._lecturaPendiente === null && q.app._lecturaPendienteHtml() === '');
+        }
+        const otra = lector({ tapa: true });
+        await otra.app.bfSeguirEnLista();
+        otra.app.comboDrugList.push({ nregistro: '2', nombre: 'B', atc5: [] });
+        otra.app.removeComboDrug(1);
+        ok('quitar OTRA fila no la descarta', otra.app._lecturaPendiente?.nreg === '51064');
+
+        const cambio = lector({ tapa: true });
+        cambio.app.addDrugToComboList = async () => { cambio.app._nregEnPanel = '999'; };
+        await cambio.app.bfSeguirEnLista();
+        ok('si durante el alta se pasó a otra ficha, no se mueve nada', !cambio.pasos.length && !cambio.app._lecturaPendiente);
+        ok('salir de la vista o abrir otra ficha la descarta (cableado)',
+            /viewName !== 'combo' && this\._lecturaPendiente\) this\._descartarLectura/.test(src)
+            && /async openMedDetails\([^)]*\) \{\s*if \(this\._lecturaPendiente\) this\._descartarLectura/.test(src));
+    } catch (e) {
+        ok('continuar en Varias fichas', false, e.message);
     }
 })();
 

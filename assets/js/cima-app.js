@@ -873,6 +873,7 @@ class MedCheckApp {
         // Seguridad de la ficha); enlaces y shortcuts antiguos aterrizan en el buscador.
         if (viewName === 'safety') viewName = 'search';
         this.currentView = viewName;
+        if (viewName !== 'combo' && this._lecturaPendiente) this._descartarLectura();
         this._filtrosParaVista(viewName);
         window._mcCurrentView = MedCheckApp._VIEW_ANALYTICS_MAP[viewName] || viewName;
         // Sincroniza aquí la pestaña activa de navegación: antes cada caller lo hacía a
@@ -6955,7 +6956,7 @@ class MedCheckApp {
                     <input type="text" id="combo-drug-search" class="search-input" placeholder="Añadir medicamento..." autocomplete="off">
                     <button id="combo-add-btn" class="search-btn">Añadir</button>
                     <div id="combo-autocomplete" class="autocomplete-dropdown hidden"></div>
-                </div>
+                </div>${this._lecturaPendienteHtml()}
                 <div class="drug-list-container drug-list-compact mt-sm">
                     <div class="drug-list-header">
                         <span><i class="fas fa-list-ul"></i> Fármacos (${n})</span>
@@ -6971,7 +6972,7 @@ class MedCheckApp {
                     <h3 id="combo-ficha-titulo"><i class="fas fa-file-medical"></i> Leer en la ficha técnica oficial (AEMPS)</h3>
                     <span class="text-muted text-sm">secciones 4.5 y 4.8 · una ficha cada vez</span>
                 </div>
-                <p class="combo-research-copy">Abre la sección de cada medicamento de la lista, con su texto literal. MedCheck <strong>no cruza</strong> las fichas entre sí ni busca en ellas por ti.</p>
+                <p class="combo-research-copy">Abre la sección de cada medicamento de la lista, con su texto literal. Con una ficha abierta, <strong>‹ ›</strong> pasan a la siguiente; si estás buscando una palabra en ella, se busca también en la que abras. MedCheck <strong>no cruza</strong> las fichas entre sí.</p>
                 ${n === 0 ? '<p class="text-muted text-sm">Añade medicamentos a la lista para abrir sus fichas.</p>' : `
                 ${n > 1 ? `<div class="combo-ficha-orden" role="group" aria-label="Orden de la lista">
                     <span class="combo-ficha-orden-label">Orden:</span>
@@ -7410,17 +7411,79 @@ class MedCheckApp {
     removeComboDrug(index) {
         this.comboDrugList.splice(index, 1);
         this._guardarListaCombo();
+        const pendiente = this._lecturaPendiente?.nreg;
+        if (pendiente && !this.comboDrugList.some(m => String(m.nregistro) === pendiente)) this._lecturaPendiente = null;
         this.renderCombination();
     }
 
     clearComboDrugs() {
         this.comboDrugList = [];
         this._guardarListaCombo();
+        this._lecturaPendiente = null;
         this._comboSymptoms = [];
         this._comboAIContext = '';
         this._comboFocus = new Set();
         this._comboTopics = new Set();
         this.renderCombination();
+    }
+
+    /**
+     * «Continuar en Varias fichas»: mete la ficha abierta en la lista y enseña la lista. Si cabe al
+     * lado, la ficha se queda como está, buscando. Si la tapa (móvil), se cierra y se guarda por
+     * dónde se iba, solo en memoria, hasta «Volver a…» (`reanudarLectura`).
+     */
+    async bfSeguirEnLista() {
+        const med = this._bf?.med;
+        const campo = this.modalBody?.querySelector('#bf-barra .bf-campo input');
+        if (!med?.nregistro || !campo) return;
+        // Lo escrito y no `_bf.termino`, que va 140 ms por detrás.
+        clearTimeout(this._bf.temp);
+        if (campo.value.trim() !== this._bf.termino) this._bfBuscar();
+        await this.addDrugToComboList(med, { silent: true });
+        // El alta puede esperar a la red: si entretanto se pasó a otra ficha o se cerró, no se mueve nada.
+        if (this._nregEnPanel !== String(med.nregistro) || this._bf?.nreg !== String(med.nregistro)) return;
+        const tab = this.modalBody.querySelector('.modal-tab.active')?.dataset.tab || 'info';
+        if (!this._fichaTapaLista()) {
+            await this.loadView('combo', false);
+            this.updateURL({ view: 'combo', nregistro: med.nregistro, ...(tab !== 'info' ? { tab } : {}) });
+            this._bfPintarLista();
+            return;
+        }
+        const { termino, solo, literal, relAbierto } = this._bf;
+        // La vista se cambia antes de cerrar para que quede UNA entrada en el historial, no dos.
+        this.currentView = 'combo';
+        this._modalReturnFocus = null;
+        this.closeModal();
+        this._lecturaPendiente = { nreg: String(med.nregistro), nombre: med.nombre || '', tab, termino, solo, literal, relAbierto };
+        await this.loadView('combo', false);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    /** Aviso de Varias fichas con la lectura que se dejó a medias (solo si la ficha tapaba la lista). */
+    _lecturaPendienteHtml() {
+        const p = this._lecturaPendiente;
+        if (!p) return '';
+        const nombre = this._escapeHtml(p.nombre.split(' ')[0]);
+        return `
+                <div class="combo-volver" id="combo-volver">
+                    <button type="button" class="btn btn-sm btn-primary" onclick="app.reanudarLectura()"><i class="fas fa-arrow-left" aria-hidden="true"></i> Volver a ${nombre}</button>
+                    <span class="combo-volver-nota">Sigue buscando «${this._escapeHtml(p.termino)}». Con ‹ › pasas a las demás fichas de tu lista.</span>
+                </div>`;
+    }
+
+    reanudarLectura() {
+        const p = this._lecturaPendiente;
+        if (!p) return;
+        this._descartarLectura();
+        // Lo que `_bfPreparar` hereda de la ficha anterior al pasar con ‹ ›.
+        this._bf = { abierto: true, termino: p.termino, solo: p.solo, literal: p.literal, relAbierto: p.relAbierto, hits: [], actual: -1 };
+        return this.openMedDetails(p.nreg, p.tab);
+    }
+
+    /** Se olvida al volver, abrir otra ficha, salir de la vista, quitar la fila o limpiar la lista. */
+    _descartarLectura() {
+        this._lecturaPendiente = null;
+        document.getElementById('combo-volver')?.remove();
     }
 
     async showComboAutocomplete(query) {
@@ -11885,6 +11948,7 @@ class MedCheckApp {
      * `?tab=`) la sigue imponiendo. Con el panel cerrado, Información, como siempre.
      */
     async openMedDetails(nregistro, initialTab, options = {}) {
+        if (this._lecturaPendiente) this._descartarLectura();
         // Se conserva la pestaña ELEGIDA, no la que quedó activa: si el producto anterior no tenía
         // QT o PGx y cayó a Información, el siguiente que sí las tenga vuelve a abrirlas.
         // Leída antes del spinner, que borra la barra de pestañas.
@@ -13062,6 +13126,7 @@ class MedCheckApp {
         // Si la ficha ya tenía fila (venía de una lista), no se quita al quedar fuera: pasa a «– / N».
         const html = this._posicionEnListaHtml(this._nregEnPanel, { fuera: !!hueco.querySelector('.modal-pos-lista') });
         if (hueco.dataset.pos !== html) { hueco.innerHTML = html; hueco.dataset.pos = html; }
+        this._bfPintarLista?.(); // ?.: algunos bancos ejecutan este cuerpo con un objeto falso
     }
 
     /**
@@ -14249,6 +14314,7 @@ ${conFT ? this._capitulo5Html() : ''}
                         </div>
                         <span class="bf-fuera-estado"></span>
                         <button type="button" class="bf-rel-btn" aria-expanded="false" aria-controls="bf-vocab" hidden></button>
+                        <span class="bf-lista"></span>
                         <p class="bf-atajos"><kbd>Intro</kbd> siguiente · <kbd>Mayús</kbd>+<kbd>Intro</kbd> anterior · <kbd>Esc</kbd> cerrar · <button type="button" class="bf-atajos-todos" onclick="app.showAtajos()" title="Todos los atajos: F3 desde cualquier sitio, ${this._bfTeclaCtrl()}+F con una palabra seleccionada…"><kbd>?</kbd> Atajos</button></p>
                     </div>
                     <div class="bf-vocab" id="bf-vocab" hidden></div>
@@ -14892,6 +14958,7 @@ ${conFT ? this._capitulo5Html() : ''}
         const st = this._bf;
         const barra = this.modalBody?.querySelector('#bf-barra');
         if (!st || !barra) return;
+        this._bfPintarLista();
         const n = st.hits.length;
         barra.querySelector('.bf-ant').disabled = n === 0;
         barra.querySelector('.bf-sig').disabled = n === 0;
@@ -14904,6 +14971,39 @@ ${conFT ? this._capitulo5Html() : ''}
         // de la ficha, y el resto de la ficha y el prospecto se cuentan aparte, debajo.
         const rotulo = this._bfRotulo(st.hits[st.actual]?.tab);
         cont.textContent = `${st.actual + 1} de ${n} en pestañas${rotulo ? ` · ${rotulo}` : ''}`;
+    }
+
+    // ---------- Seguir la búsqueda en Varias fichas (COLA 39, 21/12/2026) ----------
+    //
+    // El término ya seguía al pasar de ficha con ‹ ›, también en la lista de Varias fichas, pero
+    // nada lo decía ni llevaba hasta allí. Aprobado por Ernesto el 21/12 con estos límites: el
+    // término lo escribe siempre el usuario, la lista decide SOLO el orden de apertura, y se busca
+    // en una ficha cada vez, al abrirla. Sin resumen por medicamento ni saltar las que dan cero.
+
+    /** ¿La ficha abierta deja sin sitio a la lista de detrás? Se mide: el ancho del panel es ajustable. */
+    _fichaTapaLista() {
+        const panel = this.modal?.querySelector('.modal-content');
+        return this._esMovil() || (panel ? panel.getBoundingClientRect().left < 320 : false);
+    }
+
+    /** En la barra del buscador: el paso a Varias fichas o, si ya se está en ella, cómo se sigue. */
+    _bfPintarLista() {
+        const st = this._bf;
+        const hueco = this.modalBody?.querySelector('#bf-barra .bf-lista');
+        if (!hueco || !st) return;
+        const lista = this.currentView === 'combo' ? (this.comboDrugList || []) : [];
+        const dentro = lista.some(m => String(m.nregistro) === st.nreg);
+        let html = '';
+        if (MedCheckApp.bfPatron(st.termino)) {
+            html = dentro && !this._fichaTapaLista()
+                ? `<span class="bf-lista-pista" title="Con teclado, ← y → mientras el cursor no esté en un campo">${lista.length > 1
+                    ? '‹ › cambian de ficha y buscan lo mismo en la que abras'
+                    : 'Ya está en tu lista: añade otro medicamento y pasa a su ficha con ‹ ›'}</span>`
+                : `<button type="button" class="bf-lista-btn" onclick="app.bfSeguirEnLista()" title="${dentro
+                    ? 'Vuelve a tu lista de Varias fichas; la búsqueda se conserva para retomarla'
+                    : 'Añade este medicamento a tu lista de Varias fichas. Al pasar a la ficha de otro, se busca lo mismo'}"><i class="fas fa-layer-group" aria-hidden="true"></i> ${dentro ? 'Volver a tu lista' : 'Continuar en Varias fichas'}</button>`;
+        }
+        if (hueco.dataset.html !== html) { hueco.innerHTML = html; hueco.dataset.html = html; }
     }
 
     // ---------- Filtro «Solo párrafos con el término» ----------
@@ -18995,7 +19095,7 @@ ${conFT ? this._capitulo5Html() : ''}
         const desdeLista = !vivo || vivo.closest?.('.result-card, .fav-card, .combo-ficha-row');
         const tarjeta = desdeLista && nreg && typeof this._tarjetasDeLista === 'function'
             ? this._tarjetasDeLista().find(c => c.dataset.nregistro === nreg) : null;
-        const destino = tarjeta?.querySelector('.result-card-title[role="button"]') || vivo;
+        const destino = tarjeta?.querySelector('.result-card-title[role="button"], .combo-ficha-links button') || vivo;
         try { destino?.focus({ preventScroll: destino === vivo }); } catch (_) { /* no enfocable: se queda como estaba */ }
     }
 
@@ -26232,7 +26332,7 @@ ${conFT ? this._capitulo5Html() : ''}
                         action: { type: 'modalTab', tab: 'interactions' },
                         body: `
                             <p><span class="guide-key">Buscar</span> (o <span class="guide-key">Ctrl+F</span> con la ficha abierta; con una palabra seleccionada, la busca) encuentra una palabra en <span class="guide-highlight">todas las pestañas a la vez</span>, también en lo que no se ve: el texto completo de 4.4, 4.6 y 4.7, la 5.1 de Índice de la ficha (se despliega al llegar a ella), el resto de la ficha técnica y el prospecto.</p>
-                            <p>Cada pestaña dice cuántas veces aparece; el contador, cuántas hay en las pestañas («3 de 71 en pestañas»), y debajo, cuántas en el resto de la ficha y en el prospecto. Las flechas (o <span class="guide-key">Intro</span> y <span class="guide-key">F3</span>) saltan de una a otra; en una tabla, como la de Reacciones adversas, se ve con la cabecera de su columna (la frecuencia) y si no cabe, la barra la escribe. En <span class="guide-key">Lo encontrado</span> se ven los párrafos con la palabra y su epígrafe, y lo demás queda plegado en su sitio; <span class="guide-key">Todo</span> enseña la sección entera. Al pasar a otra ficha de la lista, sigue buscando lo mismo. Para buscar <span class="guide-highlight">varias palabras a la vez</span>, sepáralas con <span class="guide-key">|</span> o con <span class="guide-key">O</span> en mayúscula: «ansiedad | insomnio». <span class="guide-key">Palabras relacionadas</span> dice si se busca también la familia de lo escrito (riñón: renal, nefropatía; comidas: alimentos, «con el estómago vacío») y despliega esas palabras para elegir una. Lo que escribes no sale de tu navegador.</p>
+                            <p>Cada pestaña dice cuántas veces aparece; el contador, cuántas hay en las pestañas («3 de 71 en pestañas»), y debajo, cuántas en el resto de la ficha y en el prospecto. Las flechas (o <span class="guide-key">Intro</span> y <span class="guide-key">F3</span>) saltan de una a otra; en una tabla, como la de Reacciones adversas, se ve con la cabecera de su columna (la frecuencia) y si no cabe, la barra la escribe. En <span class="guide-key">Lo encontrado</span> se ven los párrafos con la palabra y su epígrafe, y lo demás queda plegado en su sitio; <span class="guide-key">Todo</span> enseña la sección entera. Al pasar a otra ficha de la lista, sigue buscando lo mismo; <span class="guide-key">Continuar en Varias fichas</span> añade esta a tu lista para seguir en otras. Para buscar <span class="guide-highlight">varias palabras a la vez</span>, sepáralas con <span class="guide-key">|</span> o con <span class="guide-key">O</span> en mayúscula: «ansiedad | insomnio». <span class="guide-key">Palabras relacionadas</span> dice si se busca también la familia de lo escrito (riñón: renal, nefropatía; comidas: alimentos, «con el estómago vacío») y despliega esas palabras para elegir una. Lo que escribes no sale de tu navegador.</p>
                             <p>Al <span class="guide-highlight">seleccionar una palabra</span> de la ficha aparece una barra junto a ella: <span class="guide-key">Buscar en MedCheck</span> abre sus medicamentos (Atrás vuelve a la ficha; con Ctrl+clic, en otra pestaña) y <span class="guide-key">En esta ficha</span> la busca aquí.</p>
                             <p class="guide-case"><strong>Caso</strong>¿Qué dice la ficha del potasio? Escribes «potasio» y ves sus párrafos en Posología, Interacciones y Seguridad; en <span class="guide-key">Palabras relacionadas</span>, «hiperpotasemia», que la ficha usa en otros sitios.</p>
                         `,
@@ -26859,8 +26959,8 @@ ${conFT ? this._capitulo5Html() : ''}
                         body: `
                             <p>Es lo primero bajo la lista y siempre está a la vista: cada medicamento lleva sus botones <span class="guide-key">4.5 Interacciones</span> y <span class="guide-key">4.8 Reacciones</span>, que abren esa sección de su ficha técnica con el texto literal.</p>
                             <p>Con la ficha abierta, <span class="guide-key">‹ ›</span> (o <span class="guide-key">J</span> / <span class="guide-key">K</span>) pasa al medicamento siguiente o anterior de la lista <span class="guide-highlight">en el mismo apartado</span>, sin volver aquí.</p>
-                            <p>MedCheck no cruza las fichas ni busca en ellas por ti: la lectura de cada una es tuya.</p>
-                            <p class="guide-case"><strong>Caso</strong>Vas a añadir un macrólido a una lista que lleva una estatina: abres la 4.5 de cada uno y lees qué dice cada ficha sobre el otro.</p>
+                            <p>Si en una ficha estás usando <span class="guide-key">Buscar</span>, al pasar a la siguiente se busca lo mismo en ella. La palabra la escribes tú y MedCheck no cruza las fichas: abre una cada vez, también las que no la mencionan.</p>
+                            <p class="guide-case"><strong>Caso</strong>Buscas «melatonina» en la ficha de Tryptizol y quieres leer qué dicen otras tres. Pulsas <span class="guide-key">Continuar en Varias fichas</span>, añades las que faltan y las recorres con <span class="guide-key">‹ ›</span> sin volver a escribirla.</p>
                         `,
                     },
                     {
