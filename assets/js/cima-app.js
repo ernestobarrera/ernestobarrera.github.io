@@ -1090,12 +1090,13 @@ class MedCheckApp {
      *
      * La COMA también puede ser de millar, porque CIMA copia a veces la grafía inglesa. Hasta el
      * 21/12/2026 se leía siempre como decimal, y vitamina D de 25.000 UI salía en la tarjeta como
-     * «25 UI» (DISBRON, `25,000 IU`), la de 50.000 como «50 UI» y la de 5.600 como «5,6 UI». Es
-     * millar en dos casos, siempre con parte entera distinta de cero y tres cifras detrás:
-     *   - decimales `000`, igual que con el punto;
-     *   - unidad de actividad (UI/U): medido ese día sobre las 25.585 dosis de CIMA (comercializadas
-     *     o no), las 22 con esa forma son millares y ninguna es decimal.
-     * En masa la coma con otras tres cifras sigue siendo decimal: `12,770 mg` de escitalopram oxalato.
+     * «25 UI» (DISBRON, `25,000 IU`), la de 50.000 como «50 UI» y la de 5.600 como «5,6 UI». Con
+     * parte entera distinta de cero y tres cifras detrás:
+     *   - en actividad (UI/U) es millar: medido ese día sobre las 25.585 dosis de CIMA
+     *     (comercializadas o no), las 22 con esa forma lo son y ninguna es decimal;
+     *   - en masa, `,000` es indecidible y queda literal: `1,000 microgramos` de UPTRAVI son mil,
+     *     pero `1,000 mg` puede ser 1 mg escrito con tres decimales (revisión de Codex, 22/12);
+     *   - en masa, con otras cifras, es decimal: `12,770 mg` de escitalopram oxalato.
      *
      * @param {string} numStr
      * @param {string|null} [unidad] - unidad canónica que acompaña al número, si se conoce
@@ -1113,9 +1114,10 @@ class MedCheckApp {
             const trozos = s.split(',');
             if (trozos.length !== 2 || !/^\d+$/.test(trozos[1])) return null;
             if (!/^\d{1,3}(\.\d{3})*$/.test(trozos[0]) && !/^\d+$/.test(trozos[0])) return null;
-            const comaDeMillar = /^[1-9]\d{0,2}$/.test(trozos[0]) && /^\d{3}$/.test(trozos[1])
-                && (trozos[1] === '000' || unidad === 'UI' || unidad === 'U');
-            if (comaDeMillar) return parseInt(trozos.join(''), 10);
+            if (/^[1-9]\d{0,2}$/.test(trozos[0]) && /^\d{3}$/.test(trozos[1])) {
+                if (unidad === 'UI' || unidad === 'U') return parseInt(trozos.join(''), 10);
+                if (trozos[1] === '000') return null;
+            }
             const v = parseFloat(`${trozos[0].replace(/\./g, '')}.${trozos[1]}`);
             return Number.isFinite(v) ? v : null;
         }
@@ -1137,6 +1139,17 @@ class MedCheckApp {
 
         if (/^\d+\.\d+$/.test(s)) return parseFloat(s);     // decimal normal ("2.5")
         return null;
+    }
+
+    /**
+     * ¿Se vuelve a leer con el mismo valor lo que se va a pintar? La cadena canónica no se queda en
+     * la pantalla: el orden por dosis la lee otra vez, y es la clave de los chips. `1,2340 UI` se lee
+     * bien como 1,234, pero escrita «1,234 UI» se releería como 1234 (revisión de Codex, 22/12/2026).
+     * Si no aguanta la vuelta, quien llama deja el literal de CIMA.
+     */
+    _dosisSeRelee(texto, unidad, valor) {
+        const releido = this._parseDoseNumber(texto, unidad);
+        return releido !== null && Math.abs(releido - valor) <= Math.abs(valor) * 1e-9;
     }
 
     /**
@@ -1460,7 +1473,7 @@ class MedCheckApp {
             if (limpio && num !== null) {
                 const { value, unit } = this._scaleDoseUnit(num, this._canonicalDoseUnit(mono[2]));
                 const txt = this._formatDoseValue(value);
-                if (txt !== null) return `${txt} ${unit}`;
+                if (txt !== null && this._dosisSeRelee(txt, unit, value)) return `${txt} ${unit}`;
             }
         }
 
@@ -1481,7 +1494,9 @@ class MedCheckApp {
                 // parejas incoherentes como `2 g / 15 g` → `2000 mg/15 g`. Conservan la
                 // unidad escrita, que además ya es común a las dos por la regla de arriba.
                 const t1 = this._formatDoseValue(n1), t2 = this._formatDoseValue(n2);
-                if (t1 !== null && t2 !== null) return `${t1} ${u1}/${t2} ${u2}`;
+                if (t1 !== null && t2 !== null && this._dosisSeRelee(t1, u1, n1) && this._dosisSeRelee(t2, u2, n2)) {
+                    return `${t1} ${u1}/${t2} ${u2}`;
+                }
             }
         }
 
@@ -4843,7 +4858,7 @@ class MedCheckApp {
                 return `<span class="breadcrumb-current">${item.code}</span>`;
             }
             // Create clickable breadcrumb for going back
-            const prevBreadcrumb = JSON.stringify(breadcrumb.slice(0, i));
+            const prevBreadcrumb = this._escapeHtml(JSON.stringify(breadcrumb.slice(0, i)));
             return `<button class="breadcrumb-link" onclick="app.showATCSubcategories('${item.code}', ${prevBreadcrumb})">${item.code}</button>`;
         }).join('<i class="fas fa-chevron-right breadcrumb-sep"></i>');
 
@@ -4876,8 +4891,8 @@ class MedCheckApp {
                 // Truncate name if too long
                 const shortName = item.name && item.name.length > 12 ? item.name.substring(0, 12) + '…' : item.name || '';
                 // Create clickable breadcrumb - goes BACK to parent level
-                const prevBreadcrumb = JSON.stringify(breadcrumb.slice(0, i)).replace(/"/g, '&quot;');
-                items += `<button class="breadcrumb-link" onclick="app.showATCSubcategories('${item.code}', ${prevBreadcrumb})" title="${item.name || item.code}">${item.code}${shortName ? ` <span class="breadcrumb-name">${shortName}</span>` : ''}</button>`;
+                const prevBreadcrumb = this._escapeHtml(JSON.stringify(breadcrumb.slice(0, i)));
+                items += `<button class="breadcrumb-link" onclick="app.showATCSubcategories('${item.code}', ${prevBreadcrumb})" title="${this._escapeHtml(item.name || item.code)}">${item.code}${shortName ? ` <span class="breadcrumb-name">${this._escapeHtml(shortName)}</span>` : ''}</button>`;
             });
         }
 
@@ -4966,6 +4981,9 @@ class MedCheckApp {
         this.updateURL(this._indicationURLParams(), { replace });
     }
 
+    /** Código ATC de cualquier nivel, del 1 («C») al 5 («C09AA02»). */
+    static get FORMA_ATC() { return /^[A-Z](\d{2}([A-Z]([A-Z](\d{2})?)?)?)?$/; }
+
     /**
      * Construye la miga de pan de un código ATC. Puro: es la pieza testeable sin DOM.
      *
@@ -5005,7 +5023,7 @@ class MedCheckApp {
         resultsContainer.innerHTML = `
             <div class="text-center p-xl">
                 <div class="loading-spinner mb-md"></div>
-                <p class="text-muted">Buscando medicamentos ${label}...</p>
+                <p class="text-muted">Buscando medicamentos ${this._escapeHtml(label)}...</p>
             </div>
         `;
 
@@ -21404,7 +21422,7 @@ ${conFT ? this._capitulo5Html() : ''}
             ? 'Grupos ATC consultados para esta indicación'
             : 'Grupos ATC consultados — mapeo orientativo por clase terapéutica, sin criba por ficha técnica';
         const matchInfoInline = mi
-            ? `<span class="match-label">${mi.label}</span>
+            ? `<span class="match-label">${this._escapeHtml(mi.label)}</span>
                <span class="match-atc" title="${miAtcTitle}">${miAtcList}</span>${miFilterNote}`
             : '';
         const currentBreadcrumb = this.lastATCBreadcrumb || [];
@@ -22070,13 +22088,19 @@ ${conFT ? this._capitulo5Html() : ''}
         }
 
         // Handle ATC code for indications
-        if (targetView === 'indications' && params.atc) {
+        // El código llega a la petición, a la miga y a los `onclick`: solo pasa si tiene forma de ATC.
+        const atcCode = String(params.atc || '').trim().toUpperCase();
+        const atcValido = MedCheckApp.FORMA_ATC.test(atcCode);
+        if (targetView === 'indications' && params.atc && !atcValido) {
+            this.showToast('El enlace no lleva un código ATC válido', 'warning');
+        }
+        if (targetView === 'indications' && atcValido) {
             await this.loadView('indications', false);
 
-            const atcCode = params.atc.toUpperCase();
-            // `params.label` viene de la URL y acaba en `innerHTML` a través de
-            // `data.matchedIndication.label`. Se sanea y se acota: es texto de terceros.
-            const label = this._escapeHtml(String(params.label || '').slice(0, 120))
+            // `params.label` es texto de terceros: se acota y se guarda LLANO. Se escapa en cada
+            // sitio que lo pinta, no aquí: escapado al leerlo, la URL y la caja acumulaban
+            // «&amp;amp;» en cada vuelta (revisión de Codex, 22/12/2026).
+            const label = String(params.label || '').slice(0, 120)
                 || this.findStaticATCCategory?.(atcCode)?.name
                 || atcCode;
             const breadcrumb = this._atcBreadcrumbFromCode(atcCode, label);

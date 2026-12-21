@@ -357,29 +357,65 @@ if (inestables.length) {
 //
 // Lectura PROPIA a propósito, sin llamar a `_parseDoseNumber`: un auditor que reutiliza la función
 // auditada hereda su fallo. Solo mira números `N,NNN` o `N.NNN` que la app ha TRANSFORMADO (un
-// literal es lo que dice la fuente) y solo falla si el nombre declara, en la misma unidad, la otra
-// lectura y no la pintada. En el nombre, la AEMPS escribe en español: punto de millar, coma decimal.
-const UNIDAD_AUDITADA = [[/^(mg|miligramos?)$/i, 'mg'], [/^(g|gramos?)$/i, 'g'],
-    [/^(mcg|µg|μg|microgramos?)$/i, 'mcg'], [/^(ui|iu|u\.i\.?|unidades)$/i, 'UI']];
-const CON_UNIDAD = /(\d[\d.,]*)\s*(miligramos?|microgramos?|gramos?|unidades|u\.i\.?|mcg|µg|μg|mg|ui|iu|g)(?![a-záéíóúñ])/gi;
-const cantidades = (texto, leer) => [...String(texto || '').matchAll(CON_UNIDAD)]
-    .map(([, n, u]) => ({ n, v: leer(n), u: UNIDAD_AUDITADA.find(([re]) => re.test(u))?.[1] }));
-const enNombre = n => (/^[1-9]\d{0,2}(\.\d{3})+$/.test(n) ? Number(n.replace(/\./g, '')) : parseFloat(n.replace(',', '.')));
-const enTarjeta = n => parseFloat(n.replace(',', '.'));      // la app pinta coma decimal y sin millares
+// literal es lo que dice la fuente). Todo se compara en la misma base (masa en mcg; la actividad,
+// aparte), porque el nombre puede ir en mcg y la dosis en mg. En el nombre, la AEMPS escribe en
+// español: punto de millar, coma decimal.
+//
+// Con el mismo número de componentes se comparan los dos conjuntos completos, sin mirar el orden
+// (CIMA los invierte): falla si leer al revés algún separador los hace coincidir y tal como están
+// no coinciden. Si no hay el mismo número (el nombre lleva «/ml», envases…), falla si el nombre
+// declara la otra lectura y no la pintada. Los dos huecos los encontró Codex el 22/12/2026.
+const EN_MCG = new Map([['mcg', 1], ['µg', 1], ['μg', 1], ['microgramo', 1], ['microgramos', 1],
+    ['mg', 1e3], ['miligramo', 1e3], ['miligramos', 1e3], ['g', 1e6], ['gramo', 1e6], ['gramos', 1e6]]);
+const CANTIDAD = /(\d[\d.,]*)\s*(miligramos?|microgramos?|gramos?|unidades|u\.i\.?|mcg|µg|μg|mg|ui|iu|g|u)?(?![a-záéíóúñ])/gi;
+/** Cantidades con unidad; la que no la lleva hereda la de la siguiente («2,5/125 mg»). */
+const cantidades = (texto) => {
+    const t = String(texto || '');
+    const crudas = Array.from(t.matchAll(CANTIDAD), m => ({
+        n: m[1].replace(/[.,]+$/, ''), u: m[2]?.toLowerCase(), ini: m.index, fin: m.index + m[0].length }));
+    for (let i = crudas.length - 2; i >= 0; i -= 1) {
+        if (!crudas[i].u && /^\s*[/+-]\s*$/.test(t.slice(crudas[i].fin, crudas[i + 1].ini))) crudas[i].u = crudas[i + 1].u;
+    }
+    return crudas.filter(c => c.u).map(({ n, u }) => ({ n, masa: EN_MCG.has(u), k: EN_MCG.get(u) ?? 1 }));
+};
+const decimal = n => parseFloat(n.replace(',', '.'));
+const enNombre = n => (/^[1-9]\d{0,2}(\.\d{3})+$/.test(n) ? Number(n.replace(/\./g, '')) : decimal(n));
+const enBase = (lista, leer) => lista.map(c => ({ masa: c.masa, v: leer(c.n) * c.k }));
+const iguales = (a, b) => a.masa === b.masa && Math.abs(a.v - b.v) <= 1e-6 * Math.max(1, Math.abs(a.v));
+const mismoConjunto = (A, B) => {
+    const quedan = B.slice();
+    return A.length === B.length && A.every((a) => {
+        const i = quedan.findIndex(b => iguales(a, b));
+        return i >= 0 && quedan.splice(i, 1).length === 1;
+    });
+};
 const separadorContradicho = [];
 for (const m of conDosis) {
     const pintada = app._displayDose(m.dosis).text;
     if (pintada === String(m.dosis).replace(/\s+/g, ' ').trim()) continue;
-    const vistas = cantidades(pintada, enTarjeta);
-    const declaradas = cantidades(m.nombre, enNombre);
-    for (const { n, u } of cantidades(m.dosis, String)) {
-        const g = /^([1-9]\d{0,2})[.,](\d{3})$/.exec(n);
-        if (!g) continue;
-        const lecturas = [Number(g[1] + g[2]), Number(`${g[1]}.${g[2]}`)];
-        const hay = (lista, v) => lista.some(c => c.u === u && Math.abs(c.v - v) < 1e-9);
-        const mal = lecturas.some((v, i) => hay(vistas, v) && hay(declaradas, lecturas[1 - i]) && !hay(declaradas, v));
-        if (mal) { separadorContradicho.push(`${m.nombre} · CIMA «${m.dosis}» → «${pintada}»`); break; }
+    const vistas = enBase(cantidades(pintada), decimal);          // la app pinta coma decimal y sin millares
+    const declaradas = enBase(cantidades(m.nombre), enNombre);
+    // La otra lectura posible de cada cifra pintada, según el separador que escribió CIMA.
+    const otras = vistas.map(() => null);
+    for (const c of cantidades(m.dosis)) {
+        const t = /^([1-9]\d{0,2})[.,](\d{3})$/.exec(c.n);
+        if (!t) continue;
+        const millar = { masa: c.masa, v: Number(t[1] + t[2]) * c.k };
+        const coma = { masa: c.masa, v: Number(`${t[1]}.${t[2]}`) * c.k };
+        const i = vistas.findIndex((v, j) => !otras[j] && (iguales(v, millar) || iguales(v, coma)));
+        if (i >= 0) otras[i] = iguales(vistas[i], millar) ? coma : millar;
     }
+    if (!otras.some(Boolean)) continue;
+    let mal;
+    if (vistas.length === declaradas.length) {
+        const variantes = otras.reduce((acc, o, i) => (o
+            ? acc.flatMap(l => [l, l.map((v, j) => (j === i ? o : v))]) : acc), [vistas]);
+        mal = !mismoConjunto(vistas, declaradas) && variantes.slice(1).some(l => mismoConjunto(l, declaradas));
+    } else {
+        const declara = x => declaradas.some(d => iguales(d, x));
+        mal = otras.some((o, i) => o && declara(o) && !declara(vistas[i]));
+    }
+    if (mal) separadorContradicho.push(`${m.nombre} · CIMA «${m.dosis}» → «${pintada}»`);
 }
 metricas.separadorContradicho = separadorContradicho.length;
 if (separadorContradicho.length) {

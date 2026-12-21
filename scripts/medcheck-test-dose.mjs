@@ -100,19 +100,28 @@ dose('"250 mg/5 ml" (antes: 250/5 mg)', '250 mg/5 ml', '250 mg/5 ml');
 // --- Ambigüedad del punto decimal (hallazgo bloqueante de Codex) --------------
 // La coma también puede ser de millar: CIMA copia a veces la grafía inglesa. Hasta el 21/12/2026,
 // vitamina D de 25.000 UI salía en la tarjeta como «25 UI». Literales reales de CIMA.
-console.log('--- coma de millar: ,000 en cualquier unidad y N,NNN en UI ---');
+console.log('--- coma de millar: N,NNN en UI; en masa, ,000 queda literal ---');
 dose('DISBRON 25.000 UI', '25,000 IU', '25000 UI');
 dose('BENFEROL CHOQUE 50.000 UI', '50,000 UI', '50000 UI');
 dose('BENFEROL CHOQUE 100.000 UI', '100,000 UI', '100000 UI');
 dose('BENFEROL SEMANAL 5.600 UI', '5,600 UI', '5600 UI');
-dose('UPTRAVI 1000 mcg', '1,000 microgramos', '1000 mcg');
-dose('en combinación', '1,000 mg/500 mg', '1000 mg/500 mg');
+// En masa no se puede demostrar: `1,000 mg` puede ser 1 mg con tres decimales (Codex, 22/12/2026).
+dose('UPTRAVI 1000 mcg: literal, ni 1 ni 1000', '1,000 microgramos', '1,000 microgramos');
+dose('1,000 mg: literal', '1,000 mg', '1,000 mg');
+dose('en combinación, también', '1,000/125 mg', '1,000/125 mg');
+dose('la unidad heredada cuenta', '5,600/2800 UI', '5600 UI/2800 UI');
 dose('escitalopram oxalato sigue siendo decimal', '12,770 mg escitalopram oxalato', '12,77 mg');
 dose('parte entera 0: decimal siempre', '0,266 mg', '0,266 mg');
 dose('también en UI', '0,600 UI', '0,6 UI');
 dose('UI con menos de tres cifras: decimal', '37,5 UI', '37,5 UI');
 dose('INHIXA: razón, se queda literal', '10,000 UI (100 mg)/1 ml', '10,000 UI (100 mg)/1 ml');
 plain('y se ordena por la cifra buena', app._compareByDose('5,600 UI', '1000 UI') > 0, true);
+// Lo pintado se vuelve a leer para ordenar y como clave del chip: si no conserva el valor, literal.
+for (const raw of ['1,2340 UI', '1.2340 UI', '01,234 UI', '1,2340 U', '1,2340/2 UI', '12,770 mg', '25,000 IU', '0,0165 mg', '0,067 g']) {
+    const una = app._canonicalDose(raw);
+    plain(`«${raw}»: canonicalizar dos veces da lo mismo`, app._canonicalDose(una), una);
+}
+plain('1,2340 UI va antes que 2 UI', app._compareByDose('1,2340 UI', '2 UI') < 0, true);
 
 // "N.NNN" puede ser millares o decimal. Solo son decidibles el 0.xxx (decimal) y el
 // .000 (millares); el resto se muestra literal en vez de arriesgar un 1000x.

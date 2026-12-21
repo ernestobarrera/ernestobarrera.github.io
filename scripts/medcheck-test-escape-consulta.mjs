@@ -16,6 +16,7 @@
  *   4. Los otros textos que llegan por la URL tampoco entran como HTML (21/12/2026, comprobado en
  *      Chrome): `?indication=` rompía el `value` de la caja al volver a la vista, y `?view=profile&dl=`
  *      se ejecutaba al abrir el enlace. MedCheck comparte origen, y almacenamiento, con todo el sitio.
+ *   5. `?atc=` solo pasa con forma de código, y `?label=` se guarda llana y se escapa en cada salida.
  *
  * Uso: node scripts/medcheck-test-escape-consulta.mjs     Salida: exit 0 si todo pasa.
  */
@@ -87,6 +88,57 @@ console.log('\n4) lo que llega por la URL a un value o a un rótulo');
         ok(`${nombre}: la plantilla existe`, trozos.length > 0);
         ok(`${nombre}: la sonda sale como texto`, trozos.every(t => !/<b\b/.test(pintar(t, ctx))), trozos.join(' '));
     }
+}
+
+console.log('\n5) el código y la etiqueta ATC de un enlace (?atc=, ?label=)');
+{
+    // La clase real, con la pantalla y la red simuladas (revisión de Codex, 22/12/2026).
+    const nodos = {};
+    const nodo = id => (nodos[id] ||= { innerHTML: '', value: '', classList: { add() {}, remove() {}, contains: () => true, toggle() {} } });
+    const sb = {
+        window: {}, document: { addEventListener() {}, getElementById: nodo, querySelector: () => null, querySelectorAll: () => [] },
+        console: { log() {}, warn() {}, error() {} }, localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+        fetch: () => Promise.reject(new Error('sin red')), setTimeout, clearTimeout, setInterval, clearInterval,
+        URL, URLSearchParams, navigator: { onLine: true }, location: { search: '', href: '' },
+    };
+    sb.globalThis = sb;
+    vm.createContext(sb);
+    vm.runInContext(`${SRC}\n;window.__C = MedCheckApp;`, sb);
+    const nueva = () => Object.assign(Object.create(sb.window.__C.prototype), {
+        modal: { classList: { contains: () => true, add() {} } }, groupingState: {}, filterState: {}, avisos: [], llamadas: [],
+        loadView: async () => {}, showToast(t) { this.avisos.push(t); }, _limpiarIndicaciones() {}, _limpiarBusqueda() {},
+        _resetSearchScopeToMeds() {}, _restoreFiltersFromURL() {}, _indAiAlCambiarUniverso() {}, _indAiUniverso: () => null,
+        _soloComercializados: () => true, findStaticATCCategory: () => null,
+        api: { _consultarGruposATC: () => new Promise(() => {}) },
+    });
+    const abrir = async (params) => {
+        const app = nueva();
+        const real = app.searchByATCCode;
+        app.getURLParams = () => ({ view: 'indications', ...params });
+        app.searchByATCCode = (...a) => { app.llamadas.push(a); };
+        await app.processURLParams();
+        return { app, real };
+    };
+    const SONDA_ATC = '<img src=x id=sonda-html>';
+    for (const malo of [SONDA_ATC, 'N02BE01&MARCA', "C09');alert(1);('", 'C9', '09AA']) {
+        const { app } = await abrir({ atc: malo });
+        ok(`«${malo}» no se busca, y se dice`, app.llamadas.length === 0 && app.avisos.length === 1, JSON.stringify(app.llamadas));
+    }
+    for (const bueno of ['C', 'C09', 'C09A', 'C09AA', 'c09aa02']) {
+        const { app } = await abrir({ atc: bueno });
+        ok(`«${bueno}» sí`, app.llamadas[0]?.[0] === bueno.toUpperCase() && app.avisos.length === 0);
+    }
+    const { app, real } = await abrir({ atc: 'N02BE01', label: `Dolor & "fiebre" ${SONDA_ATC}` });
+    const [codigo, etiqueta, migas] = app.llamadas[0];
+    ok('la etiqueta se guarda llana', etiqueta === `Dolor & "fiebre" ${SONDA_ATC}`, etiqueta);
+    real.call(app, codigo, etiqueta, migas, {});
+    ok('el mensaje de carga la escapa', nodo('indication-results').innerHTML.includes('Dolor &amp; &quot;fiebre&quot; &lt;img'));
+    ok('la URL conserva el mismo texto', app.lastATCLabel === etiqueta && app.lastIndicationQuery === etiqueta);
+    const miga = app.renderResultsBreadcrumb([...migas, { code: 'N02BE01', name: etiqueta }], '');
+    ok('la miga de resultados la escapa', !/<img/.test(miga) && miga.includes('&lt;img'), miga.slice(-300));
+    const otra = app.renderATCBreadcrumb([{ code: 'N', name: 'Sistema "nervioso"' }, { code: 'N02', name: 'x' }, { code: 'N02B', name: 'y' }]);
+    ok('la miga de subcategorías no rompe su onclick', (otra.match(/onclick="[^"]*"/g) || []).some(o => o.includes('&quot;nervioso')), otra.slice(0, 400));
+    ok('la cabecera de resultados la escapa', SRC.includes('<span class="match-label">${this._escapeHtml(mi.label)}</span>'));
 }
 
 console.log(fallos ? `\n✗ ${fallos} fallo(s)` : '\n✓ todo en orden');
