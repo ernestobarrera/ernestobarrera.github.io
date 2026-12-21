@@ -109,25 +109,28 @@
     "verifiedBy": "pubmed+crossref"
   },
   "fascitis_rogers_2022": {
-    "citation": "Rogers J, et al. Ultrasound characteristics of plantar fasciitis: a case-control study. Arthritis Care Res (Hoboken). 2022.",
+    "citation": "Rogers J, et al. Association of Calcaneal Bone Marrow Lesions and Plantar Fascia Imaging Biomarkers With Chronic Plantar Heel Pain: A Case-Control Study. Arthritis Care Res (Hoboken). 2023;75(4):911-920.",
     "url": "https://doi.org/10.1002/acr.24887",
     "doi": "10.1002/acr.24887",
-    "verified": "2026-06-02",
-    "verifiedBy": "pubmed+crossref"
+    "verified": "2026-12-21",
+    "verifiedBy": "pubmed",
+    "pmid": "35353951"
   },
   "fascitis_ramu_2022": {
-    "citation": "Ramu M, et al. Role of shear wave elastography in plantar fasciitis diagnosis. J Ultrasound. 2022.",
+    "citation": "Ramu HY, et al. Role of shear wave elastography in the diagnostic evaluation of plantar fasciitis: a prospective case-control study. J Ultrasound. 2023;26(2):385-391.",
     "url": "https://doi.org/10.1007/s40477-022-00694-z",
     "doi": "10.1007/s40477-022-00694-z",
-    "verified": "2026-06-02",
-    "verifiedBy": "pubmed+crossref"
+    "verified": "2026-12-21",
+    "verifiedBy": "pubmed",
+    "pmid": "35947294"
   },
   "stc_luo_2024": {
-    "citation": "Luo Y, et al. Diagnostic value of ultrasonography for carpal tunnel syndrome: a meta-analysis. J Formos Med Assoc. 2024.",
+    "citation": "Luo YT, et al. Diagnostic meta-analysis of the efficacy of ultrasonography for diagnosing carpal tunnel syndrome: A comparison between Asian and non-Asian populations. J Formos Med Assoc. 2025;124(7):666-674.",
     "url": "https://doi.org/10.1016/j.jfma.2024.06.026",
     "doi": "10.1016/j.jfma.2024.06.026",
-    "verified": "2026-06-02",
-    "verifiedBy": "pubmed+crossref"
+    "verified": "2026-12-21",
+    "verifiedBy": "pubmed",
+    "pmid": "38965008"
   },
   "stc_roomizadeh_2019": {
     "citation": "Roomizadeh P, et al. Ultrasonographic assessment for carpal tunnel syndrome severity: a systematic review and meta-analysis. Am J Phys Med Rehabil. 2019;98(5):373-381.",
@@ -137,25 +140,28 @@
     "verifiedBy": "pubmed+crossref"
   },
   "aquiles_cushman_2024": {
-    "citation": "Cushman D, et al. Association between Achilles tendon ultrasound abnormalities and future Achilles tendon pain: a systematic review and meta-analysis. Clin J Sport Med. 2024.",
+    "citation": "Cushman DM, et al. Sonographic Assessment of Asymptomatic Patellar and Achilles Tendons to Predict Future Pain: A Systematic Review and Meta-analysis. Clin J Sport Med. 2025;35(1):13-22.",
     "url": "https://doi.org/10.1097/JSM.0000000000001236",
     "doi": "10.1097/JSM.0000000000001236",
-    "verified": "2026-06-02",
-    "verifiedBy": "pubmed+crossref"
+    "verified": "2026-12-21",
+    "verifiedBy": "pubmed",
+    "pmid": "38864880"
   },
   "hidronefrosis_sibley_2020": {
-    "citation": "Sibley S, et al. Emergency physician POCUS for evaluation of patients with suspected ureteral colic. Ultrasound J. 2020;12:25.",
+    "citation": "Sibley S, et al. Point-of-care ultrasound for the detection of hydronephrosis in emergency department patients with suspected renal colic. Ultrasound J. 2020;12(1):31.",
     "url": "https://doi.org/10.1186/s13089-020-00178-3",
     "doi": "10.1186/s13089-020-00178-3",
-    "verified": "2026-06-02",
-    "verifiedBy": "pubmed+crossref"
+    "verified": "2026-12-21",
+    "verifiedBy": "pubmed",
+    "pmid": "32507905"
   },
   "hidronefrosis_popat_2024": {
-    "citation": "Popat A, et al. Diagnostic Performance of Point-of-Care Ultrasound in Emergency Departments: A Systematic Review and Meta-Analysis. Cureus. 2024;16(1):e52371.",
+    "citation": "Popat A, et al. Utilization of Point-of-Care Ultrasound as an Imaging Modality in the Emergency Department: A Systematic Review and Meta-Analysis. Cureus. 2024;16(1):e52371.",
     "url": "https://doi.org/10.7759/cureus.52371",
     "doi": "10.7759/cureus.52371",
-    "verified": "2026-06-02",
-    "verifiedBy": "pubmed+crossref"
+    "verified": "2026-12-21",
+    "verifiedBy": "pubmed",
+    "pmid": "38694948"
   },
   "efast_netherton_2019": {
     "citation": "Netherton S, et al. Diagnostic accuracy of eFAST in the trauma patient: a systematic review and meta-analysis. CJEM. 2019;21(6):727-738.",
@@ -172,32 +178,36 @@
     "verifiedBy": "pubmed+crossref"
   },
   "neumonia_shi_2024": {
-    "citation": "Shi ZL, et al. Diagnostic accuracy of lung ultrasound in pediatric pneumonia: systematic review and meta-analysis. Pediatr Pulmonol. 2024.",
+    "citation": "Shi C, et al. Systematic review and meta-analysis of the accuracy of lung ultrasound and chest radiography in diagnosing community acquired pneumonia in children. Pediatr Pulmonol. 2024;59(12):3130-3147.",
     "url": "https://doi.org/10.1002/ppul.27221",
     "doi": "10.1002/ppul.27221",
-    "verified": "2026-06-02",
-    "verifiedBy": "pubmed+crossref"
+    "verified": "2026-12-21",
+    "verifiedBy": "pubmed",
+    "pmid": "39239917"
   },
   "hernia_ohkura_2022": {
-    "citation": "Ohkura Y, et al. Sonographic characteristics of inguinal hernias in children. Pediatrics International. 2022.",
+    "citation": "Ohkura T, et al. Association of pediatric inguinal hernia contents with patient age and sex. Pediatr Int. 2022;64(1):e15193.",
     "url": "https://doi.org/10.1111/ped.15193",
     "doi": "10.1111/ped.15193",
-    "verified": "2026-06-02",
-    "verifiedBy": "pubmed+crossref"
+    "verified": "2026-12-21",
+    "verifiedBy": "pubmed",
+    "pmid": "35704456"
   },
   "bursitis_eliason_2021": {
-    "citation": "Eliason L, et al. Ultrasonographic findings in patients with unilateral subacromial pain syndrome. Physiother Theory Pract. 2021.",
+    "citation": "Eliason A, et al. Bilateral ultrasound findings in patients with unilateral subacromial pain syndrome. Physiother Theory Pract. 2022;38(13):2568-2579.",
     "url": "https://doi.org/10.1080/09593985.2021.1962462",
     "doi": "10.1080/09593985.2021.1962462",
-    "verified": "2026-06-02",
-    "verifiedBy": "pubmed+crossref"
+    "verified": "2026-12-21",
+    "verifiedBy": "pubmed",
+    "pmid": "34402715"
   },
   "gatillo_nakagawa_2023": {
-    "citation": "Nakagawa H, et al. Ultrasound-guided percutaneous release for trigger finger: a systematic review. J Ultrasound Med. 2023.",
+    "citation": "Nakagawa H, et al. Ultrasound-Guided A1 Pulley Release: A Systematic Review. J Ultrasound Med. 2023;42(11):2491-2499.",
     "url": "https://doi.org/10.1002/jum.16294",
     "doi": "10.1002/jum.16294",
-    "verified": "2026-06-02",
-    "verifiedBy": "pubmed+crossref"
+    "verified": "2026-12-21",
+    "verifiedBy": "pubmed",
+    "pmid": "37401544"
   },
   "varicocele_freeman_2020": {
     "citation": "Freeman SJ, et al. (ESUR-SPIWG). Ultrasound evaluation of varicocele: guidelines and recommendations of the European Society of Urogenital Radiology Scrotal and Penile Imaging Working Group. Eur Radiol. 2020;30(1):11-25.",
@@ -207,11 +217,11 @@
     "verifiedBy": "pubmed+crossref"
   },
   "baker_tejero_2019": {
-    "citation": "Tejero S, et al. Ruptured popliteal cyst causing acute compartment syndrome: series of seven cases. Emergencias. 2019;31(1):63-64.",
+    "citation": "Tejero S, et al. Ruptured Baker's cyst: complications due to misdiagnosis. Emergencias. 2018;30(6):412-414.",
     "url": "https://pubmed.ncbi.nlm.nih.gov/30638346/",
     "pmid": "30638346",
-    "verified": "2026-06-02",
-    "verifiedBy": "pubmed+crossref"
+    "verified": "2026-12-21",
+    "verifiedBy": "pubmed"
   },
   "imt_willeit_2020": {
     "citation": "Willeit P, et al. Carotid intima-media thickness progression as surrogate marker for cardiovascular risk: meta-analysis of 119 randomised trials with 100,667 patients. Circulation. 2020;142(7):621-642.",
@@ -244,18 +254,20 @@
     "verifiedBy": "crossref"
   },
   "morton_mak_2020": {
-    "citation": "Mak SM, et al. Morton's neuroma: ultrasound-guided management. Clin Radiol. 2021;76(1):76.e1-76.e8.",
+    "citation": "Mak MS, et al. Morton's neuroma: review of anatomy, pathomechanism, and imaging. Clin Radiol. 2021;76(3):235.e15-235.e23.",
     "url": "https://doi.org/10.1016/j.crad.2020.10.006",
     "doi": "10.1016/j.crad.2020.10.006",
-    "verified": "2026-06-02",
-    "verifiedBy": "pubmed+crossref"
+    "verified": "2026-12-21",
+    "verifiedBy": "pubmed",
+    "pmid": "33168237"
   },
   "sjogren_siso_2021": {
-    "citation": "Sisó-Almirall A, et al. Salivary gland ultrasound in primary Sjögren syndrome: a position statement from the Catalan Society of Family and Community Medicine. Clin Exp Rheumatol. 2021.",
+    "citation": "Sisó-Almirall A, et al. Practical guidelines for the early diagnosis of Sjögren's syndrome in primary healthcare. Clin Exp Rheumatol. 2021;39 Suppl 133(6):197-205.",
     "url": "https://doi.org/10.55563/clinexprheumatol/pal3z7",
     "doi": "10.55563/clinexprheumatol/pal3z7",
-    "verified": "2026-06-02",
-    "verifiedBy": "pubmed+crossref"
+    "verified": "2026-12-21",
+    "verifiedBy": "pubmed",
+    "pmid": "34874832"
   },
   "fm_pocus_recommendations_paulus_2026": {
     "citation": "Paulus R. Multiorganizational Recommendations for Point-of-Care Ultrasound in Family Medicine Residency Education. Fam Med. 2026;58(9):623-627.",
