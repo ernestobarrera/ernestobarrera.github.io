@@ -10,10 +10,11 @@
  * número que el revisor no podía reproducir porque el catálogo no está en el repo. Este script
  * existe para que eso no vuelva a pasar.
  *
- * Comprueba tres INVARIANTES (si fallan, sale con código 1):
+ * Comprueba cuatro INVARIANTES (si fallan, sale con código 1):
  *   1. La etiqueta de la tarjeta y la del filtro coinciden en todos los productos.
  *   2. Los ilegibles quedan al final del orden por dosis, en ambos sentidos.
  *   3. Un mismo criterio de orden da la misma secuencia por cualquier ruta de llegada.
+ *   4. Ningún separador de miles leído como decimal (o al revés) contradice el nombre del producto.
  *
  * Y publica MÉTRICAS descriptivas, que no fallan pero conviene vigilar: cuántos productos no
  * tienen valor de orden y por qué, cuántos pares de misma unidad se ordenan por su primer
@@ -346,6 +347,44 @@ metricas.combinacionesInestables = inestables.length;
 if (inestables.length) {
     fallos.push(`el orden depende de la ruta de llegada en ${inestables.length} casos`
         + ` (p. ej. ${inestables[0]})`);
+}
+
+// INVARIANTE 4 — el nombre del producto no contradice la lectura del separador.
+//
+// El 21/12/2026 esta auditoría terminaba en «OK» con DISBRON 25.000 UI pintado como «25 UI»: CIMA
+// escribe `25,000 IU` y la app leía la coma como decimal. Los otros tres invariantes no podían
+// verlo, porque la tarjeta y el filtro coincidían en el mismo error.
+//
+// Lectura PROPIA a propósito, sin llamar a `_parseDoseNumber`: un auditor que reutiliza la función
+// auditada hereda su fallo. Solo mira números `N,NNN` o `N.NNN` que la app ha TRANSFORMADO (un
+// literal es lo que dice la fuente) y solo falla si el nombre declara, en la misma unidad, la otra
+// lectura y no la pintada. En el nombre, la AEMPS escribe en español: punto de millar, coma decimal.
+const UNIDAD_AUDITADA = [[/^(mg|miligramos?)$/i, 'mg'], [/^(g|gramos?)$/i, 'g'],
+    [/^(mcg|µg|μg|microgramos?)$/i, 'mcg'], [/^(ui|iu|u\.i\.?|unidades)$/i, 'UI']];
+const CON_UNIDAD = /(\d[\d.,]*)\s*(miligramos?|microgramos?|gramos?|unidades|u\.i\.?|mcg|µg|μg|mg|ui|iu|g)(?![a-záéíóúñ])/gi;
+const cantidades = (texto, leer) => [...String(texto || '').matchAll(CON_UNIDAD)]
+    .map(([, n, u]) => ({ n, v: leer(n), u: UNIDAD_AUDITADA.find(([re]) => re.test(u))?.[1] }));
+const enNombre = n => (/^[1-9]\d{0,2}(\.\d{3})+$/.test(n) ? Number(n.replace(/\./g, '')) : parseFloat(n.replace(',', '.')));
+const enTarjeta = n => parseFloat(n.replace(',', '.'));      // la app pinta coma decimal y sin millares
+const separadorContradicho = [];
+for (const m of conDosis) {
+    const pintada = app._displayDose(m.dosis).text;
+    if (pintada === String(m.dosis).replace(/\s+/g, ' ').trim()) continue;
+    const vistas = cantidades(pintada, enTarjeta);
+    const declaradas = cantidades(m.nombre, enNombre);
+    for (const { n, u } of cantidades(m.dosis, String)) {
+        const g = /^([1-9]\d{0,2})[.,](\d{3})$/.exec(n);
+        if (!g) continue;
+        const lecturas = [Number(g[1] + g[2]), Number(`${g[1]}.${g[2]}`)];
+        const hay = (lista, v) => lista.some(c => c.u === u && Math.abs(c.v - v) < 1e-9);
+        const mal = lecturas.some((v, i) => hay(vistas, v) && hay(declaradas, lecturas[1 - i]) && !hay(declaradas, v));
+        if (mal) { separadorContradicho.push(`${m.nombre} · CIMA «${m.dosis}» → «${pintada}»`); break; }
+    }
+}
+metricas.separadorContradicho = separadorContradicho.length;
+if (separadorContradicho.length) {
+    fallos.push(`${separadorContradicho.length} productos con una dosis mil veces distinta de la de su nombre`
+        + ` (p. ej. ${separadorContradicho[0]})`);
 }
 
 // MÉTRICA — sin valor de orden, y por qué.

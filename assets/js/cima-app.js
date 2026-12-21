@@ -1087,8 +1087,20 @@ class MedCheckApp {
      *
      * Sin esta guarda, `2 mg / 0.625 mg` se mostraba como `2 mg/625 mg` — un error de
      * 1000× introducido al arreglar otros errores de 1000×. Lo cazó la revisión de Codex.
+     *
+     * La COMA también puede ser de millar, porque CIMA copia a veces la grafía inglesa. Hasta el
+     * 21/12/2026 se leía siempre como decimal, y vitamina D de 25.000 UI salía en la tarjeta como
+     * «25 UI» (DISBRON, `25,000 IU`), la de 50.000 como «50 UI» y la de 5.600 como «5,6 UI». Es
+     * millar en dos casos, siempre con parte entera distinta de cero y tres cifras detrás:
+     *   - decimales `000`, igual que con el punto;
+     *   - unidad de actividad (UI/U): medido ese día sobre las 25.585 dosis de CIMA (comercializadas
+     *     o no), las 22 con esa forma son millares y ninguna es decimal.
+     * En masa la coma con otras tres cifras sigue siendo decimal: `12,770 mg` de escitalopram oxalato.
+     *
+     * @param {string} numStr
+     * @param {string|null} [unidad] - unidad canónica que acompaña al número, si se conoce
      */
-    _parseDoseNumber(numStr) {
+    _parseDoseNumber(numStr, unidad = null) {
         const s = String(numStr ?? '').trim();
         // Solo dígitos y separadores: cualquier otra cosa no es un número de dosis.
         // Sin esta guarda, `parseFloat` consumía solo el principio de la cadena y
@@ -1101,6 +1113,9 @@ class MedCheckApp {
             const trozos = s.split(',');
             if (trozos.length !== 2 || !/^\d+$/.test(trozos[1])) return null;
             if (!/^\d{1,3}(\.\d{3})*$/.test(trozos[0]) && !/^\d+$/.test(trozos[0])) return null;
+            const comaDeMillar = /^[1-9]\d{0,2}$/.test(trozos[0]) && /^\d{3}$/.test(trozos[1])
+                && (trozos[1] === '000' || unidad === 'UI' || unidad === 'U');
+            if (comaDeMillar) return parseInt(trozos.join(''), 10);
             const v = parseFloat(`${trozos[0].replace(/\./g, '')}.${trozos[1]}`);
             return Number.isFinite(v) ? v : null;
         }
@@ -1268,7 +1283,7 @@ class MedCheckApp {
         const m = MedCheckApp._doseRegexes(this._doseUnitAlternation()).sortHead.exec(canon);
         if (!m) return MedCheckApp.DOSE_SORT_UNKNOWN;
         const unidad = this._canonicalDoseUnit(m[2]);
-        let v = this._parseDoseNumber(m[1]);
+        let v = this._parseDoseNumber(m[1], unidad);
         if (v === null) v = this._doseThousandsForActivity(m[1], unidad);
         if (v === null) return MedCheckApp.DOSE_SORT_UNKNOWN;
         const EN_MG = { mcg: 1e-3, mg: 1, g: 1e3 };
@@ -1441,7 +1456,7 @@ class MedCheckApp {
             );
             const limpio = !/\d/.test(resto) && !/[/%]/.test(resto)
                 && !/\b(ml|l|dosis|puls\w*|horas?|h|cm|cm2|m2)\b/i.test(resto);
-            const num = this._parseDoseNumber(mono[1]);
+            const num = this._parseDoseNumber(mono[1], this._canonicalDoseUnit(mono[2]));
             if (limpio && num !== null) {
                 const { value, unit } = this._scaleDoseUnit(num, this._canonicalDoseUnit(mono[2]));
                 const txt = this._formatDoseValue(value);
@@ -1459,8 +1474,8 @@ class MedCheckApp {
             // "componente A + componente B" de "cantidad por cantidad": `10 mg/2 g` es una
             // concentración tópica, y tratarla como combinación daría `10 mg/2000 mg`.
             // Unidades distintas (`2800 UI / 70 mg`) → literal, que además se lee mejor.
-            const n1 = this._parseDoseNumber(combo[1]);
-            const n2 = this._parseDoseNumber(combo[3]);
+            const n1 = this._parseDoseNumber(combo[1], u1);
+            const n2 = this._parseDoseNumber(combo[3], u2);
             if (u1 && u2 && u1 === u2 && n1 !== null && n2 !== null) {
                 // En combinaciones NO se ajusta la escala: hacerlo por componente producía
                 // parejas incoherentes como `2 g / 15 g` → `2000 mg/15 g`. Conservan la

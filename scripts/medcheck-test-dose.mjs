@@ -98,6 +98,22 @@ dose('"6,14 ml glicerol" (antes: 6.1 mg)', '6,14 ml glicerol', '6,14 ml glicerol
 dose('"250 mg/5 ml" (antes: 250/5 mg)', '250 mg/5 ml', '250 mg/5 ml');
 
 // --- Ambigüedad del punto decimal (hallazgo bloqueante de Codex) --------------
+// La coma también puede ser de millar: CIMA copia a veces la grafía inglesa. Hasta el 21/12/2026,
+// vitamina D de 25.000 UI salía en la tarjeta como «25 UI». Literales reales de CIMA.
+console.log('--- coma de millar: ,000 en cualquier unidad y N,NNN en UI ---');
+dose('DISBRON 25.000 UI', '25,000 IU', '25000 UI');
+dose('BENFEROL CHOQUE 50.000 UI', '50,000 UI', '50000 UI');
+dose('BENFEROL CHOQUE 100.000 UI', '100,000 UI', '100000 UI');
+dose('BENFEROL SEMANAL 5.600 UI', '5,600 UI', '5600 UI');
+dose('UPTRAVI 1000 mcg', '1,000 microgramos', '1000 mcg');
+dose('en combinación', '1,000 mg/500 mg', '1000 mg/500 mg');
+dose('escitalopram oxalato sigue siendo decimal', '12,770 mg escitalopram oxalato', '12,77 mg');
+dose('parte entera 0: decimal siempre', '0,266 mg', '0,266 mg');
+dose('también en UI', '0,600 UI', '0,6 UI');
+dose('UI con menos de tres cifras: decimal', '37,5 UI', '37,5 UI');
+dose('INHIXA: razón, se queda literal', '10,000 UI (100 mg)/1 ml', '10,000 UI (100 mg)/1 ml');
+plain('y se ordena por la cifra buena', app._compareByDose('5,600 UI', '1000 UI') > 0, true);
+
 // "N.NNN" puede ser millares o decimal. Solo son decidibles el 0.xxx (decimal) y el
 // .000 (millares); el resto se muestra literal en vez de arriesgar un 1000x.
 console.log('--- punto ambiguo: 0.xxx decimal, .000 millares, resto literal ---');

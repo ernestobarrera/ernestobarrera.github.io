@@ -15,8 +15,8 @@
  * invariantes se comprueban por principio activo, así que no se comprobaba ninguno). Cada
  * escenario de aquí abajo es una de esas vías.
  *
- * El caso `exit 1` (invariante roto) no se puede inyectar desde un volcado: exigiría un
- * `cima-app.js` defectuoso. Lo cubren las aserciones de `medcheck-test-dose.mjs`.
+ *   exit 1  invariante roto. Solo se puede inyectar el 4 (separador leído al revés): los otros
+ *           exigirían un `cima-app.js` defectuoso y los cubre `medcheck-test-dose.mjs`.
  *
  * Uso: node scripts/medcheck-test-audit-dose.mjs
  */
@@ -136,6 +136,26 @@ console.log('\n--- volcado histórico: se audita, pero se declara ---');
     check('pero describeCatalogoActual es false',
         r.json?.procedencia?.describeCatalogoActual === false,
         String(r.json?.procedencia?.describeCatalogoActual));
+}
+
+// El 21/12/2026 la auditoría daba «OK» con vitamina D de 25.000 UI pintada como «25 UI».
+console.log('\n--- separador de miles contra el nombre del producto ---');
+{
+    const con = (nombre, dosis) => auditar(volcado(`sep-${dosis.replace(/\W/g, '_')}`,
+        { registros: [producto(1), { ...producto(2), nombre, dosis }] }));
+    const malo = con('FÁRMACO 2500 mg COMPRIMIDOS', '2,500 mg');
+    check('una coma de millar leída como decimal: código 1', malo.code === 1, `código ${malo.code}`);
+    check('y dice cuántos', malo.json?.metricas?.separadorContradicho === 1,
+        String(malo.json?.metricas?.separadorContradicho));
+    for (const [nombre, dosis] of [
+        ['DISBRON 25.000 UI CAPSULAS', '25,000 IU'],
+        ['ESCITALOPRAM 10 mg COMPRIMIDOS', '12,770 mg escitalopram oxalato'],
+        ['CALCIFEDIOL 0,266 MG CAPSULAS', '0,266 mg'],
+        ['FENTANILO PARCHE', '2.063 mg'],
+    ]) {
+        const r = con(nombre, dosis);
+        check(`${nombre} («${dosis}»): código 0`, r.code === 0, `código ${r.code}`);
+    }
 }
 
 console.log(failures === 0 ? '\nOK — el auditor no confunde "no lo sé" con "está bien"'
