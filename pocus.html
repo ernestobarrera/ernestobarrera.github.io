@@ -2567,7 +2567,7 @@
       // `_refsEstado`: "cargando" | "ok" | "error".
       let references = {};
       let _refsEstado = "cargando";
-      const _refsReady = fetch("assets/data/pocus-refs.json?v=7d51d74e1a", { integrity: "sha256-fVHXThrdr/wZFkVJRoDLKlHoaEVbXzTvIxc4Qb66F6A=" })
+      const _refsReady = fetch("assets/data/pocus-refs.json?v=9a00c3d695", { integrity: "sha256-mgDD1pUnEId7jwnkiTE6e7UFazKLTej9+QlPMv8Ldgc=" })
         .then((r) => {
           if (!r.ok) throw new Error("HTTP " + r.status);
           return r.json();
@@ -7857,7 +7857,7 @@ distingue derrame séptico de no séptico]`,
                   nivel: "Quiste roto",
                   clave: "Contorno irregular y líquido que baja por la pantorrilla",
                   ve: `Contorno irregular y líquido que se extiende hacia abajo por los planos de la pantorrilla.`,
-                  lectura: `Imita una TVP. Antes de anticoagular, ecografía: anticoagular un quiste roto puede provocar un sangrado con síndrome compartimental (ver la ficha «Quiste de Baker / Diagnóstico Diferencial TVP»).`,
+                  lectura: `Imita una TVP y puede coexistir con ella. Anticoagular un quiste roto puede provocar un sangrado con síndrome compartimental (ver la ficha «Quiste de Baker / Diagnóstico Diferencial TVP»).`,
                 },
               ],
               trampas: [
@@ -8868,7 +8868,7 @@ CONCLUSIÓN:`,
               <li><strong>No medir</strong> con el puño cerrado (aumenta la AST artificialmente).</li>
             </ul>`,
             findings: `<ul>
-              <li><strong>AST nervio mediano ≥ 11,5 mm²</strong> con clínica compatible apoya el diagnóstico (corte óptimo en población no asiática: S 91%, E 82%; Luo 2024).</li>
+              <li><strong>AST nervio mediano ≥ 11,5 mm²</strong> con clínica compatible apoya el diagnóstico. Es el corte óptimo en población no asiática (Luo 2024); no está validado en España.</li>
               <li><strong>Valor normal de referencia:</strong> ≈ 8,5 mm²</li>
               <li><strong>AST media según la gravedad en el EMG</strong> (Roomizadeh 2019, 2.292 muñecas). Son medias de grupo, no cortes para clasificar a un paciente ni para decidir el tratamiento:
                 <ul>
@@ -8879,13 +8879,13 @@ CONCLUSIÓN:`,
               </li>
               <li><strong>Nervio bífido:</strong> OR 1,50 para STC; aumenta la AST media en 1,5 mm². Identificar antes de medir para evitar falsos positivos.</li>
             </ul>`,
-            evidence: `<p><strong>Luo et al. (2024, <em>J Formos Med Assoc</em>)</strong> — MA diagnóstico, 25 estudios: S 88%, E 84% en conjunto. Corte óptimo de 11,5 mm² en población no asiática (S 91%, E 82%, AUC 0,94) y de 10,5 mm² en asiática (S 84%, E 86%, AUC 0,92). La AST media también difería entre los dos grupos (14,77 y 12,93 mm²; p = 0,042). <a href="https://doi.org/10.1016/j.jfma.2024.06.026" target="_blank">DOI</a></p>
+            evidence: `<p><strong>Luo et al. (2024, <em>J Formos Med Assoc</em>)</strong> — MA diagnóstico, 25 estudios: S 88%, E 84% agrupadas; en población no asiática, S 91%, E 82%, y en asiática, S 84%, E 86%. Aparte, la curva resumen dio como corte óptimo 11,5 mm² en población no asiática (AUC 0,94) y 10,5 mm² en asiática (AUC 0,92). La AST media también difería entre los dos grupos (14,77 y 12,93 mm²; p = 0,042). <a href="https://doi.org/10.1016/j.jfma.2024.06.026" target="_blank">DOI</a></p>
               <p><strong>Roomizadeh et al. (2019, <em>Am J Phys Med Rehab</em>)</strong> — MA, 16 estudios, 2.292 muñecas: AST media según la gravedad electrodiagnóstica (leve 11,64; moderado 13,74; grave 16,80 mm²). <a href="https://doi.org/10.1097/PHM.0000000000001104" target="_blank">DOI</a></p>
               <p><strong>Asghar et al. (2022, <em>Clin Anat</em>)</strong> — MA variante bífida: OR 1,50 para STC; +1,5 mm² en AST media. <a href="https://doi.org/10.1002/ca.23900" target="_blank">DOI</a></p>
               <p><strong>Certeza: Alta</strong> (validez del método) · <strong>Moderada</strong> (umbral en población española)</p>`,
             pearls: `<div class="pearls-section">
               <h5>Perla Clave — Umbral Étnico</h5>
-              <p>El corte de 10,5 mm² sale de población asiática. Al ser más bajo, en población española daría <strong>más falsos positivos</strong>. En población no asiática el corte óptimo fue <strong>11,5 mm²</strong>.</p>
+              <p>El corte de 10,5 mm² sale de población asiática; en la no asiática fue <strong>11,5 mm²</strong>. En una misma población, un corte más bajo da más positivos, también más <strong>falsos positivos</strong>. El metaanálisis no valida ninguno de los dos en España.</p>
               <h5>Nervio Bífido</h5>
               <p>Presente en el 5–16% de la población. Hay que identificarlo antes de medir: si no se reconoce y se mide solo una rama, se obtiene un valor falsamente bajo → falso negativo.</p>
               <h5>Impacto Clínico</h5>
@@ -8900,7 +8900,7 @@ CONCLUSIÓN:`,
               {
                 id: "xwlMAZeOTqY",
                 intro: "Medición del área del nervio mediano",
-                desc: "Colocación, medida del área de sección transversal, cociente muñeca/antebrazo y gravedad. Si el vídeo cita otro umbral, manda el de esta ficha (11,5 mm² en población no asiática).",
+                desc: "Colocación, medida del área de sección transversal, cociente muñeca/antebrazo y gravedad. El vídeo puede citar otro umbral: el de esta ficha (11,5 mm²) es el de población no asiática.",
               },
             ],
             reportChecklist: [
@@ -8914,8 +8914,9 @@ CONCLUSIÓN:`,
               {
                 id: 'ast_mediano', label: 'AST nervio mediano', type: 'number', unit: 'mm²', step: 0.1, min: 0, max: 40,
                 thresholds: [
-                  { min: 0,    max: 11.49, cls: 'badge-normal', label: 'Por debajo del corte (< 11,5 mm²)' },
-                  { min: 11.5, max: 999,   cls: 'badge-warn',   label: '≥ 11,5 mm²: apoya STC si la clínica es compatible' }
+                  // Se evalúan en orden y gana el primero: con el mismo límite en los dos no queda hueco.
+                  { min: 11.5, max: 999,  cls: 'badge-warn', label: '≥ 11,5 mm² (no asiáticos): apoya STC con clínica' },
+                  { min: 0,    max: 11.5, cls: 'badge-info', label: '< 11,5 mm² (no asiáticos): no descarta STC' }
                 ]
               },
               {
@@ -9297,7 +9298,7 @@ CONCLUSIÓN:`,
               <h5>El Tabique — La Aportación Diferencial del POCUS</h5>
               <p>El tabique interpuesto entre APL y EPB está presente en el 30% de los casos. <strong>Si no se identifica</strong> y la infiltración alcanza solo un compartimento → alta tasa de recurrencia. El POCUS permite identificarlo antes de cualquier procedimiento.</p>
               <h5>Infiltración y Cirugía: Comparables a 6 Meses</h5>
-              <p>En un estudio no aleatorizado de 62 pacientes, la infiltración corticoidea ecoguiada dio resultados funcionales comparables a los de la cirugía a los 6 meses; las 2 recurrencias aparecieron después. Es la primera opción conservadora antes de valorar liberación percutánea o quirúrgica.</p>
+              <p>En un estudio no aleatorizado de 62 pacientes, la infiltración corticoidea ecoguiada dio resultados funcionales comparables a los de la cirugía a los 6 meses; las 2 recurrencias aparecieron después. Cada paciente eligió su tratamiento, así que el estudio no dice cuál debe ir primero.</p>
             </div>`,
             videos: [
               {
@@ -9697,18 +9698,18 @@ CONCLUSIÓN:`,
             findings: `<ul>
               <li><strong>Líquido libre:</strong> Imagen anecogénica en espacios declives (Morrison, esplenorrenal, Douglas). → <em>Cualquier líquido libre + inestabilidad hemodinámica = actuación urgente inmediata.</em></li>
               <li><strong>Derrame pericárdico:</strong> Imagen anecogénica rodeando el corazón. S 91%, E 94%.</li>
-              <li><strong>Neumotórax:</strong> Ausencia del signo de deslizamiento pleural + líneas B ausentes. S 69%, E 99%.</li>
-              <li><strong>Líquido libre intraabdominal:</strong> S 74%, E 98% en conjunto (S 76%, E 98% en adultos normotensos; S 74%, E 95% en hipotensos). La especificidad alta hace del eFAST un excelente test de confirmación.</li>
-              <li><strong>Un eFAST negativo</strong> <em>no descarta</em> lesión en ninguna ventana, tampoco en la pericárdica (Netherton 2019). En el abdomen, al principio puede no haberse acumulado aún sangre suficiente: si el paciente empeora, se repite (manual del 061 de Andalucía, 2025, p. 198 y 205).</li>
+              <li><strong>Neumotórax:</strong> Ausencia del signo de deslizamiento pleural + líneas B ausentes. S 69%, E 99%. El deslizamiento abolido no lo confirma por sí solo: también falta si ese pulmón no ventila o sobre una bulla (manual del 061 de Andalucía, 2025, p. 35-36).</li>
+              <li><strong>Líquido libre intraabdominal:</strong> S 74%, E 98% en conjunto (S 76%, E 98% en adultos normotensos; S 74%, E 95% en hipotensos). La especificidad alta hace que el eFAST confirme mejor que descarta.</li>
+              <li><strong>Un eFAST negativo</strong> <em>no descarta</em> neumotórax, derrame pericárdico ni líquido libre intraabdominal en un traumatismo (Netherton 2019). En el abdomen, al principio puede no haberse acumulado aún sangre suficiente: si el paciente empeora, se repite (manual del 061 de Andalucía, 2025, p. 198 y 205).</li>
               <li><strong>Falsos positivos:</strong> un estómago lleno en la ventana esplenorrenal; ascitis o derrame pleural que ya existían; y, en la pelvis del varón, las vesículas seminales, detrás y debajo de la vejiga, que son tubulares, simétricas y con pared, mientras que el líquido libre no tiene pared y rara vez es simétrico. En la mujer en edad fértil puede haber una pequeña cantidad de líquido en el Douglas (manual del 061 de Andalucía, 2025, p. 198 y 203).</li>
             </ul>`,
             evidence: `<p><strong>Netherton et al. (2019, <em>CJEM</em>)</strong> — MA, 75 estudios, 24.350 pacientes: Neumotórax S 69%, E 99%; Derrame pericárdico S 91%, E 94%; Líquido libre intraabdominal S 74%, E 98%. Los autores lo consideran útil para confirmar; sus resultados no apoyan usarlo para descartar. <a href="https://doi.org/10.1017/cem.2019.381" target="_blank">DOI</a></p>
-              <p><strong>Popat et al. (2024)</strong> — MA, 81 estudios: confirma el rendimiento del POCUS en urgencias en múltiples condiciones. <a href="https://doi.org/10.7759/cureus.52371" target="_blank">DOI</a></p>
+              <p><strong>Popat et al. (2024)</strong> — MA, 81 estudios sobre otros usos del POCUS en urgencias (apendicitis, colecistitis, derrame pleural, TVP…). No da una estimación propia del eFAST. <a href="https://doi.org/10.7759/cureus.52371" target="_blank">DOI</a></p>
               <p class="mt-3"><strong>Manual práctico de ecografía clínica en emergencias prehospitalarias (CES 061 de Andalucía, 2025)</strong> — manual docente en español, de acceso libre (CC BY-NC-SA 4.0). De él se toman la repetición del eFAST cuando el paciente empeora y los falsos positivos de las ventanas esplenorrenal y pélvica (p. 198, 203 y 205). Es una fuente secundaria: las cifras de esta ficha salen de los estudios citados. <a href="https://doi.org/10.5281/zenodo.17151581" target="_blank" rel="noopener">DOI</a></p>
-              <p><strong>Certeza: Alta</strong> (cuando positivo en cualquier ventana). Un resultado negativo no basta para descartar.</p>`,
+              <p><strong>Certeza:</strong> la especificidad agrupada es alta (94–99%), pero describe el conjunto de los estudios, no la certeza de un hallazgo concreto. Un resultado negativo no basta para descartar.</p>`,
             pearls: `<div class="pearls-section">
               <h5>Resultado Asimétrico</h5>
-              <p><strong>eFAST positivo en cualquier ventana + inestabilidad hemodinámica = actuación urgente sin demora.</strong> El eFAST es un test de confirmación excelente (alta especificidad). No es un test de descarte.</p>
+              <p><strong>eFAST positivo en cualquier ventana + inestabilidad hemodinámica = actuación urgente sin demora.</strong> El eFAST confirma mejor que descarta: su especificidad es alta y su sensibilidad, limitada.</p>
               <h5>El Pericardio Tampoco es una Excepción</h5>
               <p>La sensibilidad para el derrame pericárdico es la más alta de las tres (91%), pero deja escapar cerca de 1 de cada 10. Una ventana pericárdica negativa no lo descarta si la sospecha se mantiene.</p>
               <h5>Aplicación en AP</h5>
@@ -9831,23 +9832,34 @@ CONCLUSIÓN:`,
               'Ventana hepatorrenal (Morrison) evaluada',
               'Ventana esplenorrenal evaluada',
               'Ventana pélvica (Douglas/rectovesical) evaluada',
-              'Neumotórax evaluado bilateralmente (signo deslizamiento pleural)'
+              'Deslizamiento pleural evaluado en los dos lados'
             ],
             reportFields: [
               {
-                id: 'efast_liquido', label: 'Líquido libre intraabdominal', type: 'boolean', yesIsAlert: true,
-                yesLabel: 'POSITIVO — líquido libre presente', noLabel: 'Negativo',
-                yesInterpretation: 'ACTUACIÓN URGENTE si inestabilidad hemodinámica', noInterpretation: 'Sin líquido libre visible (no descarta con seguridad)'
+                // Selectores y no «Sí / No»: el texto de la opción es el que se copia a la HCE, así que
+                // describe lo que se ha visto y lleva su límite puesto (revisión 11 de Codex, P1).
+                id: 'efast_liquido', label: 'Líquido libre intraabdominal', type: 'select',
+                options: [
+                  { value: 'visible',      label: 'Visible en las ventanas exploradas',                     cls: 'badge-alert', badge: 'Visible' },
+                  { value: 'no_visible',   label: 'No visible en las ventanas exploradas (no lo descarta)', cls: 'badge-info',  badge: 'No visible: no lo descarta' },
+                  { value: 'no_valorable', label: 'Ventanas no valorables',                                 cls: 'badge-warn',  badge: 'No valorable' }
+                ]
               },
               {
-                id: 'efast_pericardio', label: 'Derrame pericárdico', type: 'boolean', yesIsAlert: true,
-                yesLabel: 'POSITIVO — líquido pericárdico', noLabel: 'Negativo',
-                yesInterpretation: 'ACTUACIÓN URGENTE — taponamiento si colapso diastólico VD', noInterpretation: 'Sin derrame pericárdico visible (no lo descarta: S 91%)'
+                id: 'efast_pericardio', label: 'Derrame pericárdico', type: 'select',
+                options: [
+                  { value: 'visible',      label: 'Líquido pericárdico visible',                         cls: 'badge-alert', badge: 'Visible' },
+                  { value: 'no_visible',   label: 'No visible en la ventana explorada (no lo descarta)', cls: 'badge-info',  badge: 'No visible: no lo descarta' },
+                  { value: 'no_valorable', label: 'Ventana no valorable',                                cls: 'badge-warn',  badge: 'No valorable' }
+                ]
               },
               {
-                id: 'efast_neumo', label: 'Neumotórax', type: 'boolean', yesIsAlert: true,
-                yesLabel: 'POSITIVO — ausencia deslizamiento pleural', noLabel: 'Negativo',
-                yesInterpretation: 'ACTUACIÓN URGENTE — neumotórax (E 99%)', noInterpretation: 'Deslizamiento pleural presente en los puntos explorados (no descarta neumotórax: S 69%)'
+                id: 'efast_deslizamiento', label: 'Deslizamiento pleural', type: 'select',
+                options: [
+                  { value: 'ausente',      label: 'Ausente (sospecha de neumotórax; no lo confirma por sí solo)', cls: 'badge-alert', badge: 'Ausente: no confirma por sí solo' },
+                  { value: 'presente',     label: 'Presente en los puntos explorados (no descarta neumotórax)',   cls: 'badge-info',  badge: 'Presente: no lo descarta' },
+                  { value: 'no_valorable', label: 'No valorable',                                                 cls: 'badge-warn',  badge: 'No valorable' }
+                ]
               }
             ],
             reportTemplate: `eFAST SIMPLIFICADO
@@ -9858,7 +9870,7 @@ INDICACIÓN: Trauma / deterioro hemodinámico agudo
 VENTANAS EVALUADAS:
 Pericardio (subxifoideo): [[efast_pericardio]]
 Líquido libre intraabdominal (Morrison + esplenorrenal + pelvis): [[efast_liquido]]
-Neumotórax bilateral: [[efast_neumo]]
+Deslizamiento pleural (los dos lados): [[efast_deslizamiento]]
 
 CONCLUSIÓN:`,
           },
@@ -10098,18 +10110,18 @@ CONCLUSIÓN:`,
             findings: `<ul>
               <li><strong>Hernia reductible:</strong> Contenido herniario que aparece con Valsalva y regresa en reposo.</li>
               <li><strong>Hernia irreductible (incarcerada):</strong> Ausencia de reducibilidad en tiempo real.</li>
-              <li><strong>Estrangulación:</strong> Doppler color ausente en el contenido herniario → urgencia quirúrgica.</li>
-              <li><strong>Contenido herniario en niños</strong> (Ohkura 2022): en menores de 12 meses, intestino en el 91% de los varones y <em>ovario en el 89,5% de las niñas</em>, con riesgo de torsión ovárica. Desde los 2 años lo más frecuente es el epiplón (78,6% en niños, 88% en niñas).</li>
+              <li><strong>Sospecha de estrangulación:</strong> hernia irreductible y dolorosa → urgencia quirúrgica. La falta de flujo Doppler en el contenido la refuerza; ver flujo no la descarta.</li>
+              <li><strong>Contenido herniario en niños</strong> (Ohkura 2022, 524 hernias con ecografía antes de operar): en menores de 12 meses, intestino en el 91% de los varones y <em>ovario en el 89,5% de las niñas</em>, con riesgo de torsión ovárica. Desde los 2 años lo más frecuente es el epiplón (78,6% en niños, 88% en niñas).</li>
               <li><strong>Hernia deportiva:</strong> Aumento del diámetro del canal inguinal — criterio principal (S 89%, E 50%).</li>
             </ul>`,
             evidence: `<p><strong>Ohkura et al. (2022, <em>Pediatrics International</em>)</strong> — Serie, 524 hernias pediátricas: contenido ovárico en el 89,5% de niñas &lt; 12 meses, con 2 casos de torsión ovárica en el saco. El POCUS inguinal tiene valor añadido clave en la urgencia pediátrica. <a href="https://doi.org/10.1111/ped.15193" target="_blank">DOI</a></p>
               <p><strong>Ioffe et al. (2020)</strong> — 50 futbolistas: para hernia deportiva, ecografía S 89%, E 50%; RM S 92%, E 79%. Los autores aconsejan combinarlas; esas cifras son de cada prueba por separado. PMID 32731711</p>
-              <p><strong>Certeza: Moderada</strong> (diagnóstico directa/indirecta, reductible) · <strong>Alta</strong> (identificación contenido en pediátrico)</p>`,
+              <p><strong>Certeza: Moderada</strong> (diagnóstico directa/indirecta, reductible). La serie pediátrica describe el contenido de las hernias; no mide la exactitud del Doppler</p>`,
             pearls: `<div class="pearls-section">
               <h5>Urgencia Pediátrica</h5>
-              <p>En lactantes niñas: el contenido herniario es el <strong>ovario en el 89,5% de los casos</strong>. Si el Doppler color del ovario es ausente dentro del saco herniario = posible torsión ovárica → urgencia quirúrgica.</p>
+              <p>En lactantes niñas: el contenido herniario es el <strong>ovario en el 89,5% de los casos</strong>. Un ovario irreductible puede torsionarse dentro del saco: urgencia quirúrgica. La falta de flujo Doppler refuerza la sospecha; ver flujo no la descarta.</p>
               <h5>Hernia Irreductible</h5>
-              <p>Hernia que no se reduce con Valsalva + Doppler ausente en el contenido = estrangulación → derivación urgente sin demora.</p>
+              <p>Una hernia que no se reduce al relajar y duele hace sospechar estrangulación → derivación urgente sin demora, con o sin flujo en el Doppler.</p>
             </div>`,
             // D-6 · Iconografía (tanda 4, 2026-11-26)
             media: [
@@ -10157,7 +10169,7 @@ CONCLUSIÓN:`,
               'Sonda lineal ≥ 7,5 MHz, paciente de pie o Valsalva en decúbito',
               'Vasos epigástricos inferiores identificados',
               'Hernia directa vs indirecta diferenciada',
-              'Reducibilidad evaluada con Valsalva',
+              'Reducibilidad evaluada (sale con Valsalva, regresa al relajar)',
               'Doppler color del contenido realizado (en niñas: ovario valorado)'
             ],
             reportFields: [
@@ -10172,9 +10184,9 @@ CONCLUSIÓN:`,
               {
                 id: 'hernia_reducible', label: 'Reducibilidad', type: 'select',
                 options: [
-                  { value: 'reductible',   label: 'Reductible con Valsalva',           cls: 'badge-normal', badge: 'Reductible',      interpretation: 'Manejo conservador inicial' },
+                  { value: 'reductible',   label: 'Reductible (regresa al relajar)',    cls: 'badge-normal', badge: 'Reductible',      interpretation: 'Manejo conservador inicial' },
                   { value: 'incarcerada',  label: 'Irreductible (incarcerada)',         cls: 'badge-warn',   badge: 'Incarcerada',     interpretation: 'Valorar urgencia quirúrgica' },
-                  { value: 'estrangulada', label: 'Doppler ausente (estrangulada)',     cls: 'badge-alert',  badge: 'ESTRANGULADA',    interpretation: 'URGENCIA QUIRÚRGICA' }
+                  { value: 'estrangulada', label: 'Irreductible y sin flujo Doppler (sospecha de estrangulación)', cls: 'badge-alert', badge: 'Sospecha de estrangulación', interpretation: 'Urgencia quirúrgica' }
                 ]
               }
             ],
@@ -10367,7 +10379,7 @@ CONCLUSIÓN:`,
               <li><strong>Abordaje palmar</strong> sobre la articulación metacarpofalángica, plano longitudinal.</li>
               <li><strong>Localizar la polea A1</strong> en la palma de la mano (a nivel de la cabeza del metacarpiano).</li>
               <li><strong>Medir grosor de la polea A1</strong> (normal &lt; 0,5 mm).</li>
-              <li><strong>Exploración dinámica:</strong> Pedir flexión activa del dedo y observar el deslizamiento del tendón bajo la polea — este es el gesto diagnóstico definitivo.</li>
+              <li><strong>Exploración dinámica:</strong> Pedir flexión activa del dedo y observar el deslizamiento del tendón bajo la polea — es el gesto clave.</li>
               <li><strong>Para infiltración:</strong> Abordaje proximal en plano, la aguja llega hasta la vaina tendinosa.</li>
             </ul>`,
             findings: `<ul>
@@ -10375,18 +10387,18 @@ CONCLUSIÓN:`,
               <li><strong>Restricción del deslizamiento</strong> tendinoso bajo la polea en exploración dinámica con flexión activa.</li>
               <li><strong>Líquido en la vaina tendinosa.</strong></li>
               <li><strong>Nódulo hipoecoico</strong> en el tendón flexor.</li>
-              <li><strong>La exploración dinámica con flexión activa</strong> es el gesto diagnóstico definitivo — permite visualizar directamente el atrapamiento del tendón bajo la polea A1.</li>
+              <li><strong>La exploración dinámica con flexión activa</strong> es el gesto clave — permite visualizar directamente el atrapamiento del tendón bajo la polea A1.</li>
             </ul>`,
-            evidence: `<p><strong>Nakagawa et al. (2023, <em>J Ultrasound Med</em>)</strong> — SR, 17 estudios, 749 procedimientos: liberación percutánea ecoguiada de la polea A1 con tasa de éxito del <strong>97%</strong> y sin complicaciones mayores (23 complicaciones menores: 15 casos de dolor persistente, 4 hematomas y 4 de adormecimiento transitorio). <a href="https://doi.org/10.1002/jum.16294" target="_blank">DOI</a></p>
-              <p><strong>Tuncez et al. (2023, <em>J Orthop Surg Res</em>)</strong> — ECA, 66 pacientes: con guía ecográfica el gatillo se resolvió antes y la vuelta al trabajo fue más temprana. Dolor y función (VAS, QuickDASH) fueron mejores en las semanas 1 y 4, <strong>sin diferencias en las semanas 12 y 24</strong>. <a href="https://doi.org/10.1186/s13018-023-03950-y" target="_blank">DOI</a></p>
-              <p><strong>Certeza: Moderada</strong> (diagnóstico dinámico) · <strong>Alta</strong> (liberación percutánea ecoguiada: SR sólido)</p>`,
+            evidence: `<p><strong>Nakagawa et al. (2023, <em>J Ultrasound Med</em>)</strong> — SR, 17 estudios, 749 procedimientos: liberación percutánea ecoguiada de la polea A1 con tasa de éxito del <strong>97%</strong> y sin complicaciones mayores notificadas (23 complicaciones menores: 15 casos de dolor persistente, 4 hematomas y 4 de adormecimiento transitorio). <a href="https://doi.org/10.1002/jum.16294" target="_blank">DOI</a></p>
+              <p><strong>Tuncez et al. (2023, <em>J Orthop Surg Res</em>)</strong> — ECA, 66 pacientes: con guía ecográfica el gatillo se resolvió antes y la vuelta al trabajo fue más temprana. Dolor y función (VAS, QuickDASH) fueron mejores en las semanas 1 y 4, <strong>sin diferencias estadísticamente significativas en las semanas 12 y 24</strong>. <a href="https://doi.org/10.1186/s13018-023-03950-y" target="_blank">DOI</a></p>
+              <p><strong>Certeza: Moderada</strong> (diagnóstico dinámico) · <strong>Sin graduar</strong> (liberación percutánea ecoguiada: falta valorar la calidad de los estudios incluidos)</p>`,
             pearls: `<div class="pearls-section">
               <h5>97% de Éxito con Liberación Percutánea</h5>
-              <p>La liberación percutánea ecoguiada de la polea A1 tiene una tasa de éxito del 97% sin complicaciones mayores. La complicación menor más frecuente fue el dolor persistente (15 de 749).</p>
-              <h5>Exploración Dinámica — El Gesto Definitivo</h5>
-              <p>La flexión activa del dedo durante la ecografía permite visualizar directamente el atrapamiento tendinoso — esto es lo que hace al POCUS superior a la clínica sola en este diagnóstico.</p>
+              <p>La liberación percutánea ecoguiada de la polea A1 tuvo una tasa de éxito del 97% en una revisión de 17 estudios, sin complicaciones mayores notificadas. La complicación menor más frecuente fue el dolor persistente (15 de 749).</p>
+              <h5>Exploración Dinámica — El Gesto Clave</h5>
+              <p>La flexión activa del dedo durante la ecografía permite visualizar directamente el atrapamiento del tendón bajo la polea.</p>
               <h5>Infiltrar con Ecografía: Ventaja Temprana</h5>
-              <p>En un ensayo de 66 pacientes, la guía ecográfica aceleró la mejoría, pero a las 12 y 24 semanas el dolor y la función no diferían de los de la infiltración ciega. De los 17 diabéticos que necesitaron otra infiltración, 11 eran del grupo ciego y 6 del ecoguiado.</p>
+              <p>En un ensayo de 66 pacientes, la guía ecográfica aceleró la mejoría, pero a las 12 y 24 semanas no se detectaron diferencias estadísticamente significativas en dolor ni en función frente a la infiltración ciega. De los 17 diabéticos que necesitaron otra infiltración, 11 eran del grupo ciego y 6 del ecoguiado; ese dato no demuestra que la ecografía ayude más a los diabéticos.</p>
             </div>`,
             videos: [
               {
@@ -10624,10 +10636,10 @@ Derivar a cirugía de la mano si la contractura MCF es ≥ 30° o hay cualquier 
               <li><strong>Identificar el epidídimo</strong> y el plexo pampiniforme (red venosa peritesticular).</li>
               <li><strong>Medir los diámetros</strong> de los vasos del plexo en reposo y con Valsalva.</li>
               <li><strong>Doppler color imprescindible</strong> para confirmar el reflujo venoso (la dirección del flujo cambia con Valsalva).</li>
-              <li><strong>En infertilidad masculina:</strong> POCUS es la primera herramienta antes de derivar a urología/andrología.</li>
+              <li><strong>En infertilidad masculina:</strong> la base es la exploración física. La ecografía Doppler ayuda cuando la palpación es dudosa (guía de la EAU).</li>
             </ul>`,
             findings: `<ul>
-              <li><strong>Criterio diagnóstico:</strong> Diámetro de vasos del plexo pampiniforme <strong>&gt; 3 mm</strong> en reposo o &gt; 3 mm tras Valsalva, con <strong>reflujo en Doppler color</strong> (flujo reverso con Valsalva).</li>
+              <li><strong>Criterio diagnóstico:</strong> Diámetro venoso máximo del plexo pampiniforme <strong>&gt; 3 mm</strong> de pie y durante la maniobra de Valsalva, con <strong>reflujo en Doppler color</strong> (flujo reverso con Valsalva) de más de 2 segundos (guía de la EAU).</li>
               <li><strong>Clasificación:</strong>
                 <ul>
                   <li>Subclínico: solo detectable por ecografía</li>
@@ -10640,12 +10652,13 @@ Derivar a cirugía de la mano si la contractura MCF es ≥ 30° o hay cualquier 
             </ul>`,
             evidence: `<p><strong>Freeman et al. (ESUR-SPIWG, 2020, <em>European Radiology</em>)</strong> — Guía de práctica clínica del consenso europeo (15 preguntas clínicas): estándar de exploración, criterios diagnósticos y clasificación Doppler. El criterio de 3 mm con reflujo Doppler es el umbral validado por consenso europeo. <a href="https://doi.org/10.1007/s00330-019-06280-y" target="_blank">DOI</a></p>
               <p><strong>Misra &amp; Srivastava (2025, <em>Cureus</em>)</strong> — Prospectivo, 90 varones infértiles, 45 con varicocele clínico y 45 sin él: azoospermia, OR ajustada 3,23 (IC 95% 1,18–8,82); oligozoospermia, OR sin ajustar 2,71 (1,12–6,55). El alto grado izquierdo también se asoció con las dos (p = 0,014 y p = 0,007). Diámetro medio del plexo izquierdo: 2,95 vs 1,47 mm (p &lt; 0,001). <a href="https://doi.org/10.7759/cureus.95873" target="_blank">DOI</a></p>
+              <p><strong>Guía de la EAU sobre salud sexual y reproductiva</strong>, capítulo de infertilidad masculina (consultada el 21/12/2026): el diagnóstico es por exploración física; el Doppler, si no es concluyente. Criterio: &gt; 3 mm de pie y con Valsalva, y reflujo de más de 2 segundos. <a href="https://uroweb.org/guidelines/sexual-and-reproductive-health/chapter/male-infertility" target="_blank" rel="noopener">EAU</a></p>
               <p><strong>Certeza: Alta</strong> (diagnóstico técnico) · <strong>Moderada</strong> (correlación con infertilidad y decisión de tratamiento)</p>`,
             pearls: `<div class="pearls-section">
               <h5>Doppler Color — Imprescindible</h5>
               <p>El diámetro de 3 mm es necesario pero no suficiente. El <strong>reflujo Doppler color con Valsalva</strong> es lo que confirma el diagnóstico de varicocele. Sin Doppler el diagnóstico es incompleto.</p>
               <h5>Impacto en Fertilidad</h5>
-              <p>En varones infértiles, tener varicocele se asocia con azoospermia (OR ajustada 3,23) y con oligozoospermia (OR sin ajustar 2,71). En el estudio de infertilidad masculina en AP, el POCUS es la primera herramienta diagnóstica antes de derivar.</p>
+              <p>En varones infértiles, tener varicocele se asocia con azoospermia (OR ajustada 3,23) y con oligozoospermia (OR sin ajustar 2,71). El estudio no evalúa si la ecografía debe ir antes de derivar. Para la guía de la EAU, el varicocele se diagnostica con la exploración física, y el Doppler se añade cuando no es concluyente.</p>
             </div>`,
             // D-6 · Iconografía (tanda 4, 2026-11-26)
             media: [
@@ -10749,30 +10762,31 @@ CONCLUSIÓN:`,
               <li><strong>Buscar el quiste:</strong> Entre la cabeza medial del gastrocnemio y el tendón del semimembranoso.</li>
               <li><strong>Identificar el cuello de comunicación</strong> entre el quiste y la articulación de la rodilla — signo patognomónico (presente en el 90–95% de los casos).</li>
               <li><strong>Doppler color:</strong> Ausencia de señal dentro del quiste (vs TVP: ausencia de señal dentro del trombo, pero la vena es compresible hasta el trombo).</li>
-              <li><strong>Si hay duda de extensión profunda o de TVP:</strong> Explorar la vena poplítea con compresión.</li>
+              <li><strong>Si hay sospecha de TVP:</strong> comprimir la vena poplítea. Que se colapse solo informa de ese segmento; si la sospecha persiste, hace falta la exploración venosa completa.</li>
             </ul>`,
             findings: `<ul>
               <li><strong>Quiste de Baker íntegro:</strong> Imagen quística (anecogénica, refuerzo posterior acústico) en la fosa poplítea.</li>
               <li><strong>Cuello de comunicación:</strong> Canal entre el quiste y la articulación de la rodilla — <em>signo patognomónico</em>.</li>
               <li><strong>Quiste roto:</strong> Imagen "cometaria" — contenido líquido que diseca los planos musculares distalmente por la pantorrilla.</li>
-              <li><strong>Diagnóstico diferencial crítico con TVP:</strong>
+              <li><strong>Quiste y TVP se confunden, y pueden coexistir:</strong>
                 <ul>
-                  <li>Quiste de Baker roto, con TVP descartada → <em>NO anticoagular</em></li>
-                  <li>TVP → anticoagulación urgente</li>
-                  <li>Confundirlos puede causar síndrome compartimental grave (Tejero 2018: ocurrió en los 7 casos de la serie; 4 necesitaron fasciotomía urgente)</li>
+                  <li>De 95 pacientes con quiste de Baker, hallado al buscar una TVP con dúplex venoso, 7 tenían también una TVP (Langsfeld 1997). Encontrar el quiste no cierra el estudio.</li>
+                  <li>Una vena poplítea que se comprime solo informa de ese segmento, no de toda la pierna.</li>
+                  <li>Tratar un quiste roto como si fuera una TVP puede causar un síndrome compartimental (Tejero 2018: ocurrió en los 7 casos de la serie; 4 necesitaron fasciotomía urgente).</li>
                 </ul>
               </li>
             </ul>`,
             evidence: `<p><strong>Tejero et al. (2018, <em>Emergencias</em>)</strong> — Serie, 7 casos (Hospital Virgen del Rocío, Sevilla): todos diagnosticados de TVP sin imagen y tratados con HBPM terapéutica → empeoramiento súbito y síndrome compartimental en <strong>los 7</strong>; 4 necesitaron fasciotomía urgente. Los autores piden una eco-Doppler para distinguirlos. PMID 30638346</p>
               <p><strong>Gao et al. (2024, <em>J Clin Ultrasound</em>)</strong> — Revisión con imágenes: el quiste de Baker es una de las lesiones cuyo aspecto ecográfico puede confundirse con el de una trombosis, junto con hematomas, tumores vasculares y tumores de nervio periférico. <a href="https://doi.org/10.1002/jcu.23689" target="_blank">DOI</a></p>
-              <p><strong>Certeza: Alta</strong> para el diagnóstico diferencial quiste vs TVP mediante POCUS</p>`,
+              <p><strong>Langsfeld et al. (1997, <em>J Vasc Surg</em>)</strong> — 3.072 pacientes estudiados con dúplex venoso por sospecha de TVP: 95 (3,1%) tenían quiste de Baker; de ellos, 7 tenían también una TVP y 10 el quiste roto. Los autores aconsejan mirar siempre la fosa poplítea durante el estudio venoso. <a href="https://doi.org/10.1016/s0741-5214(97)70292-1" target="_blank">DOI</a></p>
+              <p><strong>Certeza:</strong> sin graduar. Estos trabajos muestran que los dos cuadros se confunden y coexisten; no miden la exactitud del POCUS para distinguirlos.</p>`,
             pearls: `<div class="pearls-section">
-              <h5>Error Grave — Anticoagular un Quiste Roto</h5>
+              <h5>Un Quiste Roto Tratado como TVP</h5>
               <p>El quiste de Baker roto puede presentarse como "gemelo doloroso" indistinguible de TVP. En la serie española de Tejero (2018), los 7 pacientes con un quiste roto tratado como TVP con heparina desarrollaron síndrome compartimental, y 4 necesitaron fasciotomía urgente.</p>
-              <h5>Antes de Anticoagular</h5>
-              <p><strong>En cualquier dolor de pantorrilla con sospecha de TVP, si hay masa palpable en fosa poplítea o clínica atípica: visualizar la fosa poplítea antes de anticoagular.</strong></p>
+              <h5>Mira Siempre la Fosa Poplítea</h5>
+              <p><strong>En un dolor de pantorrilla con sospecha de TVP, el estudio venoso incluye la fosa poplítea.</strong> Si la prueba se retrasa, la decisión de tratar mientras tanto es del protocolo de TVP, no de esta ficha.</p>
               <h5>Cuello de Comunicación — Patognomónico</h5>
-              <p>Si se visualiza el cuello de comunicación entre el quiste y la rodilla + Doppler negativo en el contenido → es un quiste de Baker. Eso no descarta una TVP a la vez: comprime también la vena poplítea.</p>
+              <p>Si se visualiza el cuello de comunicación entre el quiste y la rodilla + Doppler negativo en el contenido → es un quiste de Baker. Eso no descarta una TVP a la vez: comprime también la vena poplítea y, si la sospecha persiste, completa la exploración venosa.</p>
             </div>`,
             // D-6 · Iconografía (tanda 3, 2026-11-26)
             media: [
@@ -10815,7 +10829,7 @@ CONCLUSIÓN:`,
                 ancho: 534,
                 alto: 374,
                 titulo: "La otra mitad del diagnóstico: vena poplítea que no se comprime",
-                queMirar: "Con la sonda en la fosa poplítea se aprieta y la vena, redonda y oscura, no se aplasta: es una TVP poplítea. Antes de atribuir la pierna hinchada a un quiste hay que ver la vena poplítea colapsarse por completo. El rótulo «L Pop V» significa vena poplítea izquierda.",
+                queMirar: "Con la sonda en la fosa poplítea se aprieta y la vena, redonda y oscura, no se aplasta: es una TVP poplítea. Antes de atribuir la pierna hinchada a un quiste hay que ver la vena poplítea colapsarse por completo, y aun así eso solo informa de ese segmento, no de toda la pierna. El rótulo «L Pop V» significa vena poplítea izquierda.",
                 alt: "Clip transversal de la fosa poplítea: vena poplítea que no se colapsa con la compresión.",
                 original: "Occlusive DVT of the Left Popliteal Vein",
                 autor: "Brittany Garza, Saleem Nasseh y Sadie Ellerson",
@@ -10877,12 +10891,12 @@ CONCLUSIÓN:`,
               {
                 id: 'baker_cuello', label: 'Cuello de comunicación con rodilla', type: 'boolean', yesIsAlert: false,
                 yesLabel: 'PRESENTE — quiste de Baker confirmado', noLabel: 'No visualizado',
-                yesInterpretation: 'Quiste de Baker — no descarta una TVP a la vez: comprobar que la vena poplítea se comprime', noInterpretation: 'Diagnóstico no confirmado — considerar TVP'
+                yesInterpretation: 'Quiste de Baker — no descarta una TVP a la vez', noInterpretation: 'Diagnóstico no confirmado — considerar TVP'
               },
               {
                 id: 'baker_roto', label: 'Signos de rotura', type: 'boolean', yesIsAlert: true,
                 yesLabel: 'ROTO — líquido disecando planos musculares', noLabel: 'Íntegro',
-                yesInterpretation: 'Signos de quiste roto — heparina con riesgo de sangrado y síndrome compartimental: comprobar si hay TVP antes de decidir', noInterpretation: 'Sin signos de rotura'
+                yesInterpretation: 'Signos de quiste roto — no descarta una TVP a la vez', noInterpretation: 'Sin signos de rotura'
               }
             ],
             reportTemplate: `POCUS FOSA POPLÍTEA — QUISTE DE BAKER / TVP

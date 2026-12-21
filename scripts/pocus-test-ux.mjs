@@ -736,6 +736,48 @@ async function main() {
       && renal.every(([, t, cls]) => /cm/.test(t || '') && !/derivar|grave|moderada|leve|normal/i.test(t)
         && /badge-info/.test(cls || '') && !/badge-(alert|warn|normal)/.test(cls)), renal);
 
+  // 4) eFAST y túnel carpiano (revisión Codex 11, P1 y P2): lo que se copia a la HCE describe lo
+  //    visto y lleva su límite. Un negativo no «descarta» y el deslizamiento ausente no se exporta
+  //    como «Neumotórax: Sí». En el túnel, el corte no deja hueco entre 11,4 y 11,5.
+  await abrir(`${base}?ficha=efast-simplificado`, 1366, 800, false);
+  const efa = `document.querySelector('.content-card[data-ficha="efast-simplificado"]')`;
+  for (let i = 0; i < 25 && !(await ev(`!!${efa}`).catch(() => false)); i++) await espera(200);
+  const efast = await ev(`(async () => { const c = ${efa}; if (!c) return null;
+    [...c.querySelectorAll('.tab-button')].find(b => b.textContent.includes('Informe')).click();
+    await new Promise(r => setTimeout(r, 150));
+    const set = (frag, v) => { const s = [...c.querySelectorAll('select')].find(x => x.id.endsWith(frag));
+      if (!s) return null; s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); return s.value; };
+    const texto = () => (c.querySelector('[id^="rptxt-"]') || {}).value || '';
+    const p1 = [set('-efast_liquido', 'no_visible'), set('-efast_pericardio', 'no_visible'), set('-efast_deslizamiento', 'ausente')];
+    const uno = texto();
+    const verdes = c.querySelectorAll('.measure-badge.badge-normal').length;
+    const p2 = [set('-efast_deslizamiento', 'presente')];
+    return { puestos: p1.concat(p2), uno, dos: texto(), verdes }; })()`);
+  comprobar('eFAST · el texto copiado lleva el límite del negativo y no convierte el deslizamiento ausente en «Neumotórax: Sí»',
+    !!efast && efast.puestos.every(Boolean) && efast.verdes === 0
+      && /Derrame pericárdico: No visible en la ventana explorada \(no lo descarta\)/.test(efast.uno)
+      && /Líquido libre intraabdominal: No visible en las ventanas exploradas \(no lo descarta\)/.test(efast.uno)
+      && /Deslizamiento pleural: Ausente \(sospecha de neumotórax; no lo confirma por sí solo\)/.test(efast.uno)
+      && !/Neumotórax: S[ií]|: No[.,]/.test(efast.uno)
+      && /Deslizamiento pleural: Presente en los puntos explorados \(no descarta neumotórax\)/.test(efast.dos), efast);
+
+  await abrir(`${base}?ficha=sindrome-del-tunel-carpiano`, 1366, 800, false);
+  const stc = `document.querySelector('.content-card[data-ficha="sindrome-del-tunel-carpiano"]')`;
+  for (let i = 0; i < 25 && !(await ev(`!!${stc}`).catch(() => false)); i++) await espera(200);
+  const tunel = await ev(`(async () => { const c = ${stc}; if (!c) return null;
+    [...c.querySelectorAll('.tab-button')].find(b => b.textContent.includes('Informe')).click();
+    await new Promise(r => setTimeout(r, 150));
+    const n = c.querySelector('input[id$="-ast_mediano"]');
+    if (!n) return null;
+    return [11.4, 11.495, 11.5, 17].map(d => {
+      n.value = d; n.dispatchEvent(new Event('input', { bubbles: true }));
+      const b = document.getElementById(n.id + '-badge');
+      return [d, b ? b.textContent.trim() : null]; }); })()`);
+  comprobar('Túnel carpiano · el corte no deja hueco (11,4 · 11,495 · 11,5) y el área no gradúa ni propone cirugía',
+    Array.isArray(tunel) && tunel.length === 4
+      && tunel.every(([d, t]) => (d < 11.5 ? /^< 11,5/ : /^≥ 11,5/).test(t || '') && /no asiáticos/.test(t)
+        && !/leve|moderado|grave|cirug|normal/i.test(t)), tunel);
+
   // Borrador recuperado (revisión Codex 1, P1 3, y 2, P1 2): dos exploraciones ficticias en la misma
   // pestaña, con vuelta a portada y reapertura SIN recargar, y lo que de verdad se copia (se
   // intercepta el portapapeles: es el texto pegado, no la vista previa).
