@@ -1133,5 +1133,29 @@
     "pmid": "30378129",
     "verified": "2026-12-14",
     "verifiedBy": "pubmed-resumen"
+  },
+  "soft_tissue_baloji_2020": {
+    "citation": "Baloji A, Chandra R, Bagri N, et al. Diagnostic accuracy of an integrated approach using conventional ultrasonography, and Doppler and strain elastography in the evaluation of superficial soft tissue lesions. Pol J Radiol. 2020;85:e293-e300.",
+    "url": "https://doi.org/10.5114/pjr.2020.96961",
+    "doi": "10.5114/pjr.2020.96961",
+    "pmid": "32685064",
+    "verified": "2026-12-21",
+    "verifiedBy": "pubmed+crossref+texto-completo"
+  },
+  "soft_tissue_wong_2026": {
+    "citation": "Wong J, Thaker S, Gupta H. Ultrasound of lipomatous tumors. J Ultrason. 2026;26(106):20260023.",
+    "url": "https://doi.org/10.15557/jou.2026.0023",
+    "doi": "10.15557/jou.2026.0023",
+    "pmid": "43066021",
+    "verified": "2026-12-21",
+    "verifiedBy": "pubmed+crossref+texto-completo"
+  },
+  "soft_tissue_hoang_2019": {
+    "citation": "Hoang VT, Trinh CT, Nguyen CH, et al. Overview of epidermoid cyst. Eur J Radiol Open. 2019;6:291-301.",
+    "url": "https://doi.org/10.1016/j.ejro.2019.08.003",
+    "doi": "10.1016/j.ejro.2019.08.003",
+    "pmid": "31516916",
+    "verified": "2026-12-21",
+    "verifiedBy": "pubmed+crossref+texto-completo"
   }
 }

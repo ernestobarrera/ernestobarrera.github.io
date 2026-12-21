@@ -2567,7 +2567,7 @@
       // `_refsEstado`: "cargando" | "ok" | "error".
       let references = {};
       let _refsEstado = "cargando";
-      const _refsReady = fetch("assets/data/pocus-refs.json?v=d8925fd6f9", { integrity: "sha256-2JJf1vmKJ/Pom1d1XgxYGLzv9ADRWD7Gtafw9z9tLy8=" })
+      const _refsReady = fetch("assets/data/pocus-refs.json?v=e096df64a5", { integrity: "sha256-4JbfZKWnL3Kf5ukD6IkoL68n5D0UznI1InKgJbLvIMU=" })
         .then((r) => {
           if (!r.ok) throw new Error("HTTP " + r.status);
           return r.json();
@@ -8615,6 +8615,7 @@ distingue derrame séptico de no séptico]`,
           title: "Diagnóstico Diferencial: Lipoma vs Quiste Epidérmico",
           keywords: ["bulto", "bulto bajo la piel", "masa subcutánea", "lipoma", "quiste sebáceo", "quiste epidérmico"],
           refId: "soft_tissue_guillin_2024",
+          refIds: ["soft_tissue_baloji_2020", "soft_tissue_wong_2026", "soft_tissue_hoang_2019"],
           content: {
             videos: [
               {
@@ -8673,8 +8674,8 @@ distingue derrame séptico de no séptico]`,
           </tr>
           <tr class="bg-gray-50">
             <td class="py-2 px-4 font-semibold">Calcificaciones</td>
-            <td class="py-2 px-4 text-center">Nunca</td>
-            <td class="py-2 px-4 text-center">Nunca</td>
+            <td class="py-2 px-4 text-center">Atípicas: obligan a pensar en un tumor lipomatoso atípico</td>
+            <td class="py-2 px-4 text-center">Posibles: verlas no descarta el quiste</td>
           </tr>
         </tbody>
       </table>
@@ -8699,7 +8700,7 @@ distingue derrame séptico de no séptico]`,
         </div>
       </div>
     </div>`,
-            evidence: `<p>En lesiones de la piel, la ecografía de alta frecuencia con información clínica alcanza un AUC de 0,946 para diferenciar benignas de malignas (Wang et al., 2024). La precisión específica para lipomas y quistes es del 92-100% con enfoque multimodal (Baloji et al., 2020). Cuando el radiólogo experto estaba plenamente seguro, acertó el tipo de masa frente a la histología en el 95,5 % (Hung et al., 2020).</p>`,
+            evidence: `<p>En lesiones de la piel, la ecografía de alta frecuencia con información clínica alcanza un AUC de 0,946 para diferenciar benignas de malignas (Wang et al., 2024). Al combinar modo B, Doppler y elastografía en 65 lesiones superficiales, el lipoma se reconoció con S 88,9 % y E 94,7 %, y el quiste epidermoide con S 80,0 % y E 98,2 % (Baloji et al., 2020); la serie tenía pocos quistes, unos diez, y su estimación es imprecisa. Cuando el radiólogo experto estaba plenamente seguro, acertó el tipo de masa frente a la histología en el 95,5 % (Hung et al., 2020). Sobre las calcificaciones, dos revisiones: en el lipoma no son un hallazgo típico y obligan a pensar en un tumor lipomatoso atípico (Wong et al., 2026); el quiste epidermoide sí puede contenerlas (Hoang et al., 2019).</p>`,
             pearls: `<div class="pearls-section">
       <h5>Resumen para la Consulta</h5>
       <p><strong>Lipoma =</strong> grasa organizada (isoecogénico, estriado, compresible, avascular, no toca dermis).<br><strong>Quiste epidérmico =</strong> queratina encapsulada conectada a dermis (variable, refuerzo posterior, avascular intacto, signo del punctum).<br><strong>Lo que no encaje =</strong> merece atención adicional (ver ficha de Red Flags).</p>
