@@ -16626,6 +16626,26 @@ a.ipt-item:hover {
     margin-top: var(--space-sm);
 }
 
+#combo-previos .combo-volver-nota {
+    flex: 0 1 auto;
+}
+
+.combo-altas {
+    display: flex;
+    flex-direction: column;
+    margin: var(--space-xs) 0 0;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+}
+
+.combo-altas:empty {
+    display: none;
+}
+
+.combo-altas-falta {
+    color: var(--warning);
+}
+
 .combo-volver-nota {
     flex: 1 1 14rem;
     color: var(--text-secondary);

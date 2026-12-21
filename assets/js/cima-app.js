@@ -874,6 +874,7 @@ class MedCheckApp {
         if (viewName === 'safety') viewName = 'search';
         this.currentView = viewName;
         if (viewName !== 'combo' && this._lecturaPendiente) this._descartarLectura();
+        if (viewName !== 'combo') this._comboPrevios = null;
         this._filtrosParaVista(viewName);
         window._mcCurrentView = MedCheckApp._VIEW_ANALYTICS_MAP[viewName] || viewName;
         // Sincroniza aquí la pestaña activa de navegación: antes cada caller lo hacía a
@@ -6941,6 +6942,11 @@ class MedCheckApp {
         const refineCount = (this._comboFocus?.size || 0) + (this._comboTopics?.size || 0) + ((this._comboAIContext || '').trim() ? 1 : 0);
         const refineOpen = this._comboRefineOpen || refineCount > 0;
 
+        // Un alta que termina repinta la vista: lo que se esté escribiendo en ese momento se conserva.
+        const campoPrevio = document.getElementById('combo-drug-search');
+        const escrito = campoPrevio?.value || '';
+        const escribiendo = !!campoPrevio && document.activeElement === campoPrevio;
+
         // Orden de la vista (mejora 6 de la revisión de claridad, 19/11/2026): primero lo oficial.
         // Lista → ficha técnica (siempre a la vista) → IA externa y PubMed, los dos plegados y
         // marcados como opcionales. No se quita nada: cada plegable recuerda si lo abriste.
@@ -6956,7 +6962,8 @@ class MedCheckApp {
                     <input type="text" id="combo-drug-search" class="search-input" placeholder="Añadir medicamento..." autocomplete="off">
                     <button id="combo-add-btn" class="search-btn">Añadir</button>
                     <div id="combo-autocomplete" class="autocomplete-dropdown hidden"></div>
-                </div>${this._lecturaPendienteHtml()}
+                </div>
+                <p class="combo-altas" id="combo-altas" aria-live="polite">${this._altasComboHtml()}</p>${this._lecturaPendienteHtml()}${this._comboPreviosHtml()}
                 <div class="drug-list-container drug-list-compact mt-sm">
                     <div class="drug-list-header">
                         <span><i class="fas fa-list-ul"></i> Fármacos (${n})</span>
@@ -7141,6 +7148,20 @@ class MedCheckApp {
 
         const input = document.getElementById('combo-drug-search');
         document.getElementById('combo-add-btn').addEventListener('click', () => this.addComboDrug());
+        if (escrito) input.value = escrito;
+        if (escribiendo) {
+            input.focus({ preventScroll: true });
+            input.setSelectionRange(escrito.length, escrito.length);
+            if (escrito) this.showComboAutocomplete(escrito);
+        }
+        // E: una receta pegada entera puede llevar datos del paciente, y el campo pregunta a CIMA
+        // por lo que tenga escrito. Varias líneas no son un medicamento: no entran ni salen de aquí.
+        input.addEventListener('paste', (e) => {
+            const texto = (e.clipboardData?.getData('text') || '').trim();
+            if (!/[\r\n\t;]/.test(texto) && texto.length <= 120) return;
+            e.preventDefault();
+            this.showToast('No se ha pegado ni enviado nada: añade los medicamentos de uno en uno, solo el nombre', 'warning');
+        });
 
         // "Últimos medicamentos": el botón refleja cuántas casillas hay marcadas y solo se
         // habilita con al menos una (nada entra en la lista sin marcarlo).
@@ -7169,6 +7190,7 @@ class MedCheckApp {
                     if (active) {
                         dropdown.classList.add('hidden');
                         const med = (this._comboAutocompleteResults || []).find(m => m.nregistro === active.dataset.nregistro);
+                        input.value = '';
                         if (med) this.addDrugToComboList(med);
                         return;
                     }
@@ -7277,7 +7299,11 @@ class MedCheckApp {
         // Foco: por defecto el buscador de fármacos; tras añadir un síntoma, el campo de síntoma.
         const focusId = this._comboFocusId || 'combo-drug-search';
         this._comboFocusId = null;
-        setTimeout(() => document.getElementById(focusId)?.focus(), 60);
+        setTimeout(() => {
+            // Un alta que acaba tarde no le quita el foco a quien ya está en la ficha.
+            if (this.modal?.contains?.(document.activeElement)) return;
+            document.getElementById(focusId)?.focus();
+        }, 60);
     }
 
     /**
@@ -7343,22 +7369,58 @@ class MedCheckApp {
         return this._performSmartSearch(trimmed, { comerc: 1 }, { trackPrimary: track });
     }
 
-    async addComboDrug() {
+    /**
+     * Alta por Intro o «Añadir». El campo se vacía al momento para poder escribir el siguiente, y las
+     * altas van en cola, en el orden en que se escribieron. Antes el campo no se vaciaba hasta que
+     * respondía CIMA: con tres nombres seguidos, el tercero se perdía sin avisar (21/12/2026). Lo
+     * que no se encuentra queda escrito debajo, no en un aviso de tres segundos: una lista a la que
+     * le falta un medicamento tiene que decirlo.
+     */
+    addComboDrug() {
         const input = document.getElementById('combo-drug-search');
         const query = input.value.trim();
         if (query.length < 2) return;
-        try {
-            const results = await this._smartFindMeds(query);
-            if (results.resultados && results.resultados.length > 0) {
-                await this.addDrugToComboList(results.resultados[0]);
-                input.value = '';
-                document.getElementById('combo-autocomplete')?.classList.add('hidden');
-            } else {
-                this.showToast('Medicamento no encontrado', 'warning');
+        input.value = '';
+        clearTimeout(this.comboAutocompleteTimer);
+        document.getElementById('combo-autocomplete')?.classList.add('hidden');
+        const altas = this._altasCombo ??= { pendientes: [], fallidas: [], cola: Promise.resolve() };
+        if (!altas.pendientes.length) altas.fallidas = [];
+        altas.pendientes.push(query);
+        this._pintarAltasCombo();
+        altas.cola = altas.cola.then(() => this._altaCombo(query, altas));
+        return altas.cola;
+    }
+
+    async _altaCombo(query, altas) {
+        let motivo = '';
+        // Si se limpió la lista entretanto, el alta es de la lista de antes: no entra en la nueva.
+        if (altas === this._altasCombo) {
+            try {
+                const med = (await this._smartFindMeds(query))?.resultados?.[0];
+                if (altas !== this._altasCombo) return;
+                if (med) await this.addDrugToComboList(med);
+                else motivo = 'no encontrado';
+            } catch (_) {
+                motivo = 'no se pudo consultar CIMA';
             }
-        } catch (error) {
-            this.showToast('Error buscando medicamento', 'error');
         }
+        altas.pendientes.shift();
+        if (motivo) altas.fallidas.push({ query, motivo });
+        this._pintarAltasCombo();
+    }
+
+    _altasComboHtml() {
+        const { pendientes = [], fallidas = [] } = this._altasCombo || {};
+        const e = s => this._escapeHtml(s);
+        return [
+            fallidas.length ? `<span class="combo-altas-falta">Sin añadir: ${fallidas.map(f => `«${e(f.query)}» (${f.motivo})`).join(', ')}</span>` : '',
+            pendientes.length ? `<span>Añadiendo ${pendientes.map(q => `«${e(q)}»`).join(', ')}…</span>` : '',
+        ].join('');
+    }
+
+    _pintarAltasCombo() {
+        const hueco = document.getElementById('combo-altas');
+        if (hueco) hueco.innerHTML = this._altasComboHtml();
     }
 
     /**
@@ -7371,6 +7433,7 @@ class MedCheckApp {
             if (!silent) this.showToast('Este medicamento ya está en la lista', 'warning');
             return;
         }
+        const lista = this.comboDrugList; // «Limpiar» pone otra: ver abajo
         // Conservar vtm y principiosActivos (Codex): los usa _substanceIdentity para los términos de búsqueda.
         let vtm = med.vtm || null;
         let principiosActivos = med.principiosActivos || null;
@@ -7397,6 +7460,8 @@ class MedCheckApp {
                 // reintenta al pintar (`_completarAtcCombo`).
             }
         }
+        // Se limpió la lista mientras se esperaba el detalle: este alta era de la anterior.
+        if (this.comboDrugList !== lista) return;
         // Otro alta pudo terminar mientras se esperaba el detalle: no duplicar.
         if (this.comboDrugList.some(m => m.nregistro === med.nregistro)) return;
         this.comboDrugList.push({ nregistro: med.nregistro, nombre: med.nombre, pactivos, vtm, principiosActivos, atc5: atc5 || null });
@@ -7420,6 +7485,8 @@ class MedCheckApp {
         this.comboDrugList = [];
         this._guardarListaCombo();
         this._lecturaPendiente = null;
+        this._comboPrevios = null;
+        this._altasCombo = null;
         this._comboSymptoms = [];
         this._comboAIContext = '';
         this._comboFocus = new Set();
@@ -7439,6 +7506,10 @@ class MedCheckApp {
         // Lo escrito y no `_bf.termino`, que va 140 ms por detrás.
         clearTimeout(this._bf.temp);
         if (campo.value.trim() !== this._bf.termino) this._bfBuscar();
+        // Lo que ya hubiera puede ser de otro caso: se dice y se puede quitar sin perder esta lectura.
+        if (this.currentView !== 'combo') {
+            this._comboPrevios = this.comboDrugList.map(m => String(m.nregistro)).filter(n => n !== String(med.nregistro));
+        }
         await this.addDrugToComboList(med, { silent: true });
         // El alta puede esperar a la red: si entretanto se pasó a otra ficha o se cerró, no se mueve nada.
         if (this._nregEnPanel !== String(med.nregistro) || this._bf?.nreg !== String(med.nregistro)) return;
@@ -7467,20 +7538,37 @@ class MedCheckApp {
         return `
                 <div class="combo-volver" id="combo-volver">
                     <button type="button" class="btn btn-sm btn-primary" onclick="app.reanudarLectura()"><i class="fas fa-arrow-left" aria-hidden="true"></i> Volver a ${nombre}</button>
-                    <span class="combo-volver-nota">Sigue buscando «${this._escapeHtml(p.termino)}». Con ‹ › pasas a las demás fichas de tu lista.</span>
+                    <span class="combo-volver-nota">Se sigue buscando «${this._escapeHtml(p.termino)}» en la ficha que abras de tu lista.</span>
                 </div>`;
+    }
+
+    _comboPreviosHtml() {
+        const n = this.comboDrugList.filter(m => this._comboPrevios?.includes(String(m.nregistro))).length;
+        if (!n) return '';
+        const uno = n === 1;
+        return `
+                <div class="combo-volver" id="combo-previos">
+                    <span class="combo-volver-nota">Tu lista ya tenía ${n} medicamento${uno ? '' : 's'} de antes.</span>
+                    <button type="button" class="btn btn-sm btn-secondary" onclick="app.quitarPreviosCombo()"><i class="fas fa-eraser" aria-hidden="true"></i> Quitar ${uno ? 'ese' : `esos ${n}`}</button>
+                </div>`;
+    }
+
+    /** Quita solo los que había antes de «Continuar en Varias fichas»; lo añadido después se queda. */
+    quitarPreviosCombo() {
+        const quedan = this.comboDrugList.filter(m => !this._comboPrevios?.includes(String(m.nregistro)));
+        // En el mismo array: uno nuevo significa «lista limpiada» y anularía las altas en curso.
+        this.comboDrugList.splice(0, this.comboDrugList.length, ...quedan);
+        this._comboPrevios = null;
+        this._guardarListaCombo();
+        this.renderCombination();
     }
 
     reanudarLectura() {
         const p = this._lecturaPendiente;
-        if (!p) return;
-        this._descartarLectura();
-        // Lo que `_bfPreparar` hereda de la ficha anterior al pasar con ‹ ›.
-        this._bf = { abierto: true, termino: p.termino, solo: p.solo, literal: p.literal, relAbierto: p.relAbierto, hits: [], actual: -1 };
-        return this.openMedDetails(p.nreg, p.tab);
+        if (p) return this.openMedDetails(p.nreg, p.tab); // la búsqueda la repone `openMedDetails`
     }
 
-    /** Se olvida al volver, abrir otra ficha, salir de la vista, quitar la fila o limpiar la lista. */
+    /** Se olvida al abrir una ficha, salir de la vista, quitar la fila o limpiar la lista. */
     _descartarLectura() {
         this._lecturaPendiente = null;
         document.getElementById('combo-volver')?.remove();
@@ -7501,6 +7589,8 @@ class MedCheckApp {
                 dropdown.querySelectorAll('.autocomplete-item').forEach(item => {
                     item.addEventListener('click', async () => {
                         const med = results.resultados.find(m => m.nregistro === item.dataset.nregistro);
+                        const campo = document.getElementById('combo-drug-search');
+                        if (campo) campo.value = '';
                         if (med) await this.addDrugToComboList(med);
                     });
                 });
@@ -11592,7 +11682,10 @@ class MedCheckApp {
             if (paso && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !e.defaultPrevented
                 && !this.modal.classList.contains('hidden') && !this.guideActive
                 && !document.querySelector('#image-lightbox.active')
-                && !e.target.closest?.('input, textarea, select, [contenteditable="true"], .modal-resize-handle')) {
+                && (!e.target.closest?.('input, textarea, select, [contenteditable="true"], .modal-resize-handle')
+                    // Recién añadido el último medicamento, el foco sigue en ese campo: vacío, no hay
+                    // nada que recorrer con las flechas (J y K no: son letras).
+                    || (e.target.id === 'combo-drug-search' && !e.target.value && e.key.startsWith('Arrow')))) {
                 if (this._irATarjetaVecina(paso)) e.preventDefault();
             }
         });
@@ -11948,7 +12041,16 @@ class MedCheckApp {
      * `?tab=`) la sigue imponiendo. Con el panel cerrado, Información, como siempre.
      */
     async openMedDetails(nregistro, initialTab, options = {}) {
-        if (this._lecturaPendiente) this._descartarLectura();
+        const pendiente = this._lecturaPendiente;
+        if (pendiente) {
+            this._descartarLectura();
+            // Lo que `_bfPreparar` hereda de la ficha anterior al pasar con ‹ ›. En escritorio, con la
+            // ficha al lado, tocar otra fila ya conserva la búsqueda; en móvil tiene que ser igual.
+            if (this.currentView === 'combo' && this.comboDrugList.some(m => String(m.nregistro) === String(nregistro))) {
+                const { termino, solo, literal, relAbierto } = pendiente;
+                this._bf = { abierto: true, termino, solo, literal, relAbierto, hits: [], actual: -1 };
+            }
+        }
         // Se conserva la pestaña ELEGIDA, no la que quedó activa: si el producto anterior no tenía
         // QT o PGx y cayó a Información, el siguiente que sí las tenga vuelve a abrirlas.
         // Leída antes del spinner, que borra la barra de pestañas.
@@ -14312,9 +14414,9 @@ ${conFT ? this._capitulo5Html() : ''}
                             <button type="button" role="radio" data-vista="encontrado" aria-checked="true" title="Los párrafos con la palabra y su epígrafe; lo demás queda plegado en su sitio">Lo encontrado</button>
                             <button type="button" role="radio" data-vista="todo" aria-checked="false" title="La sección entera, con lo encontrado marcado">Todo</button>
                         </div>
+                        ${/* Detrás de algo de ancho fijo: tras los recuentos, que cambian al cargar, el botón saltaba bajo el ratón */''}<span class="bf-lista"></span>
                         <span class="bf-fuera-estado"></span>
                         <button type="button" class="bf-rel-btn" aria-expanded="false" aria-controls="bf-vocab" hidden></button>
-                        <span class="bf-lista"></span>
                         <p class="bf-atajos"><kbd>Intro</kbd> siguiente · <kbd>Mayús</kbd>+<kbd>Intro</kbd> anterior · <kbd>Esc</kbd> cerrar · <button type="button" class="bf-atajos-todos" onclick="app.showAtajos()" title="Todos los atajos: F3 desde cualquier sitio, ${this._bfTeclaCtrl()}+F con una palabra seleccionada…"><kbd>?</kbd> Atajos</button></p>
                     </div>
                     <div class="bf-vocab" id="bf-vocab" hidden></div>
@@ -14351,8 +14453,10 @@ ${conFT ? this._capitulo5Html() : ''}
             if (e.key === 'Enter') {
                 e.preventDefault();
                 clearTimeout(this._bf.temp);
-                if (this._bf.termino !== q.value.trim()) this._bfBuscar();
-                else this._bfIr(this._bf.actual + (e.shiftKey ? -1 : 1));
+                const sinBuscar = this._bf.termino !== q.value.trim();
+                if (sinBuscar) this._bfBuscar();
+                if (e.ctrlKey || e.metaKey) { this._irATarjetaVecina(e.shiftKey ? -1 : 1); return; }
+                if (!sinBuscar) this._bfIr(this._bf.actual + (e.shiftKey ? -1 : 1));
             } else if (e.key === 'Escape') {
                 // Esc cierra la ficha (`setupModal`); aquí no: primero borra, después cierra el buscador.
                 e.preventDefault();
@@ -14997,7 +15101,7 @@ ${conFT ? this._capitulo5Html() : ''}
         if (MedCheckApp.bfPatron(st.termino)) {
             html = dentro && !this._fichaTapaLista()
                 ? `<span class="bf-lista-pista" title="Con teclado, ← y → mientras el cursor no esté en un campo">${lista.length > 1
-                    ? '‹ › cambian de ficha y buscan lo mismo en la que abras'
+                    ? `‹ › cambian de ficha y buscan lo mismo en la que abras <kbd class="bf-kbd">${this._bfTeclaCtrl()} Intro</kbd>`
                     : 'Ya está en tu lista: añade otro medicamento y pasa a su ficha con ‹ ›'}</span>`
                 : `<button type="button" class="bf-lista-btn" onclick="app.bfSeguirEnLista()" title="${dentro
                     ? 'Vuelve a tu lista de Varias fichas; la búsqueda se conserva para retomarla'
@@ -26937,7 +27041,7 @@ ${conFT ? this._capitulo5Html() : ''}
                         title: 'Armar la combinación',
                         icon: 'fa-plus',
                         body: `
-                            <p>Añade medicamentos uno a uno. Cada uno aparece enseguida debajo, con sus botones de ficha técnica. A partir de dos se habilitan las consultas a IA externa y la búsqueda en PubMed.</p>
+                            <p>Escribe un nombre, <span class="guide-key">Intro</span>, y el siguiente, sin esperar: se añaden en ese orden, y si alguno no se encuentra, queda dicho debajo. Se añade el primero que da CIMA; para otra dosis o marca, elige en las sugerencias. Cada uno aparece debajo, con sus botones de ficha técnica. A partir de dos se habilitan las consultas a IA externa y la búsqueda en PubMed.</p>
                         `,
                     },
                     {
@@ -26960,7 +27064,7 @@ ${conFT ? this._capitulo5Html() : ''}
                             <p>Es lo primero bajo la lista y siempre está a la vista: cada medicamento lleva sus botones <span class="guide-key">4.5 Interacciones</span> y <span class="guide-key">4.8 Reacciones</span>, que abren esa sección de su ficha técnica con el texto literal.</p>
                             <p>Con la ficha abierta, <span class="guide-key">‹ ›</span> (o <span class="guide-key">J</span> / <span class="guide-key">K</span>) pasa al medicamento siguiente o anterior de la lista <span class="guide-highlight">en el mismo apartado</span>, sin volver aquí.</p>
                             <p>Si en una ficha estás usando <span class="guide-key">Buscar</span>, al pasar a la siguiente se busca lo mismo en ella. La palabra la escribes tú y MedCheck no cruza las fichas: abre una cada vez, también las que no la mencionan.</p>
-                            <p class="guide-case"><strong>Caso</strong>Buscas «melatonina» en la ficha de Tryptizol y quieres leer qué dicen otras tres. Pulsas <span class="guide-key">Continuar en Varias fichas</span>, añades las que faltan y las recorres con <span class="guide-key">‹ ›</span> sin volver a escribirla.</p>
+                            <p class="guide-case"><strong>Caso</strong>Buscas «melatonina» en la ficha de Tryptizol y quieres leer qué dicen otras tres. Pulsas <span class="guide-key">Continuar en Varias fichas</span>, añades las que faltan y las recorres con <span class="guide-key">‹ ›</span> o <span class="guide-key">→</span> sin volver a escribirla. Desde la propia caja de búsqueda, <span class="guide-key">Ctrl+Intro</span> pasa a la siguiente.</p>
                         `,
                     },
                     {
@@ -27217,6 +27321,7 @@ ${conFT ? this._capitulo5Html() : ''}
                 donde: 'En el buscador de la ficha', items: [
                     { teclas: [['Intro']], que: 'Siguiente aparición' },
                     { teclas: [['Mayús', 'Intro']], que: 'Aparición anterior' },
+                    { teclas: [[ctrl, 'Intro']], que: 'Buscar lo mismo en la ficha siguiente de la lista (con Mayús, en la anterior)' },
                     { teclas: [['Esc']], que: 'Borrar lo escrito; otra vez, cerrar el buscador' },
                 ],
             },

@@ -84,7 +84,7 @@ function montar({ session = almacen(), local = almacen(), detalle = null, sessio
             return detalle;
         },
     };
-    return { app, session, local, clave, peticiones: () => peticiones };
+    return { app, sandbox, session, local, clave, peticiones: () => peticiones };
 }
 
 const DETALLE_ENALAPRIL = {
@@ -240,7 +240,11 @@ await (async () => {
             app.updateURL = p => pasos.push(['url', JSON.stringify(p)]);
             app.closeModal = () => { app._bf.abierto = false; app._nregEnPanel = null; pasos.push(['cerrar', app.currentView]); };
             app.loadView = async v => { app.currentView = v; pasos.push(['vista', v]); };
-            app.openMedDetails = (n, t) => pasos.push(['abrir', n, t]);
+            // La apertura real, hasta justo después de reponer la búsqueda (el resto pide red y DOM).
+            const cabeza = src.match(/async openMedDetails\([^)]*\) \{([\s\S]*?)\/\/ Se conserva la pestaña ELEGIDA/)[1];
+            const reponer = new Function('nregistro', cabeza);
+            app.openMedDetails = (n, t) => { reponer.call(app, n); pasos.push(['abrir', n, t]); };
+            app._descartarLectura = () => { app._lecturaPendiente = null; };
             return { ...m, pasos };
         };
         const ancho = lector({ tapa: false });
@@ -291,10 +295,75 @@ await (async () => {
         ok('si durante el alta se pasó a otra ficha, no se mueve nada', !cambio.pasos.length && !cambio.app._lecturaPendiente);
         ok('salir de la vista o abrir otra ficha la descarta (cableado)',
             /viewName !== 'combo' && this\._lecturaPendiente\) this\._descartarLectura/.test(src)
-            && /async openMedDetails\([^)]*\) \{\s*if \(this\._lecturaPendiente\) this\._descartarLectura/.test(src));
+            && /async openMedDetails\([^)]*\) \{\s*const pendiente = this\._lecturaPendiente;\s*if \(pendiente\) \{\s*this\._descartarLectura/.test(src));
+
+        // C. Tocar OTRA fila de la lista también sigue la búsqueda; una ficha de fuera, no.
+        for (const [nreg, sigue] of [['2', true], ['777', false]]) {
+            const o = lector({ tapa: true });
+            await o.app.bfSeguirEnLista();
+            o.app.comboDrugList.push({ nregistro: '2', nombre: 'B', atc5: [] });
+            o.app.openMedDetails(nreg, 'interactions');
+            ok(sigue ? 'abrir otra ficha de la lista sigue buscando lo mismo' : 'una ficha de fuera de la lista no hereda la búsqueda',
+                !!o.app._bf.abierto === sigue && !o.app._lecturaPendiente);
+        }
+
+        // D. La lista del caso anterior: se avisa y se quita sin tocar lo nuevo ni la lectura.
+        const previa = lector({ tapa: true });
+        previa.app.comboDrugList = [{ nregistro: '1', nombre: 'A', atc5: [] }, { nregistro: '3', nombre: 'C', atc5: [] }];
+        await previa.app.bfSeguirEnLista();
+        ok('avisa de cuántos había de antes', /ya tenía 2 medicamentos/.test(previa.app._comboPreviosHtml()));
+        previa.app.comboDrugList.push({ nregistro: '9', nombre: 'NUEVO', atc5: [] });
+        previa.app.quitarPreviosCombo();
+        ok('quitarlos deja la ficha de origen, lo añadido después y la lectura pendiente',
+            previa.app.comboDrugList.map(m => m.nregistro).join() === '51064,9' && previa.app._lecturaPendiente?.termino === 'melatonina' && previa.app._comboPreviosHtml() === '');
+        ok('sin nada de antes no avisa', movil.app._comboPreviosHtml() === '');
     } catch (e) {
         ok('continuar en Varias fichas', false, e.message);
     }
+
+    // --- Altas seguidas (21/12/2026): ninguna se pierde ni se calla -----------------------------
+    try {
+        const conCampo = () => {
+            const m = montar({ detalle: DETALLE_ENALAPRIL });
+            const campo = { value: '' };
+            m.sandbox.document.getElementById = id => (id === 'combo-drug-search' ? campo : null);
+            m.app._smartFindMeds = async q => {
+                await new Promise(r => setTimeout(r, q === 'lento' ? 30 : 1)); // el primero tarda más
+                if (q === 'caido') throw new Error('red');
+                return { resultados: q.startsWith('nada') ? [] : [{ nregistro: q, nombre: q.toUpperCase() }] };
+            };
+            const alta = q => { campo.value = q; return m.app.addComboDrug(); };
+            return { ...m, campo, alta };
+        };
+        const s = conCampo();
+        s.alta('lento'); s.alta('segundo');
+        ok('el campo queda libre al momento para el siguiente', s.campo.value === '');
+        ok('y dice lo que se está añadiendo', /Añadiendo «lento», «segundo»/.test(s.app._altasComboHtml()));
+        await s.alta('tercero');
+        ok('tres altas seguidas entran las tres y en su orden', s.app.comboDrugList.map(m => m.nregistro).join() === 'lento,segundo,tercero');
+        ok('al acabar no queda aviso', s.app._altasComboHtml() === '');
+
+        const f = conCampo();
+        f.alta('nada<b>'); f.alta('caido');
+        await f.alta('bueno');
+        const aviso = f.app._altasComboHtml();
+        ok('lo que falta queda dicho, distinguiendo «no encontrado» de fallo de consulta, y las demás entran',
+            /«nada&lt;b&gt;» \(no encontrado\)/.test(aviso) && /«caido» \(no se pudo consultar CIMA\)/.test(aviso) && f.app.comboDrugList.length === 1, aviso);
+        await f.alta('otro');
+        ok('la siguiente tanda limpia el aviso', f.app._altasComboHtml() === '');
+
+        const l = conCampo();
+        const cola = l.alta('lento');
+        l.app.clearComboDrugs();
+        await cola;
+        ok('un alta en curso no entra en la lista recién limpiada', l.app.comboDrugList.length === 0);
+    } catch (e) {
+        ok('altas seguidas', false, e.message);
+    }
+    ok('pegar varias líneas se frena antes de que el campo pregunte a CIMA',
+        /addEventListener\('paste'[\s\S]{0,400}?e\.preventDefault\(\)/.test(src));
+    ok('la flecha con el campo de alta vacío pasa de ficha; J y K, no',
+        /e\.target\.id === 'combo-drug-search' && !e\.target\.value && e\.key\.startsWith\('Arrow'\)/.test(src));
 })();
 
 console.log(fallos ? `\n${fallos} fallo(s)` : '\nOK — todas las aserciones pasan');
