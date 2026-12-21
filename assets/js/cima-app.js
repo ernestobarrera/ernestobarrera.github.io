@@ -4080,7 +4080,7 @@ class MedCheckApp {
                         <i class="fas fa-search"></i>
                         <input type="text" id="indication-input" class="search-input"
                                placeholder="Ej: hipertensión, diabetes..."
-                               value="${this.lastIndicationQuery}"
+                               value="${this._escapeHtml(this.lastIndicationQuery)}"
                                autocomplete="off"
                                role="combobox" aria-autocomplete="list" aria-expanded="false"
                                aria-controls="autocomplete-results"
@@ -10977,7 +10977,7 @@ class MedCheckApp {
                     <i class="fas fa-search"></i>
                     <input type="text" id="mat-busqueda" class="search-input"
                            placeholder="Buscar por medicamento o principio activo..."
-                           value="${this._materialesBusqueda || ''}">
+                           value="${this._escapeHtml(this._materialesBusqueda)}">
                     ${this._materialesBusqueda ? `<button class="search-clear-btn" onclick="app._clearMaterialesBusqueda()"><i class="fas fa-times"></i></button>` : ''}
                 </div>
             </div>`;
@@ -23358,7 +23358,7 @@ ${conFT ? this._capitulo5Html() : ''}
         const viewFavs = drill ? favs.filter(f => this._matchesDrill(f, drill)) : favs;
         const drillChip = drill ? `
             <div class="fav-drill-chip">
-                <span><i class="fas fa-filter"></i> Filtrado: <strong>${drill.label}</strong> · ${viewFavs.length} resultado${viewFavs.length === 1 ? '' : 's'}</span>
+                <span><i class="fas fa-filter"></i> Filtrado: <strong>${this._escapeHtml(drill.label)}</strong> · ${viewFavs.length} resultado${viewFavs.length === 1 ? '' : 's'}</span>
                 <button onclick="app._clearFavDrill()" title="Quitar filtro"><i class="fas fa-times"></i> Quitar</button>
             </div>
         ` : '';
