@@ -2567,7 +2567,7 @@
       // `_refsEstado`: "cargando" | "ok" | "error".
       let references = {};
       let _refsEstado = "cargando";
-      const _refsReady = fetch("assets/data/pocus-refs.json?v=9a00c3d695", { integrity: "sha256-mgDD1pUnEId7jwnkiTE6e7UFazKLTej9+QlPMv8Ldgc=" })
+      const _refsReady = fetch("assets/data/pocus-refs.json?v=9ff6958cf8", { integrity: "sha256-n/aVjPgwgtDYzkvqx54dzPzpupVW3NYDOUvAo2jRObE=" })
         .then((r) => {
           if (!r.ok) throw new Error("HTTP " + r.status);
           return r.json();
@@ -2667,12 +2667,24 @@
           color: "cyan",
           title: "POCUS Ocular",
           keywords: ["ojo", "pérdida de visión", "visión borrosa", "moscas volantes", "destellos", "desprendimiento de retina", "desprendimiento de vítreo", "hemorragia vítrea", "hipertensión intracraneal", "nervio óptico", "DVNO", "cefalea"],
-          refId: "ocular_pocus101_guide",
+          refIds: ["ocular_gottlieb_2019", "ocular_propst_2020", "ocular_lahham_2019", "dvno_koziarz_2019", "dvno_hollestelle_2022", "sonoguide_ocular_acep"],
           content: {
-            technique: `<ul><li><strong>Sonda:</strong> Lineal (alta frecuencia, >7.5 MHz).</li><li><strong>Técnica:</strong> Aplicar una capa gruesa de gel sobre el párpado cerrado del paciente para crear un "colchón" acústico. Apoyar la sonda suavemente, sin ejercer presión sobre el globo ocular. Evaluar en planos sagital y transversal, pidiendo al paciente que mueva el ojo para evaluar la dinámica de las estructuras.</li></ul>`,
-            findings: `Se busca: 1) <strong>Desprendimiento de Retina:</strong> Membrana hiperecogénica gruesa, ondulante, que parece una "cuerda" flotando en el vítreo, anclada posteriormente al disco óptico. Muestra un movimiento característico de "flotación" con los movimientos oculares. 2) <strong>Aumento de PIC:</strong> Medir el diámetro de la vaina del nervio óptico (DVNO) 3 mm por detrás del globo. Un DVNO > 5 mm en adultos sugiere fuertemente hipertensión intracraneal. 3) <strong>Hemorragia Vítrea:</strong> Ecos de baja amplitud, móviles y difusos en la cavidad vítrea, que se arremolinan con el movimiento ocular como una "lavadora".`,
-            evidence: `<p>El POCUS ocular es altamente sensible y específico para el desprendimiento de retina (>97% y >92% respectivamente). La medición del DVNO es una herramienta prometedora y no invasiva para estimar la PIC.</p>`,
-            pearls: `<div class="pearls-section"><h5>Errores Comunes</h5><p>Presionar demasiado fuerte sobre el ojo, lo que puede ser peligroso si hay una rotura ocular. Use siempre una gran cantidad de gel.</p><h5>Impacto Clínico</h5><p>En un paciente con pérdida de visión aguda, diferenciar un desprendimiento de retina (emergencia oftalmológica) de una hemorragia vítrea cambia radicalmente el manejo urgente.</p></div>`,
+            technique: `<ul><li><strong>Antes de nada:</strong> si es probable una rotura del globo ocular, no se explora. Cualquier presión puede empeorar la lesión: derivación inmediata a oftalmología.</li><li><strong>Sonda:</strong> Lineal (alta frecuencia, >7.5 MHz).</li><li><strong>Técnica:</strong> Capa gruesa de gel sobre el párpado cerrado, para que la sonda no llegue a apoyarse en el ojo. Planos sagital y transversal, primero con el ojo quieto y después pidiendo que lo mueva a los lados y arriba y abajo.</li><li><strong>Ganancia:</strong> Subirla para explorar el vítreo. Con la ganancia habitual, una hemorragia leve o un desprendimiento de vítreo pueden no verse.</li></ul>`,
+            findings: `<ul>
+              <li><strong>Desprendimiento de retina:</strong> membrana gruesa y brillante que se ondula con los movimientos del ojo y <strong>sigue anclada al nervio óptico</strong>. Si es completo, dibuja una V con el vértice en el nervio.</li>
+              <li><strong>Desprendimiento de vítreo:</strong> membrana más fina y móvil, <strong>no anclada al nervio óptico</strong>. Puede cruzar la línea media; la retina desprendida, no.</li>
+              <li><strong>Hemorragia vítrea:</strong> ecos móviles y difusos que se arremolinan con el movimiento, como en una lavadora.</li>
+              <li><strong>Puntos finos y poco brillantes en el vítreo:</strong> con la ganancia alta son frecuentes en el ojo envejecido normal.</li>
+              <li><strong>Vaina del nervio óptico (DVNO):</strong> se mide 3 mm por detrás del globo. El corte más usado es 5 mm: por encima, la hipertensión intracraneal es posible y hay que confirmarla con otra prueba.</li>
+            </ul>`,
+            evidence: `<p><strong>Desprendimiento de retina, Gottlieb et al. (2019, <em>Acad Emerg Med</em>)</strong>: metaanálisis de 11 estudios y 844 pacientes. Sensibilidad 94,2 % (IC 95 %: 78,4-98,6) y especificidad 96,3 % (89,2-98,8). <a href="https://doi.org/10.1111/acem.13682" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>El resto del ojo, Propst et al. (2020, <em>JAMA Netw Open</em>)</strong>: metaanálisis de 9 estudios hechos en urgencias. Hemorragia vítrea: sensibilidad 90 %, especificidad 92 %. Desprendimiento de vítreo: 67 % y 89 %. Los autores piden más estudios fuera de la retina. <a href="https://doi.org/10.1001/jamanetworkopen.2019.21460" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Lahham et al. (2019, <em>JAMA Netw Open</em>)</strong>: 225 pacientes en urgencias, con una hora de formación previa al estudio. Retina: sensibilidad 96,9 %, especificidad 88,1 %. Hemorragia vítrea: 81,9 % y 82,3 %. Desprendimiento de vítreo: 42,5 % y 96,0 %. No sustituye la valoración de oftalmología. <a href="https://doi.org/10.1001/jamanetworkopen.2019.2162" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Vaina del nervio óptico, Koziarz et al. (2019, <em>Ann Intern Med</em>)</strong>: metaanálisis en pacientes con daño cerebral. Con un corte de 5 mm, sensibilidad del 97 % en el traumático y del 92 % en el no traumático; especificidad del 86 % en ambos. Estudios pequeños. <a href="https://doi.org/10.7326/M19-0812" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Error de medida, Hollestelle et al. (2022, <em>J Emerg Med</em>)</strong>: revisión de 9 estudios en personas sanas. Dos medidas de un mismo explorador tienen que diferir entre 0,28 y 1,1 mm, según el estudio, para que la diferencia sea real. <a href="https://doi.org/10.1016/j.jemermed.2022.04.014" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Seguridad y técnica:</strong> Sonoguide, del American College of Emergency Physicians. <a href="https://www.acep.org/sonoguide/advanced/ocular-emergencies" target="_blank" rel="noopener noreferrer">Web</a></p>
+              <p><strong>Límite:</strong> casi todos los datos vienen de urgencias y hospital. Con la prevalencia de la consulta, un hallazgo positivo se confirma menos veces.</p>`,
+            pearls: `<div class="pearls-section"><h5>¿Retina o vítreo?</h5><p>Seguir la membrana hacia atrás. Si llega al nervio óptico y se queda anclada, retina. Si pasa de largo o cruza la línea media, vítreo.</p><h5>Un ojo sin hallazgos no cierra el caso</h5><p>La ecografía deja escapar entre 3 y 6 de cada 100 desprendimientos de retina y muchos más de vítreo. Con pérdida de visión, destellos o moscas volantes de aparición reciente, la valoración de oftalmología se mantiene aunque la imagen parezca normal.</p><h5>Un milímetro cambia la lectura</h5><p>El error al medir la vaina puede acercarse a 1 mm, así que 4,8 y 5,3 mm pueden ser el mismo nervio. En la consulta, una medida normal no descarta hipertensión intracraneal si la clínica la sugiere.</p></div>`,
             // D-6 · Iconografía (tanda 2, 2026-11-26)
             media: [
               {
@@ -2746,6 +2758,14 @@
             ],
             enlaces: [
               {
+                titulo: "Ocular Ultrasound Made Easy: guía paso a paso (POCUS 101)",
+                url: "https://www.pocus101.com/ocular-ultrasound-made-easy-step-by-step-guide/",
+                tipo: "Tutorial",
+                idioma: "inglés",
+                acceso: "gratuito",
+                comprobado: "2026-12-22",
+              },
+              {
                 titulo: "Sonoguide: urgencias oculares (ACEP)",
                 url: "https://www.acep.org/sonoguide/advanced/ocular-emergencies",
                 tipo: "Tutorial",
@@ -2775,39 +2795,51 @@
               },
             ],
             reportChecklist: [
-              'Indicación anotada (pérdida visual, cefalea, trauma ocular)',
+              'Sin sospecha de rotura del globo ocular (si la hay, no explorar)',
               'Gel abundante sobre párpado cerrado, sin presión sobre globo',
-              'Planos sagital y transversal evaluados',
-              'DVNO medido 3 mm posterior al globo',
-              'Conclusión / gestión documentada'
+              'Planos sagital y transversal, con el ojo quieto y en movimiento',
+              'Vítreo explorado también con la ganancia alta',
+              'DVNO medido 3 mm posterior al globo'
             ],
             reportFields: [
+              // Sin franja «limítrofe»: el error entre dos medidas (0,28-1,1 mm) es mayor que ella.
               {
                 id: 'dvno_od', label: 'DVNO OD', type: 'number', unit: 'mm', step: 0.1, min: 0, max: 12,
                 thresholds: [
-                  { min: 0,   max: 5.0, cls: 'badge-normal', label: 'Normal (≤5 mm)' },
-                  { min: 5.1, max: 5.4, cls: 'badge-warn',   label: 'Limítrofe (5–5.5)' },
-                  { min: 5.5, max: 999, cls: 'badge-alert',  label: 'ALTERADO (≮ HIC)' }
+                  { max: 5, cls: 'badge-info', label: '≤ 5 mm: no descarta hipertensión intracraneal' },
+                  { min: 5, cls: 'badge-warn', label: '> 5 mm: posible, no la confirma' }
                 ]
               },
               {
                 id: 'dvno_oi', label: 'DVNO OI', type: 'number', unit: 'mm', step: 0.1, min: 0, max: 12,
                 thresholds: [
-                  { min: 0,   max: 5.0, cls: 'badge-normal', label: 'Normal (≤5 mm)' },
-                  { min: 5.1, max: 5.4, cls: 'badge-warn',   label: 'Limítrofe (5–5.5)' },
-                  { min: 5.5, max: 999, cls: 'badge-alert',  label: 'ALTERADO (≮ HIC)' }
+                  { max: 5, cls: 'badge-info', label: '≤ 5 mm: no descarta hipertensión intracraneal' },
+                  { min: 5, cls: 'badge-warn', label: '> 5 mm: posible, no la confirma' }
                 ]
               },
-              { id: 'desprendimiento', label: 'Desprendimiento retina', type: 'boolean', yesIsAlert: true,
-                yesLabel: 'PRESENTE — URGENTE', noLabel: 'Ausente', yesInterpretation: 'Emergencia oftalmólógica', noInterpretation: 'Sin hallazgos' },
-              { id: 'hemorragia_vitrea', label: 'Hemorragia vítrea', type: 'boolean', yesIsAlert: true,
-                yesLabel: 'PRESENTE', noLabel: 'Ausente', yesInterpretation: 'Derivación urgente', noInterpretation: 'Sin hallazgos' }
+              {
+                id: 'desprendimiento', label: 'Membrana en el vítreo', type: 'select',
+                options: [
+                  { value: 'retina',       label: 'Anclada al nervio óptico (compatible con desprendimiento de retina)',    cls: 'badge-alert', badge: 'Compatible con desprendimiento de retina' },
+                  { value: 'vitreo',       label: 'Fina y no anclada al nervio óptico (sugiere desprendimiento de vítreo)', cls: 'badge-warn',  badge: 'Sugiere desprendimiento de vítreo' },
+                  { value: 'no_visible',   label: 'No se ve (no descarta un desprendimiento)',                              cls: 'badge-info',  badge: 'No se ve: no lo descarta' },
+                  { value: 'no_valorable', label: 'No valorable',                                                           cls: 'badge-warn',  badge: 'No valorable' }
+                ]
+              },
+              {
+                id: 'hemorragia_vitrea', label: 'Ecos en el vítreo', type: 'select',
+                options: [
+                  { value: 'hemorragia',   label: 'Móviles y difusos (compatibles con hemorragia vítrea)', cls: 'badge-alert', badge: 'Compatibles con hemorragia vítrea' },
+                  { value: 'no_visible',   label: 'No se ven (no descarta hemorragia vítrea)',             cls: 'badge-info',  badge: 'No se ven: no la descarta' },
+                  { value: 'no_valorable', label: 'No valorable',                                          cls: 'badge-warn',  badge: 'No valorable' }
+                ]
+              }
             ],
             reportTemplate: `POCUS OCULAR
 Fecha: ${new Date().toLocaleDateString('es-ES')}    Explorador: ____________________
 
 INDICACIÓN:
-[Motivo clínico: pérdida visual aguda / cefalea intensa / trauma ocular]
+[Motivo clínico: pérdida visual aguda / destellos o moscas volantes / cefalea intensa]
 
 TÉCNICA:
 Sonda lineal. Gel abundante sobre párpado cerrado, sin presión sobre globo.
@@ -2815,8 +2847,8 @@ Calidad imagen: Óptima / Subóptima
 
 HALLAZGOS:
 DVNO OD: [[dvno_od]]    DVNO OI: [[dvno_oi]]
-Desprendimiento de retina: [[desprendimiento]]
-Hemorragia vítrea: [[hemorragia_vitrea]]
+Membrana en el vítreo: [[desprendimiento]]
+Ecos en el vítreo: [[hemorragia_vitrea]]
 Otros hallazgos: [texto libre]
 
 CONCLUSIÓN / IMPRESIÓN DIAGNÓSTICA:
@@ -5332,11 +5364,13 @@ CONCLUSIÓN / RECOMENDACIÓN:
   color: "yellow",
   title: "Evaluación Ecográfica de la Vejiga",
   keywords: ["vejiga", "retención de orina", "globo vesical", "no puede orinar", "residuo postmiccional", "RPM", "sondaje vesical", "sonda vesical", "hematuria", "infección urinaria", "ITU", "cistitis", "STUI", "LUTS"],
+  refIds: ["hematuria_tan_2018", "vejiga_francica_2008", "hematuria_ahmed_2015", "eau_urolitiasis_2026", "residuo_asimakopoulos_2016", "residuo_ozden_2006", "eau_stui_varon_2026", "retencion_serlin_2018", "retencion_christiaans_2026", "residuo_may_2009", "vejiga_araklitis_2019", "vejiga_bih_1998"],
   refId: "bladder_wall_hakenberg_2000",
   content: {
     technique: `<ul>
       <li><strong>Sonda:</strong> Convexa (3.5-5 MHz) o lineal para vejiga muy superficial.</li>
-      <li><strong>Preparación:</strong> Idealmente con vejiga moderadamente llena (150-300 ml) para evaluación de paredes. Para residuo postmiccional, medir dentro de 10 minutos tras micción.</li>
+      <li><strong>Preparación:</strong> Idealmente con vejiga moderadamente llena (150-300 ml) para evaluación de paredes. Muy llena también engaña.</li>
+      <li><strong>Residuo postmiccional:</strong> mirar antes cuánto hay en la vejiga y volver a medir nada más orinar. Si antes había más de 540 ml, el residuo no es valorable.</li>
       <li><strong>Técnica:</strong> Cortes transversales y sagitales suprapúbicos. Evaluar contenido, paredes, y medir en 3 dimensiones.</li>
     </ul>`,
     findings: `<div class="mb-4 p-4 bg-yellow-50 rounded-lg border border-yellow-300">
@@ -5361,12 +5395,13 @@ CONCLUSIÓN / RECOMENDACIÓN:
             <p class="font-mono text-sm font-bold">V(ml) = 0.52 × H × W × L</p>
             <p class="text-xs text-gray-600 mt-1">H=altura, W=ancho, L=longitud (cm)</p>
           </div>
+          <p class="text-xs text-gray-600 mt-1">Es una estimación: el error medio ronda el 17 % (Bih 1998).</p>
           <div class="mt-2 text-xs">
             <p class="font-semibold">Residuo Post-Miccional:</p>
             <ul class="ml-3">
-              <li>• Normal: < 50 ml</li>
-              <li>• Límite: 50-100 ml</li>
-              <li class="text-red-600 font-bold">• Patológico: > 100 ml</li>
+              <li>• No hay un corte aceptado</li>
+              <li>• Varía mucho de una medida a otra: repetirla</li>
+              <li>• Más de 200-300 ml puede indicar disfunción vesical (ICS)</li>
             </ul>
           </div>
         </div>
@@ -5379,9 +5414,9 @@ CONCLUSIÓN / RECOMENDACIÓN:
           <div class="border-l-4 border-red-400 pl-2">
             <p class="font-semibold text-red-600">Retención/Globo:</p>
             <ul class="ml-1">
-              <li>• Volumen > 400-600 ml</li>
-              <li>• Forma globulosa</li>
-              <li>• Paciente con RAO</li>
+              <li>• Vejiga grande y globulosa en quien no puede orinar</li>
+              <li>• Ningún volumen define la retención aguda: manda la clínica</li>
+              <li>• Crónica: el umbral más usado es 300 ml</li>
             </ul>
           </div>
           <div class="border-l-4 border-blue-400 pl-2">
@@ -5390,6 +5425,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
               <li>• Foco hiperecogénico</li>
               <li>• Sombra acústica</li>
               <li>• Móvil con cambios de posición</li>
+              <li>• Que no se vea no lo descarta</li>
             </ul>
           </div>
           <div class="border-l-4 border-purple-400 pl-2">
@@ -5398,6 +5434,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
               <li>• Engrosamiento focal pared</li>
               <li>• Masa intraluminal</li>
               <li>• Fija, no móvil</li>
+              <li>• Se escapan los planos y los pequeños</li>
             </ul>
           </div>
         </div>
@@ -5406,9 +5443,9 @@ CONCLUSIÓN / RECOMENDACIÓN:
           <div class="border-l-4 border-orange-400 pl-2">
             <p class="font-semibold text-orange-600">Cistitis:</p>
             <ul class="ml-1">
-              <li>• Engrosamiento difuso > 7 mm</li>
-              <li>• Pared irregular</li>
-              <li>• Contenido con ecos (piuria)</li>
+              <li>• Casi nunca se ve: una vejiga normal no la descarta</li>
+              <li>• A veces, pared gruesa o contenido con ecos</li>
+              <li>• La crónica puede parecer un tumor</li>
             </ul>
           </div>
           <div class="border-l-4 border-green-400 pl-2">
@@ -5428,20 +5465,32 @@ CONCLUSIÓN / RECOMENDACIÓN:
         <ul class="text-xs ml-4 mt-1">
           <li>• Sospecha de retención aguda o crónica</li>
           <li>• STUI/LUTS con evaluación de residuo</li>
-          <li>• Hematuria para descartar litiasis/masas</li>
+          <li>• Hematuria: buscar una causa visible, nunca para descartarla</li>
           <li>• ITU recurrente (evaluar residuo, litiasis)</li>
           <li>• Control post-sondaje</li>
         </ul>
       </div>
     </div>`,
-    evidence: `<p>La ecografía vesical tiene una sensibilidad del 95% y especificidad del 99% para detectar volúmenes > 100 ml. Para litiasis vesical, la sensibilidad es del 96%. Es menos sensible para tumores pequeños (< 5 mm) pero detecta el 95% de los tumores > 1 cm. El residuo postmiccional elevado es predictor de retención aguda de orina y progresión de síntomas en HBP.</p>`,
+    evidence: `<p><strong>Tumor vesical, Tan et al. (2018, <em>J Urol</em>)</strong>: estudio DETECT I, pacientes con hematuria. En los 2.166 estudiados con ecografía, esta detectó el 50,7 % de los cánceres de vejiga (63,6 % sin contar las exploraciones subóptimas), con una especificidad del 99,3 %. Ninguna prueba de imagen sustituye a la cistoscopia. <a href="https://doi.org/10.1016/j.juro.2018.04.065" target="_blank" rel="noopener noreferrer">DOI</a></p>
+      <p><strong>Qué se escapa, Francica et al. (2008, <em>J Ultrasound Med</em>)</strong>: 110 pacientes ya seleccionados para cistoscopia. La ecografía vio el 91,4 % de las lesiones, pero se escapaban a menudo los tumores planos y los de 15 mm o menos. La cistitis crónica causó la mayoría de los falsos positivos. <a href="https://doi.org/10.7863/jum.2008.27.6.887" target="_blank" rel="noopener noreferrer">DOI</a></p>
+      <p><strong>Ecografía frente a cistoscopia en la hematuria, Ahmed et al. (2015, <em>Int Urol Nephrol</em>)</strong>: 109 pacientes. Sensibilidad y especificidad: cálculo, 82,6 % y 97,7 %; tumor, 64,7 % y 92,1 %; cistitis, 15,3 % y 96,8 %. <a href="https://doi.org/10.1007/s11255-014-0869-9" target="_blank" rel="noopener noreferrer">DOI</a></p>
+      <p><strong>Cálculo vesical, guía de la EAU (2026)</strong>: sensibilidad del 20 al 83 % y especificidad del 98 al 100 % en adultos. La TC y la cistoscopia detectan más. <a href="https://uroweb.org/guidelines/urolithiasis" target="_blank" rel="noopener noreferrer">Web</a></p>
+      <p><strong>Residuo postmiccional.</strong> No existe una definición aceptada de residuo significativo; no indica por sí solo obstrucción ni predice bien la retención aguda (International Continence Society, Asimakopoulos 2016) <a href="https://doi.org/10.1002/nau.22671" target="_blank" rel="noopener noreferrer">DOI</a>. Por su variabilidad entre medidas, la EAU (2026) no fija un corte para decidir el tratamiento y da más valor a cómo cambia con el tiempo <a href="https://uroweb.org/guidelines/management-of-non-neurogenic-male-luts" target="_blank" rel="noopener noreferrer">Web</a>. En 25 hombres sanos, orinar con la vejiga a reventar dejó más de 50 ml en el 60 % (Ozden 2006) <a href="https://doi.org/10.7863/jum.2006.25.7.831" target="_blank" rel="noopener noreferrer">DOI</a>.</p>
+      <p><strong>Retención.</strong> No hay consenso sobre el volumen que define la aguda. Para la crónica, la American Urological Association propone más de 300 ml en dos medidas y durante al menos 6 meses (Serlin 2018) <a href="https://pubmed.ncbi.nlm.nih.gov/30277739/" target="_blank" rel="noopener noreferrer">PubMed</a>; los estudios han usado desde 150 hasta 1.000 ml (Christiaans 2026) <a href="https://doi.org/10.1016/j.euros.2026.06.010" target="_blank" rel="noopener noreferrer">DOI</a>.</p>
+      <p><strong>Residuo e infección, May et al. (2009, <em>J Urol</em>)</strong>: en hombres sin síntomas, ningún corte sirvió para predecir un urocultivo positivo. Con 180 ml, sensibilidad del 28 % y especificidad del 94 %. <a href="https://doi.org/10.1016/j.juro.2009.01.103" target="_blank" rel="noopener noreferrer">DOI</a></p>
+      <p><strong>Fórmula del volumen.</strong> El coeficiente 0,52 no difirió del volumen sondado en 85 pacientes (Araklitis 2019) <a href="https://doi.org/10.1002/nau.23963" target="_blank" rel="noopener noreferrer">DOI</a>. La forma de la vejiga cambia el resultado: la mejor de diez fórmulas, con coeficiente 0,7, erraba un 17 % de media (Bih 1998) <a href="https://doi.org/10.1016/s0003-9993(98)90419-1" target="_blank" rel="noopener noreferrer">DOI</a>.</p>
+      <p><strong>Grosor de la pared:</strong> Hakenberg 2000, en las fuentes de abajo.</p>`,
     pearls: `<div class="pearls-section">
+      <h5>Hematuria con vejiga normal: el estudio sigue</h5>
+      <p>La ecografía deja escapar cerca de la mitad de los cánceres de vejiga. Si ve una masa, acelera la derivación; si no la ve, no cambia lo que había que hacer.</p>
+      <h5>Un residuo alto puede ser culpa de la espera</h5>
+      <p>Quien llega con la vejiga a reventar deja residuo aunque esté sano. Antes de dar por bueno un residuo alto, comprobar cuánto había antes de orinar y repetir la medida otro día.</p>
       <h5>Errores Comunes</h5>
-      <p>1) Subestimar el volumen por no obtener el diámetro máximo en cada uno de los 3 planos. 2) Diferenciar la vejiga de otras estructuras quísticas (ej. quiste ovárico grande) por su localización y forma. 3) Medir con vejiga excesivamente llena (>600 ml) puede dar formas anormales. 4) No esperar suficiente tiempo post-micción falsea el residuo.</p>
+      <p>1) Subestimar el volumen por no buscar el diámetro máximo en los tres ejes. 2) Confundir la vejiga con otra estructura quística, como un quiste ovárico grande.</p>
       <h5>Impacto Clínico</h5>
-      <p>Permite una confirmación inmediata de la retención y la necesidad de sondaje, mejorando el confort del paciente. Evita sondajes innecesarios al cuantificar exactamente el volumen. Detecta complicaciones silentes de la HBP. Un residuo > 200 ml duplica el riesgo de ITU.</p>
+      <p>Confirma en el momento que la vejiga está llena cuando la exploración no es clara, y evita sondar una vejiga casi vacía.</p>
       <h5>Truco Práctico</h5>
-      <p>Si sospechas litiasis pero no la ves, pide al paciente que se ponga de pie y vuelve a explorar - las piedras caerán al suelo vesical y serán más visibles.</p>
+      <p>Ante una imagen dentro de la vejiga, pedir que cambie de postura. Un cálculo se mueve y deja sombra; un coágulo se mueve sin sombra; un tumor sigue pegado a la pared.</p>
     </div>`,
             // D-6 · Iconografía (tanda 4, 2026-11-26)
             media: [
@@ -5541,67 +5590,65 @@ CONCLUSIÓN / RECOMENDACIÓN:
           color: "yellow",
           title: "Evaluación Prostática",
           keywords: ["próstata", "HBP", "hiperplasia benigna de próstata", "prostatismo", "chorro débil", "volumen prostático", "STUI", "LUTS", "retención de orina"],
+          refIds: ["prostata_huang_2004", "prostata_ipp_yuen_2002", "prostata_ipp_tan_2022", "prostata_devos_2023", "eau_stui_varon_2026", "eau_prostata_2026"],
           content: {
             technique: `<ul>
-              <li><strong>Sonda:</strong> Convexa (3.5-5 MHz) vía suprapúbica o endocavitaria (transrectal).</li>
-              <li><strong>Vía suprapúbica:</strong> Vejiga con 150-200 ml de orina como ventana acústica. Medir en planos transversal y sagital.</li>
+              <li><strong>Sonda:</strong> Convexa (3.5-5 MHz), vía suprapúbica. La vía transrectal mide mejor, pero no es de consulta de AP.</li>
+              <li><strong>Vejiga con 150-250 ml</strong> como ventana acústica. Conviene anotar cuánto había: la protrusión medida disminuye al llenarse la vejiga.</li>
               <li><strong>Medición:</strong> Tres dimensiones - Transversal (T), Anteroposterior (AP) y Longitudinal (L).</li>
+              <li><strong>Protrusión intravesical (IPP):</strong> En el corte sagital medio, distancia desde el cuello vesical hasta la punta de la próstata que asoma en la vejiga.</li>
             </ul>`,
             findings: `<div class="mb-3 p-3 bg-yellow-50 rounded-lg border border-yellow-300">
               <h5 class="text-sm font-bold text-yellow-700 mb-2">Evaluación del Volumen Prostático</h5>
               
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div class="bg-white p-3 rounded border border-yellow-200">
-                  <p class="font-semibold text-xs mb-2">📐 Cálculo del Volumen:</p>
+                  <p class="font-semibold text-xs mb-2">Cálculo del Volumen:</p>
                   <p class="text-center font-mono bg-gray-100 p-2 rounded text-sm">V(ml) = 0.52 × T × AP × L</p>
-                  <p class="text-xs text-gray-600 mt-1 text-center">Fórmula del elipsoide</p>
+                  <p class="text-xs text-gray-600 mt-1 text-center">Fórmula del elipsoide. Orienta: no sirve para decidir por unos mililitros.</p>
                 </div>
                 
                 <div class="bg-white p-3 rounded border border-yellow-200">
-                  <p class="font-semibold text-xs mb-2">📊 Valores Normales por Edad:</p>
+                  <p class="font-semibold text-xs mb-2">Protrusión intravesical (IPP):</p>
                   <ul class="text-xs space-y-1">
-                    <li>• 40-49 años: < 25 ml</li>
-                    <li>• 50-59 años: < 30 ml</li>
-                    <li>• 60-69 años: < 35 ml</li>
-                    <li>• ≥70 años: < 40 ml</li>
+                    <li>• Grado I: menos de 5 mm</li>
+                    <li>• Grado II: 5-10 mm</li>
+                    <li>• Grado III: más de 10 mm. Apoya la obstrucción, no la confirma</li>
                   </ul>
                 </div>
               </div>
               
               <div class="mt-3 p-2 bg-white rounded border border-yellow-200">
-                <p class="font-semibold text-xs mb-2">🔍 Hallazgos Ecográficos:</p>
-                <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
                   <div>
-                    <p class="font-semibold text-green-600">HBP (Hiperplasia Benigna):</p>
+                    <p class="font-semibold text-green-600">Lo que se ve en la hiperplasia benigna:</p>
                     <ul class="ml-2">
-                      <li>• Aumento simétrico</li>
-                      <li>• Ecogenicidad homogénea</li>
-                      <li>• Contornos regulares</li>
-                      <li>• Lóbulo medio prominente</li>
+                      <li>• Próstata grande, de contorno liso</li>
+                      <li>• A veces, un lóbulo medio que asoma en la vejiga</li>
                     </ul>
                   </div>
                   <div>
-                    <p class="font-semibold text-red-600">Signos de Alarma:</p>
+                    <p class="font-semibold text-red-600">Lo que esta vía no puede decir:</p>
                     <ul class="ml-2">
-                      <li>• Asimetría marcada</li>
-                      <li>• Nódulos hipoecoicos</li>
-                      <li>• Contornos irregulares</li>
-                      <li>• Invasión capsular</li>
+                      <li>• Si hay o no un cáncer. Una próstata de aspecto normal no lo descarta</li>
+                      <li>• Qué significa un nódulo o una asimetría: se valora con el PSA, el tacto y la clínica</li>
                     </ul>
                   </div>
                 </div>
               </div>
-            </div>
-            
-            <p class="text-sm mt-3"><strong>Índice de Protrusión Intravesical (IPP):</strong> Medir la distancia desde el cuello vesical hasta el punto más prominente de la próstata que protruye en la vejiga. Valores > 10 mm se asocian con obstrucción significativa.</p>`,
-            evidence: `<p>El volumen prostático por ecografía suprapúbica tiene buena correlación con la ecografía transrectal (r=0.89-0.95). Es útil para evaluar la respuesta al tratamiento médico y planificar cirugía. El IPP es un predictor independiente de obstrucción del tracto de salida vesical.</p>`,
+            </div>`,
+            evidence: `<p><strong>Volumen, Huang Foen Chung et al. (2004, <em>Eur Urol</em>)</strong>: la vía suprapúbica y la transrectal se correlacionan (r = 0,84), pero en el mismo paciente y el mismo día diferían más de un 30 % en 1 de cada 4. <a href="https://doi.org/10.1016/j.eururo.2004.05.002" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>En manos de médicos de familia, de Vos et al. (2023, <em>Transl Androl Urol</em>)</strong>: 105 hombres. La vía suprapúbica sobreestimó el volumen 9,9 ml de media (IC 95 %: 5,9-13,8). Al usar ese volumen en una calculadora de riesgo de cáncer, 5 de los 11 hombres con indicación de biopsia no se habrían derivado. <a href="https://doi.org/10.21037/tau-22-640" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Cuánto llenar la vejiga, Yuen et al. (2002, <em>Int J Urol</em>)</strong>: la protrusión media pasó de 9,1 mm con 100 ml a 4,6 mm con 500 ml. El volumen prostático se midió bien por debajo de 400 ml. <a href="https://doi.org/10.1046/j.1442-2042.2002.00453.x" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Protrusión y obstrucción, Tan et al. (2022, <em>Eur Urol Focus</em>)</strong>: metaanálisis. Con más de 10 mm, sensibilidad del 71 % y especificidad del 77 %. Predice la obstrucción mejor que el volumen (AUC 0,83 frente a 0,71). <a href="https://doi.org/10.1016/j.euf.2021.09.016" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Guías de la EAU (2026).</strong> Síntomas urinarios del varón: la imagen de la próstata ayuda a elegir fármaco, y conviene conocer el tamaño antes de un inhibidor de la 5-alfa-reductasa y de una intervención; la protrusión sigue en evaluación como alternativa a la urodinamia <a href="https://uroweb.org/guidelines/management-of-non-neurogenic-male-luts" target="_blank" rel="noopener noreferrer">Web</a>. Cáncer de próstata: ni la ecografía transrectal estándar es fiable para detectarlo <a href="https://uroweb.org/guidelines/prostate-cancer" target="_blank" rel="noopener noreferrer">Web</a>.</p>`,
             pearls: `<div class="pearls-section">
+              <h5>El volumen no interpreta el PSA</h5>
+              <p>Una próstata grande no explica por sí sola un PSA alto. El volumen suprapúbico tiende a salir mayor que el real, y eso puede hacer parecer normal un PSA que no lo es. La decisión sobre el PSA sigue su propio camino.</p>
               <h5>Errores Comunes</h5>
-              <p>Medir con vejiga vacía o demasiado llena. El volumen vesical ideal es 150-300 ml. Una vejiga sobredistendida comprime la próstata y subestima su tamaño.</p>
+              <p>Medir la protrusión con la vejiga muy llena: sale menor de lo que es. Comparar dos volúmenes de días distintos como si la diferencia fuera real: con dos aparatos y en dos días, 1 de cada 5 pacientes varió más de un 30 %.</p>
               <h5>Impacto Clínico</h5>
-              <p>En AP, la ecografía permite: 1) Cuantificar el tamaño prostático para decidir tratamiento (alfa-bloqueantes vs inhibidores 5-alfa reductasa), 2) Evaluar el residuo postmiccional, 3) Detectar complicaciones (retención, litiasis vesical).</p>
-              <h5>Correlación PSA</h5>
-              <p>PSA esperado ≈ Volumen prostático (ml) × 0.12. Un PSA mayor al esperado sugiere investigación adicional.</p>
+              <p>En AP orienta sobre el tamaño, muestra si la próstata asoma en la vejiga y permite medir el residuo postmiccional en la misma exploración.</p>
             </div>`,
             // D-6 · Iconografía (tanda 4, 2026-11-26)
             media: [
@@ -12949,9 +12996,19 @@ CONCLUSIÓN / PLAN:
         };
       }
 
+      // Qué asistente lleva el Informe de una ficha. Se decide por sus campos y no solo por la zona:
+      // en «neck_lateral» y «dvt» hay más de una ficha, y Parótida copiaba el texto de Adenopatías y
+      // Baker el de la TVP en vez de lo que el médico había rellenado (22/12/2026).
+      function asistenteDe(app) {
+        const tiene = (id) => (app?.content?.reportFields || []).some((f) => f.id === id);
+        if (app?.segment === 'neck_lateral' && tiene('corteza')) return 'cuello';
+        if (app?.segment === 'dvt' && tiene('comp_vfc')) return 'tvp';
+        return null;
+      }
+
       function buildReportAssistantHtml(app, cardId) {
         if (!app) return '';
-        if (app.segment === 'neck_lateral') {
+        if (asistenteDe(app) === 'cuello') {
           return `
             <div class="rp-auto-panel">
               <div class="rp-section-title">Síntesis automática</div>
@@ -12984,7 +13041,7 @@ CONCLUSIÓN / PLAN:
             </div>`;
         }
 
-        if (app.segment === 'dvt') {
+        if (asistenteDe(app) === 'tvp') {
           const wellsHtml = DVT_WELLS_ITEMS.map(item => `
             <label class="rp-check-label">
               <input type="checkbox" id="wells-${cardId}-${item.id}" onchange="assembleAndSave('${cardId}')">
@@ -13345,10 +13402,10 @@ CONCLUSIÓN / PLAN:
         if (!app) return null;
 
         let insights = null;
-        if (app.segment === 'neck_lateral') {
+        if (asistenteDe(app) === 'cuello') {
           insights = computeNeckLateralInsights(cardId);
           updateNeckAssistant(cardId, insights);
-        } else if (app.segment === 'dvt') {
+        } else if (asistenteDe(app) === 'tvp') {
           insights = computeDvtInsights(cardId);
           updateDvtAssistant(cardId, insights);
         }
@@ -13431,8 +13488,8 @@ CONCLUSIÓN / PLAN:
       function assembleReport(cardId) {
         const app = getAppFromCardId(cardId);
         if (!app) return '';
-        if (app.segment === 'neck_lateral') return assembleNeckLateralReport(cardId, app);
-        if (app.segment === 'dvt') return assembleDvtReport(cardId, app);
+        if (asistenteDe(app) === 'cuello') return assembleNeckLateralReport(cardId, app);
+        if (asistenteDe(app) === 'tvp') return assembleDvtReport(cardId, app);
         return assembleDefaultReport(cardId, app);
       }
 

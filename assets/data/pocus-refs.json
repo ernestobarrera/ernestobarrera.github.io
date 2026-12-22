@@ -1169,5 +1169,418 @@
     "pmid": "31516916",
     "verified": "2026-12-21",
     "verifiedBy": "pubmed+crossref+texto-completo"
+  },
+  "hematuria_tan_2018": {
+    "citation": "Tan WS, Sarpong R, Khetrapal P, et al. Can Renal and Bladder Ultrasound Replace Computerized Tomography Urogram in Patients Investigated for Microscopic Hematuria? J Urol. 2018;200(5):973-980.",
+    "url": "https://doi.org/10.1016/j.juro.2018.04.065",
+    "doi": "10.1016/j.juro.2018.04.065",
+    "pmid": "29702097",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed+texto-completo"
+  },
+  "vejiga_francica_2008": {
+    "citation": "Francica G, Bellini SA, Scarano F, et al. Correlation of transabdominal sonographic and cystoscopic findings in the diagnosis of focal abnormalities of the urinary bladder wall: a prospective study. J Ultrasound Med. 2008;27(6):887-94.",
+    "url": "https://doi.org/10.7863/jum.2008.27.6.887",
+    "doi": "10.7863/jum.2008.27.6.887",
+    "pmid": "18499848",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "hematuria_ahmed_2015": {
+    "citation": "Ahmed FO, Hamdan HZ, Abdelgalil HB, et al. A comparison between transabdominal ultrasonographic and cystourethroscopy findings in adult Sudanese patients presenting with haematuria. Int Urol Nephrol. 2015;47(2):223-8.",
+    "url": "https://doi.org/10.1007/s11255-014-0869-9",
+    "doi": "10.1007/s11255-014-0869-9",
+    "pmid": "25374263",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "residuo_asimakopoulos_2016": {
+    "citation": "Asimakopoulos AD, De Nunzio C, Kocjancic E, et al. Measurement of post-void residual urine. Neurourol Urodyn. 2016;35(1):55-7.",
+    "url": "https://doi.org/10.1002/nau.22671",
+    "doi": "10.1002/nau.22671",
+    "pmid": "25251215",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "residuo_ozden_2006": {
+    "citation": "Ozden E, Turgut AT, Gögüs C, et al. Effect of premicturitional bladder volume on the accuracy of postvoid residual urine volume measurement by transabdominal ultrasonography: rate of bladder fullness is of great importance for preventing false-positive residue diagnosis. J Ultrasound Med. 2006;25(7):831-4; quiz 835-6.",
+    "url": "https://doi.org/10.7863/jum.2006.25.7.831",
+    "doi": "10.7863/jum.2006.25.7.831",
+    "pmid": "16798893",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "retencion_serlin_2018": {
+    "citation": "Serlin DC, Heidelbaugh JJ, Stoffel JT. Urinary Retention in Adults: Evaluation and Initial Management. Am Fam Physician. 2018;98(8):496-503.",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/30277739/",
+    "pmid": "30277739",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "retencion_christiaans_2026": {
+    "citation": "Christiaans CHH, de Klerk J, van Velsen AK, et al. Postvoid Residual Thresholds Used to Define Chronic Urinary Retention: A Systematic Review. Eur Urol Open Sci. 2026;90:84-91.",
+    "url": "https://doi.org/10.1016/j.euros.2026.06.010",
+    "doi": "10.1016/j.euros.2026.06.010",
+    "pmid": "42436676",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed+texto-completo"
+  },
+  "residuo_may_2009": {
+    "citation": "May M, Brookman-Amissah S, Hoschke B, et al. Post-void residual urine as a predictor of urinary tract infection--is there a cutoff value in asymptomatic men? J Urol. 2009;181(6):2540-4.",
+    "url": "https://doi.org/10.1016/j.juro.2009.01.103",
+    "doi": "10.1016/j.juro.2009.01.103",
+    "pmid": "19375097",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "vejiga_araklitis_2019": {
+    "citation": "Araklitis G, Paganotto M, Hunter J, et al. Can we replace the catheter when evaluating urinary residuals? Neurourol Urodyn. 2019;38(4):1100-1105.",
+    "url": "https://doi.org/10.1002/nau.23963",
+    "doi": "10.1002/nau.23963",
+    "pmid": "30843290",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "vejiga_bih_1998": {
+    "citation": "Bih LI, Ho CC, Tsai SJ, et al. Bladder shape impact on the accuracy of ultrasonic estimation of bladder volume. Arch Phys Med Rehabil. 1998;79(12):1553-6.",
+    "url": "https://doi.org/10.1016/s0003-9993(98)90419-1",
+    "doi": "10.1016/s0003-9993(98)90419-1",
+    "pmid": "9862299",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "prostata_devos_2023": {
+    "citation": "de Vos II, Drost FH, Bokhorst LP, et al. Prostate cancer risk assessment by the primary care physician and urologist: transabdominal- versus transrectal ultrasound prostate volume-based use of the Rotterdam Prostate Cancer Risk Calculator. Transl Androl Urol. 2023;12(2):241-248.",
+    "url": "https://doi.org/10.21037/tau-22-640",
+    "doi": "10.21037/tau-22-640",
+    "pmid": "36915892",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed+texto-completo"
+  },
+  "prostata_huang_2004": {
+    "citation": "Huang Foen Chung JW, de Vries SH, Raaijmakers R, et al. Prostate volume ultrasonography: the influence of transabdominal versus transrectal approach, device type and operator. Eur Urol. 2004;46(3):352-6.",
+    "url": "https://doi.org/10.1016/j.eururo.2004.05.002",
+    "doi": "10.1016/j.eururo.2004.05.002",
+    "pmid": "15306107",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "prostata_ipp_tan_2022": {
+    "citation": "Tan YG, Teo JS, Kuo TLC, et al. A Systemic Review and Meta-analysis of Transabdominal Intravesical Prostatic Protrusion Assessment in Determining Bladder Outlet Obstruction and Unsuccessful Trial Without Catheter. Eur Urol Focus. 2022;8(4):1003-1014.",
+    "url": "https://doi.org/10.1016/j.euf.2021.09.016",
+    "doi": "10.1016/j.euf.2021.09.016",
+    "pmid": "34561198",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "prostata_ipp_yuen_2002": {
+    "citation": "Yuen JS, Ngiap JT, Cheng CW, et al. Effects of bladder volume on transabdominal ultrasound measurements of intravesical prostatic protrusion and volume. Int J Urol. 2002;9(4):225-9.",
+    "url": "https://doi.org/10.1046/j.1442-2042.2002.00453.x",
+    "doi": "10.1046/j.1442-2042.2002.00453.x",
+    "pmid": "12010318",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "aquiles_aminlari_2021": {
+    "citation": "Aminlari A, Stone J, McKee R, et al. Diagnosing Achilles Tendon Rupture with Ultrasound in Patients Treated Surgically: A Systematic Review and Meta-Analysis. J Emerg Med. 2021;61(5):558-567.",
+    "url": "https://doi.org/10.1016/j.jemermed.2021.09.008",
+    "doi": "10.1016/j.jemermed.2021.09.008",
+    "pmid": "34801318",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "aquiles_griffin_2017": {
+    "citation": "Griffin MJ, Olson K, Heckmann N, et al. Realtime Achilles Ultrasound Thompson (RAUT) Test for the Evaluation and Diagnosis of Acute Achilles Tendon Ruptures. Foot Ankle Int. 2017;38(1):36-40.",
+    "url": "https://doi.org/10.1177/1071100716669983",
+    "doi": "10.1177/1071100716669983",
+    "pmid": "27672015",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "aquiles_kim_2021": {
+    "citation": "Kim DH, Choi JH, Park CH, et al. The Diagnostic Significance of Ultrasonographic Measurement of the Achilles Tendon Thickness for the Insertional Achilles Tendinopathy in Patients with Heel Pain. J Clin Med. 2021;10(10):2165.",
+    "url": "https://doi.org/10.3390/jcm10102165",
+    "doi": "10.3390/jcm10102165",
+    "pmid": "34067786",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "aquiles_tillander_2019": {
+    "citation": "Tillander B, Gauffin H, Lyth J, et al. Symptomatic Achilles Tendons are Thicker than Asymptomatic Tendons on Ultrasound Examination in Recreational Long-Distance Runners. Sports (Basel). 2019;7(12):245.",
+    "url": "https://doi.org/10.3390/sports7120245",
+    "doi": "10.3390/sports7120245",
+    "pmid": "31817429",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed+texto-completo"
+  },
+  "aquiles_junyent_2005": {
+    "citation": "Junyent M, Gilabert R, Zambón D, et al. The use of Achilles tendon sonography to distinguish familial hypercholesterolemia from other genetic dyslipidemias. Arterioscler Thromb Vasc Biol. 2005;25(10):2203-8.",
+    "url": "https://doi.org/10.1161/01.ATV.0000183888.48105.d1",
+    "doi": "10.1161/01.ATV.0000183888.48105.d1",
+    "pmid": "16123315",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "aquiles_hirschmuller_2010": {
+    "citation": "Hirschmüller A, Frey V, Deibert P, et al. Achilles tendon power Doppler sonography in 953 long distance runners - a cross sectional study. Ultraschall Med. 2010;31(4):387-93.",
+    "url": "https://doi.org/10.1055/s-0029-1245189",
+    "doi": "10.1055/s-0029-1245189",
+    "pmid": "20235002",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "aquiles_devos_2021": {
+    "citation": "de Vos RJ, van der Vlist AC, Zwerver J, et al. Dutch multidisciplinary guideline on Achilles tendinopathy. Br J Sports Med. 2021;55(20):1125-1134.",
+    "url": "https://doi.org/10.1136/bjsports-2020-103867",
+    "doi": "10.1136/bjsports-2020-103867",
+    "pmid": "34187784",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed+texto-completo"
+  },
+  "talon_morancie_2025": {
+    "citation": "Morancie NA, Irvin L, Rayala BZ. Heel Pain: Diagnosis and Management. Am Fam Physician. 2025;112(6):648-656.",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/41533410/",
+    "pmid": "41533410",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "codo_miller_2002": {
+    "citation": "Miller TT, Shapiro MA, Schultz E, et al. Comparison of sonography and MRI for diagnosing epicondylitis. J Clin Ultrasound. 2002;30(4):193-202.",
+    "url": "https://doi.org/10.1002/jcu.10063",
+    "doi": "10.1002/jcu.10063",
+    "pmid": "11981928",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "codo_lerchbaumer_2023": {
+    "citation": "Lerchbaumer MH, Diekhoff T. MRI or ultrasound-which imaging technique do we need? Orthopadie (Heidelb). 2023;52(5):349-358.",
+    "url": "https://doi.org/10.1007/s00132-023-04368-4",
+    "doi": "10.1007/s00132-023-04368-4",
+    "pmid": "37039910",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "codo_fry_2023": {
+    "citation": "Fry C, Nguyen ET, Line S, et al. Problems With Medium-Sized Joints: Elbow Conditions. FP Essent. 2023;535:13-18.",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/38109045/",
+    "pmid": "38109045",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "codo_dones_2014": {
+    "citation": "Dones VC, Grimmer K, Thoirs K, et al. The diagnostic validity of musculoskeletal ultrasound in lateral epicondylalgia: a systematic review. BMC Med Imaging. 2014;14:10.",
+    "url": "https://doi.org/10.1186/1471-2342-14-10",
+    "doi": "10.1186/1471-2342-14-10",
+    "pmid": "24589069",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed+texto-completo"
+  },
+  "codo_latham_2014": {
+    "citation": "Latham SK, Smith TO. The diagnostic test accuracy of ultrasound for the detection of lateral epicondylitis: a systematic review and meta-analysis. Orthop Traumatol Surg Res. 2014;100(3):281-6.",
+    "url": "https://doi.org/10.1016/j.otsr.2014.01.006",
+    "doi": "10.1016/j.otsr.2014.01.006",
+    "pmid": "24709302",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "codo_bachta_2017": {
+    "citation": "Bachta A, Rowicki K, Kisiel B, et al. Ultrasonography versus magnetic resonance imaging in detecting and grading common extensor tendon tear in chronic lateral epicondylitis. PLoS One. 2017;12(7):e0181828.",
+    "url": "https://doi.org/10.1371/journal.pone.0181828",
+    "doi": "10.1371/journal.pone.0181828",
+    "pmid": "28749994",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "codo_krogh_2020": {
+    "citation": "Krogh TP, Fredberg U, Ammitzbøll C, et al. Clinical Value of Ultrasonographic Assessment in Lateral Epicondylitis Versus Asymptomatic Healthy Controls. Am J Sports Med. 2020;48(8):1873-1883.",
+    "url": "https://doi.org/10.1177/0363546520921949",
+    "doi": "10.1177/0363546520921949",
+    "pmid": "32484714",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "codo_clarke_2010": {
+    "citation": "Clarke AW, Ahmad M, Curtis M, et al. Lateral elbow tendinopathy: correlation of ultrasound findings with pain and functional disability. Am J Sports Med. 2010;38(6):1209-14.",
+    "url": "https://doi.org/10.1177/0363546509359066",
+    "doi": "10.1177/0363546509359066",
+    "pmid": "20335508",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "codo_jaen_2010": {
+    "citation": "Jaén-Díaz JI, Cerezo-López E, López-de Castro F, et al. Sonographic findings for the common extensor tendon of the elbow in the general population. J Ultrasound Med. 2010;29(12):1717-24.",
+    "url": "https://doi.org/10.7863/jum.2010.29.12.1717",
+    "doi": "10.7863/jum.2010.29.12.1717",
+    "pmid": "21098843",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "sjogren_shiboski_2017": {
+    "citation": "Shiboski CH, Shiboski SC, Seror R, et al. 2016 American College of Rheumatology/European League Against Rheumatism Classification Criteria for Primary Sjögren's Syndrome: A Consensus and Data-Driven Methodology Involving Three International Patient Cohorts. Arthritis Rheumatol. 2017;69(1):35-45.",
+    "url": "https://doi.org/10.1002/art.39859",
+    "doi": "10.1002/art.39859",
+    "pmid": "27785888",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "sjogren_price_bsr_2025": {
+    "citation": "Price EJ, Benjamin S, Bombardieri M, et al. British Society for Rheumatology guideline on management of adult and juvenile onset Sjögren disease. Rheumatology (Oxford). 2025;64(2):409-439.",
+    "url": "https://doi.org/10.1093/rheumatology/keae152",
+    "doi": "10.1093/rheumatology/keae152",
+    "pmid": "38621708",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed+texto-completo"
+  },
+  "sjogren_olivas_2026": {
+    "citation": "Olivas-Vergara O, Caraballo-Salazar C, Naredo E, et al. The Usefulness of Salivary Glands Ultrasonography in the Diagnosis of Sjögren's Disease: A Systematic Review and Meta-Analysis. Joint Bone Spine. 2026:106182.",
+    "url": "https://doi.org/10.1016/j.jbspin.2026.106182",
+    "doi": "10.1016/j.jbspin.2026.106182",
+    "pmid": "43211768",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "sjogren_altabaa_2021": {
+    "citation": "Al Tabaa O, Gouze H, Hamroun S, et al. Normal salivary gland ultrasonography could rule out the diagnosis of Sjögren's syndrome in anti-SSA-negative patients with sicca syndrome. RMD Open. 2021;7(1):e001503.",
+    "url": "https://doi.org/10.1136/rmdopen-2020-001503",
+    "doi": "10.1136/rmdopen-2020-001503",
+    "pmid": "33510043",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed+texto-completo"
+  },
+  "sialolitiasis_kim_2022": {
+    "citation": "Kim DH, Kang JM, Kim SW, et al. Utility of Ultrasonography for Diagnosis of Salivary Gland Sialolithiasis: A Meta-Analysis. Laryngoscope. 2022;132(9):1785-1791.",
+    "url": "https://doi.org/10.1002/lary.30020",
+    "doi": "10.1002/lary.30020",
+    "pmid": "35043982",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "sialolitiasis_terraz_2013": {
+    "citation": "Terraz S, Poletti PA, Dulguerov P, et al. How reliable is sonography in the assessment of sialolithiasis? AJR Am J Roentgenol. 2013;201(1):W104-9.",
+    "url": "https://doi.org/10.2214/AJR.12.9383",
+    "doi": "10.2214/AJR.12.9383",
+    "pmid": "23789681",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "salival_koch_2021": {
+    "citation": "Koch M, Sievert M, Iro H, et al. Ultrasound in Inflammatory and Obstructive Salivary Gland Diseases: Own Experiences and a Review of the Literature. J Clin Med. 2021;10(16):3547.",
+    "url": "https://doi.org/10.3390/jcm10163547",
+    "doi": "10.3390/jcm10163547",
+    "pmid": "34441850",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed+texto-completo"
+  },
+  "ocular_gottlieb_2019": {
+    "citation": "Gottlieb M, Holladay D, Peksa GD. Point-of-Care Ocular Ultrasound for the Diagnosis of Retinal Detachment: A Systematic Review and Meta-Analysis. Acad Emerg Med. 2019;26(8):931-939.",
+    "url": "https://doi.org/10.1111/acem.13682",
+    "doi": "10.1111/acem.13682",
+    "pmid": "30636351",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "ocular_propst_2020": {
+    "citation": "Propst SL, Kirschner JM, Strachan CC, et al. Ocular Point-of-Care Ultrasonography to Diagnose Posterior Chamber Abnormalities: A Systematic Review and Meta-analysis. JAMA Netw Open. 2020;3(2):e1921460.",
+    "url": "https://doi.org/10.1001/jamanetworkopen.2019.21460",
+    "doi": "10.1001/jamanetworkopen.2019.21460",
+    "pmid": "32074291",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed+texto-completo"
+  },
+  "ocular_lahham_2019": {
+    "citation": "Lahham S, Shniter I, Thompson M, et al. Point-of-Care Ultrasonography in the Diagnosis of Retinal Detachment, Vitreous Hemorrhage, and Vitreous Detachment in the Emergency Department. JAMA Netw Open. 2019;2(4):e192162.",
+    "url": "https://doi.org/10.1001/jamanetworkopen.2019.2162",
+    "doi": "10.1001/jamanetworkopen.2019.2162",
+    "pmid": "30977855",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed+texto-completo"
+  },
+  "dvno_koziarz_2019": {
+    "citation": "Koziarz A, Sne N, Kegel F, et al. Bedside Optic Nerve Ultrasonography for Diagnosing Increased Intracranial Pressure: A Systematic Review and Meta-analysis. Ann Intern Med. 2019;171(12):896-905.",
+    "url": "https://doi.org/10.7326/M19-0812",
+    "doi": "10.7326/M19-0812",
+    "pmid": "31739316",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "dvno_hollestelle_2022": {
+    "citation": "Hollestelle RVA, Hansen D, Hoeks SE, et al. Observer Variability as a Determinant of Measurement Error of Ultrasonographic Measurements of the Optic Nerve Sheath Diameter: A Systematic Review. J Emerg Med. 2022;63(2):200-211.",
+    "url": "https://doi.org/10.1016/j.jemermed.2022.04.014",
+    "doi": "10.1016/j.jemermed.2022.04.014",
+    "pmid": "36038435",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "fascitis_costello_2024": {
+    "citation": "Costello C, Chatzistergos P, Branthwaite H, et al. The Importance of Preconditioning for the Sonographic Assessment of Plantar Fascia Thickness and Shear Wave Velocity. Sensors (Basel). 2024;24(14):4552.",
+    "url": "https://doi.org/10.3390/s24144552",
+    "doi": "10.3390/s24144552",
+    "pmid": "39065950",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed+texto-completo"
+  },
+  "dequervain_lee_2017": {
+    "citation": "Lee ZH, Stranix JT, Anzai L, et al. Surgical anatomy of the first extensor compartment: A systematic review and comparison of normal cadavers vs. De Quervain syndrome patients. J Plast Reconstr Aesthet Surg. 2017;70(1):127-131.",
+    "url": "https://doi.org/10.1016/j.bjps.2016.08.020",
+    "doi": "10.1016/j.bjps.2016.08.020",
+    "pmid": "27693273",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "dequervain_rousset_2010": {
+    "citation": "Rousset P, Vuillemin-Bodaghi V, Laredo JD, et al. Anatomic variations in the first extensor compartment of the wrist: accuracy of US. Radiology. 2010;257(2):427-33.",
+    "url": "https://doi.org/10.1148/radiol.10092265",
+    "doi": "10.1148/radiol.10092265",
+    "pmid": "20829530",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "dequervain_mcdermott_2012": {
+    "citation": "McDermott JD, Ilyas AM, Nazarian LN, et al. Ultrasound-guided injections for de Quervain's tenosynovitis. Clin Orthop Relat Res. 2012;470(7):1925-31.",
+    "url": "https://doi.org/10.1007/s11999-012-2369-5",
+    "doi": "10.1007/s11999-012-2369-5",
+    "pmid": "22552767",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "dequervain_kitridis_2024": {
+    "citation": "Kitridis D, Perdikakis E, Potoupnis M, et al. De Quervain Tendinopathy: Anatomical Prognostic Indicators of Corticosteroid Injection Success. J Pers Med. 2024;14(9):928.",
+    "url": "https://doi.org/10.3390/jpm14090928",
+    "doi": "10.3390/jpm14090928",
+    "pmid": "39338182",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed+texto-completo"
+  },
+  "dequervain_jung_2022": {
+    "citation": "Jung HS, Baek SH, Lee JS. Is a Steroid Injection in Both Compartments More Effective than an Injection in the Extensor Pollicis Brevis Subcompartment Alone in Patients with de Quervain Disease? A Randomized, Controlled Trial. Clin Orthop Relat Res. 2022;480(4):762-770.",
+    "url": "https://doi.org/10.1097/CORR.0000000000002018",
+    "doi": "10.1097/CORR.0000000000002018",
+    "pmid": "34694249",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "eau_stui_varon_2026": {
+    "citation": "European Association of Urology. EAU Guidelines on Management of Non-neurogenic Male Lower Urinary Tract Symptoms. Arnhem: EAU Guidelines Office; 2026. ISBN 978-94-92671-32-5. Consultada el 22 de diciembre de 2026.",
+    "url": "https://uroweb.org/guidelines/management-of-non-neurogenic-male-luts",
+    "verified": "2026-12-22",
+    "verifiedBy": "web-oficial"
+  },
+  "eau_urolitiasis_2026": {
+    "citation": "European Association of Urology. EAU Guidelines on Urolithiasis. Arnhem: EAU Guidelines Office; 2026. ISBN 978-94-92671-32-5. Consultada el 22 de diciembre de 2026.",
+    "url": "https://uroweb.org/guidelines/urolithiasis",
+    "verified": "2026-12-22",
+    "verifiedBy": "web-oficial"
+  },
+  "eau_prostata_2026": {
+    "citation": "European Association of Urology. EAU Guidelines on Prostate Cancer. Arnhem: EAU Guidelines Office; 2026. ISBN 978-94-92671-32-5. Consultada el 22 de diciembre de 2026.",
+    "url": "https://uroweb.org/guidelines/prostate-cancer",
+    "verified": "2026-12-22",
+    "verifiedBy": "web-oficial"
+  },
+  "sonoguide_ocular_acep": {
+    "citation": "American College of Emergency Physicians. Sonoguide: Ocular Emergencies. Consultada el 22 de diciembre de 2026.",
+    "url": "https://www.acep.org/sonoguide/advanced/ocular-emergencies",
+    "verified": "2026-12-22",
+    "verifiedBy": "web-oficial"
   }
 }
