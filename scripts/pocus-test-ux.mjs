@@ -22,6 +22,8 @@
  *   node scripts/pocus-test-ux.mjs
  *   CHROME_PATH=/ruta/a/chrome node scripts/pocus-test-ux.mjs
  *   node scripts/pocus-test-ux.mjs --capturas=<carpeta>   (guarda una PNG por paso)
+ *   node scripts/pocus-test-ux.mjs --solo=informes   (solo el texto copiado de los Informes, < 1 min;
+ *       para trabajar: antes de publicar se pasa el banco entero)
  */
 
 import fs from 'fs';
@@ -35,6 +37,10 @@ const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace
 const HTML = path.join(RAIZ, 'pocus.html');
 const argCapturas = process.argv.find((a) => a.startsWith('--capturas='));
 const CAPTURAS = argCapturas ? path.resolve(argCapturas.split('=')[1]) : null;
+
+const argSolo = process.argv.find((a) => a.startsWith('--solo='));
+const SOLO = argSolo ? argSolo.split('=')[1] : null;
+if (SOLO && SOLO !== 'informes') { console.log(`INCONCLUSO: bloque desconocido «${SOLO}» (solo existe «informes»)`); process.exit(2); }
 
 const inconcluso = (msg) => {
   console.log(`INCONCLUSO: ${msg}`);
@@ -84,6 +90,74 @@ function comprobar(nombre, ok, detalle) {
   else {
     console.log(`  FALLA  ${nombre}${detalle !== undefined ? ' — ' + JSON.stringify(detalle) : ''}`);
     fallos.push(nombre);
+  }
+}
+
+// Informes de la tanda 3 (22/12/2026). El texto de la opción es el que se copia a la historia, así
+// que describe lo visto y lleva su límite: un negativo no «descarta», una medida sin corte validado
+// solo dice «Medido» y ningún campo propone tratar. Los valores son los de cada ficha.
+async function probarInformes({ abrir, ev, base }) {
+  const rellenar = async (slug, valores) => {
+    await abrir(`${base}?ficha=${slug}`, 1366, 800, false);
+    const sel = `document.querySelector('.content-card[data-ficha="${slug}"]')`;
+    for (let i = 0; i < 25 && !(await ev(`!!${sel}`).catch(() => false)); i++) await espera(200);
+    return ev(`(async () => { const c = ${sel}; if (!c) return null;
+      [...c.querySelectorAll('.tab-button')].find(b => b.textContent.includes('Informe')).click();
+      await new Promise(r => setTimeout(r, 150));
+      const etiquetas = {}, ausentes = [];
+      for (const [campo, v] of ${JSON.stringify(valores)}) {
+        const radio = [...c.querySelectorAll('input[type="radio"]')].find(x => x.name.endsWith('-' + campo) && x.value === v);
+        const el = radio || [...c.querySelectorAll('select, input[type="number"]')].find(x => x.id.endsWith('-' + campo));
+        if (!el) { ausentes.push(campo); continue; }
+        if (radio) radio.checked = true; else el.value = v;
+        if (!radio && el.value !== String(v)) { ausentes.push(campo + '=' + v); continue; }
+        el.dispatchEvent(new Event(el.type === 'number' ? 'input' : 'change', { bubbles: true }));
+        const b = document.getElementById((radio ? radio.name : el.id) + '-badge');
+        etiquetas[campo + '=' + v] = b ? [b.textContent.trim(), b.className.replace('measure-badge', '').trim()] : null;
+      }
+      return { ausentes, etiquetas, texto: (c.querySelector('[id^="rptxt-"]') || {}).value || '',
+        asistente: !!c.querySelector('.rp-auto-panel'), verdes: c.querySelectorAll('.measure-badge.badge-normal').length }; })()`);
+  };
+  const listo = (r) => !!r && r.ausentes.length === 0;
+  const TRATAR = /infiltrar|drenaje|antibi|cirug|fisioterapia/i;
+
+  let r = await rellenar('pocus-ocular', [['dvno_od', 4.9], ['dvno_od', 5], ['dvno_od', 5.05], ['dvno_oi', 5.3], ['desprendimiento', 'no_visible'], ['hemorragia_vitrea', 'no_visible']]);
+  comprobar('Ocular · la vaina no deja hueco en 5 mm, no sale en verde y ningún negativo descarta',
+    listo(r) && r.verdes === 0 && !r.asistente
+      && ['dvno_od=4.9', 'dvno_od=5'].every((k) => /^≤ 5 mm: no descarta/.test(r.etiquetas[k][0]))
+      && ['dvno_od=5.05', 'dvno_oi=5.3'].every((k) => /^> 5 mm: posible, no la confirma/.test(r.etiquetas[k][0]))
+      && /Membrana en el vítreo: No se ve \(no descarta un desprendimiento\)/.test(r.texto)
+      && /Ecos en el vítreo: No se ven \(no descarta hemorragia vítrea\)/.test(r.texto), r);
+
+  r = await rellenar('tendinopatia-rotura-de-aquiles', [['aquiles_grosor', 5.5], ['aquiles_grosor', 9.5], ['aquiles_grosor_contra', 5.2], ['aquiles_continuidad', 'integro'], ['aquiles_dinamica', 'transmite']]);
+  comprobar('Aquiles · el grosor solo dice «Medido», se compara con el otro lado y un tendón continuo no descarta la rotura',
+    listo(r) && r.verdes === 0
+      && ['aquiles_grosor=5.5', 'aquiles_grosor=9.5', 'aquiles_grosor_contra=5.2'].every((k) => r.etiquetas[k][0] === 'Medido')
+      && /Grosor del otro lado: 5\.2 mm/.test(r.texto) && /no descarta rotura si la clínica la sugiere/.test(r.texto), r);
+
+  r = await rellenar('epicondilitis-lateral', [['epicondilo_patron', 'tendinop'], ['epicondilo_doppler', 'presente'], ['epicondilo_doppler', 'ausente']]);
+  comprobar('Epicondilitis · el Doppler no habla de fase activa, su ausencia no sale en rojo y no se propone tratar',
+    listo(r) && !/badge-(alert|normal)/.test(r.etiquetas['epicondilo_doppler=ausente'][1])
+      && !/activa/i.test(r.etiquetas['epicondilo_doppler=presente'][0])
+      && /Flujo Doppler en el tendón: No visible \(no descarta la tendinopatía\)/.test(r.texto) && !TRATAR.test(r.texto), r);
+
+  r = await rellenar('tenosinovitis-de-de-quervain', [['dq_tabique', 'completo'], ['dq_liquido', 'no_visible']]);
+  comprobar('De Quervain · el tabique se describe sin ordenar infiltrar y la falta de líquido no sale en rojo',
+    listo(r) && !/badge-alert/.test(r.etiquetas['dq_liquido=no_visible'][1])
+      && /Completo \(dos compartimentos separados\)/.test(r.texto) && !TRATAR.test(r.texto + r.etiquetas['dq_tabique=completo'][0]), r);
+
+  // Dos fichas por zona: el asistente se elige por los campos, no por la zona.
+  r = await rellenar('patologia-parotidea-y-submandibular', [['glandula_patron', 'litiasis'], ['glandula_omeract', 'g2']]);
+  comprobar('Parótida · copia lo rellenado y no el texto de Adenopatías; OMERACT 2 no se convierte en diagnóstico',
+    listo(r) && !r.asistente && /Hallazgo principal: Cálculo en conducto o glándula/.test(r.texto)
+      && /Grado 2: áreas oscuras focales \(apoya Sjögren, no lo confirma\)/.test(r.texto)
+      && !/ganglio|corteza|hilio|ACR|biopsia/i.test(r.texto) && !TRATAR.test(r.texto), r);
+  r = await rellenar('quiste-de-baker-diagnostico-diferencial-tvp', [['baker_presencia', 'yes']]);
+  comprobar('Baker / TVP · copia el quiste y no pide los puntos de compresión de la ficha de TVP',
+    listo(r) && !r.asistente && /Quiste poplíteo: Sí/.test(r.texto) && !/Selecciona extremidad|Wells/.test(r.texto), r);
+  for (const [slug, nombre] of [['adenopatias-cervicales', 'Adenopatías'], ['trombosis-venosa-profunda-tvp', 'TVP']]) {
+    r = await rellenar(slug, []);
+    comprobar(`${nombre} · conserva su asistente del Informe`, listo(r) && r.asistente, r);
   }
 }
 
@@ -221,6 +295,8 @@ async function main() {
   // la zona, una tabla en su envoltorio) no desborda: se ve desplazando ese contenedor.
   const desbordes = () => ev(`(() => { const vw = innerWidth; const recortado = (e) => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') return true; return false; }; return { scrollW: document.documentElement.scrollWidth, vw, fuera: [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > vw + 1 && getComputedStyle(e).position !== 'fixed' && !recortado(e); }).length }; })()`);
   const MSK = `document.querySelectorAll('.nav-chip-has-dropdown')[3]`;
+
+  if (SOLO === 'informes') return probarInformes({ abrir, ev, base });
 
   // ── Móvil ────────────────────────────────────────────────────────────────────────────────
   console.log('\nMóvil 390×844, táctil');
@@ -777,6 +853,9 @@ async function main() {
     Array.isArray(tunel) && tunel.length === 4
       && tunel.every(([d, t]) => (d < 11.5 ? /^< 11,5/ : /^≥ 11,5/).test(t || '') && /no asiáticos/.test(t)
         && !/leve|moderado|grave|cirug|normal/i.test(t)), tunel);
+
+  // 5) Informes de la tanda 3 (22/12/2026)
+  await probarInformes({ abrir, ev, base });
 
   // Borrador recuperado (revisión Codex 1, P1 3, y 2, P1 2): dos exploraciones ficticias en la misma
   // pestaña, con vuelta a portada y reapertura SIN recargar, y lo que de verdad se copia (se
