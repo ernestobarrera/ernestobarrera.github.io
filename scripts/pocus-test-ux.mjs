@@ -22,8 +22,13 @@
  *   node scripts/pocus-test-ux.mjs
  *   CHROME_PATH=/ruta/a/chrome node scripts/pocus-test-ux.mjs
  *   node scripts/pocus-test-ux.mjs --capturas=<carpeta>   (guarda una PNG por paso)
- *   node scripts/pocus-test-ux.mjs --solo=informes   (solo el texto copiado de los Informes, < 1 min;
- *       para trabajar: antes de publicar se pasa el banco entero)
+ *   node scripts/pocus-test-ux.mjs --solo=informes,buscador   (solo esos bloques, para trabajar)
+ *   node scripts/pocus-test-ux.mjs --a-la-vez=2   (cuántos bloques corren juntos; por defecto, 4 o
+ *       la mitad de los núcleos)
+ *
+ * Sin --solo reparte los BLOQUES entre varios procesos, cada uno con su Chrome, su perfil y su
+ * servidor (22/12/2026: en serie pasaba de 10 minutos). Son las mismas comprobaciones; un bloque
+ * que no llega a terminar cuenta como inconcluso, nunca como aprobado.
  */
 
 import fs from 'fs';
@@ -40,7 +45,44 @@ const CAPTURAS = argCapturas ? path.resolve(argCapturas.split('=')[1]) : null;
 
 const argSolo = process.argv.find((a) => a.startsWith('--solo='));
 const SOLO = argSolo ? argSolo.split('=')[1] : null;
-if (SOLO && SOLO !== 'informes') { console.log(`INCONCLUSO: bloque desconocido «${SOLO}» (solo existe «informes»)`); process.exit(2); }
+const BLOQUES = ['movil', 'imagenes-1', 'imagenes-2', 'refs', 'zonas', 'informes', 'informes-previos', 'visor', 'procedimientos', 'escritorio', 'buscador'];
+const PEDIDOS = SOLO ? SOLO.split(',') : BLOQUES;
+const desconocidos = PEDIDOS.filter((b) => !BLOQUES.includes(b));
+if (desconocidos.length) { console.log(`INCONCLUSO: bloque desconocido «${desconocidos.join(', ')}» (existen: ${BLOQUES.join(', ')})`); process.exit(2); }
+const toca = (b) => PEDIDOS.includes(b);
+
+// Reparto: cada bloque, un proceso hijo de este mismo fichero con --solo. La salida de cada uno se
+// imprime entera al acabar, para que no se mezclen.
+async function repartir() {
+  const arg = process.argv.find((a) => a.startsWith('--a-la-vez='));
+  const juntos = arg ? Math.max(1, Number(arg.split('=')[1]) || 1) : Math.max(1, Math.min(4, Math.floor(os.cpus().length / 2)));
+  const cola = [...BLOQUES];
+  const res = [];
+  const lanzar = (bloque) => new Promise((ok) => {
+    const t0 = Date.now();
+    const args = [new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), `--solo=${bloque}`];
+    if (CAPTURAS) args.push(`--capturas=${path.join(CAPTURAS, bloque)}`);
+    const hijo = spawn(process.execPath, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    let salida = '';
+    hijo.stdout.on('data', (x) => { salida += x; });
+    hijo.stderr.on('data', (x) => { salida += x; });
+    hijo.on('close', (codigo) => {
+      const m = salida.match(/(\d+) comprobaciones, (\d+) fallan/);
+      console.log(`\n──── ${bloque} (${Math.round((Date.now() - t0) / 1000)} s) ────\n${salida.trim()}`);
+      // Sin recuento no hay resultado, salga con el código que salga.
+      res.push({ bloque, n: m ? Number(m[1]) : 0, fallan: m ? Number(m[2]) : 0, codigo: m ? codigo : 2 });
+      ok();
+    });
+  });
+  await Promise.all(Array.from({ length: juntos }, async () => { while (cola.length) await lanzar(cola.shift()); }));
+  const suma = (k) => res.reduce((a, r) => a + r[k], 0);
+  const rotos = res.filter((r) => r.codigo !== 0 && r.codigo !== 1).map((r) => r.bloque);
+  console.log(`\nAtlas POCUS en navegador — ${suma('n')} comprobaciones en ${res.length} bloques, ${suma('fallan')} fallan.`);
+  if (rotos.length) { console.log(`INCONCLUSO: no terminaron ${rotos.join(', ')}`); process.exit(2); }
+  if (suma('fallan')) process.exit(1);
+  console.log('Todas pasan.');
+  process.exit(0);
+}
 
 const inconcluso = (msg) => {
   console.log(`INCONCLUSO: ${msg}`);
@@ -186,10 +228,69 @@ async function probarInformes({ abrir, ev, base }) {
     listo(r) && !r.asistente && r.verdes === 0 && /Colección en la fosa poplítea: Visible/.test(r.copiado || '') && /Signos de rotura: No visibles/.test(r.copiado)
       && /Se colapsa \(solo informa de ese segmento\)/.test(r.copiado) && /no descarta una trombosis venosa profunda/.test(r.copiado)
       && !/Selecciona extremidad|Wells|confirmado|: No[,.]/.test(r.copiado), r);
+  // Tanda 4 (22/12/2026): tres fichas sin tratamiento (D-9) ni cortes de grosor que su fuente no sostiene.
+  r = await rellenar('dedo-en-gatillo-polea-a1', [['polea_grosor', 0.45], ['polea_grosor', 0.8], ['polea_grosor_contra', 0.4], ['gatillo_deslizamiento', 'bloqueado'], ['gatillo_doppler', 'ausente']]);
+  comprobar('Dedo en gatillo · el grosor de la polea solo dice «Medido», se copia con su límite y no se propone tratar',
+    listo(r) && r.verdes === 0 && ['polea_grosor=0.45', 'polea_grosor=0.8', 'polea_grosor_contra=0.4'].every((k) => r.etiquetas[k][0] === 'Medido')
+      && /mismo dedo, otra mano\): 0\.4 mm/.test(r.copiado || '') && /Ningún grosor de la polea establece ni descarta/.test(r.copiado)
+      && /Se detiene bajo la polea/.test(r.copiado) && /No visible \(no descarta dedo en gatillo\)/.test(r.copiado) && !TRATAR.test(r.copiado + JSON.stringify(r.etiquetas)) && !/liberaci|infiltraci/i.test(r.copiado), r);
+  r = await rellenar('sindrome-dolor-trocantereo-mayor-stgm', [['stgm_tendinop', 'sin_cambios'], ['stgm_bursa', 'no_visible'], ['stgm_resorte', 'no_visible']]);
+  comprobar('Trocánter · lo que no se ve no sale en rojo ni descarta el síndrome, y no se propone tratar',
+    listo(r) && Object.values(r.etiquetas).every(([, c]) => !/badge-(alert|normal)/.test(c)) && /bolsa trocantérea: No visible \(lo más frecuente; no descarta el síndrome\)/.test(r.copiado || '')
+      && !/: No[.,]/.test(r.copiado) && !TRATAR.test(r.copiado), r);
+  r = await rellenar('neuroma-de-morton', [['morton_diametro', 4], ['morton_diametro', 6], ['morton_mulder', 'sin_nodulo'], ['morton_mulder', 'positivo']]);
+  comprobar('Morton · el diámetro solo dice «Medido» y se copia con su límite; no ver nódulo no lo descarta',
+    listo(r) && r.verdes === 0 && r.etiquetas['morton_diametro=4'][0] === 'Medido' && r.etiquetas['morton_diametro=6'][0] === 'Medido'
+      && /no lo descarta/.test(r.etiquetas['morton_mulder=sin_nodulo'][0]) && /El tamaño del nódulo no establece ni descarta/.test(r.copiado || ''), r);
+  r = await rellenar('neumonia-consolidacion-pulmonar', [['neumonia_consolidacion', 'no_visible'], ['neumonia_derrame', 'no']]);
+  comprobar('Neumonía · «no visible» no sale en rojo, dice que no descarta la profunda y el derrame no se copia como «No»',
+    listo(r) && !/badge-alert/.test(r.etiquetas['neumonia_consolidacion=no_visible'][1]) && /no descarta una neumonía que no llegue a la pleura/.test(r.copiado || '') && /Derrame paraneumónico: No visible/.test(r.copiado), r);
+  r = await rellenar('sindrome-del-tunel-carpiano', [['nervio_bifido', 'no_bifido']]);
+  comprobar('Túnel carpiano · un nervio no bífido no sale en rojo', listo(r) && !/badge-alert/.test(r.etiquetas['nervio_bifido=no_bifido'][1]) && /Forma del nervio mediano: No bífido/.test(r.copiado || ''), r);
+  // El «No» solo es rojo donde avisa de un fallo de la propia exploración.
+  r = await rellenar('paracentesis-ecoguiada', [['distancias', 'no'], ['vaso', 'no'], ['muestra', 'no']]);
+  comprobar('Paracentesis · «No» en rojo si no se cumplen las distancias, y no si falta enviar la muestra; cada uno se copia con su texto',
+    listo(r) && /badge-alert/.test(r.etiquetas['distancias=no'][1]) && !/badge-alert/.test(r.etiquetas['muestra=no'][1] + r.etiquetas['vaso=no'][1])
+      && /No se cumplen/.test(r.copiado || '') && /Vaso en el trayecto \(Doppler\): No visible/.test(r.copiado) && /Muestra para análisis: No enviada/.test(r.copiado), r);
+  const d9 = await ev(`(() => ['Dedo en Gatillo / Polea A1', 'Síndrome Dolor Trocantéreo Mayor (STGM)', 'Neuroma de Morton'].map(n => { const a = pocusData.find(x => x.title === n); return a ? [n, a.content.technique + a.content.findings + a.content.evidence + a.content.pearls + JSON.stringify(a.content.reportFields)] : [n, null]; }))()`).catch(() => []);
+  const conTratamiento = d9.filter(([, txt]) => !txt || /corticoid|percut|fisioterapia|primera línea|para infiltraci|infiltración (corticoidea|bursa)|cirugía en/i.test(txt)).map(([n]) => n);
+  comprobar('Dedo en gatillo, trocánter y Morton · ninguna pestaña propone tratamiento (D-9)', d9.length === 3 && conTratamiento.length === 0, conTratamiento);
+
   for (const [slug, nombre] of [['adenopatias-cervicales', 'Adenopatías'], ['trombosis-venosa-profunda-tvp', 'TVP']]) {
     r = await rellenar(slug, []);
     comprobar(`${nombre} · conserva su asistente del Informe`, listo(r) && r.asistente, r);
   }
+}
+
+// Buscador en la página (22/12/2026): «Valores normales» se encuentra y lleva a su fila; el resto de la
+// lógica la mide pocus-test-buscador.mjs fuera del navegador.
+async function probarBuscador({ abrir, ev, base, desbordes }) {
+  const buscar = (q) => ev(`(async () => { const i = document.getElementById('atlas-search-input'); i.value = ${JSON.stringify(q)}; i.dispatchEvent(new Event('input')); await new Promise(r => setTimeout(r, 150));
+    return { titulos: [...document.querySelectorAll('.atlas-search-title')].map(x => x.textContent), marcas: [...document.querySelectorAll('.atlas-search-item mark')].map(x => x.textContent), donde: [...document.querySelectorAll('.atlas-search-where')].map(x => x.textContent), vacio: !!document.querySelector('.atlas-search-empty') }; })()`);
+  // Intro sobre el resultado activo, como lo haría el teclado, y espera a que el desplazamiento acabe.
+  const intro = () => ev(`(async () => { document.getElementById('atlas-search-input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    let y = -1; for (let i = 0; i < 30; i++) { await new Promise(r => setTimeout(r, 150)); if (scrollY === y && i > 4) break; y = scrollY; }
+    const h = document.querySelector('header').getBoundingClientRect(), f = document.querySelector('.atlas-hit-block, [data-vr] mark.atlas-hit'), fila = f && f.closest('[data-vr]'), r = fila && fila.getBoundingClientRect();
+    return { url: location.search, fila: fila && fila.dataset.vr, texto: fila && fila.innerText.slice(0, 60), visible: !!r && r.top >= h.bottom - 1 && r.top < innerHeight, resaltado: [...document.querySelectorAll('mark.atlas-hit')].map(x => x.textContent) }; })()`);
+  for (const [nombre, ancho, alto, tactil] of [['escritorio', 1366, 800, false], ['móvil', 390, 844, true]]) {
+    console.log(`\nBuscador · Valores normales, ${nombre}`);
+    await abrir(base, ancho, alto, tactil);
+    let r = await buscar('colédoco');
+    comprobar(`[${nombre}] «colédoco» ofrece la tabla de valores con sus dos medidas`, r.titulos[0] === 'Valores normales de referencia' && r.donde.filter((x) => x === 'Valores normales › Abdomen').length === 2, r);
+    r = await intro();
+    comprobar(`[${nombre}] Intro abre la tabla y baja hasta la fila del colédoco, resaltada y a la vista`, r.url === '?vista=valores' && r.fila === 'abdomen-4' && r.visible && r.resaltado.includes('Colédoco'), r);
+    const d = await desbordes();
+    comprobar(`[${nombre}] la tabla abierta desde el buscador no desborda`, d.scrollW <= d.vw && d.fuera === 0, d);
+    await abrir(base, ancho, alto, tactil);
+    r = await buscar('bazo niño');
+    r = await intro();
+    comprobar(`[${nombre}] «bazo niño» lleva a la calculadora pediátrica del bazo`, r.fila === 'ped-bazo' && r.visible, r);
+  }
+  await abrir(base, 1366, 800, false);
+  let r = await buscar('ascitis');
+  comprobar('«ascitis» da primero Paracentesis y no resalta «fascitis»', /Paracentesis/.test(r.titulos[0]) && r.marcas.length > 0 && r.marcas.every((x) => /^ascitis$/i.test(x)) && !r.titulos.includes('Fascitis Plantar'), r);
+  r = await buscar('mioma');
+  comprobar('«mioma» dice que ninguna ficha lo trata', r.vacio && !r.titulos.length, r);
 }
 
 async function main() {
@@ -327,12 +428,14 @@ async function main() {
   const desbordes = () => ev(`(() => { const vw = innerWidth; const recortado = (e) => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') return true; return false; }; return { scrollW: document.documentElement.scrollWidth, vw, fuera: [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > vw + 1 && getComputedStyle(e).position !== 'fixed' && !recortado(e); }).length }; })()`);
   const MSK = `document.querySelectorAll('.nav-chip-has-dropdown')[3]`;
 
-  if (SOLO === 'informes') return probarInformes({ abrir, ev, base });
+  let d, m;
+  const FICHA_ICONO = 'exploracion-pulmonar-protocolo-blue';
 
+  if (toca('movil')) {
   // ── Móvil ────────────────────────────────────────────────────────────────────────────────
   console.log('\nMóvil 390×844, táctil');
   await abrir(base, 390, 844, true);
-  let d = await desbordes();
+  d = await desbordes();
   comprobar('portada sin desborde horizontal', d.scrollW <= d.vw && d.fuera === 0, d);
   comprobar('portada sin zona marcada en la barra', (await marcados()).length === 0, await marcados());
   await captura('movil-portada');
@@ -340,7 +443,7 @@ async function main() {
   await abrir(base + '?zona=shoulder', 390, 844, true);
   d = await desbordes();
   comprobar('zona abierta sin desborde horizontal', d.scrollW <= d.vw && d.fuera === 0, d);
-  let m = await marcados();
+  m = await marcados();
   comprobar('enlace ?zona=shoulder marca «MSK/Reuma · Hombro» y la opción Hombro', m.includes('MSK/Reuma · Hombro ▾') && m.includes('Hombro [actual]'), m);
   comprobar('sin ratón, pasar por encima no abre el desplegable', !(await menuVisible(3)));
   const altoChip = await ev(`Math.min(...[...document.querySelectorAll('.nav-chip')].map(c => c.getBoundingClientRect().height))`);
@@ -480,6 +583,9 @@ async function main() {
   comprobar('Escape cierra el maniquí', !(await abierto()));
   }
 
+  }
+
+  if (toca('escritorio')) {
   // ── Tablet ───────────────────────────────────────────────────────────────────────────────
   console.log('\nTablet 820×1180, táctil');
   await abrir(base + '?zona=knee', 820, 1180, true);
@@ -569,12 +675,14 @@ async function main() {
   }
   comprobar('con el teclado, el foco en «Cuello» abre su desplegable', enCuello && (await menuVisible(0)));
 
+  }
+
+  if (toca('visor')) {
   // ── Iconografía D-6 (25/11/2026) ─────────────────────────────────────────────────────────
   // pocus-audit.mjs ya exige la atribución en los datos; aquí se mira lo que solo se ve pintado:
   // que cada imagen carga de verdad (son `loading="lazy"`, así que se recorren una a una), que el
   // pie con la licencia está debajo, que en el móvil no desbordan y que «Para saber más» sale en
   // Evidencia y no en Hallazgos.
-  const FICHA_ICONO = 'exploracion-pulmonar-protocolo-blue';
   for (const [nombre, ancho, alto, tactil] of [['móvil', 390, 844, true], ['escritorio', 1366, 800, false]]) {
     console.log(`\nIconografía (D-6) · ${nombre}`);
     await abrir(`${base}?ficha=${FICHA_ICONO}`, ancho, alto, tactil);
@@ -690,13 +798,18 @@ async function main() {
     const trasAtras = await ev(`({ url: location.pathname + location.search, tarjeta: !!${tarjeta} })`);
     comprobar(`[${nombre}] «atrás» cierra la ampliación y deja el atlas en la misma ficha`, reabierto && !v.abierto && /pocus\.html\?ficha=/.test(trasAtras.url) && trasAtras.tarjeta, { reabierto, v, trasAtras });
   }
+  }
+
+  if (toca('imagenes-1') || toca('imagenes-2')) {
+  await abrir(base, 1366, 800, false); // la lista de fichas sale de la propia página
   // Todas las demás fichas con medios (la iconografía escala a todo el atlas): en escritorio, que
   // cada figura cargue de verdad y lleve su pie con licencia, y que salgan la línea de salto y
   // «Para saber más». La lista sale de `pocusData` de la propia página, no de una copia aquí.
   console.log('\nIconografía (D-6) · todas las fichas con medios, escritorio');
   const conMedia = await ev(`pocusData.filter(a => a.content && Array.isArray(a.content.media) && a.content.media.length).map(a => ({ slug: pocusSlug(a.title), n: a.content.media.length, e: (a.content.enlaces || []).length }))`);
-  for (const f of conMedia) {
-    if (f.slug === FICHA_ICONO) continue;
+  // Pares en un bloque e impares en el otro: con los dos se ven todas.
+  for (const [i, f] of conMedia.entries()) {
+    if (f.slug === FICHA_ICONO || !toca(i % 2 ? 'imagenes-2' : 'imagenes-1')) continue;
     await abrir(`${base}?ficha=${f.slug}`, 1366, 800, false);
     const t = `document.querySelector('.content-card[data-ficha="${f.slug}"]')`;
     for (let i = 0; i < 25 && !(await ev(`!!${t}`).catch(() => false)); i++) await espera(200);
@@ -714,6 +827,10 @@ async function main() {
       !!r && r.figs === f.n && r.cargan === f.n && r.pies === f.n && r.salto && r.enlaces === f.e, r);
   }
 
+  }
+
+  if (toca('procedimientos')) {
+  await abrir(base, 1366, 800, false);
   // Procedimientos ecoguiados (fase 3, 04/12/2026): cada ficha del sistema «Procedimientos» abre
   // por enlace, pinta el bloque común de la constante en «Técnica» y su recuadro rojo de cuándo NO
   // hacerlo en «Hallazgos». La lista sale de `pocusData`: una ficha procedimental nueva entra sola.
@@ -762,6 +879,9 @@ async function main() {
     await captura(`cuando-no-${f.slug}-tecnica`);
   }
 
+  }
+
+  if (toca('informes-previos')) {
   // Informe: lo que el texto afirma con entradas incompletas (revisión de Codex, 05/12/2026, dos P0).
   // 1) TVP: una casilla de Wells sin marcar no es un criterio evaluado. Sin la confirmación
   //    explícita, el texto para la HCE no puede llevar puntuación ni clase de probabilidad.
@@ -885,9 +1005,6 @@ async function main() {
       && tunel.every(([d, t]) => (d < 11.5 ? /^< 11,5/ : /^≥ 11,5/).test(t || '') && /no asiáticos/.test(t)
         && !/leve|moderado|grave|cirug|normal/i.test(t)), tunel);
 
-  // 5) Informes de la tanda 3 (22/12/2026)
-  await probarInformes({ abrir, ev, base });
-
   // Borrador recuperado (revisión Codex 1, P1 3, y 2, P1 2): dos exploraciones ficticias en la misma
   // pestaña, con vuelta a portada y reapertura SIN recargar, y lo que de verdad se copia (se
   // intercepta el portapapeles: es el texto pegado, no la vista previa).
@@ -1010,10 +1127,15 @@ async function main() {
   })()`);
   comprobar(`abrir una ficha por enlace no reinicia su animación de entrada al apagarse el destello («${reinicio && reinicio.slug}»)`, !!reinicio && reinicio.ok && reinicio.tardios.length === 0 && !reinicio.sigueClase, reinicio);
 
+  }
+
+  if (toca('informes')) await probarInformes({ abrir, ev, base });
+  if (toca('buscador')) await probarBuscador({ abrir, ev, base, desbordes });
+
+  if (toca('zonas')) {
   // ── Franja «N fichas en esta zona» y desbordes por zona (09/12/2026) ──────────────────────
-  // Va detrás del visor A PROPÓSITO: puesto antes, el deslizamiento sintético del visor en móvil
-  // dejaba de llegar a la página (ni un touchstart) aunque, aislado, la misma página desliza bien.
-  // Es fragilidad del orden de este banco, no del atlas; ver la hoja de ruta, 10/12/2026.
+  // En su propio Chrome: antes del visor, el deslizamiento sintético de este dejaba de llegar a la
+  // página (fragilidad del banco, no del atlas; hoja de ruta, 10/12/2026).
   // Prueba mínima acordada con él: franja ≤56 px en móvil, ausente con una sola ficha, el
   // título de la 1.ª ficha a la vista sin bajar, cabecera ≤235 px, y un toque en el último botón
   // deja su título bajo la cabecera, escribe la URL y mueve el foco.
@@ -1099,6 +1221,9 @@ async function main() {
   alt = await alturas();
   console.log(`  (informativo) a 320 px: portada ${alt.portada}, TVP ${alt.ficha}, peor zona ${alt.peor.z} ${alt.peor.alto} px`);
 
+  }
+
+  if (toca('refs')) {
   // ── Referencias fuera del camino crítico (05/12/2026, revisión 1 de Codex, hallazgo 6) ────
   // La zona se pinta sin esperar a pocus-refs.json; la lista de fuentes y las etiquetas cortas
   // se completan al llegar; si el fichero falla (404, JSON inválido) se avisa en pantalla. La
@@ -1193,7 +1318,10 @@ async function main() {
   r = await vr();
   comprobar('refs lento · Valores de referencia completa citas y lista al llegar', r.estado === 'ok' && r.items > 0 && r.citas.every((t) => /(19|20)\d{2}$/.test(t)), r);
   modoRefs = 'normal';
+  }
 }
+
+if (!SOLO) await repartir();
 
 main()
   .then(() => {

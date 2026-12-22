@@ -195,14 +195,6 @@
     "verifiedBy": "pubmed",
     "pmid": "34402715"
   },
-  "gatillo_nakagawa_2023": {
-    "citation": "Nakagawa H, et al. Ultrasound-Guided A1 Pulley Release: A Systematic Review. J Ultrasound Med. 2023;42(11):2491-2499.",
-    "url": "https://doi.org/10.1002/jum.16294",
-    "doi": "10.1002/jum.16294",
-    "verified": "2026-12-21",
-    "verifiedBy": "pubmed",
-    "pmid": "37401544"
-  },
   "varicocele_freeman_2020": {
     "citation": "Freeman SJ, et al. (ESUR-SPIWG). Ultrasound evaluation of varicocele: guidelines and recommendations of the European Society of Urogenital Radiology Scrotal and Penile Imaging Working Group. Eur Radiol. 2020;30(1):11-25.",
     "url": "https://doi.org/10.1007/s00330-019-06280-y",
@@ -1629,6 +1621,149 @@
     "url": "https://doi.org/10.2214/AJR.11.6971",
     "doi": "10.2214/AJR.11.6971",
     "pmid": "21940544",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "morton_perini_2006": {
+    "citation": "Perini L, Del Borrello M, Cipriano R, et al. Dynamic sonography of the forefoot in Morton's syndrome: correlation with magnetic resonance and surgery. Radiol Med. 2006;111(7):897-905.",
+    "url": "https://doi.org/10.1007/s11547-006-0088-2",
+    "doi": "10.1007/s11547-006-0088-2",
+    "pmid": "17021692",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "morton_lee_2007": {
+    "citation": "Lee MJ, Kim S, Huh YM, et al. Morton neuroma: evaluated with ultrasonography and MR imaging. Korean J Radiol. 2007;8(2):148-55.",
+    "url": "https://doi.org/10.3348/kjr.2007.8.2.148",
+    "doi": "10.3348/kjr.2007.8.2.148",
+    "pmid": "17420632",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "gatillo_guerini_2008": {
+    "citation": "Guerini H, Pessis E, Theumann N, et al. Sonographic appearance of trigger fingers. J Ultrasound Med. 2008;27(10):1407-13.",
+    "url": "https://doi.org/10.7863/jum.2008.27.10.1407",
+    "doi": "10.7863/jum.2008.27.10.1407",
+    "pmid": "18809950",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "gatillo_kim_2010": {
+    "citation": "Kim HR, Lee SH. Ultrasonographic assessment of clinically diagnosed trigger fingers. Rheumatol Int. 2010;30(11):1455-8.",
+    "url": "https://doi.org/10.1007/s00296-009-1165-3",
+    "doi": "10.1007/s00296-009-1165-3",
+    "pmid": "19851771",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "morton_symeonidis_2012": {
+    "citation": "Symeonidis PD, Iselin LD, Simmons N, et al. Prevalence of interdigital nerve enlargements in an asymptomatic population. Foot Ankle Int. 2012;33(7):543-7.",
+    "url": "https://doi.org/10.3113/FAI.2012.0543",
+    "doi": "10.3113/FAI.2012.0543",
+    "pmid": "22835390",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "trocanter_long_2013": {
+    "citation": "Long SS, Surrey DE, Nazarian LN. Sonography of greater trochanteric pain syndrome and the rarity of primary bursitis. AJR Am J Roentgenol. 2013;201(5):1083-6.",
+    "url": "https://doi.org/10.2214/AJR.12.10038",
+    "doi": "10.2214/AJR.12.10038",
+    "pmid": "24147479",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "morton_bignotti_2015": {
+    "citation": "Bignotti B, Signori A, Sormani MP, et al. Ultrasound versus magnetic resonance imaging for Morton neuroma: systematic review and meta-analysis. Eur Radiol. 2015;25(8):2254-62.",
+    "url": "https://doi.org/10.1007/s00330-015-3633-3",
+    "doi": "10.1007/s00330-015-3633-3",
+    "pmid": "25809742",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "gatillo_spirig_2016": {
+    "citation": "Spirig A, Juon B, Banz Y, et al. Correlation Between Sonographic and In Vivo Measurement of A1 Pulleys in Trigger Fingers. Ultrasound Med Biol. 2016;42(7):1482-90.",
+    "url": "https://doi.org/10.1016/j.ultrasmedbio.2016.02.017",
+    "doi": "10.1016/j.ultrasmedbio.2016.02.017",
+    "pmid": "27126241",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "gatillo_bianchi_2019": {
+    "citation": "Bianchi S, Gitto S, Draghi F. Ultrasound Features of Trigger Finger: Review of the Literature. J Ultrasound Med. 2019;38(12):3141-3154.",
+    "url": "https://doi.org/10.1002/jum.15025",
+    "doi": "10.1002/jum.15025",
+    "pmid": "31106876",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "gatillo_wu_2019": {
+    "citation": "Wu TT, Wu PT, Lee SY, et al. Effect of metacarpophalangeal joint position on A1 pulley and flexor digitorum tendons in trigger digit. J Chin Med Assoc. 2019;82(10):778-781.",
+    "url": "https://doi.org/10.1097/JCMA.0000000000000165",
+    "doi": "10.1097/JCMA.0000000000000165",
+    "pmid": "31373924",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "trocanter_hilligsoe_2020": {
+    "citation": "Hilligsøe M, Rathleff MS, Olesen JL. Ultrasound Definitions and Findings in Greater Trochanteric Pain Syndrome: A Systematic Review. Ultrasound Med Biol. 2020;46(7):1584-1598.",
+    "url": "https://doi.org/10.1016/j.ultrasmedbio.2020.03.008",
+    "doi": "10.1016/j.ultrasmedbio.2020.03.008",
+    "pmid": "32381380",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "gatillo_chuang_2021": {
+    "citation": "Ling Chuang X, McGrouther DA. Adhesions as a component of the trigger finger: a dynamic sonographic study. J Hand Surg Eur Vol. 2021;46(8):852-856.",
+    "url": "https://doi.org/10.1177/1753193420969293",
+    "doi": "10.1177/1753193420969293",
+    "pmid": "33175646",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "cadera_levine_2021": {
+    "citation": "Levine BD, Kwong S, Motamedi K. VIDEO: Dynamic Ultrasound for Snapping Hip Syndrome. AJR Am J Roentgenol. 2021;216(2):446.",
+    "url": "https://doi.org/10.2214/AJR.20.22865",
+    "doi": "10.2214/AJR.20.22865",
+    "pmid": "33356430",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "cadera_chamberlain_2021": {
+    "citation": "Chamberlain R. Hip Pain in Adults: Evaluation and Differential Diagnosis. Am Fam Physician. 2021;103(2):81-89.",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/33448767/",
+    "pmid": "33448767",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "trocanter_atilano_2024": {
+    "citation": "Atilano L, Martin N, Iglesias G, et al. Sonographic pathoanatomy of greater trochanteric pain syndrome. J Ultrasound. 2024;27(3):501-510.",
+    "url": "https://doi.org/10.1007/s40477-023-00836-x",
+    "doi": "10.1007/s40477-023-00836-x",
+    "pmid": "38082193",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "morton_larsen_2025": {
+    "citation": "Larsen SB, Offersen CM, Dyrberg E, et al. Morton's Neuroma or Intermetatarsal Bursitis-A Prospective Diagnostic Study of Intermetatarsal Pain. Diagnostics (Basel). 2025;15(11):1339.",
+    "url": "https://doi.org/10.3390/diagnostics15111339",
+    "doi": "10.3390/diagnostics15111339",
+    "pmid": "40506910",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "gatillo_kamaci_2026": {
+    "citation": "Kamacı GK, Demir Y, Okur G, et al. Comparison of Ultrasonographic Features Among Healthy Individuals and Patients With Trigger Finger. J Clin Ultrasound. 2026;54(2):354-359.",
+    "url": "https://doi.org/10.1002/jcu.70080",
+    "doi": "10.1002/jcu.70080",
+    "pmid": "40934299",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "morton_jaklin_2026": {
+    "citation": "Jaklin FJ, Renner U, Aszmann O, et al. Rethinking Morton's neuroma: a sonographic study of bilateral prevalence and symmetry. J Orthop Surg Res. 2026;21(1):535.",
+    "url": "https://doi.org/10.1186/s13018-026-07045-2",
+    "doi": "10.1186/s13018-026-07045-2",
+    "pmid": "42337790",
     "verified": "2026-12-22",
     "verifiedBy": "pubmed-resumen"
   }

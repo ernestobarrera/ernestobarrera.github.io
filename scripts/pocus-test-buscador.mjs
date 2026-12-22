@@ -72,6 +72,24 @@ function extraerConstantesPrevias(src) {
   return out;
 }
 
+// Valores normales: mismo recorrido, con llaves. Desde el 22/12/2026 son una entrada del índice.
+function extraerValores(src) {
+  const ini = src.indexOf('const pocusValoresRef = {');
+  if (ini < 0) return null;
+  const i = src.indexOf('{', ini);
+  let prof = 0, enStr = null, esc = false;
+  for (let k = i; k < src.length; k++) {
+    const c = src[k];
+    if (esc) { esc = false; continue; }
+    if (c === '\\') { esc = true; continue; }
+    if (enStr) { if (c === enStr) enStr = null; continue; }
+    if (c === '"' || c === "'" || c === '`') { enStr = c; continue; }
+    if (c === '{') prof++;
+    else if (c === '}') { prof--; if (prof === 0) return src.slice(i, k + 1); }
+  }
+  return null;
+}
+
 const literal = extraerPocusData(html);
 if (!literal) inconcluso('no consigo extraer `pocusData` de pocus.html');
 
@@ -80,6 +98,15 @@ try {
   pocusData = eval(`${extraerConstantesPrevias(html).join('\n')}\n(${literal})`);
 } catch (e) {
   inconcluso(`\`pocusData\` no evalúa: ${e.message}`);
+}
+
+const literalValores = extraerValores(html);
+if (!literalValores) inconcluso('no consigo extraer `pocusValoresRef` de pocus.html');
+let valoresRef;
+try {
+  valoresRef = eval(`(${literalValores})`);
+} catch (e) {
+  inconcluso(`\`pocusValoresRef\` no evalúa: ${e.message}`);
 }
 
 // pocusSlug: desde su declaración hasta el comentario del mapa de slugs, que la sigue.
@@ -112,7 +139,7 @@ try {
   inconcluso(`el bloque del buscador no evalúa fuera del navegador: ${e.message}`);
 }
 const api = caja.__api;
-const indice = api.construirIndicePocus(pocusData, etiquetas);
+const indice = api.construirIndicePocus(pocusData, etiquetas, valoresRef);
 const buscar = (q, max) => JSON.parse(JSON.stringify(api.buscarEnPocus(indice, q, max)));
 const primero = (q) => (buscar(q)[0] || {}).slug || null;
 
@@ -333,6 +360,46 @@ const consultasPortada = [...html.matchAll(/buscarDesdePortada\('([^']+)', event
 comprobar('la portada ofrece al menos ocho botones por motivo de consulta', consultasPortada.length >= 8, true);
 const portadaVacias = consultasPortada.filter((q) => buscar(q).length === 0);
 comprobar('ningún botón de la portada lleva a una búsqueda vacía', portadaVacias, []);
+
+// 12e. Principio de palabra (22/12/2026). Con coincidencias a mitad de palabra, estas cuatro daban
+//      una ficha que no trata lo buscado, y en consulta se abre la primera sin leerla.
+const titulos = (q) => buscar(q).map((r) => r.slug);
+comprobar('«ascitis» da primero Paracentesis y no Fascitis', [primero('ascitis'), titulos('ascitis').includes('fascitis-plantar')], ['paracentesis-ecoguiada', false]);
+comprobar('«TEP» no da Neuroma de Morton (antepié)', [titulos('TEP').length > 0, titulos('TEP').includes('neuroma-de-morton')], [true, false]);
+comprobar('«mioma» no da la vesícula (adenomioma): ninguna ficha lo trata', titulos('mioma'), []);
+comprobar('«pecho» no da Nódulo Tiroideo (sospecho)', titulos('pecho').includes('nodulo-tiroideo'), false);
+comprobar('media palabra desde el principio sigue valiendo', primero('dupuy'), DUPUYTREN);
+let marcasOk = true;
+for (const q of ['ascitis', 'tep', 'tos', 'sinovitis', 'litiasis'])
+  for (const r of buscar(q)) for (const p of r.pasajes) for (const [a] of p.marcas)
+    if (a > 0 && /[a-z0-9ñ]/.test(api.pocusPlegar(p.texto[a - 1]))) { marcasOk = false; console.log(`  FALLA  «${q}» resalta a mitad de palabra en «${r.title}»`); }
+comprobar('ninguna marca empieza a mitad de palabra', marcasOk, true);
+[
+  ['trocanteritis', 'sindrome-dolor-trocantereo-mayor-stgm'],
+  ['submaxilar', 'patologia-parotidea-y-submandibular'],
+  ['posmiccional', 'evaluacion-ecografica-de-la-vejiga'],
+  ['residuo postmiccional', 'evaluacion-ecografica-de-la-vejiga'],
+  ['litiasis', 'colelitiasis-y-colecistitis'],
+  ['litiasis salival', 'patologia-parotidea-y-submandibular'],
+  ['FAST', 'efast-simplificado'],
+  ['embolia pulmonar', 'ecografia-cardiaca-focalizada-focus'],
+].forEach(([q, slug]) => comprobar(`«${q}» da primero ${slug}`, primero(q), slug));
+// Una palabra clave que no encuentra su propia ficha es una palabra clave inútil.
+const clavesPerdidas = pocusData.flatMap((a) => (a.keywords || []).filter((k) => !buscar(k, 99).some((r) => r.slug === api.pocusSlug(a.title))).map((k) => `${k} → ${a.title}`));
+comprobar('cada palabra clave encuentra su ficha', clavesPerdidas, []);
+
+// 12f. «Valores normales» en el índice: sale la fila que contesta, no la tabla entera.
+const VALORES = 'valores-normales-de-referencia';
+const filaDe = (q) => { const r = buscar(q).find((x) => x.slug === VALORES); return r ? r.pasajes.map((p) => p.ancla) : null; };
+comprobar('«colédoco» da sus dos filas de la tabla', [primero('coledoco'), filaDe('coledoco')], [VALORES, ['abdomen-4', 'abdomen-5']]);
+comprobar('«valores normales» da la tabla', primero('valores normales'), VALORES);
+comprobar('«bazo niño» lleva solo a la fila pediátrica, no al límite de adulto', filaDe('bazo niño'), ['ped-bazo']);
+comprobar('«riñón» incluye la fila del adulto y la pediátrica', (filaDe('riñon') || []).includes('ped-rinon') && filaDe('riñon').some((a) => /^abdomen-/.test(a)), true);
+comprobar('términos de filas distintas no se juntan («colédoco vejiga»)', filaDe('coledoco vejiga'), null);
+comprobar('la tabla no pasa por delante de la ficha que se busca por su nombre', ['aorta', 'vejiga', 'bazo'].map(primero),
+  ['aneurisma-de-aorta-abdominal-aaa', 'evaluacion-ecografica-de-la-vejiga', 'esplenomegalia']);
+const anclas = (indice.find((e) => e.slug === VALORES)?.pasajes || [{ ancla: 'ped-falta-la-entrada' }]).map((p) => p.ancla);
+comprobar('cada fila indexada tiene su ancla en la vista', anclas.filter((a) => /^ped-/.test(a) && !html.includes(`data-vr="${a}"`)).concat(html.includes('data-vr="${sec.id}-${i}"') ? [] : ['secciones']), []);
 
 // 13. Contrato de la página: la parte de DOM existe, arranca tras el gate y dice cuándo no hay nada
 comprobar('la página arranca el buscador', html.includes('iniciarBuscadorPocus();'), true);

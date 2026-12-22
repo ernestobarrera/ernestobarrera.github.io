@@ -309,6 +309,18 @@ for (const app of data) {
     if (!ids.has(m[1])) problemas.push(`«${app.title}»: la plantilla usa [[${m[1]}]] y no hay campo con ese id`);
 }
 
+/* Campos Sí / No del Informe (22/12/2026). `noReport` es lo que se copia a la historia cuando se
+   marca «No»: sin él salía un «No» a secas, que no dice si no se vio o no se miró. Y un «Sí» que no
+   es alarma no convierte el «No» en alarma: si lo es, la ficha lo declara con `noIsAlert`; si no, lo
+   que toca es un selector con sus opciones escritas. */
+for (const app of data) {
+  for (const f of app.content?.reportFields || []) {
+    if (f.type !== 'boolean') continue;
+    if (!f.noReport || /^no\.?$/i.test(f.noReport.trim())) problemas.push(`«${app.title}» campo «${f.id}»: falta \`noReport\` (lo que se copia al marcar «No»)`);
+    if (f.yesIsAlert === false && !f.noIsAlert) problemas.push(`«${app.title}» campo «${f.id}»: \`yesIsAlert: false\` sin \`noIsAlert\`; decide si el «No» es alarma o pásalo a selector`);
+  }
+}
+
 /* `visibleWhen` se consume como { fieldId, equals }. Escribirlo como { field, value } no rompe
    nada visiblemente: el atributo sale como "undefined" y la fila condicional queda muerta, así que
    el campo simplemente no aparece nunca. Se cazó así, a mano, en la primera ficha de procedimiento

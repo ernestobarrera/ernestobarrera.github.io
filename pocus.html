@@ -2567,7 +2567,7 @@
       // `_refsEstado`: "cargando" | "ok" | "error".
       let references = {};
       let _refsEstado = "cargando";
-      const _refsReady = fetch("assets/data/pocus-refs.json?v=c79d442c04", { integrity: "sha256-x51ELAQUzlsUoMbX3qJjESig1umdX0mtK52asj532bc=" })
+      const _refsReady = fetch("assets/data/pocus-refs.json?v=ed3d871425", { integrity: "sha256-7T2HFCUTDptSqDLPxmZMTrTigvTLAWqOKIhGqhrMsIs=" })
         .then((r) => {
           if (!r.ok) throw new Error("HTTP " + r.status);
           return r.json();
@@ -3651,7 +3651,7 @@ CONCLUSIÓN:
               {
                 id: "hilio",
                 label: "Hilio graso",
-                type: "boolean",
+                type: "boolean", noReport: 'Ausente', yesReport: 'Presente', noIsAlert: true,
                 yesIsAlert: false,
                 yesLabel: "Presente",
                 noLabel: "Ausente",
@@ -3714,7 +3714,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
           system: "Cardiovascular",
           color: "red",
           title: "Ecografía Cardíaca Focalizada (FoCUS)",
-          keywords: ["corazón", "disnea", "ahogo", "fatiga", "insuficiencia cardíaca", "derrame pericárdico", "taponamiento", "función ventricular", "fracción de eyección", "FEVI", "edemas"],
+          keywords: ["corazón", "disnea", "ahogo", "fatiga", "insuficiencia cardíaca", "derrame pericárdico", "taponamiento", "función ventricular", "fracción de eyección", "FEVI", "edemas", "TEP", "embolia pulmonar", "tromboembolismo pulmonar"],
           refId: "cardiac_seif_2012",
           refIds: ["pocus_pitfalls_blanco_2016", "echo_bse_robinson_2020", "focus_via_2014", "pocus_manual_061_andalucia_2025"],
           content: {
@@ -3964,10 +3964,10 @@ CONCLUSIÓN / RECOMENDACIÓN:
                   { value: 'depr_grave', label: 'Depresión grave', cls: 'badge-alert', badge: 'Depresión grave', interpretation: 'FEVI estimada <40%' }
                 ]
               },
-              { id: 'derrame_peric', label: 'Derrame pericárdico', type: 'boolean', yesIsAlert: true,
+              { id: 'derrame_peric', label: 'Derrame pericárdico', type: 'boolean', noReport: 'No visible', yesIsAlert: true,
                 yesLabel: 'PRESENTE', noLabel: 'Ausente',
                 yesInterpretation: 'Descartar taponamiento (colapso cavidades derechas)', noInterpretation: 'Sin derrame' },
-              { id: 'vd_mayor_vi', label: 'VD ≥ VI (A4C)', type: 'boolean', yesIsAlert: true,
+              { id: 'vd_mayor_vi', label: 'VD ≥ VI (A4C)', type: 'boolean', noReport: 'No (VD menor que VI)', yesIsAlert: true,
                 yesLabel: 'Sí — sobrecarga VD', noLabel: 'No',
                 yesInterpretation: 'Sospecha TEP masivo / HTP aguda', noInterpretation: 'Sin sobrecarga VD' }
             ],
@@ -5368,7 +5368,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
   system: "Urogenital",
   color: "yellow",
   title: "Evaluación Ecográfica de la Vejiga",
-  keywords: ["vejiga", "retención de orina", "globo vesical", "no puede orinar", "residuo postmiccional", "RPM", "sondaje vesical", "sonda vesical", "hematuria", "infección urinaria", "ITU", "cistitis", "STUI", "LUTS"],
+  keywords: ["vejiga", "retención de orina", "globo vesical", "no puede orinar", "residuo postmiccional", "residuo posmiccional", "RPM", "sondaje vesical", "sonda vesical", "hematuria", "infección urinaria", "ITU", "cistitis", "STUI", "LUTS"],
   refIds: ["hematuria_tan_2018", "vejiga_francica_2008", "hematuria_ahmed_2015", "eau_urolitiasis_2026", "residuo_asimakopoulos_2016", "residuo_ozden_2006", "eau_stui_varon_2026", "retencion_serlin_2018", "retencion_christiaans_2026", "residuo_may_2009", "vejiga_araklitis_2019", "vejiga_bih_1998"],
   refId: "bladder_wall_hakenberg_2000",
   content: {
@@ -7043,13 +7043,13 @@ CONCLUSIÓN / IMPRESIÓN DIAGNÓSTICA:
               { id: 'diametro_max', label: 'Diámetro máximo', type: 'number', unit: 'mm', step: 1, min: 0, max: 300 },
               { id: 'profundidad_piel', label: 'Profundidad desde la piel', type: 'number', unit: 'mm', step: 0.5, min: 0, max: 150 },
               {
-                id: 'doppler', label: 'Doppler: flujo interno', type: 'boolean', yesIsAlert: true,
+                id: 'doppler', label: 'Doppler: flujo interno', type: 'boolean', noReport: 'No visible', yesIsAlert: true,
                 yesLabel: 'PRESENTE — NO DRENAR', noLabel: 'Ausente',
                 yesInterpretation: 'Descartar pseudoaneurisma o lesión vascular antes de cualquier punción',
                 noInterpretation: 'Sin flujo interno: compatible con colección'
               },
               {
-                id: 'tabiques', label: 'Tabiques / multiloculado', type: 'boolean', yesIsAlert: true,
+                id: 'tabiques', label: 'Tabiques / multiloculado', type: 'boolean', noReport: 'No visibles', yesIsAlert: true,
                 yesLabel: 'PRESENTES', noLabel: 'Cavidad única',
                 yesInterpretation: 'Hay que deshacerlos o el drenaje será incompleto',
                 noInterpretation: 'Cavidad única'
@@ -7071,13 +7071,13 @@ CONCLUSIÓN / IMPRESIÓN DIAGNÓSTICA:
                 ]
               },
               {
-                id: 'cavidad_final', label: 'Comprobación final: cavidad colapsada', type: 'boolean',
+                id: 'cavidad_final', label: 'Comprobación final: cavidad colapsada', type: 'boolean', noReport: 'No, queda resto anecoico', noIsAlert: true,
                 yesLabel: 'Sí — drenaje completo', noLabel: 'No — resto anecoico',
                 yesInterpretation: 'Sin colección residual significativa',
                 noInterpretation: 'Drenaje incompleto: ajustar seguimiento o derivar'
               },
               {
-                id: 'cultivo', label: 'Muestra para cultivo', type: 'boolean',
+                id: 'cultivo', label: 'Muestra para cultivo', type: 'boolean', noReport: 'No enviada', yesReport: 'Enviada',
                 yesLabel: 'Enviada', noLabel: 'No enviada',
                 yesInterpretation: 'Pendiente de resultado', noInterpretation: 'Sin cultivo'
               }
@@ -7302,7 +7302,7 @@ CONCLUSIÓN / PLAN:
                 ]
               },
               {
-                id: 'desplazable', label: 'Se desplaza a la compresión', type: 'boolean',
+                id: 'desplazable', label: 'Se desplaza a la compresión', type: 'boolean', noReport: 'No se desplaza',
                 yesLabel: 'Sí — líquido', noLabel: 'No — valorar sinovitis',
                 yesInterpretation: 'Compatible con derrame', noInterpretation: 'Sugiere hipertrofia sinovial, no líquido libre'
               },
@@ -7315,7 +7315,7 @@ CONCLUSIÓN / PLAN:
                 ]
               },
               {
-                id: 'baker', label: 'Quiste de Baker asociado', type: 'boolean', yesIsAlert: true,
+                id: 'baker', label: 'Quiste de Baker asociado', type: 'boolean', noReport: 'No visible', yesIsAlert: true,
                 yesLabel: 'PRESENTE', noLabel: 'Ausente',
                 yesInterpretation: 'Valorar en la ficha específica', noInterpretation: 'Fosa poplítea sin colección'
               }
@@ -7559,7 +7559,7 @@ La ecografía no distingue derrame séptico de no séptico]`,
                 ]
               },
               {
-                id: 'interlinea', label: 'Hallazgos en la interlínea medial', type: 'boolean', yesIsAlert: true,
+                id: 'interlinea', label: 'Hallazgos en la interlínea medial', type: 'boolean', noReport: 'No visibles', yesIsAlert: true,
                 yesLabel: 'PRESENTES', noLabel: 'Ausentes',
                 yesInterpretation: 'Valorar como origen alternativo o añadido del dolor', noInterpretation: 'Ligamento y menisco sin hallazgos visibles'
               }
@@ -7707,7 +7707,7 @@ CONCLUSIÓN:
                 ]
               },
               {
-                id: 'rotacion', label: 'Receso posterior explorado en rotación externa', type: 'boolean',
+                id: 'rotacion', label: 'Receso posterior explorado en rotación externa', type: 'boolean', noReport: 'No (exploración no concluyente)', noIsAlert: true,
                 yesLabel: 'Sí', noLabel: 'No — exploración no concluyente',
                 yesInterpretation: 'Ventana adecuada', noInterpretation: 'Sin rotación externa la sensibilidad cae: un resultado negativo no descarta'
               },
@@ -8978,9 +8978,11 @@ CONCLUSIÓN:`,
                 ]
               },
               {
-                id: 'nervio_bifido', label: 'Nervio mediano bífido', type: 'boolean', yesIsAlert: false,
-                yesLabel: 'Bífido — sumar áreas de ambas ramas', noLabel: 'No bífido',
-                yesInterpretation: 'OR 1,50 para STC; sumar AST de ambas ramas', noInterpretation: 'Anatomía habitual'
+                id: 'nervio_bifido', label: 'Forma del nervio mediano', type: 'select',
+                options: [
+                  { value: 'bifido',    label: 'Bífido (se suman las áreas de las dos ramas)', cls: 'badge-info', badge: 'Bífido: sumar las dos ramas' },
+                  { value: 'no_bifido', label: 'No bífido',                                     cls: 'badge-info', badge: 'No bífido' }
+                ]
               }
             ],
             reportTemplate: `POCUS TÚNEL CARPIANO
@@ -9272,30 +9274,36 @@ CONCLUSIÓN:`,
           system: "Musculoesquelético",
           color: "yellow",
           title: "Síndrome Dolor Trocantéreo Mayor (STGM)",
-          keywords: ["dolor de cadera", "dolor lateral de cadera", "bursitis trocantérea", "trocánter", "glúteo medio", "tendinopatía glútea", "dolor al tumbarse de lado"],
+          keywords: ["dolor de cadera", "dolor lateral de cadera", "bursitis trocantérea", "trocanteritis", "trocánter", "glúteo medio", "tendinopatía glútea", "cadera en resorte", "dolor al tumbarse de lado"],
+          refIds: ["trocanter_long_2013", "trocanter_hilligsoe_2020", "trocanter_atilano_2024", "cadera_chamberlain_2021", "cadera_levine_2021"],
           content: {
             technique: `<ul>
               <li><strong>Posición:</strong> Decúbito lateral, cadera en posición neutra.</li>
               <li><strong>Sonda:</strong> Lineal (IMC normal) o convexa (IMC elevado).</li>
-              <li><strong>Identificar:</strong> El perfil del trocánter mayor, la inserción del glúteo medio, y el espacio de la bursa trocantérea.</li>
-              <li><strong>Doppler potencia:</strong> Para valorar fase activa inflamatoria.</li>
-              <li><strong>Exploración dinámica:</strong> Si se sospecha síndrome en resorte — evidenciar el desplazamiento de la cintilla iliotibial sobre el trocánter durante movimiento activo de la cadera en tiempo real.</li>
+              <li><strong>Identificar:</strong> El perfil del trocánter mayor, la inserción de los glúteos medio y menor, la cintilla iliotibial y el espacio de la bolsa trocantérea.</li>
+              <li><strong>Exploración dinámica:</strong> Si se sospecha síndrome en resorte, buscar el salto de la cintilla iliotibial sobre el trocánter mientras el paciente mueve la cadera.</li>
             </ul>`,
             findings: `<ul>
-              <li><strong>Bursitis trocantérea:</strong> Líquido anecogénico peritendinoso (> 2–3 mm) sobre el trocánter mayor.</li>
-              <li><strong>Tendinopatía glútea:</strong> Engrosamiento, hipoecogenicidad, pérdida de arquitectura fibrilar del glúteo medio/menor en su inserción.</li>
-              <li><strong>Síndrome en resorte:</strong> Desplazamiento visible de la cintilla iliotibial sobre el trocánter en tiempo real durante movimiento activo.</li>
-              <li><strong>Los tres componentes tienen implicaciones terapéuticas distintas</strong> — la ecografía los distingue.</li>
+              <li><strong>Tendinopatía glútea:</strong> Engrosamiento, hipoecogenicidad y pérdida del patrón fibrilar del glúteo medio o menor en su inserción, a menudo con calcificaciones. Es lo que más se ve.</li>
+              <li><strong>Bolsa trocantérea con líquido</strong> sobre el trocánter mayor. No hay un grosor acordado que la defina.</li>
+              <li><strong>Cintilla iliotibial engrosada.</strong></li>
+              <li><strong>Síndrome en resorte:</strong> Desplazamiento visible de la cintilla iliotibial sobre el trocánter durante el movimiento activo.</li>
+              <li><strong>Suelen coincidir varios</strong> en la misma cadera.</li>
               <li><strong>Diagnóstico diferencial clave:</strong> Coxartrosis (dolor anterior/ingle) · Radiculopatía lumbar (irradiación dermatomérica).</li>
             </ul>`,
-            evidence: `<p><strong>Chamberlain (2021, <em>Am Fam Physician</em>)</strong> — El STGM es la causa más frecuente de dolor lateral de cadera en AP. La ecografía distingue los tres componentes y guía la infiltración anestésica diagnóstica para discriminar dolor intraarticular. PMID 33448767</p>
-              <p><strong>Lespasio (2022, <em>Permanente Journal</em>)</strong> — Sinopsis clínica del STGM: ecografía distingue bursitis, tendinopatía glútea y síndrome en resorte. La infiltración ecoguiada tiene mayor precisión y menor tasa de fallo que la técnica ciega. <a href="https://doi.org/10.7812/TPP/21.110" target="_blank">DOI</a></p>
-              <p><strong>Certeza: Moderada</strong> (diagnóstico diferencial de los tres componentes) · <strong>Moderada</strong> (guía infiltración)</p>`,
+            evidence: `<p><strong>Qué se encuentra, Long et al. (2013, <em>AJR</em>)</strong>: 877 pacientes con dolor trocantéreo, revisados de forma retrospectiva. Tendinosis glútea en el 49,9 %, cintilla iliotibial engrosada en el 28,5 % y bursitis en el 20,2 %. Lo habitual es una combinación. <a href="https://doi.org/10.2214/AJR.12.10038" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Con qué criterios, Hilligsøe et al. (2020, <em>Ultrasound Med Biol</em>)</strong>: revisión sistemática de 13 estudios. No hay acuerdo sobre cómo se define cada lesión, y por eso la frecuencia cambia tanto: la bursitis, del 10 al 75 %; las lesiones del tendón, del 7 al 93 %. <a href="https://doi.org/10.1016/j.ultrasmedbio.2020.03.008" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Relación con el dolor, Atilano et al. (2024, <em>J Ultrasound</em>)</strong>: 88 pacientes. Tendinopatía del glúteo medio en el 97,7 % y bolsa distendida en el 40,9 %. Quienes tenían la bolsa distendida referían menos dolor, no más. <a href="https://doi.org/10.1007/s40477-023-00836-x" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Dónde encaja la ecografía, Chamberlain (2021, <em>Am Fam Physician</em>)</strong>: el dolor lateral de cadera se debe sobre todo a este síndrome. La primera prueba de imagen es la radiografía; la ecografía o la RM se añaden si hace falta. <a href="https://pubmed.ncbi.nlm.nih.gov/33448767/" target="_blank" rel="noopener noreferrer">PubMed</a></p>
+              <p><strong>Resorte, Levine et al. (2021, <em>AJR</em>)</strong>: la ecografía dinámica es la prueba adecuada para confirmarlo. <a href="https://doi.org/10.2214/AJR.20.22865" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Certeza:</strong> sin graduar. Las series son de pacientes con dolor: no dicen cuántas caderas que no duelen tienen los mismos hallazgos.</p>`,
             pearls: `<div class="pearls-section">
+              <h5>«Trocanteritis» rara vez es solo la bolsa</h5>
+              <p>En la serie más grande, 8 de cada 10 pacientes no tenían bursitis en la ecografía (Long 2013). Hay que mirar los tendones glúteos y la cintilla aunque se vea líquido.</p>
               <h5>Diagnóstico Diferencial</h5>
-              <p>STGM = dolor lateral de cadera a la palpación del trocánter. <strong>Coxartrosis:</strong> dolor en ingle/anterior. <strong>Radiculopatía:</strong> irradiación dermatomérica. Si la clínica no es concluyente, la infiltración anestésica ecoguiada intraarticular discrimina si el dolor es intraarticular.</p>
-              <h5>Tres Componentes, Tres Tratamientos</h5>
-              <p>Bursitis aislada → infiltración bursa. Tendinopatía glútea → fisioterapia excéntrica. Síndrome en resorte → tratamiento conservador o cirugía en refractarios.</p>
+              <p>El síndrome duele en la cara lateral, al palpar el trocánter. <strong>Coxartrosis:</strong> dolor en ingle/anterior. <strong>Radiculopatía:</strong> irradiación dermatomérica. Si la clínica no es concluyente, un bloqueo anestésico ecoguiado dentro de la articulación puede ayudar a saber si el dolor viene de ella (Chamberlain 2021).</p>
+              <h5>Describe lo que ves, no solo la etiqueta</h5>
+              <p>«Bursitis» o «tendinopatía» no significan lo mismo en todos los informes, porque no hay criterios comunes. Anota qué tendón, qué cambio y si hay líquido.</p>
             </div>`,
             videos: [
               {
@@ -9315,26 +9323,32 @@ CONCLUSIÓN:`,
             reportChecklist: [
               'Decúbito lateral, cadera neutra',
               'Trocánter mayor identificado',
-              'Bursa trocantérea evaluada (líquido peritendinoso)',
-              'Tendón glúteo medio/menor evaluado',
-              'Exploración dinámica realizada si sospecha de resorte',
-              'Doppler potencia realizado'
+              'Tendones glúteos medio y menor evaluados',
+              'Bolsa trocantérea evaluada (líquido)',
+              'Cintilla iliotibial evaluada',
+              'Exploración dinámica realizada si sospecha de resorte'
             ],
             reportFields: [
               {
-                id: 'stgm_bursa', label: 'Bursitis trocantérea', type: 'boolean', yesIsAlert: false,
-                yesLabel: 'Líquido peritendinoso presente', noLabel: 'Ausente',
-                yesInterpretation: 'Bursitis activa — considerar infiltración', noInterpretation: 'Sin bursitis'
+                id: 'stgm_tendinop', label: 'Tendones glúteos medio y menor', type: 'select',
+                options: [
+                  { value: 'alterado',    label: 'Engrosados, hipoecoicos o sin patrón fibrilar',          cls: 'badge-warn', badge: 'Tendón alterado' },
+                  { value: 'sin_cambios', label: 'Sin cambios visibles (no descarta el síndrome)',        cls: 'badge-info', badge: 'Sin cambios visibles' }
+                ]
               },
               {
-                id: 'stgm_tendinop', label: 'Tendinopatía glútea', type: 'boolean', yesIsAlert: false,
-                yesLabel: 'Engrosamiento + hipoecogenicidad', noLabel: 'Tendón normal',
-                yesInterpretation: 'Tendinopatía — fisioterapia excéntrica', noInterpretation: 'Sin tendinopatía'
+                id: 'stgm_bursa', label: 'Líquido en la bolsa trocantérea', type: 'select',
+                options: [
+                  { value: 'visible',    label: 'Visible',                                                 cls: 'badge-warn', badge: 'Visible: mirar también los tendones' },
+                  { value: 'no_visible', label: 'No visible (lo más frecuente; no descarta el síndrome)', cls: 'badge-info', badge: 'No visible: no lo descarta' }
+                ]
               },
               {
-                id: 'stgm_resorte', label: 'Síndrome en resorte', type: 'boolean', yesIsAlert: false,
-                yesLabel: 'Desplazamiento cintilla visible', noLabel: 'No evidenciado',
-                yesInterpretation: 'Síndrome en resorte — tratamiento conservador', noInterpretation: 'Sin resorte dinámico'
+                id: 'stgm_resorte', label: 'Salto de la cintilla iliotibial al mover la cadera', type: 'select',
+                options: [
+                  { value: 'visible',    label: 'Visible',                          cls: 'badge-warn', badge: 'Visible: resorte' },
+                  { value: 'no_visible', label: 'No visible en esta exploración', cls: 'badge-info', badge: 'No visible' }
+                ]
               }
             ],
             reportTemplate: `POCUS STGM — DOLOR TROCANTÉREO
@@ -9343,9 +9357,9 @@ Fecha: ${new Date().toLocaleDateString('es-ES')}    Explorador: ________________
 TÉCNICA: Sonda lineal/convexa. Decúbito lateral, cadera neutra. Exploración dinámica.
 
 HALLAZGOS:
-Bursitis trocantérea: [[stgm_bursa]]
-Tendinopatía glútea: [[stgm_tendinop]]
-Síndrome en resorte: [[stgm_resorte]]
+Tendones glúteos medio y menor: [[stgm_tendinop]]
+Líquido en la bolsa trocantérea: [[stgm_bursa]]
+Salto de la cintilla iliotibial: [[stgm_resorte]]
 
 CONCLUSIÓN:`,
           },
@@ -9769,7 +9783,7 @@ CONCLUSIÓN:`,
           system: "Urgencias",
           color: "red",
           title: "eFAST Simplificado",
-          keywords: ["traumatismo", "trauma", "líquido libre", "hemoperitoneo", "neumotórax", "hemotórax", "accidente", "contusión abdominal", "derrame pericárdico"],
+          keywords: ["FAST", "traumatismo", "trauma", "líquido libre", "hemoperitoneo", "neumotórax", "hemotórax", "accidente", "contusión abdominal", "derrame pericárdico"],
           refIds: ["pocus_manual_061_andalucia_2025"],
           content: {
             technique: `<ul>
@@ -10144,9 +10158,11 @@ CONCLUSIÓN:`,
             ],
             reportFields: [
               {
-                id: 'neumonia_consolidacion', label: 'Consolidación subpleural', type: 'boolean', yesIsAlert: false,
-                yesLabel: 'PRESENTE — hepatización', noLabel: 'Ausente',
-                yesInterpretation: 'Caracterizar broncograma aéreo', noInterpretation: 'Sin consolidación visible'
+                id: 'neumonia_consolidacion', label: 'Consolidación subpleural', type: 'select',
+                options: [
+                  { value: 'visible',    label: 'Visible, con aspecto de hígado',                                       cls: 'badge-warn', badge: 'Visible: mirar el broncograma' },
+                  { value: 'no_visible', label: 'No visible (no descarta una neumonía que no llegue a la pleura)', cls: 'badge-info', badge: 'No visible: no la descarta' }
+                ]
               },
               {
                 id: 'neumonia_broncograma', label: 'Broncograma aéreo', type: 'select',
@@ -10157,7 +10173,7 @@ CONCLUSIÓN:`,
                 ]
               },
               {
-                id: 'neumonia_derrame', label: 'Derrame paraneumónico', type: 'boolean', yesIsAlert: true,
+                id: 'neumonia_derrame', label: 'Derrame paraneumónico', type: 'boolean', noReport: 'No visible', yesIsAlert: true,
                 yesLabel: 'PRESENTE', noLabel: 'Ausente',
                 yesInterpretation: 'Valorar drenaje según tamaño y clínica', noInterpretation: 'Sin derrame paraneumónico'
               }
@@ -10457,33 +10473,40 @@ CONCLUSIÓN:`,
           system: "Musculoesquelético",
           color: "rose",
           title: "Dedo en Gatillo / Polea A1",
-          keywords: ["dedo en resorte", "dedo que se engancha", "dedo bloqueado", "chasquido del dedo", "polea A1", "tenosinovitis estenosante", "infiltración"],
+          keywords: ["dedo en resorte", "dedo que se engancha", "dedo bloqueado", "chasquido del dedo", "polea A1", "tenosinovitis estenosante"],
+          refIds: ["gatillo_guerini_2008", "gatillo_spirig_2016", "gatillo_kamaci_2026", "gatillo_kim_2010", "gatillo_wu_2019", "gatillo_chuang_2021", "gatillo_bianchi_2019"],
           content: {
             technique: `<ul>
               <li><strong>Sonda:</strong> Lineal ≥ 15 MHz.</li>
               <li><strong>Abordaje palmar</strong> sobre la articulación metacarpofalángica, plano longitudinal.</li>
               <li><strong>Localizar la polea A1</strong> en la palma de la mano (a nivel de la cabeza del metacarpiano).</li>
-              <li><strong>Medir grosor de la polea A1</strong> (normal &lt; 0,5 mm).</li>
-              <li><strong>Exploración dinámica:</strong> Pedir flexión activa del dedo y observar el deslizamiento del tendón bajo la polea — es el gesto clave.</li>
-              <li><strong>Para infiltración:</strong> Abordaje proximal en plano, la aguja llega hasta la vaina tendinosa.</li>
+              <li><strong>Medir el grosor de la polea A1</strong> en el dedo que engancha y en el mismo dedo de la otra mano, los dos en la misma postura: la polea enferma mide más con el dedo flexionado (Wu 2019).</li>
+              <li><strong>Exploración dinámica:</strong> Pedir flexión activa del dedo y observar el deslizamiento del tendón bajo la polea. Es el gesto clave.</li>
+              <li><strong>Doppler potencia</strong> sobre la polea.</li>
             </ul>`,
             findings: `<ul>
-              <li><strong>Polea A1 patológica:</strong> Engrosamiento ≥ 0,5 mm (normal &lt; 0,5 mm).</li>
-              <li><strong>Restricción del deslizamiento</strong> tendinoso bajo la polea en exploración dinámica con flexión activa.</li>
-              <li><strong>Líquido en la vaina tendinosa.</strong></li>
-              <li><strong>Nódulo hipoecoico</strong> en el tendón flexor.</li>
-              <li><strong>La exploración dinámica con flexión activa</strong> es el gesto clave — permite visualizar directamente el atrapamiento del tendón bajo la polea A1.</li>
+              <li><strong>Polea A1 engrosada e hipoecoica.</strong> No hay un corte acordado: la polea sana mide de media entre 0,4 y 0,5 mm, y la enferma, entre 0,5 y 1,8 mm según el estudio.</li>
+              <li><strong>Restricción del deslizamiento</strong> del tendón bajo la polea durante la flexión activa.</li>
+              <li><strong>Señal Doppler en la polea.</strong> En un estudio pequeño la tenían 9 de cada 10 dedos en gatillo y ninguno sano (Guerini 2008).</li>
+              <li><strong>Tendón flexor engrosado,</strong> a veces como un nódulo hipoecoico, o con el borde borroso.</li>
+              <li><strong>Líquido en la vaina</strong> del tendón.</li>
+              <li><strong>Una polea de grosor normal no lo descarta:</strong> en 50 dedos en gatillo solo se vio engrosada en el 44 % (Kim 2010).</li>
             </ul>`,
-            evidence: `<p><strong>Nakagawa et al. (2023, <em>J Ultrasound Med</em>)</strong> — SR, 17 estudios, 749 procedimientos: liberación percutánea ecoguiada de la polea A1 con tasa de éxito del <strong>97%</strong> y sin complicaciones mayores notificadas (23 complicaciones menores: 15 casos de dolor persistente, 4 hematomas y 4 de adormecimiento transitorio). <a href="https://doi.org/10.1002/jum.16294" target="_blank">DOI</a></p>
-              <p><strong>Tuncez et al. (2023, <em>J Orthop Surg Res</em>)</strong> — ECA, 66 pacientes: con guía ecográfica el gatillo se resolvió antes y la vuelta al trabajo fue más temprana. Dolor y función (VAS, QuickDASH) fueron mejores en las semanas 1 y 4, <strong>sin diferencias estadísticamente significativas en las semanas 12 y 24</strong>. <a href="https://doi.org/10.1186/s13018-023-03950-y" target="_blank">DOI</a></p>
-              <p><strong>Certeza: Moderada</strong> (diagnóstico dinámico) · <strong>Sin graduar</strong> (liberación percutánea ecoguiada: falta valorar la calidad de los estudios incluidos)</p>`,
+            evidence: `<p><strong>Polea y Doppler, Guerini et al. (2008, <em>J Ultrasound Med</em>)</strong>: 33 dedos en gatillo y 20 personas sin él. La polea midió de media 1,8 mm (de 1,1 a 2,9) frente a 0,5 mm (de 0,4 a 0,6). Había señal Doppler en el 91 % de los enfermos y en ninguno de los sanos. <a href="https://doi.org/10.7863/jum.2008.27.10.1407" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Un corte propuesto, Spirig et al. (2016, <em>Ultrasound Med Biol</em>)</strong>: 0,62 mm, con sensibilidad y especificidad del 85 %. Sale de 15 poleas enfermas y 21 voluntarios sanos. <a href="https://doi.org/10.1016/j.ultrasmedbio.2016.02.017" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Por qué no basta un corte, Kamacı et al. (2026, <em>J Clin Ultrasound</em>)</strong>: 30 pacientes y 30 personas sanas. La polea enferma midió de media 0,49 mm y la sana 0,40. Con el corte de 0,62 mm, muchos de esos pacientes pasarían por normales. Sí era más gruesa que la del mismo dedo de la otra mano. <a href="https://doi.org/10.1002/jcu.70080" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Qué más se ve, Kim y Lee (2010, <em>Rheumatol Int</em>)</strong>: 50 dedos en gatillo comparados con el lado sano. Borde del tendón irregular o borroso en el 62 %, polea engrosada en el 44 % y líquido en la vaina en el 16 %. <a href="https://doi.org/10.1007/s00296-009-1165-3" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Deslizamiento, Ling Chuang y McGrouther (2021, <em>J Hand Surg Eur</em>)</strong>: en 17 de 20 dedos en gatillo el tendón parecía adherido a los tejidos de alrededor durante el movimiento. No ocurrió en ningún dedo sano. <a href="https://doi.org/10.1177/1753193420969293" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Postura del dedo, Wu et al. (2019, <em>J Chin Med Assoc</em>)</strong>: 17 dedos en gatillo; la polea medía más con la metacarpofalángica a 60° que a 0°. <a href="https://doi.org/10.1097/JCMA.0000000000000165" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Papel de la ecografía, Bianchi et al. (2019, <em>J Ultrasound Med</em>)</strong>: revisión narrativa. Es la prueba de imagen de primera elección, estática y dinámica, comparando con los dedos sanos. <a href="https://doi.org/10.1002/jum.15025" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Certeza:</strong> sin graduar. Son estudios pequeños que comparan dedos ya diagnosticados con dedos sanos; ninguno mide cuánto acierta la ecografía ante un dolor de dedo sin diagnosticar.</p>`,
             pearls: `<div class="pearls-section">
-              <h5>97% de Éxito con Liberación Percutánea</h5>
-              <p>La liberación percutánea ecoguiada de la polea A1 tuvo una tasa de éxito del 97% en una revisión de 17 estudios, sin complicaciones mayores notificadas. La complicación menor más frecuente fue el dolor persistente (15 de 749).</p>
-              <h5>Exploración Dinámica — El Gesto Clave</h5>
-              <p>La flexión activa del dedo durante la ecografía permite visualizar directamente el atrapamiento del tendón bajo la polea.</p>
-              <h5>Infiltrar con Ecografía: Ventaja Temprana</h5>
-              <p>En un ensayo de 66 pacientes, la guía ecográfica aceleró la mejoría, pero a las 12 y 24 semanas no se detectaron diferencias estadísticamente significativas en dolor ni en función frente a la infiltración ciega. De los 17 diabéticos que necesitaron otra infiltración, 11 eran del grupo ciego y 6 del ecoguiado; ese dato no demuestra que la ecografía ayude más a los diabéticos.</p>
+              <h5>Exploración Dinámica: El Gesto Clave</h5>
+              <p>La flexión activa del dedo durante la ecografía permite ver directamente cómo se frena el tendón bajo la polea.</p>
+              <h5>El enganche se reconoce en la exploración</h5>
+              <p>El dedo se bloquea al flexionarlo y salta con dolor al extenderlo (Bianchi 2019). La ecografía enseña qué lo causa; una polea fina no quita el diagnóstico.</p>
+              <h5>Compara con el mismo dedo de la otra mano</h5>
+              <p>Las medias de los estudios van de 0,49 a 1,8 mm en el dedo enfermo. Con esa distancia, la otra mano orienta más que cualquier cifra.</p>
             </div>`,
             videos: [
               {
@@ -10494,27 +10517,35 @@ CONCLUSIÓN:`,
             ],
             reportChecklist: [
               'Sonda lineal ≥ 15 MHz, plano longitudinal palmar',
-              'Polea A1 localizada y medida',
+              'Polea A1 localizada y medida en las dos manos, con el dedo en la misma postura',
               'Exploración dinámica con flexión activa realizada',
+              'Doppler potencia sobre la polea',
               'Líquido en vaina tendinosa evaluado',
               'Nódulo tendinoso buscado'
             ],
             reportFields: [
+              // Sin umbrales: las medias publicadas de la polea enferma van de 0,49 a 1,8 mm (Kamacı 2026,
+              // Guerini 2008), así que ningún color separa la sana de la enferma.
+              { id: 'polea_grosor', label: 'Grosor de la polea A1 (dedo que engancha)', type: 'number', unit: 'mm', step: 0.01, min: 0, max: 5 },
+              { id: 'polea_grosor_contra', label: 'Grosor de la polea A1 (mismo dedo, otra mano)', type: 'number', unit: 'mm', step: 0.01, min: 0, max: 5 },
               {
-                id: 'polea_grosor', label: 'Grosor polea A1', type: 'number', unit: 'mm', step: 0.1, min: 0, max: 5,
-                thresholds: [
-                  { min: 0,   max: 0.49, cls: 'badge-normal', label: 'Normal (< 0,5 mm)' },
-                  { min: 0.5, max: 999,  cls: 'badge-alert',  label: 'Patológica (≥ 0,5 mm)' }
+                id: 'gatillo_deslizamiento', label: 'Tendón al flexionar el dedo', type: 'select',
+                options: [
+                  { value: 'libre',       label: 'Se desliza libre durante la exploración', cls: 'badge-info', badge: 'Libre' },
+                  { value: 'dificultoso', label: 'Se frena bajo la polea',                  cls: 'badge-warn', badge: 'Se frena' },
+                  { value: 'bloqueado',   label: 'Se detiene bajo la polea',                cls: 'badge-warn', badge: 'Se detiene' }
                 ]
               },
               {
-                id: 'gatillo_deslizamiento', label: 'Deslizamiento tendinoso dinámico', type: 'select',
+                id: 'gatillo_doppler', label: 'Señal Doppler en la polea', type: 'select',
                 options: [
-                  { value: 'libre',       label: 'Libre — deslizamiento normal',           cls: 'badge-normal', badge: 'Normal',           interpretation: 'Sin bloqueo' },
-                  { value: 'dificultoso', label: 'Dificultoso — atrapamiento parcial',     cls: 'badge-warn',   badge: 'Gatillo incompleto', interpretation: 'Infiltración ecoguiada' },
-                  { value: 'bloqueado',   label: 'Bloqueado — atrapamiento completo',      cls: 'badge-alert',  badge: 'Gatillo completo',   interpretation: 'Liberación percutánea / quirúrgica' }
+                  { value: 'presente', label: 'Visible (apoya el dedo en gatillo)',        cls: 'badge-warn', badge: 'Visible: lo apoya' },
+                  { value: 'ausente',  label: 'No visible (no descarta dedo en gatillo)', cls: 'badge-info', badge: 'No visible: no lo descarta' }
                 ]
               }
+            ],
+            reportLimits: [
+              { fields: ['polea_grosor', 'polea_grosor_contra'], text: 'Ningún grosor de la polea establece ni descarta por sí solo un dedo en gatillo.' }
             ],
             reportTemplate: `POCUS DEDO EN GATILLO — POLEA A1
 Fecha: ${new Date().toLocaleDateString('es-ES')}    Explorador: ____________________
@@ -10522,8 +10553,10 @@ Fecha: ${new Date().toLocaleDateString('es-ES')}    Explorador: ________________
 TÉCNICA: Sonda lineal ≥ 15 MHz. Longitudinal palmar. Dinámica con flexión activa.
 
 HALLAZGOS:
-Grosor polea A1: [[polea_grosor]]
-Deslizamiento tendinoso dinámico: [[gatillo_deslizamiento]]
+Grosor de la polea A1 (dedo que engancha): [[polea_grosor]]
+Grosor de la polea A1 (otra mano): [[polea_grosor_contra]]
+Tendón al flexionar el dedo: [[gatillo_deslizamiento]]
+Señal Doppler en la polea: [[gatillo_doppler]]
 Líquido vaina: Sí / No    Nódulo tendinoso: Sí / No
 
 CONCLUSIÓN:`,
@@ -10664,7 +10697,7 @@ CONCLUSIÓN:`,
                 ]
               },
               {
-                id: 'compresible', label: 'Compresible con la sonda', type: 'boolean', yesIsAlert: true,
+                id: 'compresible', label: 'Compresible con la sonda', type: 'boolean', noReport: 'No se comprime', yesIsAlert: true,
                 yesLabel: 'SÍ — atípico', noLabel: 'No',
                 yesInterpretation: 'Atípico: valorar quiste u otra lesión no fascial', noInterpretation: 'Típico de nódulo fibroso'
               },
@@ -10677,7 +10710,7 @@ CONCLUSIÓN:`,
                 ]
               },
               {
-                id: 'mesa', label: 'Prueba de la mesa de Hueston', type: 'boolean', yesIsAlert: true,
+                id: 'mesa', label: 'Prueba de la mesa de Hueston', type: 'boolean', noReport: 'Negativa (apoya la palma)', yesReport: 'Positiva (no apoya la palma)', yesIsAlert: true,
                 yesLabel: 'POSITIVA — no apoya la palma', noLabel: 'Negativa',
                 yesInterpretation: 'Hay contractura: medir grados y valorar derivación', noInterpretation: 'Sin contractura funcional'
               }
@@ -11095,7 +11128,7 @@ CONCLUSIÓN:`,
                 ]
               },
               {
-                id: 'imt_placa', label: 'Placa carotídea', type: 'boolean', yesIsAlert: true,
+                id: 'imt_placa', label: 'Placa carotídea', type: 'boolean', noReport: 'No visible', yesIsAlert: true,
                 yesLabel: 'PRESENTE — placa aterosclerótica', noLabel: 'Ausente',
                 yesInterpretation: 'Modificador del riesgo en riesgo intermedio cuando no se puede medir el calcio coronario (ESC 2021)', noInterpretation: 'Sin placa visible'
               }
@@ -11181,32 +11214,40 @@ CONCLUSIÓN:`,
           system: "Musculoesquelético",
           color: "emerald",
           title: "Neuroma de Morton",
-          keywords: ["dolor en el antepié", "metatarsalgia", "neuroma", "dolor entre los dedos del pie", "hormigueo en los dedos del pie", "Mulder"],
+          keywords: ["dolor en el antepié", "metatarsalgia", "neuroma", "dolor entre los dedos del pie", "hormigueo en los dedos del pie", "Mulder", "bursitis intermetatarsal"],
+          refIds: ["morton_bignotti_2015", "morton_symeonidis_2012", "morton_jaklin_2026", "morton_lee_2007", "morton_perini_2006", "morton_larsen_2025", "morton_mak_2020"],
           content: {
             technique: `<ul>
               <li><strong>Sonda:</strong> Lineal ≥ 12–15 MHz (alta frecuencia imprescindible para este diagnóstico).</li>
               <li><strong>Posición:</strong> Decúbito supino.</li>
               <li><strong>Abordaje dorsal</strong> entre los metatarsos.</li>
-              <li><strong>Signo de Mulder sonográfico (clave):</strong> Aplicar compresión activa desde el lado plantar (con el pulgar) mientras se explora desde dorsal — el nódulo se desplaza hacia la sonda, haciéndose visible y de mayor tamaño. Este gesto aumenta la sensibilidad.</li>
+              <li><strong>Maniobra de Mulder con la sonda puesta (clave):</strong> Comprimir a la vez las cabezas de los metatarsianos por los lados y empujar con el pulgar desde la planta. El nódulo se desplaza hacia la sonda y se ve mejor.</li>
               <li><strong>Zona a explorar:</strong> Principalmente 3.er espacio intermetatarsal (entre 3.er y 4.º metatarso). También 2.º espacio.</li>
+              <li><strong>Los dos pies,</strong> aunque solo duela uno.</li>
             </ul>`,
             findings: `<ul>
               <li><strong>Nódulo hipoecogénico fusiforme</strong> en el espacio intermetatarsal.</li>
-              <li><strong>Aumento de tamaño con compresión metatarsal</strong> (signo de Mulder ecográfico).</li>
-              <li><strong>Umbral diagnóstico:</strong> Diámetro transversal ≥ 5–6 mm (umbral más citado en literatura).</li>
-              <li><strong>Localización típica:</strong> 3.er espacio intermetatarsal (entre 3.er y 4.º metatarso) &gt; 2.º espacio.</li>
-              <li><strong>Diagnóstico diferencial:</strong> Bursitis intermetatarsal (imagen anecoica, sin nódulo sólido).</li>
-              <li><strong>Limitación:</strong> Variabilidad interoperador significativa — el nivel de experiencia afecta la sensibilidad.</li>
+              <li><strong>Se desplaza al comprimir</strong> los metatarsianos (signo de Mulder ecográfico).</li>
+              <li><strong>Verlo no basta, y el tamaño no lo aclara:</strong> de 48 personas sin dolor en el antepié, más de la mitad tenía un engrosamiento de más de 5 mm (Symeonidis 2012), y el 71 % de los neuromas operados de otra serie medía 5 mm o menos (Lee 2007).</li>
+              <li><strong>Localización típica:</strong> 3.er espacio intermetatarsal (62 % de los nódulos) y 2.º espacio (36 %).</li>
+              <li><strong>Diagnóstico diferencial:</strong> La bursitis intermetatarsal puede verse igual que un neuroma, y pueden coincidir. La bolsa normal también se ve hipoecoica, pero no abulta.</li>
+              <li><strong>Limitación:</strong> El resultado depende de la técnica y la experiencia de quien explora.</li>
             </ul>`,
-            evidence: `<p><strong>Mak et al. (2020, <em>Clinical Radiology</em>, Nuffield Orthopaedic Centre, Oxford)</strong> — Revisión metodológica más completa: anatomía del nervio digital plantar, protocolo de exploración e infiltración ecoguiada. La compresión dinámica metatarsal durante la exploración es el gesto que más incrementa la sensibilidad. La variabilidad interoperador es la limitación principal. <a href="https://doi.org/10.1016/j.crad.2020.10.006" target="_blank">DOI</a></p>
-              <p><strong>Certeza: Moderada</strong> (diagnóstico por POCUS) · <strong>Moderada</strong> (guía infiltración)</p>`,
+            evidence: `<p><strong>Exactitud, Bignotti et al. (2015, <em>Eur Radiol</em>)</strong>: metaanálisis de 14 estudios con la cirugía como referencia. Sensibilidad de la ecografía del 91 % (IC 95 %: 83-96), similar a la de la RM. Especificidad del 85 %, con un intervalo tan ancho (41-100) que no permite fiarse de ella. <a href="https://doi.org/10.1007/s00330-015-3633-3" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Pies que no duelen, Symeonidis et al. (2012, <em>Foot Ankle Int</em>)</strong>: 48 voluntarios sin dolor en el antepié. El 54 % tenía un engrosamiento del nervio de más de 5 mm. Los autores advierten de que lleva a diagnósticos falsos si no se correlaciona con la clínica. <a href="https://doi.org/10.3113/FAI.2012.0543" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>El otro pie, Jaklin et al. (2026, <em>J Orthop Surg Res</em>)</strong>: 226 pacientes con sospecha de neuroma. De los que solo tenían dolor en un pie, el 76 % tenía también un nódulo en el otro. El tamaño no se relacionó con los síntomas. <a href="https://doi.org/10.1186/s13018-026-07045-2" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Tamaño, Lee et al. (2007, <em>Korean J Radiol</em>)</strong>: 14 neuromas operados tras ecografía. El 71 % medía 5 mm o menos y tres no se habían visto. <a href="https://doi.org/10.3348/kjr.2007.8.2.148" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Maniobra de Mulder, Perini et al. (2006, <em>Radiol Med</em>)</strong>: en 40 pies, la ecografía con compresión encontró 37 nódulos; sin ella, 25. <a href="https://doi.org/10.1007/s11547-006-0088-2" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Neuroma o bursitis, Larsen et al. (2025, <em>Diagnostics</em>)</strong>: 26 pacientes y 13 controles. La ecografía no logró distinguirlos: informó bursitis en 25 pacientes y neuroma en ninguno, mientras que la RM vio 14 bursitis y 5 neuromas. <a href="https://doi.org/10.3390/diagnostics15111339" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Revisión de la técnica, Mak et al. (2021, <em>Clin Radiol</em>)</strong>: el diagnóstico se basa en los síntomas y la exploración, y la ecografía puede confirmarlo. Varía con la técnica y la experiencia. <a href="https://doi.org/10.1016/j.crad.2020.10.006" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Certeza:</strong> sin graduar. La sensibilidad sale de pacientes operados, y los engrosamientos sin síntomas son frecuentes.</p>`,
             pearls: `<div class="pearls-section">
-              <h5>Signo de Mulder Ecográfico — La Clave</h5>
-              <p>La compresión activa plantar mientras se explora desde dorsal desplaza el nódulo hacia la sonda, haciéndolo visible. Sin este gesto, muchos neuromas de Morton pasan desapercibidos.</p>
+              <h5>Un nódulo no es un diagnóstico</h5>
+              <p>En un estudio lo tenía más de la mitad de las personas sin dolor. Solo cuenta si está en el espacio que duele y la exploración lo apoya.</p>
+              <h5>Signo de Mulder Ecográfico: La Clave</h5>
+              <p>Sin comprimir se escapan nódulos: en una serie de 40 pies, la ecografía convencional vio 25 y la dinámica 37.</p>
               <h5>Alta Frecuencia Imprescindible</h5>
               <p>Para este diagnóstico se requiere sonda lineal de ≥ 12–15 MHz. Las sondas de baja frecuencia no tienen resolución suficiente para estructuras de este tamaño.</p>
-              <h5>Infiltración Ecoguiada Antes de Cirugía</h5>
-              <p>La infiltración corticoidea ecoguiada es el tratamiento conservador de primera línea. La guía ecográfica es especialmente importante por la pequeña ventana de acceso y la proximidad a nervios adyacentes.</p>
             </div>`,
             videos: [
               {
@@ -11219,22 +11260,25 @@ CONCLUSIÓN:`,
               'Sonda lineal ≥ 12–15 MHz (alta frecuencia)',
               '3.er espacio intermetatarsal explorado (entre 3.er y 4.º metatarso)',
               '2.º espacio intermetatarsal explorado',
-              'Compresión plantar activa realizada (signo de Mulder ecográfico)',
-              'Diámetro del nódulo medido si presente'
+              'Compresión de los metatarsianos realizada (signo de Mulder ecográfico)',
+              'Diámetro del nódulo medido si presente',
+              'Otro pie explorado'
             ],
             reportFields: [
+              // Sin umbrales: el 54 % de los pies sin dolor supera los 5 mm (Symeonidis 2012) y el 71 % de
+              // los neuromas operados no llega (Lee 2007).
+              { id: 'morton_diametro', label: 'Diámetro del nódulo intermetatarsal', type: 'number', unit: 'mm', step: 0.5, min: 0, max: 20 },
               {
-                id: 'morton_diametro', label: 'Diámetro nódulo intermetatarsal', type: 'number', unit: 'mm', step: 0.5, min: 0, max: 20,
-                thresholds: [
-                  { min: 0,   max: 4.9, cls: 'badge-normal', label: 'Subumbral (< 5 mm) — contexto clínico' },
-                  { min: 5.0, max: 999, cls: 'badge-warn',   label: 'Compatible con neuroma (≥ 5 mm + signo Mulder)' }
+                id: 'morton_mulder', label: 'Nódulo al comprimir los metatarsianos', type: 'select',
+                options: [
+                  { value: 'positivo',   label: 'Se desplaza hacia la sonda (signo de Mulder ecográfico)', cls: 'badge-warn', badge: 'Se desplaza' },
+                  { value: 'negativo',   label: 'Visible, no se desplaza',                                 cls: 'badge-info', badge: 'No se desplaza' },
+                  { value: 'sin_nodulo', label: 'No se ve nódulo (no descarta un neuroma)',               cls: 'badge-info', badge: 'Sin nódulo: no lo descarta' }
                 ]
-              },
-              {
-                id: 'morton_mulder', label: 'Signo de Mulder ecográfico', type: 'boolean', yesIsAlert: false,
-                yesLabel: 'POSITIVO — nódulo se desplaza con compresión', noLabel: 'Negativo / no aplicable',
-                yesInterpretation: 'Signo de Mulder positivo — aumenta especificidad diagnóstica', noInterpretation: 'Sin desplazamiento con compresión'
               }
+            ],
+            reportLimits: [
+              { fields: ['morton_diametro'], text: 'El tamaño del nódulo no establece ni descarta por sí solo que sea la causa del dolor.' }
             ],
             reportTemplate: `POCUS NEUROMA DE MORTON
 Fecha: ${new Date().toLocaleDateString('es-ES')}    Explorador: ____________________
@@ -11243,8 +11287,8 @@ TÉCNICA: Sonda lineal ≥ 12–15 MHz. Abordaje dorsal. Compresión plantar (si
 
 HALLAZGOS:
 Espacio explorado: 2.º / 3.er intermetatarsal
-Diámetro nódulo: [[morton_diametro]]
-Signo de Mulder: [[morton_mulder]]
+Diámetro del nódulo: [[morton_diametro]]
+Nódulo al comprimir: [[morton_mulder]]
 
 CONCLUSIÓN:`,
           },
@@ -11255,7 +11299,7 @@ CONCLUSIÓN:`,
           system: "Reumatológico",
           color: "fuchsia",
           title: "Patología Parotídea y Submandibular",
-          keywords: ["parótida", "glándula salival", "submandibular", "litiasis salival", "hinchazón de la cara", "bulto bajo la mandíbula", "bulto delante de la oreja", "tumor parotídeo"],
+          keywords: ["parótida", "glándula salival", "submandibular", "submaxilar", "sialolitiasis", "cálculo salival", "hinchazón de la cara", "bulto bajo la mandíbula", "bulto delante de la oreja", "tumor parotídeo"],
           refIds: ["sialolitiasis_kim_2022", "sialolitiasis_terraz_2013", "salival_koch_2021", "sjogren_shiboski_2017", "sjogren_price_bsr_2025", "sjogren_olivas_2026", "sjogren_altabaa_2021", "sjogren_siso_2021"],
           content: {
             technique: `<ul>
@@ -11528,17 +11572,17 @@ CONCLUSIÓN:`,
                 ]
               },
               {
-                id: 'flujo', label: 'Flujo Doppler dentro de la lesión', type: 'boolean', yesIsAlert: true,
+                id: 'flujo', label: 'Flujo Doppler dentro de la lesión', type: 'boolean', noReport: 'No visible', yesIsAlert: true,
                 yesLabel: 'SÍ — no es un ganglión típico', noLabel: 'No',
                 yesInterpretation: 'Valorar lesión sólida o vascular: no puncionar y estudiar', noInterpretation: 'Compatible con contenido líquido'
               },
               {
-                id: 'pediculo', label: 'Pedículo hacia articulación o vaina', type: 'boolean',
+                id: 'pediculo', label: 'Pedículo hacia articulación o vaina', type: 'boolean', noReport: 'No identificado', yesReport: 'Identificado',
                 yesLabel: 'Identificado', noLabel: 'No identificado',
                 yesInterpretation: 'Apoya el diagnóstico de ganglión', noInterpretation: 'No lo descarta'
               },
               {
-                id: 'compresible', label: 'Compresible con la sonda', type: 'boolean', yesIsAlert: true,
+                id: 'compresible', label: 'Compresible con la sonda', type: 'boolean', noReport: 'No se comprime', yesIsAlert: true,
                 yesLabel: 'SÍ — atípico', noLabel: 'No',
                 yesInterpretation: 'Valorar tenosinovitis o derrame articular', noInterpretation: 'Típico de ganglión'
               }
@@ -11704,7 +11748,7 @@ la aspiración alivia pero recidiva en más de la mitad]`,
                 id: 'longitud', label: 'Longitud', type: 'number', unit: 'mm', step: 0.5, min: 0, max: 100
               },
               {
-                id: 'halo', label: 'Halo hipoecoico o colección', type: 'boolean', yesIsAlert: true,
+                id: 'halo', label: 'Halo hipoecoico o colección', type: 'boolean', noReport: 'No visible', yesIsAlert: true,
                 yesLabel: 'PRESENTE', noLabel: 'Ausente',
                 yesInterpretation: 'Reacción inflamatoria o absceso incipiente', noInterpretation: 'Sin reacción alrededor'
               },
@@ -11916,7 +11960,7 @@ CONCLUSIÓN / PLAN:
                 ]
               },
               {
-                id: 'hematoma', label: 'Hematoma junto a la cortical', type: 'boolean', yesIsAlert: true,
+                id: 'hematoma', label: 'Hematoma junto a la cortical', type: 'boolean', noReport: 'No visible', yesIsAlert: true,
                 yesLabel: 'PRESENTE', noLabel: 'Ausente',
                 yesInterpretation: 'Apoya la fractura', noInterpretation: 'Sin hematoma visible'
               },
@@ -11928,7 +11972,7 @@ CONCLUSIÓN / PLAN:
                 ]
               },
               {
-                id: 'pleura', label: 'Signos de neumotórax (sin deslizamiento pleural)', type: 'boolean', yesIsAlert: true,
+                id: 'pleura', label: 'Signos de neumotórax (sin deslizamiento pleural)', type: 'boolean', noReport: 'No (la pleura desliza en la zona explorada)', yesIsAlert: true,
                 visibleWhen: { fieldId: 'hueso', equals: 'costilla' },
                 yesLabel: 'SÍ', noLabel: 'No, desliza',
                 yesInterpretation: 'Sospecha de neumotórax: valorar derivación urgente', noInterpretation: 'Deslizamiento pleural conservado'
@@ -12112,7 +12156,7 @@ articulación o reducción]`,
                 ]
               },
               {
-                id: 'transversal', label: 'Medida confirmada en transversal', type: 'boolean',
+                id: 'transversal', label: 'Medida confirmada en transversal', type: 'boolean', noReport: 'No confirmada',
                 yesLabel: 'Sí', noLabel: 'No',
                 yesInterpretation: 'Diámetro fiable', noInterpretation: 'Posible infraestimación por corte desplazado'
               }
@@ -12266,13 +12310,13 @@ CONCLUSIÓN:
                 ]
               },
               {
-                id: 'final', label: 'Comprobación final con la sonda', type: 'boolean',
+                id: 'final', label: 'Comprobación final con la sonda', type: 'boolean', noReport: 'Queda resto o distensión marcada', yesReport: 'Receso vaciado o con distensión mínima', noIsAlert: true,
                 yesLabel: 'Receso vaciado / distensión mínima', noLabel: 'Resto o distensión marcada',
                 yesInterpretation: 'Procedimiento comprobado',
                 noInterpretation: 'Aspiración incompleta, o infiltración probablemente fuera de la sinovial'
               },
               {
-                id: 'muestra', label: 'Muestra para análisis', type: 'boolean',
+                id: 'muestra', label: 'Muestra para análisis', type: 'boolean', noReport: 'No enviada', yesReport: 'Enviada',
                 yesLabel: 'Enviada', noLabel: 'No enviada',
                 yesInterpretation: 'Pendiente de resultado', noInterpretation: 'Sin muestra'
               }
@@ -12402,7 +12446,7 @@ CONCLUSIÓN / PLAN:
                 ]
               },
               {
-                id: 'doppler', label: 'Doppler: flujo interno', type: 'boolean', yesIsAlert: true,
+                id: 'doppler', label: 'Doppler: flujo interno', type: 'boolean', noReport: 'No visible', yesIsAlert: true,
                 yesLabel: 'PRESENTE', noLabel: 'Ausente',
                 yesInterpretation: 'No esperable en un lipoma ni en un quiste intacto: derivar',
                 noInterpretation: 'Sin flujo interno'
@@ -12540,19 +12584,19 @@ CONCLUSIÓN / PLAN:
                 ]
               },
               {
-                id: 'distancias', label: 'A 8 cm o más de la línea media y 5 cm o más sobre la sínfisis', type: 'boolean',
+                id: 'distancias', label: 'A 8 cm o más de la línea media y 5 cm o más sobre la sínfisis', type: 'boolean', noReport: 'No se cumplen', noIsAlert: true,
                 yesLabel: 'Sí', noLabel: 'No',
                 yesInterpretation: 'Fuera del trayecto habitual de la epigástrica inferior',
                 noInterpretation: 'Comprobar con especial cuidado el Doppler del trayecto'
               },
               {
-                id: 'vaso', label: 'Vaso en el trayecto (Doppler)', type: 'boolean', yesIsAlert: true,
+                id: 'vaso', label: 'Vaso en el trayecto (Doppler)', type: 'boolean', noReport: 'No visible', yesIsAlert: true,
                 yesLabel: 'PRESENTE — CAMBIAR PUNTO', noLabel: 'Ausente',
                 yesInterpretation: 'No puncionar por este trayecto',
                 noInterpretation: 'Trayecto sin vasos visibles'
               },
               {
-                id: 'organos', label: 'Asas u órganos bajo el punto', type: 'boolean', yesIsAlert: true,
+                id: 'organos', label: 'Asas u órganos bajo el punto', type: 'boolean', noReport: 'No visibles', yesIsAlert: true,
                 yesLabel: 'PRESENTES — CAMBIAR PUNTO', noLabel: 'Libre',
                 yesInterpretation: 'Buscar otra bolsa',
                 noInterpretation: 'Comprobado en varios planos'
@@ -12573,7 +12617,7 @@ CONCLUSIÓN / PLAN:
                 ]
               },
               {
-                id: 'muestra', label: 'Muestra para análisis', type: 'boolean',
+                id: 'muestra', label: 'Muestra para análisis', type: 'boolean', noReport: 'No enviada', yesReport: 'Enviada',
                 yesLabel: 'Enviada', noLabel: 'No enviada',
                 yesInterpretation: 'Pendiente de resultado', noInterpretation: 'Sin muestra'
               }
@@ -13555,7 +13599,9 @@ CONCLUSIÓN / PLAN:
             }
           } else if (field.type === 'boolean') {
             const checked = document.querySelector(`input[name="${fid}"]:checked`);
-            if (checked) valText = checked.value === 'yes' ? 'Sí' : 'No';
+            // Un «No» a secas en la historia no dice si no se vio o no se miró: cada campo escribe
+            // el suyo en `noReport` (obligatorio, lo vigila pocus-audit.mjs).
+            if (checked) valText = checked.value === 'yes' ? (field.yesReport || 'Sí') : (field.noReport || 'No');
           } else if (field.type === 'select') {
             const sel = document.getElementById(fid);
             if (sel && sel.value) valText = sel.options[sel.selectedIndex].text;
@@ -13904,9 +13950,11 @@ CONCLUSIÓN / PLAN:
         const field = getFieldConfig(cardId, fieldId);
         if (!field) return;
         const isYes = value === 'yes';
+        // Un «No» solo sale en rojo si la ficha lo pide con `noIsAlert` (22/12/2026). Antes era rojo
+        // siempre que el «Sí» no fuera alarma, y «Muestra: No enviada» se leía como un hallazgo grave.
         badge.className = 'measure-badge ' + (isYes
           ? (field.yesIsAlert ? 'badge-alert' : 'badge-normal')
-          : (field.yesIsAlert ? 'badge-normal' : 'badge-alert'));
+          : (field.noIsAlert ? 'badge-alert' : field.yesIsAlert ? 'badge-normal' : 'badge-info'));
         badge.textContent = isYes ? (field.yesLabel || 'Sí') : (field.noLabel || 'No');
       };
 
@@ -14767,6 +14815,7 @@ CONCLUSIÓN / PLAN:
         pearls: 'Perlas clínicas',
         video: 'Vídeo',
         report: 'Informe',
+        valores: 'Valores normales',
       };
 
       var POCUS_BLOQUES = /^(p|li|ul|ol|div|section|h[1-6]|tr|td|th|table|thead|tbody|figure|figcaption|blockquote|br|hr|dl|dt|dd)$/;
@@ -14942,11 +14991,49 @@ CONCLUSIÓN / PLAN:
         return out;
       }
 
+      /* «Valores normales» en el índice (22/12/2026): «colédoco» o «endometrio» no daban nada aunque la
+         tabla los tiene. Es una entrada más, pero cada fila cuenta por separado: solo sale si UNA fila
+         reúne la consulta, porque juntar «riñón» de una con «mujeres» de otra no contesta nada.
+         `ancla` es el `data-vr` de la fila en la vista, para bajar hasta ella. «niño» y sus sinónimos
+         van en las filas pediátricas y no en la entrada: si valieran para toda la tabla, «bazo niño»
+         llevaría al límite del adulto. */
+      function pocusEntradaValores(valores) {
+        var filas = [];
+        var NINOS = ' niño niña niños niñas pediátrico pediátrica infantil lactante';
+        function anadir(ancla, contexto, estructura, resto, sinonimos) {
+          var texto = pocusTextoPlano(estructura + ' · ' + resto);
+          filas.push({ tab: 'valores', ancla: ancla, contexto: contexto, texto: texto, titular: false,
+            fTexto: pocusPlegar(texto), fEstructura: pocusPlegar(estructura + ' ' + contexto + (sinonimos || '')) });
+        }
+        (valores.secciones || []).forEach(function(sec) {
+          sec.filas.forEach(function(f, i) {
+            anadir(sec.id + '-' + i, sec.titulo, f.estructura, f.medida + ': ' + f.valor + '. ' + f.nota);
+          });
+        });
+        anadir('ped-bazo', 'Pediatría', 'Bazo', 'Límite superior de la longitud según la edad, de recién nacido a 20 años.', NINOS);
+        anadir('ped-rinon', 'Pediatría', 'Riñón', 'Longitud media y rango por tramos de edad, hasta los 19 años.', NINOS);
+        anadir('ped-ovario', 'Pediatría', 'Ovario', 'Volumen medio y rango en niñas, por edad.', NINOS);
+        var title = 'Valores normales de referencia';
+        return {
+          vista: 'valores',
+          slug: 'valores-normales-de-referencia',
+          title: title,
+          system: 'Tabla de medidas',
+          zona: '',
+          fTitulo: pocusPlegar(title),
+          fClaves: pocusPlegar('valor normal · medida · tamaño · longitud · tabla de medidas'),
+          fMeta: '',
+          pasajes: filas,
+          fCuerpo: filas.map(function(p) { return p.fTexto; }).join(' | '),
+        };
+      }
+
       // `etiquetasZona`: { segmento: 'Mano / Muñeca', … }. Se pasa desde fuera porque en la
       // página sale del menú de navegación, que es donde el usuario ya ve esos nombres.
-      function construirIndicePocus(datos, etiquetasZona) {
+      // `valores` es pocusValoresRef; sin él, el índice lleva solo las fichas.
+      function construirIndicePocus(datos, etiquetasZona, valores) {
         var zonas = etiquetasZona || {};
-        return datos.map(function(app) {
+        var fichas = datos.map(function(app) {
           var zona = zonas[app.segment] || '';
           var pasajes = pocusPasajesDeFicha(app);
           return {
@@ -14961,10 +15048,47 @@ CONCLUSIÓN / PLAN:
             fCuerpo: pasajes.map(function(p) { return p.fTexto; }).join(' | '),
           };
         });
+        return valores ? fichas.concat(pocusEntradaValores(valores)) : fichas;
+      }
+
+      /* Puntos de la tabla de valores: las filas que reúnen todos los términos (los de su título y
+         sus palabras clave se dan por puestos) y lo que pesan. Nombrar la estructura vale casi como
+         el título de una ficha; una mención en la nota, casi nada. null = no sale. */
+      function pocusPuntuarValores(e, terminos) {
+        var generales = terminos.filter(function(t) { return pocusTiene(e.fTitulo, t) || pocusTiene(e.fClaves, t); });
+        var propios = terminos.filter(function(t) { return generales.indexOf(t) < 0; });
+        if (!propios.length) {
+          var conFila = e.pasajes.filter(function(p) { return terminos.every(function(t) { return pocusTiene(p.fTexto + ' ' + p.fEstructura, t); }); });
+          return { puntos: generales.length * 9, filas: conFila };
+        }
+        var filas = e.pasajes.filter(function(p) { return propios.every(function(t) { return pocusTiene(p.fTexto + ' ' + p.fEstructura, t); }); });
+        if (!filas.length) return null;
+        var enEstructura = filas.filter(function(p) { return propios.every(function(t) { return pocusTiene(p.fEstructura, t); }); });
+        return { puntos: enEstructura.length ? terminos.length * 8 : terminos.length, filas: enEstructura.length ? enEstructura : filas };
       }
 
       function pocusEmpiezaPalabra(texto, pos) {
         return pos === 0 || /[^a-z0-9ñ]/.test(texto[pos - 1]);
+      }
+
+      /* Primera aparición de `termino` a principio de palabra, desde `desde` (-1 si no hay).
+         `CONTRATO:` todo el buscador casa así, nunca a mitad de palabra (22/12/2026): con `indexOf`,
+         «ascitis» daba primero Fascitis plantar; «TEP», Neuroma de Morton (antepié); y «mioma»,
+         Colelitiasis (adenomioma). Escribir media palabra sigue valiendo: «dupuy» encuentra Dupuytren. */
+      function pocusBuscarPalabra(texto, termino, desde) {
+        var p = texto.indexOf(termino, desde || 0);
+        while (p >= 0 && !pocusEmpiezaPalabra(texto, p)) p = texto.indexOf(termino, p + 1);
+        return p;
+      }
+
+      function pocusTiene(texto, termino) {
+        return pocusBuscarPalabra(texto, termino, 0) >= 0;
+      }
+
+      function pocusVeces(texto, termino) {
+        var n = 0;
+        for (var p = pocusBuscarPalabra(texto, termino, 0); p >= 0; p = pocusBuscarPalabra(texto, termino, p + termino.length)) n++;
+        return n;
       }
 
       // Posiciones a resaltar: primero la frase entera, después cada término que no caiga dentro.
@@ -14974,14 +15098,14 @@ CONCLUSIÓN / PLAN:
           return marcas.some(function(m) { return a < m[1] && b > m[0]; });
         }
         if (frase) {
-          var p = fTexto.indexOf(frase);
-          while (p >= 0) { marcas.push([p, p + frase.length]); p = fTexto.indexOf(frase, p + frase.length); }
+          var p = pocusBuscarPalabra(fTexto, frase, 0);
+          while (p >= 0) { marcas.push([p, p + frase.length]); p = pocusBuscarPalabra(fTexto, frase, p + frase.length); }
         }
         terminos.forEach(function(t) {
-          var q = fTexto.indexOf(t);
+          var q = pocusBuscarPalabra(fTexto, t, 0);
           while (q >= 0) {
             if (!cubierta(q, q + t.length)) marcas.push([q, q + t.length]);
-            q = fTexto.indexOf(t, q + t.length);
+            q = pocusBuscarPalabra(fTexto, t, q + t.length);
           }
         });
         return marcas.sort(function(a, b) { return a[0] - b[0]; });
@@ -15024,28 +15148,33 @@ CONCLUSIÓN / PLAN:
         var resultados = [];
         indice.forEach(function(e) {
           var puntos = 0;
-          for (var i = 0; i < terminos.length; i++) {
+          var pasajesUtiles = e.pasajes;
+          if (e.vista === 'valores') {
+            var pv = pocusPuntuarValores(e, terminos);
+            if (!pv) return;
+            puntos = pv.puntos;
+            pasajesUtiles = pv.filas;
+          } else for (var i = 0; i < terminos.length; i++) {
             var t = terminos[i];
-            var enTitulo = e.fTitulo.indexOf(t);
             var p = 0;
-            if (enTitulo >= 0) p = Math.max(p, pocusEmpiezaPalabra(e.fTitulo, enTitulo) ? 12 : 8);
-            if (e.fClaves.indexOf(t) >= 0) p = Math.max(p, 9);
-            if (e.fMeta.indexOf(t) >= 0) p = Math.max(p, 4);
-            var veces = e.fCuerpo.split(t).length - 1;
+            if (pocusTiene(e.fTitulo, t)) p = Math.max(p, 12);
+            if (pocusTiene(e.fClaves, t)) p = Math.max(p, 9);
+            if (pocusTiene(e.fMeta, t)) p = Math.max(p, 4);
+            var veces = pocusVeces(e.fCuerpo, t);
             if (veces) p += 1 + Math.min(veces, 5) * 0.2;
             if (!p) return;  // un término sin coincidencia descarta la ficha
             puntos += p;
           }
           // La frase entera en el título suma; el título exacto gana siempre, para que «Lipoma»
           // abra «Lipoma» y no «Lipoma vs Quiste Epidérmico».
-          if (fraseCompleta.length >= 3 && e.fTitulo.indexOf(fraseCompleta) >= 0) puntos += 15;
+          if (fraseCompleta.length >= 3 && pocusTiene(e.fTitulo, fraseCompleta)) puntos += 15;
           if (e.fTitulo === fraseCompleta) puntos += 100;
 
           var coincidentes = [];
-          e.pasajes.forEach(function(pj, orden) {
-            var reunidos = terminos.filter(function(t) { return pj.fTexto.indexOf(t) >= 0; }).length;
+          pasajesUtiles.forEach(function(pj, orden) {
+            var reunidos = terminos.filter(function(t) { return pocusTiene(pj.fTexto, t); }).length;
             if (!reunidos) return;
-            var conFrase = !!frase && pj.fTexto.indexOf(frase) >= 0;
+            var conFrase = !!frase && pocusTiene(pj.fTexto, frase);
             coincidentes.push({
               pj: pj,
               orden: orden,
@@ -15057,11 +15186,13 @@ CONCLUSIÓN / PLAN:
           coincidentes.sort(function(a, b) { return b.peso - a.peso || a.orden - b.orden; });
           // Una ficha con la frase exacta en un pasaje va por delante de otra que solo junta las
           // palabras sueltas en sitios distintos.
-          if (coincidentes.some(function(c) { return c.conFrase; })) puntos += 20;
-          else if (coincidentes.some(function(c) { return c.completo; })) puntos += 5;
+          if (e.vista !== 'valores') {
+            if (coincidentes.some(function(c) { return c.conFrase; })) puntos += 20;
+            else if (coincidentes.some(function(c) { return c.completo; })) puntos += 5;
+          }
 
           var enTituloTodos = terminos.every(function(t) {
-            return e.fTitulo.indexOf(t) >= 0 || e.fClaves.indexOf(t) >= 0;
+            return pocusTiene(e.fTitulo, t) || pocusTiene(e.fClaves, t);
           });
           var vistaPrevia = null;
           if (!coincidentes.length && e.pasajes.length) {
@@ -15069,6 +15200,7 @@ CONCLUSIÓN / PLAN:
             vistaPrevia = pocusVentana(primero.texto, []);
           }
           resultados.push({
+            vista: e.vista || 'ficha',
             slug: e.slug,
             title: e.title,
             system: e.system,
@@ -15081,6 +15213,7 @@ CONCLUSIÓN / PLAN:
               var v = pocusVentana(c.pj.texto, pocusMarcas(c.pj.fTexto, terminos, frase));
               return {
                 tab: c.pj.tab,
+                ancla: c.pj.ancla,
                 pestana: POCUS_PESTANAS[c.pj.tab] || c.pj.tab,
                 contexto: c.pj.contexto,
                 completo: c.pj.texto,
@@ -15138,7 +15271,7 @@ CONCLUSIÓN / PLAN:
         // Si el texto no casa literal, el elemento más pequeño que reúna todos los términos.
         candidatos.forEach(function(el) {
           var t = pocusPlegar(el.textContent);
-          var todos = terminos.every(function(x) { return t.indexOf(x) >= 0; });
+          var todos = terminos.every(function(x) { return pocusTiene(t, x); });
           if (todos && t.length < largo) { mejor = el; largo = t.length; }
         });
         return mejor;
@@ -15208,6 +15341,23 @@ CONCLUSIÓN / PLAN:
         });
       }
 
+      // Abre «Valores normales» y, si el resultado es una fila, baja hasta ella y la resalta.
+      function pocusIrAValor(ancla, terminos, frase) {
+        return window.mostrarValoresReferencia({ desplazar: !ancla }).then(function() {
+          var el = ancla ? document.querySelector('#content-area [data-vr="' + ancla + '"]') : null;
+          if (!el) return false;
+          pocusLimpiarResaltados();
+          pocusResaltarEn(el, terminos, frase);
+          el.classList.add('atlas-hit-block');
+          setTimeout(function() { el.classList.remove('atlas-hit-block'); }, 3500);
+          var header = document.querySelector('header');
+          var alto = (header && header.offsetHeight) || 130;
+          var hueco = Math.max(0, (window.innerHeight - alto) / 3);
+          window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.pageYOffset - alto - hueco), behavior: 'smooth' });
+          return true;
+        });
+      }
+
       function iniciarBuscadorPocus() {
         var input = document.getElementById('atlas-search-input');
         var lista = document.getElementById('atlas-search-results');
@@ -15223,7 +15373,7 @@ CONCLUSIÓN / PLAN:
         // entra por portada o por enlace a una ficha no lo paga (revisión 1 de Codex, P1 #7).
         var indice = null;
         function obtenerIndice() {
-          if (!indice) indice = construirIndicePocus(pocusData, etiquetas);
+          if (!indice) indice = construirIndicePocus(pocusData, etiquetas, pocusValoresRef);
           return indice;
         }
         var actuales = [];
@@ -15263,7 +15413,8 @@ CONCLUSIÓN / PLAN:
           cerrar();
           input.blur();
           pocusLimpiarResaltados();
-          if (o.k < 0) window.abrirFicha(r.slug, { suave: true });
+          if (r.vista === 'valores') pocusIrAValor(o.k < 0 ? null : r.pasajes[o.k].ancla, terminos, frase);
+          else if (o.k < 0) window.abrirFicha(r.slug, { suave: true });
           else pocusIrAPasaje(r.slug, r.pasajes[o.k], terminos, frase);
         }
 
@@ -15302,7 +15453,8 @@ CONCLUSIÓN / PLAN:
               });
               if (r.total > r.pasajes.length) {
                 html += '<li class="atlas-search-more" role="presentation">y ' + (r.total - r.pasajes.length) +
-                  ' pasaje' + (r.total - r.pasajes.length === 1 ? '' : 's') + ' más en esta ficha</li>';
+                  (r.vista === 'valores' ? ' medida' : ' pasaje') + (r.total - r.pasajes.length === 1 ? '' : 's') +
+                  ' más en esta ' + (r.vista === 'valores' ? 'tabla' : 'ficha') + '</li>';
               }
             });
             lista.innerHTML = html;
@@ -15804,8 +15956,8 @@ CONCLUSIÓN / PLAN:
           };
 
           const tablas = pocusValoresRef.secciones.map((sec) => {
-            const filas = sec.filas.map((f) => `
-                <tr>
+            const filas = sec.filas.map((f, i) => `
+                <tr data-vr="${sec.id}-${i}">
                   <td class="vr-estructura">${f.estructura}<span class="vr-medida">${f.medida}</span></td>
                   <td class="vr-valor">${f.valor}</td>
                   <td class="vr-nota">${f.nota}<br>${f.refs.map(cita).join(' · ')}
@@ -15842,7 +15994,7 @@ CONCLUSIÓN / PLAN:
               </div>
             </div>
             ${tablas}
-            <div class="vr-card">
+            <div class="vr-card" data-vr="ped-bazo">
               <h3>Pediatría · Bazo según la edad</h3>
               <p class="vr-nota">Límite superior de la longitud esplénica (corte coronal que incluya el hilio, respiración tranquila). ${cita('spleen_peds_rosenberg_1991')}</p>
               <div class="vr-calc-campos">
@@ -15853,7 +16005,7 @@ CONCLUSIÓN / PLAN:
               <div id="vr-bazo-res" class="vr-resultado" aria-live="polite">Introduce la edad.</div>
               <p class="vr-pie">El estudio publica límites en edades concretas (3, 6 y 12 meses; 2, 4, 6, 8, 10, 12 y ≥ 15 años). Entre dos de ellas se aplica el de la edad ya cumplida, que es el más estricto. Rango del estudio: recién nacidos a 20 años.</p>
             </div>
-            <div class="vr-card">
+            <div class="vr-card" data-vr="ped-rinon">
               <h3>Pediatría · Riñón según la edad</h3>
               <p class="vr-nota">Longitud renal media ± 2 DE por tramo de edad. ${cita('kidney_peds_rosenbaum_1984')}</p>
               <div class="vr-calc-campos">
@@ -15863,7 +16015,7 @@ CONCLUSIÓN / PLAN:
               <div id="vr-rinon-res" class="vr-resultado" aria-live="polite">Introduce la edad.</div>
               <p class="vr-pie"><strong>Procedencia de la tabla:</strong> los tramos (media y DE) vienen de un manual de ecografía pediátrica (Siegel, 2004) que reproduce la serie de Rosenbaum (203 niños). El resumen original solo publica las ecuaciones de regresión; se han contrastado con la tabla y en casi todos los tramos la diferencia es menor de 1 DE. Hay pocos niños por tramo, y por eso la media no siempre crece de un año al siguiente.</p>
             </div>
-            <div class="vr-card">
+            <div class="vr-card" data-vr="ped-ovario">
               <h3>Pediatría · Volumen ovárico (cm³)</h3>
               <div class="vr-tabla-wrap">
                 <table class="vr-tabla">
