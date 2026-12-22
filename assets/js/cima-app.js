@@ -18307,7 +18307,7 @@ ${conFT ? this._capitulo5Html() : ''}
                     </p>
                 </div>
                 <div class="pgx-cards">${cards}</div>
-                ${higea ? this._higeaLeyendaHtml() : `<p class="text-muted pgx-higea-fallo"><i class="fas fa-exclamation-triangle"></i> No se han podido cargar los niveles de HIGEA; el resto está completo. Vuelve a abrir la ficha para reintentarlo.</p>`}
+                ${higea ? this._higeaLeyendaHtml() : `<p class="text-muted pgx-higea-fallo"><i class="fas fa-exclamation-triangle"></i> No se ha podido cargar HIGEA: falta el nivel, y la descripción puede ser solo la nota del Nomenclátor. Vuelve a abrir la ficha para reintentarlo.</p>`}
                 ${aiBlock}
                 <footer class="pgx-tab-footer text-muted">
                     <p style="margin: 0 0 0.5rem 0;">
@@ -18452,7 +18452,7 @@ ${conFT ? this._capitulo5Html() : ''}
         const frase = MedCheckApp._higeaFrase(b.higea);
         const filaNivel = b.higea === undefined ? '' : `
                 <div class="pgx-row"><span class="pgx-label">Nivel HIGEA</span><span class="pgx-value">${nivel
-                    ? `<strong class="pgx-nivel">${nivel}</strong>${frase ? ` ${this._escapeHtml(frase)}` : ''}${b.higea.ft ? ` <a class="pgx-higea-ft" href="${this._escapeHtml(b.higea.ft)}" target="_blank" rel="noopener" title="Ficha técnica de la que la AEMPS tomó el nivel de ${this._escapeHtml(b.higea.pa)}. Puede no ser la de este medicamento.">ficha de referencia</a>` : ''}`
+                    ? `<strong class="pgx-nivel">${nivel}</strong>${frase ? ` ${this._escapeHtml(frase)}` : ''}${b.higea.ft ? ` · <a class="pgx-higea-ft" href="${this._escapeHtml(b.higea.ft)}" target="_blank" rel="noopener" title="Ficha técnica de la que la AEMPS tomó el nivel de ${this._escapeHtml(b.higea.pa)}. Puede no ser la de este medicamento.">ficha de referencia</a>` : ''}`
                     : `<span class="text-muted">HIGEA no lo recoge para este ATC</span>`}</span></div>`;
         const cpicLink = tieneCpic ? `
             <div class="pgx-cpic">
