@@ -115,7 +115,11 @@ async function probarInformes({ abrir, ev, base }) {
         const b = document.getElementById((radio ? radio.name : el.id) + '-badge');
         etiquetas[campo + '=' + v] = b ? [b.textContent.trim(), b.className.replace('measure-badge', '').trim()] : null;
       }
-      return { ausentes, etiquetas, texto: (c.querySelector('[id^="rptxt-"]') || {}).value || '',
+      // Lo que de verdad se copia: se intercepta el portapapeles y se pulsa el botón.
+      let copiado = null;
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { copiado = t; return Promise.resolve(); } } });
+      const copiar = c.querySelector('[id^="btnCopy-"]'); if (copiar) copiar.click();
+      return { ausentes, etiquetas, copiado, texto: (c.querySelector('[id^="rptxt-"]') || {}).value || '',
         asistente: !!c.querySelector('.rp-auto-panel'), verdes: c.querySelectorAll('.measure-badge.badge-normal').length }; })()`);
   };
   const listo = (r) => !!r && r.ausentes.length === 0;
@@ -128,6 +132,11 @@ async function probarInformes({ abrir, ev, base }) {
       && ['dvno_od=5.05', 'dvno_oi=5.3'].every((k) => /^> 5 mm: posible, no la confirma/.test(r.etiquetas[k][0]))
       && /Membrana en el vítreo: No se ve \(no descarta un desprendimiento\)/.test(r.texto)
       && /Ecos en el vítreo: No se ven \(no descarta hemorragia vítrea\)/.test(r.texto), r);
+  const LIMITE_VAINA = /no descarta ni confirma hipertensión intracraneal/;
+  comprobar('Ocular · al pulsar Copiar, la medida de la vaina sale con su límite', listo(r) && /DVNO OD: 5\.05 mm/.test(r.copiado || '') && LIMITE_VAINA.test(r.copiado || ''), r);
+  await ev(`sessionStorage.clear()`); // sin esto, la página recupera (bien) el borrador del caso anterior
+  r = await rellenar('pocus-ocular', [['desprendimiento', 'no_visible']]);
+  comprobar('Ocular · sin medida de la vaina, el texto copiado no habla de ella', listo(r) && /Membrana en el vítreo/.test(r.copiado || '') && !LIMITE_VAINA.test(r.copiado), r);
 
   r = await rellenar('tendinopatia-rotura-de-aquiles', [['aquiles_grosor', 5.5], ['aquiles_grosor', 9.5], ['aquiles_grosor_contra', 5.2], ['aquiles_continuidad', 'integro'], ['aquiles_dinamica', 'transmite']]);
   comprobar('Aquiles · el grosor solo dice «Medido», se compara con el otro lado y un tendón continuo no descarta la rotura',
@@ -146,15 +155,37 @@ async function probarInformes({ abrir, ev, base }) {
     listo(r) && !/badge-alert/.test(r.etiquetas['dq_liquido=no_visible'][1])
       && /Completo \(dos compartimentos separados\)/.test(r.texto) && !TRATAR.test(r.texto + r.etiquetas['dq_tabique=completo'][0]), r);
 
+  // Ronda 12 de Codex (22/12/2026): ni el Doppler mide actividad, ni un corte de grosor hace una bursitis,
+  // ni un signo aislado confirma un varicocele.
+  r = await rellenar('fascitis-plantar', [['fascia_doppler', 'presente'], ['fascia_doppler', 'ausente']]);
+  comprobar('Fascitis · la señal Doppler no se llama actividad y su ausencia no descarta',
+    listo(r) && /no mide actividad/.test(r.etiquetas['fascia_doppler=presente'][0]) && !/badge-(alert|normal)/.test(r.etiquetas['fascia_doppler=ausente'][1])
+      && /No visible \(no descarta la fascitis\)/.test(r.copiado || '') && !/inflama/i.test(r.copiado), r);
+  r = await rellenar('bursitis-subacromial-subdeltoidea', [['bursa_grosor', 2], ['bursa_grosor', 5.5], ['bursa_grosor_contra', 1.2]]);
+  comprobar('Bursitis · el grosor solo dice «Medido» en los dos hombros y se copia con su límite',
+    listo(r) && ['bursa_grosor=2', 'bursa_grosor=5.5', 'bursa_grosor_contra=1.2'].every((k) => r.etiquetas[k][0] === 'Medido')
+      && /otro hombro\): 1\.2 mm/.test(r.copiado || '') && /Ningún grosor de la bursa establece ni descarta/.test(r.copiado), r);
+  r = await rellenar('varicocele', [['varicocele_diametro', 3], ['varicocele_diametro', 3.05], ['varicocele_reflujo', 'breve'], ['varicocele_reflujo', 'mas_2s']]);
+  comprobar('Varicocele · diámetro y reflujo se leen juntos, con la duración, y nada dice «confirmado»',
+    listo(r) && /^≤ 3 mm/.test(r.etiquetas['varicocele_diametro=3'][0]) && /^> 3 mm: valorar junto con el reflujo/.test(r.etiquetas['varicocele_diametro=3.05'][0])
+      && /no llega/.test(r.etiquetas['varicocele_reflujo=breve'][0]) && /Más de 2 segundos \(criterio de la EAU si/.test(r.copiado || '')
+      && !/confirmado|normal/i.test(r.copiado + JSON.stringify(r.etiquetas).replace(/badge-\w+/g, '')), r);
+
+  // De Quervain: Técnica y Perlas describen la imagen y no dicen cómo ni dónde pinchar (D-9).
+  const dq = await ev(`(() => { const a = pocusData.find(x => x.title === 'Tenosinovitis de De Quervain'); return a ? a.content.technique + a.content.pearls : null; })()`).catch(() => null);
+  comprobar('De Quervain · Técnica y Perlas no dan instrucciones de infiltración', !!dq && !/aguja|inyectar|pinchar|para infiltraci|bastó con/i.test(dq), dq);
+
   // Dos fichas por zona: el asistente se elige por los campos, no por la zona.
   r = await rellenar('patologia-parotidea-y-submandibular', [['glandula_patron', 'litiasis'], ['glandula_omeract', 'g2']]);
   comprobar('Parótida · copia lo rellenado y no el texto de Adenopatías; OMERACT 2 no se convierte en diagnóstico',
     listo(r) && !r.asistente && /Hallazgo principal: Cálculo en conducto o glándula/.test(r.texto)
       && /Grado 2: áreas oscuras focales \(apoya Sjögren, no lo confirma\)/.test(r.texto)
       && !/ganglio|corteza|hilio|ACR|biopsia/i.test(r.texto) && !TRATAR.test(r.texto), r);
-  r = await rellenar('quiste-de-baker-diagnostico-diferencial-tvp', [['baker_presencia', 'yes']]);
-  comprobar('Baker / TVP · copia el quiste y no pide los puntos de compresión de la ficha de TVP',
-    listo(r) && !r.asistente && /Quiste poplíteo: Sí/.test(r.texto) && !/Selecciona extremidad|Wells/.test(r.texto), r);
+  r = await rellenar('quiste-de-baker-diagnostico-diferencial-tvp', [['baker_presencia', 'visible'], ['baker_cuello', 'no_visible'], ['baker_roto', 'no_visibles'], ['baker_vena', 'colapsa']]);
+  comprobar('Baker / TVP · copia el quiste y la vena con sus límites, y no pide los puntos de compresión de la ficha de TVP',
+    listo(r) && !r.asistente && r.verdes === 0 && /Colección en la fosa poplítea: Visible/.test(r.copiado || '') && /Signos de rotura: No visibles/.test(r.copiado)
+      && /Se colapsa \(solo informa de ese segmento\)/.test(r.copiado) && /no descarta una trombosis venosa profunda/.test(r.copiado)
+      && !/Selecciona extremidad|Wells|confirmado|: No[,.]/.test(r.copiado), r);
   for (const [slug, nombre] of [['adenopatias-cervicales', 'Adenopatías'], ['trombosis-venosa-profunda-tvp', 'TVP']]) {
     r = await rellenar(slug, []);
     comprobar(`${nombre} · conserva su asistente del Informe`, listo(r) && r.asistente, r);

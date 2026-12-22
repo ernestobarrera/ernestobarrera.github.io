@@ -2567,7 +2567,7 @@
       // `_refsEstado`: "cargando" | "ok" | "error".
       let references = {};
       let _refsEstado = "cargando";
-      const _refsReady = fetch("assets/data/pocus-refs.json?v=9ff6958cf8", { integrity: "sha256-n/aVjPgwgtDYzkvqx54dzPzpupVW3NYDOUvAo2jRObE=" })
+      const _refsReady = fetch("assets/data/pocus-refs.json?v=c79d442c04", { integrity: "sha256-x51ELAQUzlsUoMbX3qJjESig1umdX0mtK52asj532bc=" })
         .then((r) => {
           if (!r.ok) throw new Error("HTTP " + r.status);
           return r.json();
@@ -2667,9 +2667,9 @@
           color: "cyan",
           title: "POCUS Ocular",
           keywords: ["ojo", "pérdida de visión", "visión borrosa", "moscas volantes", "destellos", "desprendimiento de retina", "desprendimiento de vítreo", "hemorragia vítrea", "hipertensión intracraneal", "nervio óptico", "DVNO", "cefalea"],
-          refIds: ["ocular_gottlieb_2019", "ocular_propst_2020", "ocular_lahham_2019", "dvno_koziarz_2019", "dvno_hollestelle_2022", "sonoguide_ocular_acep"],
+          refIds: ["ocular_gottlieb_2019", "ocular_propst_2020", "ocular_lahham_2019", "dvno_koziarz_2019", "dvno_hollestelle_2022", "sonoguide_ocular_acep", "ocular_seguridad_srivastava_2026"],
           content: {
-            technique: `<ul><li><strong>Antes de nada:</strong> si es probable una rotura del globo ocular, no se explora. Cualquier presión puede empeorar la lesión: derivación inmediata a oftalmología.</li><li><strong>Sonda:</strong> Lineal (alta frecuencia, >7.5 MHz).</li><li><strong>Técnica:</strong> Capa gruesa de gel sobre el párpado cerrado, para que la sonda no llegue a apoyarse en el ojo. Planos sagital y transversal, primero con el ojo quieto y después pidiendo que lo mueva a los lados y arriba y abajo.</li><li><strong>Ganancia:</strong> Subirla para explorar el vítreo. Con la ganancia habitual, una hemorragia leve o un desprendimiento de vítreo pueden no verse.</li></ul>`,
+            technique: `<ul><li><strong>Antes de nada:</strong> si es probable una rotura del globo ocular, no se explora. Cualquier presión puede empeorar la lesión: derivación inmediata a oftalmología.</li><li><strong>Sonda:</strong> Lineal de alta frecuencia, <strong>con el ajuste oftálmico del ecógrafo</strong>. Los ajustes de otras zonas pueden emitir más energía de la que admite el ojo: el índice mecánico no debe pasar de 0,23 (en el resto del cuerpo se admite hasta 1,9) y el térmico debe quedar por debajo de 1,0. Exploración breve, y Doppler solo si es imprescindible.</li><li><strong>Técnica:</strong> Capa gruesa de gel sobre el párpado cerrado, para que la sonda no llegue a apoyarse en el ojo. Planos sagital y transversal, primero con el ojo quieto y después pidiendo que lo mueva a los lados y arriba y abajo.</li><li><strong>Ganancia:</strong> Subirla para explorar el vítreo. Con la ganancia habitual, una hemorragia leve o un desprendimiento de vítreo pueden no verse.</li></ul>`,
             findings: `<ul>
               <li><strong>Desprendimiento de retina:</strong> membrana gruesa y brillante que se ondula con los movimientos del ojo y <strong>sigue anclada al nervio óptico</strong>. Si es completo, dibuja una V con el vértice en el nervio.</li>
               <li><strong>Desprendimiento de vítreo:</strong> membrana más fina y móvil, <strong>no anclada al nervio óptico</strong>. Puede cruzar la línea media; la retina desprendida, no.</li>
@@ -2680,11 +2680,11 @@
             evidence: `<p><strong>Desprendimiento de retina, Gottlieb et al. (2019, <em>Acad Emerg Med</em>)</strong>: metaanálisis de 11 estudios y 844 pacientes. Sensibilidad 94,2 % (IC 95 %: 78,4-98,6) y especificidad 96,3 % (89,2-98,8). <a href="https://doi.org/10.1111/acem.13682" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>El resto del ojo, Propst et al. (2020, <em>JAMA Netw Open</em>)</strong>: metaanálisis de 9 estudios hechos en urgencias. Hemorragia vítrea: sensibilidad 90 %, especificidad 92 %. Desprendimiento de vítreo: 67 % y 89 %. Los autores piden más estudios fuera de la retina. <a href="https://doi.org/10.1001/jamanetworkopen.2019.21460" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>Lahham et al. (2019, <em>JAMA Netw Open</em>)</strong>: 225 pacientes en urgencias, con una hora de formación previa al estudio. Retina: sensibilidad 96,9 %, especificidad 88,1 %. Hemorragia vítrea: 81,9 % y 82,3 %. Desprendimiento de vítreo: 42,5 % y 96,0 %. No sustituye la valoración de oftalmología. <a href="https://doi.org/10.1001/jamanetworkopen.2019.2162" target="_blank" rel="noopener noreferrer">DOI</a></p>
-              <p><strong>Vaina del nervio óptico, Koziarz et al. (2019, <em>Ann Intern Med</em>)</strong>: metaanálisis en pacientes con daño cerebral. Con un corte de 5 mm, sensibilidad del 97 % en el traumático y del 92 % en el no traumático; especificidad del 86 % en ambos. Estudios pequeños. <a href="https://doi.org/10.7326/M19-0812" target="_blank" rel="noopener noreferrer">DOI</a></p>
-              <p><strong>Error de medida, Hollestelle et al. (2022, <em>J Emerg Med</em>)</strong>: revisión de 9 estudios en personas sanas. Dos medidas de un mismo explorador tienen que diferir entre 0,28 y 1,1 mm, según el estudio, para que la diferencia sea real. <a href="https://doi.org/10.1016/j.jemermed.2022.04.014" target="_blank" rel="noopener noreferrer">DOI</a></p>
-              <p><strong>Seguridad y técnica:</strong> Sonoguide, del American College of Emergency Physicians. <a href="https://www.acep.org/sonoguide/advanced/ocular-emergencies" target="_blank" rel="noopener noreferrer">Web</a></p>
+              <p><strong>Vaina del nervio óptico, Koziarz et al. (2019, <em>Ann Intern Med</em>)</strong>: metaanálisis en pacientes con daño cerebral. Sensibilidad agrupada del 97 % en el traumático y del 92 % en el no traumático; especificidad del 86 % en ambos. El mejor corte fue 5 mm. Una medida normal pesa mucho en contra (cocientes de probabilidad negativos de 0,04 y 0,09), y los autores concluyen que en esos pacientes puede descartar la hipertensión intracraneal. Son estudios pequeños, y esos pacientes no representan a quien consulta por una cefalea. <a href="https://doi.org/10.7326/M19-0812" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Error de medida, Hollestelle et al. (2022, <em>J Emerg Med</em>)</strong>: revisión de 9 estudios en personas sanas. Dos medidas de un mismo explorador tienen que diferir entre 0,28 y 1,1 mm, según el estudio, para que la diferencia sea real. Mide el error, no si la prueba acierta. <a href="https://doi.org/10.1016/j.jemermed.2022.04.014" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Seguridad y técnica:</strong> Sonoguide, del American College of Emergency Physicians <a href="https://www.acep.org/sonoguide/advanced/ocular-emergencies" target="_blank" rel="noopener noreferrer">Web</a>. Límites de exposición del ojo, que son los de la FDA: Srivastava 2026 (<em>J Ultrasound Med</em>) <a href="https://doi.org/10.1002/jum.70085" target="_blank" rel="noopener noreferrer">DOI</a>.</p>
               <p><strong>Límite:</strong> casi todos los datos vienen de urgencias y hospital. Con la prevalencia de la consulta, un hallazgo positivo se confirma menos veces.</p>`,
-            pearls: `<div class="pearls-section"><h5>¿Retina o vítreo?</h5><p>Seguir la membrana hacia atrás. Si llega al nervio óptico y se queda anclada, retina. Si pasa de largo o cruza la línea media, vítreo.</p><h5>Un ojo sin hallazgos no cierra el caso</h5><p>La ecografía deja escapar entre 3 y 6 de cada 100 desprendimientos de retina y muchos más de vítreo. Con pérdida de visión, destellos o moscas volantes de aparición reciente, la valoración de oftalmología se mantiene aunque la imagen parezca normal.</p><h5>Un milímetro cambia la lectura</h5><p>El error al medir la vaina puede acercarse a 1 mm, así que 4,8 y 5,3 mm pueden ser el mismo nervio. En la consulta, una medida normal no descarta hipertensión intracraneal si la clínica la sugiere.</p></div>`,
+            pearls: `<div class="pearls-section"><h5>¿Retina o vítreo?</h5><p>Seguir la membrana hacia atrás. Si llega al nervio óptico y se queda anclada, retina. Si pasa de largo o cruza la línea media, vítreo.</p><h5>Un ojo sin hallazgos no cierra el caso</h5><p>Se escaparon unos 3 de cada 100 desprendimientos de retina en el estudio de Lahham y unos 6 en el metaanálisis de Gottlieb, con intervalos que llegan a 1 de cada 5. De vítreo se escapan muchos más. Son datos de urgencias y hospital, no de consulta. Con pérdida de visión, destellos o moscas volantes de aparición reciente, la valoración de oftalmología se mantiene aunque la imagen parezca normal.</p><h5>Un milímetro cambia la lectura</h5><p>El error al medir la vaina puede acercarse a 1 mm, así que 4,8 y 5,3 mm pueden ser el mismo nervio. En pacientes con daño cerebral, una medida normal puede descartar la hipertensión intracraneal. En la consulta, una medida aislada no la descarta si la clínica la sugiere, ni la confirma.</p></div>`,
             // D-6 · Iconografía (tanda 2, 2026-11-26)
             media: [
               {
@@ -2796,6 +2796,7 @@
             ],
             reportChecklist: [
               'Sin sospecha de rotura del globo ocular (si la hay, no explorar)',
+              'Ajuste oftálmico del ecógrafo seleccionado',
               'Gel abundante sobre párpado cerrado, sin presión sobre globo',
               'Planos sagital y transversal, con el ojo quieto y en movimiento',
               'Vítreo explorado también con la ganancia alta',
@@ -2835,6 +2836,9 @@
                 ]
               }
             ],
+            reportLimits: [
+              { fields: ['dvno_od', 'dvno_oi'], text: 'Una medida aislada de la vaina del nervio óptico no descarta ni confirma hipertensión intracraneal.' }
+            ],
             reportTemplate: `POCUS OCULAR
 Fecha: ${new Date().toLocaleDateString('es-ES')}    Explorador: ____________________
 
@@ -2842,11 +2846,12 @@ INDICACIÓN:
 [Motivo clínico: pérdida visual aguda / destellos o moscas volantes / cefalea intensa]
 
 TÉCNICA:
-Sonda lineal. Gel abundante sobre párpado cerrado, sin presión sobre globo.
+Sonda lineal, ajuste oftálmico. Gel abundante sobre párpado cerrado, sin presión sobre globo.
 Calidad imagen: Óptima / Subóptima
 
 HALLAZGOS:
 DVNO OD: [[dvno_od]]    DVNO OI: [[dvno_oi]]
+(Una medida aislada no descarta ni confirma hipertensión intracraneal)
 Membrana en el vítreo: [[desprendimiento]]
 Ecos en el vítreo: [[hemorragia_vitrea]]
 Otros hallazgos: [texto libre]
@@ -5369,8 +5374,8 @@ CONCLUSIÓN / RECOMENDACIÓN:
   content: {
     technique: `<ul>
       <li><strong>Sonda:</strong> Convexa (3.5-5 MHz) o lineal para vejiga muy superficial.</li>
-      <li><strong>Preparación:</strong> Idealmente con vejiga moderadamente llena (150-300 ml) para evaluación de paredes. Muy llena también engaña.</li>
-      <li><strong>Residuo postmiccional:</strong> mirar antes cuánto hay en la vejiga y volver a medir nada más orinar. Si antes había más de 540 ml, el residuo no es valorable.</li>
+      <li><strong>Preparación:</strong> Con la vejiga moderadamente llena, para ver bien las paredes.</li>
+      <li><strong>Residuo postmiccional:</strong> mirar antes cuánto hay en la vejiga y volver a medir nada más orinar. Si estaba muy llena, el residuo puede salir alto en una persona sana (en un estudio de 25 hombres jóvenes, por encima de unos 540 ml). En quien tiene dificultad para orinar, eso no invalida un residuo alto.</li>
       <li><strong>Técnica:</strong> Cortes transversales y sagitales suprapúbicos. Evaluar contenido, paredes, y medir en 3 dimensiones.</li>
     </ul>`,
     findings: `<div class="mb-4 p-4 bg-yellow-50 rounded-lg border border-yellow-300">
@@ -5395,7 +5400,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
             <p class="font-mono text-sm font-bold">V(ml) = 0.52 × H × W × L</p>
             <p class="text-xs text-gray-600 mt-1">H=altura, W=ancho, L=longitud (cm)</p>
           </div>
-          <p class="text-xs text-gray-600 mt-1">Es una estimación: el error medio ronda el 17 % (Bih 1998).</p>
+          <p class="text-xs text-gray-600 mt-1">Es una estimación: la forma de la vejiga cambia el resultado (ver Evidencia).</p>
           <div class="mt-2 text-xs">
             <p class="font-semibold">Residuo Post-Miccional:</p>
             <ul class="ml-3">
@@ -5415,8 +5420,8 @@ CONCLUSIÓN / RECOMENDACIÓN:
             <p class="font-semibold text-red-600">Retención/Globo:</p>
             <ul class="ml-1">
               <li>• Vejiga grande y globulosa en quien no puede orinar</li>
-              <li>• Ningún volumen define la retención aguda: manda la clínica</li>
-              <li>• Crónica: el umbral más usado es 300 ml</li>
+              <li>• Aguda: no hay un residuo postmiccional consensuado que la defina; manda la clínica</li>
+              <li>• Crónica: el corte más publicado es 300 ml, si se repite y persiste (ver Evidencia)</li>
             </ul>
           </div>
           <div class="border-l-4 border-blue-400 pl-2">
@@ -5471,24 +5476,24 @@ CONCLUSIÓN / RECOMENDACIÓN:
         </ul>
       </div>
     </div>`,
-    evidence: `<p><strong>Tumor vesical, Tan et al. (2018, <em>J Urol</em>)</strong>: estudio DETECT I, pacientes con hematuria. En los 2.166 estudiados con ecografía, esta detectó el 50,7 % de los cánceres de vejiga (63,6 % sin contar las exploraciones subóptimas), con una especificidad del 99,3 %. Ninguna prueba de imagen sustituye a la cistoscopia. <a href="https://doi.org/10.1016/j.juro.2018.04.065" target="_blank" rel="noopener noreferrer">DOI</a></p>
+    evidence: `<p><strong>Tumor vesical, Tan et al. (2018, <em>J Urol</em>)</strong>: estudio DETECT I, pacientes con hematuria. En los 2.166 estudiados con ecografía, esta detectó el 50,7 % de los cánceres de vejiga (IC 95 %: 42,7-58,7; 63,6 % sin contar las exploraciones subóptimas), con una especificidad del 99,3 %. Con ecografía normal, la cistoscopia sigue haciendo falta. <a href="https://doi.org/10.1016/j.juro.2018.04.065" target="_blank" rel="noopener noreferrer">DOI</a></p>
       <p><strong>Qué se escapa, Francica et al. (2008, <em>J Ultrasound Med</em>)</strong>: 110 pacientes ya seleccionados para cistoscopia. La ecografía vio el 91,4 % de las lesiones, pero se escapaban a menudo los tumores planos y los de 15 mm o menos. La cistitis crónica causó la mayoría de los falsos positivos. <a href="https://doi.org/10.7863/jum.2008.27.6.887" target="_blank" rel="noopener noreferrer">DOI</a></p>
       <p><strong>Ecografía frente a cistoscopia en la hematuria, Ahmed et al. (2015, <em>Int Urol Nephrol</em>)</strong>: 109 pacientes. Sensibilidad y especificidad: cálculo, 82,6 % y 97,7 %; tumor, 64,7 % y 92,1 %; cistitis, 15,3 % y 96,8 %. <a href="https://doi.org/10.1007/s11255-014-0869-9" target="_blank" rel="noopener noreferrer">DOI</a></p>
       <p><strong>Cálculo vesical, guía de la EAU (2026)</strong>: sensibilidad del 20 al 83 % y especificidad del 98 al 100 % en adultos. La TC y la cistoscopia detectan más. <a href="https://uroweb.org/guidelines/urolithiasis" target="_blank" rel="noopener noreferrer">Web</a></p>
-      <p><strong>Residuo postmiccional.</strong> No existe una definición aceptada de residuo significativo; no indica por sí solo obstrucción ni predice bien la retención aguda (International Continence Society, Asimakopoulos 2016) <a href="https://doi.org/10.1002/nau.22671" target="_blank" rel="noopener noreferrer">DOI</a>. Por su variabilidad entre medidas, la EAU (2026) no fija un corte para decidir el tratamiento y da más valor a cómo cambia con el tiempo <a href="https://uroweb.org/guidelines/management-of-non-neurogenic-male-luts" target="_blank" rel="noopener noreferrer">Web</a>. En 25 hombres sanos, orinar con la vejiga a reventar dejó más de 50 ml en el 60 % (Ozden 2006) <a href="https://doi.org/10.7863/jum.2006.25.7.831" target="_blank" rel="noopener noreferrer">DOI</a>.</p>
-      <p><strong>Retención.</strong> No hay consenso sobre el volumen que define la aguda. Para la crónica, la American Urological Association propone más de 300 ml en dos medidas y durante al menos 6 meses (Serlin 2018) <a href="https://pubmed.ncbi.nlm.nih.gov/30277739/" target="_blank" rel="noopener noreferrer">PubMed</a>; los estudios han usado desde 150 hasta 1.000 ml (Christiaans 2026) <a href="https://doi.org/10.1016/j.euros.2026.06.010" target="_blank" rel="noopener noreferrer">DOI</a>.</p>
+      <p><strong>Residuo postmiccional.</strong> No existe una definición aceptada de residuo significativo; no indica por sí solo obstrucción ni predice bien la retención aguda (International Continence Society, Asimakopoulos 2016) <a href="https://doi.org/10.1002/nau.22671" target="_blank" rel="noopener noreferrer">DOI</a>. Por su variabilidad entre medidas, la EAU (2026) no fija un corte para decidir el tratamiento y da más valor a cómo cambia con el tiempo <a href="https://uroweb.org/guidelines/management-of-non-neurogenic-male-luts" target="_blank" rel="noopener noreferrer">Web</a>. En 25 hombres sanos, orinar con la vejiga a reventar dejó más de 50 ml en el 60 %, y en ninguno si antes había menos de 540 ml (Ozden 2006) <a href="https://doi.org/10.7863/jum.2006.25.7.831" target="_blank" rel="noopener noreferrer">DOI</a>. Eso explica un residuo falso en una persona sana; no quita valor al de quien no vacía bien.</p>
+      <p><strong>Retención.</strong> No hay consenso sobre el residuo postmiccional que define la aguda. Para la crónica, la American Urological Association propone más de 300 ml en dos medidas y durante al menos 6 meses (Serlin 2018) <a href="https://pubmed.ncbi.nlm.nih.gov/30277739/" target="_blank" rel="noopener noreferrer">PubMed</a>; los estudios de retención crónica han usado cortes de 150 a 1.000 ml, y el más frecuente es 300 (Christiaans 2026) <a href="https://doi.org/10.1016/j.euros.2026.06.010" target="_blank" rel="noopener noreferrer">DOI</a>.</p>
       <p><strong>Residuo e infección, May et al. (2009, <em>J Urol</em>)</strong>: en hombres sin síntomas, ningún corte sirvió para predecir un urocultivo positivo. Con 180 ml, sensibilidad del 28 % y especificidad del 94 %. <a href="https://doi.org/10.1016/j.juro.2009.01.103" target="_blank" rel="noopener noreferrer">DOI</a></p>
-      <p><strong>Fórmula del volumen.</strong> El coeficiente 0,52 no difirió del volumen sondado en 85 pacientes (Araklitis 2019) <a href="https://doi.org/10.1002/nau.23963" target="_blank" rel="noopener noreferrer">DOI</a>. La forma de la vejiga cambia el resultado: la mejor de diez fórmulas, con coeficiente 0,7, erraba un 17 % de media (Bih 1998) <a href="https://doi.org/10.1016/s0003-9993(98)90419-1" target="_blank" rel="noopener noreferrer">DOI</a>.</p>
+      <p><strong>Fórmula del volumen.</strong> Con el coeficiente 0,52, la diferencia con el volumen sondado no fue estadísticamente significativa en 85 pacientes, lo que no dice cuánto puede errar en uno concreto (Araklitis 2019) <a href="https://doi.org/10.1002/nau.23963" target="_blank" rel="noopener noreferrer">DOI</a>. La forma de la vejiga cambia el resultado: en otro estudio, la mejor de diez fórmulas, con coeficiente 0,7 y no 0,52, erraba un 17 % de media (Bih 1998) <a href="https://doi.org/10.1016/s0003-9993(98)90419-1" target="_blank" rel="noopener noreferrer">DOI</a>.</p>
       <p><strong>Grosor de la pared:</strong> Hakenberg 2000, en las fuentes de abajo.</p>`,
     pearls: `<div class="pearls-section">
       <h5>Hematuria con vejiga normal: el estudio sigue</h5>
-      <p>La ecografía deja escapar cerca de la mitad de los cánceres de vejiga. Si ve una masa, acelera la derivación; si no la ve, no cambia lo que había que hacer.</p>
+      <p>En DETECT I, un estudio de pacientes con hematuria vistos en 40 hospitales, la ecografía dejó escapar cerca de la mitad de los cánceres de vejiga. Una vejiga normal no sustituye a la cistoscopia.</p>
       <h5>Un residuo alto puede ser culpa de la espera</h5>
-      <p>Quien llega con la vejiga a reventar deja residuo aunque esté sano. Antes de dar por bueno un residuo alto, comprobar cuánto había antes de orinar y repetir la medida otro día.</p>
+      <p>Quien llega con la vejiga a reventar puede dejar residuo aunque esté sano. Antes de interpretar un residuo alto, comprobar cuánto había antes de orinar. Si era una medida programada y la persona vacía bien, se puede repetir con menos llenado. Si le cuesta orinar o tiene dolor, la vejiga muy llena no explica por sí sola el residuo.</p>
       <h5>Errores Comunes</h5>
       <p>1) Subestimar el volumen por no buscar el diámetro máximo en los tres ejes. 2) Confundir la vejiga con otra estructura quística, como un quiste ovárico grande.</p>
       <h5>Impacto Clínico</h5>
-      <p>Confirma en el momento que la vejiga está llena cuando la exploración no es clara, y evita sondar una vejiga casi vacía.</p>
+      <p>Muestra en el momento si la vejiga está llena o casi vacía cuando la exploración no es clara.</p>
       <h5>Truco Práctico</h5>
       <p>Ante una imagen dentro de la vejiga, pedir que cambie de postura. Un cálculo se mueve y deja sombra; un coágulo se mueve sin sombra; un tumor sigue pegado a la pared.</p>
     </div>`,
@@ -5638,13 +5643,13 @@ CONCLUSIÓN / RECOMENDACIÓN:
               </div>
             </div>`,
             evidence: `<p><strong>Volumen, Huang Foen Chung et al. (2004, <em>Eur Urol</em>)</strong>: la vía suprapúbica y la transrectal se correlacionan (r = 0,84), pero en el mismo paciente y el mismo día diferían más de un 30 % en 1 de cada 4. <a href="https://doi.org/10.1016/j.eururo.2004.05.002" target="_blank" rel="noopener noreferrer">DOI</a></p>
-              <p><strong>En manos de médicos de familia, de Vos et al. (2023, <em>Transl Androl Urol</em>)</strong>: 105 hombres. La vía suprapúbica sobreestimó el volumen 9,9 ml de media (IC 95 %: 5,9-13,8). Al usar ese volumen en una calculadora de riesgo de cáncer, 5 de los 11 hombres con indicación de biopsia no se habrían derivado. <a href="https://doi.org/10.21037/tau-22-640" target="_blank" rel="noopener noreferrer">DOI</a></p>
-              <p><strong>Cuánto llenar la vejiga, Yuen et al. (2002, <em>Int J Urol</em>)</strong>: la protrusión media pasó de 9,1 mm con 100 ml a 4,6 mm con 500 ml. El volumen prostático se midió bien por debajo de 400 ml. <a href="https://doi.org/10.1046/j.1442-2042.2002.00453.x" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>En manos de médicos de familia, de Vos et al. (2023, <em>Transl Androl Urol</em>)</strong>: 105 hombres en dos consultas. Frente a la transrectal del urólogo, la vía suprapúbica dio 9,9 ml más de media (IC 95 %: 5,9-13,8). Al usar ese volumen en una calculadora de riesgo de cáncer, 5 de los 11 hombres con indicación de biopsia no se habrían derivado. <a href="https://doi.org/10.21037/tau-22-640" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Cuánto llenar la vejiga, Yuen et al. (2002, <em>Int J Urol</em>)</strong>: la protrusión media pasó de 9,1 mm con 100 ml a 4,6 mm con 500 ml. El volumen se correlacionó mejor con el de la vía transrectal por debajo de 400 ml. Son 22 pacientes, medidos con anestesia general antes de una resección transuretral. <a href="https://doi.org/10.1046/j.1442-2042.2002.00453.x" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>Protrusión y obstrucción, Tan et al. (2022, <em>Eur Urol Focus</em>)</strong>: metaanálisis. Con más de 10 mm, sensibilidad del 71 % y especificidad del 77 %. Predice la obstrucción mejor que el volumen (AUC 0,83 frente a 0,71). <a href="https://doi.org/10.1016/j.euf.2021.09.016" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>Guías de la EAU (2026).</strong> Síntomas urinarios del varón: la imagen de la próstata ayuda a elegir fármaco, y conviene conocer el tamaño antes de un inhibidor de la 5-alfa-reductasa y de una intervención; la protrusión sigue en evaluación como alternativa a la urodinamia <a href="https://uroweb.org/guidelines/management-of-non-neurogenic-male-luts" target="_blank" rel="noopener noreferrer">Web</a>. Cáncer de próstata: ni la ecografía transrectal estándar es fiable para detectarlo <a href="https://uroweb.org/guidelines/prostate-cancer" target="_blank" rel="noopener noreferrer">Web</a>.</p>`,
             pearls: `<div class="pearls-section">
               <h5>El volumen no interpreta el PSA</h5>
-              <p>Una próstata grande no explica por sí sola un PSA alto. El volumen suprapúbico tiende a salir mayor que el real, y eso puede hacer parecer normal un PSA que no lo es. La decisión sobre el PSA sigue su propio camino.</p>
+              <p>Una próstata grande no explica por sí sola un PSA alto. En dos consultas de medicina de familia, el volumen suprapúbico salió de media mayor que el transrectal, y eso puede hacer parecer normal un PSA que no lo es. La decisión sobre el PSA sigue su propio camino.</p>
               <h5>Errores Comunes</h5>
               <p>Medir la protrusión con la vejiga muy llena: sale menor de lo que es. Comparar dos volúmenes de días distintos como si la diferencia fuera real: con dos aparatos y en dos días, 1 de cada 5 pacientes varió más de un 30 %.</p>
               <h5>Impacto Clínico</h5>
@@ -7892,7 +7897,7 @@ distingue derrame séptico de no séptico]`,
                   nivel: "Quiste simple",
                   clave: "Anecoico, de un lóculo, entre los dos tendones y con cuello",
                   ve: `Colección anecoica de un solo lóculo, entre la cabeza medial del gemelo y el semimembranoso, con un cuello hacia la articulación.`,
-                  lectura: `Ese hallazgo acertó en todos los casos de la serie de Ward frente a la RM. Suele acompañar a patología de la rodilla, como la artrosis (27-37 %) o una rotura de menisco, y esa causa es la que se trata.`,
+                  lectura: `Al releer las imágenes de la serie de Ward (36 rodillas), el líquido entre esos dos tendones acertó siempre frente a la RM. En los informes originales hubo dos errores: un quiste de menisco y un tumor mixoide. Suele acompañar a patología de la rodilla, como la artrosis (27-37 %) o una rotura de menisco.`,
                 },
                 {
                   nivel: "Quiste complicado",
@@ -8767,14 +8772,14 @@ distingue derrame séptico de no séptico]`,
           color: "orange",
           title: "Fascitis Plantar",
           keywords: ["dolor de talón", "talalgia", "dolor en la planta del pie", "fascia plantar", "espolón calcáneo", "dolor al levantarse"],
-          refIds: ["fascitis_costello_2024"],
+          refIds: ["fascitis_rogers_2022", "fascitis_ramu_2022", "fascitis_costello_2024", "fascitis_mcmillan_2013", "fascitis_walther_2004"],
           content: {
             technique: `<ul>
               <li><strong>Posición:</strong> Prono, con el pie en reposo unos minutos si se va a hacer elastografía. El grosor no cambia con la carga reciente.</li>
               <li><strong>Sonda:</strong> Lineal ≥ 7,5 MHz.</li>
               <li><strong>Plano longitudinal</strong> sobre la inserción calcánea medial, tobillo en dorsiflexión neutra.</li>
               <li><strong>Medir:</strong> Grosor máximo de la fascia en la inserción + documentar textura (normal: hiperecoica, fibrilar).</li>
-              <li><strong>Doppler potencia:</strong> Añadir en fase activa (neovascularización = actividad inflamatoria).</li>
+              <li><strong>Doppler potencia:</strong> Anotar si hay señal en la fascia. Lo habitual en la fascitis es que falte o sea muy leve.</li>
               <li><strong>IMC > 30:</strong> Usar asimetría entre pies (≥ 1 mm) en lugar del valor absoluto como criterio diagnóstico.</li>
             </ul>`,
             findings: `<ul>
@@ -8783,20 +8788,21 @@ distingue derrame séptico de no séptico]`,
                 <ul>
                   <li>Hipoecogenicidad <em>focal</em> (lesión anecogénica) → OR 24,92 para dolor crónico de talón (Rogers 2022)</li>
                   <li>Hipoecogenicidad <em>difusa</em> → OR 7,89</li>
-                  <li>Vascularity en Doppler potencia: exclusiva de casos sintomáticos</li>
+                  <li>Señal en Doppler potencia: apoya el diagnóstico, pero falta en la mayoría de los casos y algún talón sin dolor también la tiene</li>
                 </ul>
               </li>
               <li><strong>Diagnóstico diferencial:</strong> Fibromatosis plantar (Ledderhose) = nódulo fusiforme distal a la inserción, distinto de la fascitis.</li>
               <li><strong>Si grosor 3,5–4,5 mm:</strong> La textura ecográfica es decisiva para el diagnóstico.</li>
             </ul>`,
-            evidence: `<p><strong>Rogers et al. (2022, <em>Arthritis Care &amp; Research</em>)</strong> — Caso-control, 218 casos vs 100 controles: hipoecogenicidad focal OR 24,92, difusa OR 7,89; Doppler exclusivo en casos sintomáticos. <a href="https://doi.org/10.1002/acr.24887" target="_blank">DOI</a></p>
+            evidence: `<p><strong>Rogers et al. (2022, <em>Arthritis Care &amp; Research</em>)</strong> — Caso-control, 218 casos vs 100 controles: hipoecogenicidad focal OR 24,92, difusa OR 7,89; señal Doppler en el 22 % de los casos y en ningún control. <a href="https://doi.org/10.1002/acr.24887" target="_blank">DOI</a></p>
+              <p><strong>Doppler, otros dos estudios.</strong> Había señal en 8 de 30 personas con fascitis y en 2 de 30 sin ella, casi siempre muy leve (McMillan 2013) <a href="https://doi.org/10.2519/jospt.2013.4810" target="_blank" rel="noopener noreferrer">DOI</a>. En otra serie fue moderada o intensa en 8 de 20 talones con dolor y en 1 de 20 del lado sano, y se asoció a menos de 6 meses de evolución y a más dolor (Walther 2004) <a href="https://doi.org/10.1016/j.ultrasmedbio.2004.01.006" target="_blank" rel="noopener noreferrer">DOI</a>. Ninguno comprueba que la señal mida inflamación.</p>
               <p><strong>Ramu et al. (2022)</strong> — Grosor B-mode: S 70%, E 67%. Elastografía SWE: S 97%, E 100%. <a href="https://doi.org/10.1007/s40477-022-00694-z" target="_blank">DOI</a></p>
               <p><strong>Reposo previo, Costello et al. (2024, <em>Sensors</em>)</strong>: 29 personas sanas, medidas tras 5 minutos de reposo. Andar 5 minutos subió un 14 % la velocidad de la elastografía y no cambió el grosor. No se sabe cuánto reposo hace falta. <a href="https://doi.org/10.3390/s24144552" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>Nafees et al. (2022)</strong> — IMC elevado y carga física aumentan el grosor fisiológicamente; en obesos usar asimetría ≥ 1 mm. <a href="https://doi.org/10.1002/sono.12342" target="_blank">DOI</a></p>
               <p><strong>Certeza diagnóstica: Moderada</strong> · Certeza guía procedimientos: Moderada</p>`,
             pearls: `<div class="pearls-section">
               <h5>Perlas Clínicas</h5>
-              <p>Un grosor ≥ 4 mm aislado tiene sensibilidad moderada (70%): <strong>la textura ecográfica es el hallazgo que discrimina</strong>. En pacientes con IMC alto, el grosor puede ser ≥ 4 mm por adaptación fisiológica; el Doppler y la asimetría entre pies son más útiles.</p>
+              <p>Un grosor ≥ 4 mm aislado tiene sensibilidad moderada (70%): <strong>la textura ecográfica es el hallazgo que discrimina</strong>. En pacientes con IMC alto, el grosor puede ser ≥ 4 mm por adaptación fisiológica; la asimetría entre pies es más útil.</p>
               <h5>Errores Comunes</h5>
               <p>Medir con el pie en flexión plantar (acorta la fascia y sobreestima el grosor). No documentar la textura ecográfica. Hacer la elastografía nada más llegar andando el paciente.</p>
               <h5>Impacto Clínico</h5>
@@ -8882,9 +8888,12 @@ distingue derrame séptico de no séptico]`,
                 ]
               },
               {
-                id: 'fascia_doppler', label: 'Doppler potencia', type: 'boolean', yesIsAlert: true,
-                yesLabel: 'Neovascularización PRESENTE', noLabel: 'Negativo',
-                yesInterpretation: 'Fase activa inflamatoria', noInterpretation: 'Sin actividad vascular'
+                id: 'fascia_doppler', label: 'Señal Doppler en la fascia', type: 'select',
+                options: [
+                  { value: 'presente',     label: 'Presente (apoya la fascitis; no mide su actividad)', cls: 'badge-warn', badge: 'Presente: no mide actividad' },
+                  { value: 'ausente',      label: 'No visible (no descarta la fascitis)',               cls: 'badge-info', badge: 'No visible: no la descarta' },
+                  { value: 'no_realizado', label: 'No realizado',                                       cls: 'badge-info', badge: 'No realizado' }
+                ]
               }
             ],
             reportTemplate: `POCUS FASCITIS PLANTAR
@@ -9000,7 +9009,7 @@ CONCLUSIÓN:`,
               <li><strong>Posición:</strong> Prono, pies sobresaliendo de la camilla, tobillo neutro.</li>
               <li><strong>Sonda:</strong> Lineal ≥ 7,5 MHz.</li>
               <li><strong>Plano longitudinal</strong> (visualización de fibras) + <strong>plano transversal</strong> (medición del grosor, de delante atrás).</li>
-              <li><strong>Los dos tendones, a la misma altura.</strong> No hay un grosor normal que valga para todos: la referencia es el otro lado.</li>
+              <li><strong>Los dos tendones, a la misma altura.</strong> No hay un grosor normal que valga para todos: la referencia es el otro lado, si está sano.</li>
               <li><strong>Doppler potencia:</strong> Anotar si hay flujo dentro o alrededor del tendón.</li>
               <li><strong>Si sospecha de rotura:</strong> Ecografía dinámica con compresión gemelar (maniobra de Thompson sonográfica), mirando si el movimiento pasa de un cabo al otro.</li>
             </ul>`,
@@ -9023,7 +9032,7 @@ CONCLUSIÓN:`,
               <h5>Clave Diagnóstica</h5>
               <p>La compresión gemelar bajo ecografía ayuda más que la imagen quieta a reconocer una rotura completa: el movimiento no pasa de un cabo al otro.</p>
               <h5>Si la clínica es de rotura, manda la clínica</h5>
-              <p>Pedrada, hueco palpable o Thompson positivo se derivan con urgencia aunque la ecografía no enseñe la rotura: se escapan unas 5 de cada 100, y eso en estudios de pacientes operados.</p>
+              <p>Pedrada, hueco palpable o Thompson positivo se derivan con urgencia aunque la ecografía no enseñe la rotura: en los estudios de pacientes operados no se vieron unas 5 de cada 100 roturas completas.</p>
               <h5>El Doppler no mide la actividad</h5>
               <p>Ver flujo no significa que la tendinopatía esté activa, y en un tendón sin dolor puede no significar nada.</p>
               <h5>No buscar en quien no tiene dolor</h5>
@@ -9188,16 +9197,16 @@ CONCLUSIÓN:`,
             findings: `<ul>
               <li><strong>Hipoecogenicidad intrasustancia</strong> en la inserción humeral del extensor común (origen del ECRB).</li>
               <li><strong>Calcificaciones:</strong> Imágenes hiperecoicas con o sin sombra posterior.</li>
-              <li><strong>Irregularidad del hueso</strong> en la inserción. Un espolón aislado dice poco: lo tiene la mitad de la población.</li>
+              <li><strong>Irregularidad del hueso</strong> en la inserción. Un espolón aislado dice poco: en un estudio lo tenía la mitad de las personas con los codos sanos.</li>
               <li><strong>Desgarro:</strong> Parcial (discontinuidad focal) o total (brecha completa).</li>
               <li><strong>Doppler potencia:</strong> El flujo dentro del tendón apoya la tendinopatía, pero no mide el dolor ni la gravedad.</li>
             </ul>`,
-            evidence: `<p><strong>Exactitud, Dones et al. (2014, <em>BMC Med Imaging</em>)</strong>: revisión sistemática. Hipoecogenicidad: sensibilidad 64 %, especificidad 82 %. Doppler: 26 % y 100 %, con solo dos estudios. <a href="https://doi.org/10.1186/1471-2342-14-10" target="_blank" rel="noopener noreferrer">DOI</a></p>
+            evidence: `<p><strong>Exactitud, Dones et al. (2014, <em>BMC Med Imaging</em>)</strong>: revisión sistemática. Hipoecogenicidad: sensibilidad 64 %, especificidad 82 %. Doppler de potencia: 26 % y 100 %, con solo dos estudios y sensibilidades muy distintas entre sí. <a href="https://doi.org/10.1186/1471-2342-14-10" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>Latham y Smith (2014, <em>Orthop Traumatol Surg Res</em>)</strong>: 10 estudios y 1.077 codos. La sensibilidad fue del 64 al 100 % y la especificidad del 36 al 100 %: depende mucho del explorador, el equipo y la fase. <a href="https://doi.org/10.1016/j.otsr.2014.01.006" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>Frente a la RM, Miller et al. (2002, <em>J Clin Ultrasound</em>)</strong>: la RM detectó más (sensibilidad del 90 al 100 %, frente al 64-82 % de la ecografía). Proponen empezar por la ecografía y dejar la RM para quien sigue con síntomas y tiene una ecografía normal. Estudio muy pequeño. <a href="https://doi.org/10.1002/jcu.10063" target="_blank" rel="noopener noreferrer">DOI</a></p>
-              <p><strong>Desgarros, Bachta et al. (2017, <em>PLoS One</em>)</strong>: 58 pacientes con epicondilitis crónica, comparados con la RM. Sensibilidad 64,5 % y especificidad 85,2 %. A ninguno sin desgarro en la ecografía se le encontró uno de más de la mitad del grosor en la RM. <a href="https://doi.org/10.1371/journal.pone.0181828" target="_blank" rel="noopener noreferrer">DOI</a></p>
-              <p><strong>Doppler, grosor y espolón, Krogh et al. (2020, <em>Am J Sports Med</em>)</strong>: 60 pacientes y 264 personas con codos sanos. El flujo apoya el diagnóstico, pero ni el flujo ni el grosor ni el espolón se relacionaron con el dolor, la función o la duración. Espolón en el 78 % de los codos enfermos y en el 50 % de la población. <a href="https://doi.org/10.1177/0363546520921949" target="_blank" rel="noopener noreferrer">DOI</a></p>
-              <p><strong>Los estudios no coinciden sobre el Doppler negativo.</strong> Para Krogh obliga a pensar en otro diagnóstico; en la revisión de Dones faltaba en unos 3 de cada 4 codos con epicondilitis.</p>
+              <p><strong>Desgarros, Bachta et al. (2017, <em>PLoS One</em>)</strong>: 58 pacientes con epicondilitis crónica, comparados con la RM. Sensibilidad 64,5 % y especificidad 85,2 %. A ninguno sin desgarro en la ecografía se le encontró en la RM uno del 50 % del grosor o más. <a href="https://doi.org/10.1371/journal.pone.0181828" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Doppler, grosor y espolón, Krogh et al. (2020, <em>Am J Sports Med</em>)</strong>: 60 pacientes con epicondilitis crónica y 264 personas con codos sanos. El flujo apoya el diagnóstico, pero ni el flujo ni el grosor ni el espolón se relacionaron con el dolor, la función o la duración. Espolón en el 78 % de los codos enfermos y en el 50 % de esas 264 personas. <a href="https://doi.org/10.1177/0363546520921949" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Los estudios no coinciden sobre el Doppler negativo.</strong> Krogh aconseja plantearse otro diagnóstico si no hay flujo. En los dos estudios que reúne Dones, faltaba en unos 3 de cada 4 codos con epicondilitis. Por eso aquí un Doppler sin señal no la descarta.</p>
               <p><strong>Evolución, Clarke et al. (2010, <em>Am J Sports Med</em>)</strong>: un desgarro grande dentro del tendón y la rotura del ligamento colateral lateral se asociaron a peor evolución. La cantidad de flujo Doppler, no. <a href="https://doi.org/10.1177/0363546509359066" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>Codos sin historia de dolor, Jaén-Díaz et al. (2010, <em>J Ultrasound Med</em>)</strong>: 240 pacientes en España. Tenían alteraciones el 7,7 % de quienes nunca habían tenido epicondilalgia y el 79,5 % de quienes sí. <a href="https://doi.org/10.7863/jum.2010.29.12.1717" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>Qué prueba primero:</strong> la ecografía, por accesible, y la RM si el resultado es dudoso o la lesión es extensa (Lerchbaumer y Diekhoff 2023) <a href="https://doi.org/10.1007/s00132-023-04368-4" target="_blank" rel="noopener noreferrer">DOI</a>. El diagnóstico es clínico, y en el dolor crónico de codo se prefiere la RM (Fry 2023) <a href="https://pubmed.ncbi.nlm.nih.gov/38109045/" target="_blank" rel="noopener noreferrer">PubMed</a>.</p>`,
@@ -9348,32 +9357,30 @@ CONCLUSIÓN:`,
           color: "pink",
           title: "Tenosinovitis de De Quervain",
           keywords: ["dolor en la muñeca", "dolor en el pulgar", "tendinitis del pulgar", "tenosinovitis", "Finkelstein", "estiloides radial", "primer compartimento extensor"],
-          refIds: ["dequervain_lee_2017", "dequervain_rousset_2010", "dequervain_kitridis_2024", "dequervain_mcdermott_2012", "dequervain_jung_2022"],
+          refIds: ["dequervain_lee_2017", "dequervain_rousset_2010", "dequervain_kitridis_2024", "dequervain_mcdermott_2012", "dequervain_jung_2022", "dequervain_bhat_2022", "dequervain_ferreira_2025"],
           content: {
             technique: `<ul>
               <li><strong>Sonda:</strong> Lineal ≥ 15 MHz si disponible.</li>
               <li><strong>Plano transversal</strong> sobre la estiloides radial.</li>
-              <li><strong>Identificar APL y EPB</strong> (tendones del 1.er compartimento extensor) y el <strong>tabique interpuesto</strong> antes de cualquier procedimiento (lo tenía el 62 % de los pacientes operados). Una cresta en el hueso, con doble surco, lo delata.</li>
-              <li><strong>Para infiltración:</strong> Abordaje en plano, aguja paralela al tendón largo, inyectar en la vaina sinovial (el líquido debe rodear el tendón en tiempo real).</li>
-              <li><strong>Si hay tabique:</strong> El que suele estar enfermo es el compartimento del EPB. Anotar si el tabique es completo.</li>
+              <li><strong>Identificar APL y EPB</strong> (tendones del 1.er compartimento extensor) y buscar un <strong>tabique interpuesto</strong> (lo tenía el 62 % de los pacientes operados). Una cresta en el hueso, con doble surco, lo delata.</li>
+              <li><strong>Si hay tabique:</strong> Anotar si es completo o incompleto y qué tendones están alterados. Entre los pacientes de Jung, todos con tabique completo, el EPB estaba alterado siempre y el APL en 1 de cada 3, nunca solo.</li>
             </ul>`,
             findings: `<ul>
               <li><strong>Engrosamiento</strong> de los tendones APL y EPB en plano transversal.</li>
               <li><strong>Líquido peritendinoso:</strong> Halo hipoecogénico rodeando el tendón.</li>
-              <li><strong>Tabique interpuesto:</strong> Divide el compartimento en dos, uno para cada tendón. Es frecuente también en muñecas sin enfermedad, así que no diagnostica nada por sí solo. Importa si se va a infiltrar, porque con tabique hay más recaídas.</li>
+              <li><strong>Tabique interpuesto:</strong> Divide el compartimento en dos, uno para cada tendón. Es frecuente también en muñecas sin enfermedad, así que no diagnostica nada por sí solo. Conviene describirlo: entre los pacientes infiltrados, las recaídas fueron más frecuentes con tabique.</li>
               <li><strong>Signo de la "bufanda":</strong> Los tendones no se deslizan libremente al mover el pulgar (visible en exploración dinámica).</li>
             </ul>`,
             evidence: `<p><strong>Bhat et al. (2022, <em>Musculoskeletal Surgery</em>)</strong> — Comparativo no aleatorizado, 62 pacientes: a los 6 meses, resultados funcionales (DASH/PRWE/VAS) comparables entre infiltración ecoguiada (32) y cirugía (30). Tras infiltrar hubo 2 recurrencias, a los 8 y a los 10 meses. Tras operar, 3 pacientes con dolor a la presión y 2 con adormecimiento en la cicatriz. Cada paciente eligió su tratamiento. <a href="https://doi.org/10.1007/s12306-022-00735-0" target="_blank">DOI</a></p>
               <p><strong>Ferreira Villanova et al. (2025, <em>Hand Surg Rehab</em>)</strong> — Cohorte, 34 pacientes refractarios: liberación percutánea ecoguiada VAS 7,4 → 1,1; QuickDASH 55 → 9,4, solo 3 complicaciones menores. <a href="https://doi.org/10.1016/j.hansur.2025.102087" target="_blank">DOI</a></p>
-              <p><strong>Silva et al. (2022, <em>Skeletal Radiol</em>)</strong> — Protocolo infiltración ecoguiada tendones MMSS con énfasis en tabique de De Quervain. <a href="https://doi.org/10.1007/s00256-022-04174-7" target="_blank">DOI</a></p>
               <p><strong>Frecuencia del tabique, Lee et al. (2017, <em>J Plast Reconstr Aesthet Surg</em>)</strong>: revisión sistemática. En el 62,2 % de los pacientes operados y en el 43,7 % de los cadáveres sin enfermedad; más de la mitad eran incompletos. <a href="https://doi.org/10.1016/j.bjps.2016.08.020" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>Se ve con ecografía, Rousset et al. (2010, <em>Radiology</em>)</strong>: 40 antebrazos de cadáver. Acertó en el 95 % al buscar el tabique y en el 100 % al buscar la cresta ósea, que lo acompañaba siempre. <a href="https://doi.org/10.1148/radiol.10092265" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>Tabique y recaída.</strong> De 50 pacientes infiltrados, 15 recayeron en 6 semanas, más si había tabique (Kitridis 2024) <a href="https://doi.org/10.3390/jpm14090928" target="_blank" rel="noopener noreferrer">DOI</a>. En otra serie recayó el 14 % de las muñecas, todas con el compartimento dividido (McDermott 2012) <a href="https://doi.org/10.1007/s11999-012-2369-5" target="_blank" rel="noopener noreferrer">DOI</a>.</p>
-              <p><strong>¿Los dos compartimentos o solo uno? Jung et al. (2022, <em>Clin Orthop Relat Res</em>)</strong>: ensayo aleatorizado con 50 pacientes y tabique completo. Infiltrar solo el compartimento del EPB alivió el dolor igual que infiltrar los dos, con menos pérdida de color en la piel (33 % frente a 67 %). <a href="https://doi.org/10.1097/CORR.0000000000002018" target="_blank" rel="noopener noreferrer">DOI</a></p>
-              <p><strong>Certeza: Moderada</strong> (diagnóstico) · <strong>Moderada</strong> (infiltración ecoguiada vs ciega) · <strong>Baja</strong> (liberación percutánea)</p>`,
+              <p><strong>Tabique completo, Jung et al. (2022, <em>Clin Orthop Relat Res</em>)</strong>: ensayo aleatorizado con 50 pacientes, 48 analizados. Todos tenían tabique completo y el tendón del EPB alterado en la ecografía. A las 6 y a las 12 semanas no se detectó diferencia de dolor entre infiltrar solo el compartimento del EPB e infiltrar los dos. La piel perdió color en 8 de 24 y en 16 de 24. <a href="https://doi.org/10.1097/CORR.0000000000002018" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Certeza:</strong> sin graduar. Estos trabajos estudian el tabique o el resultado de un tratamiento; ninguno mide cuánto acierta la ecografía al diagnosticar la tenosinovitis.</p>`,
             pearls: `<div class="pearls-section">
               <h5>El Tabique — La Aportación Diferencial del POCUS</h5>
-              <p>El tabique entre APL y EPB aparece en unos 6 de cada 10 pacientes operados, y con él hay más recaídas tras infiltrar. La ecografía lo identifica antes de cualquier procedimiento. Encontrarlo no obliga a pinchar dos veces: en un ensayo bastó con el compartimento del EPB.</p>
+              <p>El tabique entre APL y EPB aparece en unos 6 de cada 10 pacientes operados, y en las series de pacientes infiltrados las recaídas fueron más frecuentes en quienes lo tenían. La ecografía permite describir si está, si es completo y qué tendones están alterados.</p>
               <h5>Infiltración y Cirugía: Comparables a 6 Meses</h5>
               <p>En un estudio no aleatorizado de 62 pacientes, la infiltración corticoidea ecoguiada dio resultados funcionales comparables a los de la cirugía a los 6 meses; las 2 recurrencias aparecieron después. Cada paciente eligió su tratamiento, así que el estudio no dice cuál debe ir primero.</p>
             </div>`,
@@ -10198,12 +10205,12 @@ CONCLUSIÓN:`,
               <li><strong>Contenido herniario en niños</strong> (Ohkura 2022, 524 hernias con ecografía antes de operar): en menores de 12 meses, intestino en el 91% de los varones y <em>ovario en el 89,5% de las niñas</em>, con riesgo de torsión ovárica. Desde los 2 años lo más frecuente es el epiplón (78,6% en niños, 88% en niñas).</li>
               <li><strong>Hernia deportiva:</strong> Aumento del diámetro del canal inguinal — criterio principal (S 89%, E 50%).</li>
             </ul>`,
-            evidence: `<p><strong>Ohkura et al. (2022, <em>Pediatrics International</em>)</strong> — Serie, 524 hernias pediátricas: contenido ovárico en el 89,5% de niñas &lt; 12 meses, con 2 casos de torsión ovárica en el saco. El POCUS inguinal tiene valor añadido clave en la urgencia pediátrica. <a href="https://doi.org/10.1111/ped.15193" target="_blank">DOI</a></p>
+            evidence: `<p><strong>Ohkura et al. (2022, <em>Pediatrics International</em>)</strong> — Serie, 524 hernias pediátricas: contenido ovárico en el 89,5% de niñas &lt; 12 meses, con 2 casos de torsión ovárica en el saco. <a href="https://doi.org/10.1111/ped.15193" target="_blank">DOI</a></p>
               <p><strong>Ioffe et al. (2020)</strong> — 50 futbolistas: para hernia deportiva, ecografía S 89%, E 50%; RM S 92%, E 79%. Los autores aconsejan combinarlas; esas cifras son de cada prueba por separado. PMID 32731711</p>
               <p><strong>Certeza: Moderada</strong> (diagnóstico directa/indirecta, reductible). La serie pediátrica describe el contenido de las hernias; no mide la exactitud del Doppler</p>`,
             pearls: `<div class="pearls-section">
               <h5>Urgencia Pediátrica</h5>
-              <p>En lactantes niñas: el contenido herniario es el <strong>ovario en el 89,5% de los casos</strong>. Un ovario irreductible puede torsionarse dentro del saco: urgencia quirúrgica. La falta de flujo Doppler refuerza la sospecha; ver flujo no la descarta.</p>
+              <p>En una serie de hernias estudiadas con ecografía antes de operar, el contenido era el <strong>ovario en el 89,5% de las niñas de menos de 12 meses</strong>. Un ovario irreductible puede torsionarse dentro del saco: urgencia quirúrgica. La falta de flujo Doppler refuerza la sospecha; ver flujo no la descarta.</p>
               <h5>Hernia Irreductible</h5>
               <p>Una hernia que no se reduce al relajar y duele hace sospechar estrangulación → derivación urgente sin demora, con o sin flujo en el Doppler.</p>
             </div>`,
@@ -10295,6 +10302,7 @@ CONCLUSIÓN:`,
           title: "Bursitis Subacromial-Subdeltoidea",
           keywords: ["hombro doloroso", "dolor de hombro", "bursitis", "bolsa subacromial", "pinzamiento subacromial", "infiltración de hombro"],
           refId: "bursitis_eliason_2021",
+          refIds: ["bursa_tsai_2007", "bursa_girish_2011"],
           content: {
             // Técnica guiada (piloto, 02/12/2026): esquema + paso a paso + escalera.
             esquemaSonda: "hombro",
@@ -10331,20 +10339,20 @@ CONCLUSIÓN:`,
               peldanos: [
                 {
                   nivel: "Normal",
-                  clave: "Menos de 2 mm, o no se ve",
-                  ve: `No se ve, o es una capa ínfima de menos de 2 mm entre dos líneas de grasa brillante.`,
+                  clave: "Una capa finísima, o no se ve",
+                  ve: `No se ve, o es una capa muy fina entre dos líneas de grasa brillante. Suele medir menos de 2 mm.`,
                 },
                 {
                   nivel: "Bursa engrosada o con líquido",
-                  clave: "Más de 2 mm · lo que pesa es la asimetría",
-                  ve: `Colección anecoica o hipoecoica entre el supraespinoso y el deltoides o el acromion. Más de 2 mm sugiere bursitis.`,
-                  lectura: `Lo que pesa es la <strong>asimetría</strong>: más de 2 mm de diferencia con el otro hombro se considera significativa. En pacientes de atención primaria con dolor subacromial de un solo lado, el 73 % de las bursitis fueron bilaterales (Eliason 2021).`,
+                  clave: "Más gruesa que la del otro hombro · sin un corte fiable",
+                  ve: `Colección anecoica o hipoecoica entre el supraespinoso y el deltoides o el acromion.`,
+                  lectura: `<strong>No hay un grosor que separe con fiabilidad la bursa enferma de la sana.</strong> En 268 pacientes con dolor de un solo hombro medía de media 1,27 mm en el lado doloroso y 0,75 mm en el otro: las dos por debajo de 2 mm (Tsai 2007). Compararla con el otro lado orienta, con un límite: en pacientes de atención primaria con dolor subacromial de un solo lado, el 73 % de las bursitis fueron bilaterales (Eliason 2021).`,
                 },
                 {
                   nivel: "Con señal Doppler en la pared",
                   clave: "Flujo en la pared",
                   ve: `Flujo con Doppler de potencia en la pared o en la sinovial engrosada.`,
-                  lectura: `Sugiere inflamación activa.`,
+                  lectura: `Se anota como hallazgo. Ninguna de las fuentes de esta ficha mide si indica inflamación activa.`,
                 },
                 {
                   nivel: "Con patología del tendón de debajo",
@@ -10367,12 +10375,14 @@ CONCLUSIÓN:`,
               ],
             },
             evidence: `<p><strong>Eliason et al. (2021, <em>Physiother Theory &amp; Practice</em>)</strong> — 115 pacientes de AP con síndrome subacromial unilateral (Estocolmo): bursitis en el 90% del hombro sintomático vs 74% del asintomático; <strong>73% de bursitis bilaterales</strong>; calcificaciones sin diferencias entre hombros (18% vs 12%). <a href="https://doi.org/10.1080/09593985.2021.1962462" target="_blank">DOI</a></p>
-              <p><strong>Certeza: Moderada</strong> (diagnóstico de bursitis) · <strong>Baja</strong> (interpretación aislada sin tendinopatía)</p>`,
+              <p><strong>Grosor, Tsai et al. (2007, <em>Chang Gung Med J</em>)</strong>: 268 pacientes con dolor de un solo hombro. Grosor medio de 1,27 mm en el lado con dolor y de 0,75 mm en el otro. Los autores dan por normal menos de 2 mm y avisan de que una bursa engrosada puede medir menos. <a href="https://pubmed.ncbi.nlm.nih.gov/17596002/" target="_blank" rel="noopener noreferrer">PubMed</a></p>
+              <p><strong>Hombros sin dolor, Girish et al. (2011, <em>AJR</em>)</strong>: 51 hombres de 40 a 70 años sin síntomas. La bursa estaba engrosada en el 78 %. <a href="https://doi.org/10.2214/AJR.11.6971" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Certeza:</strong> sin graduar. Estos estudios describen con qué frecuencia aparece; ninguno compara la ecografía con una prueba de referencia.</p>`,
             pearls: `<div class="pearls-section">
               <h5>La Bursitis Bilateral es la Regla</h5>
               <p>El 73% de las bursitis en hombro sintomático son bilaterales. <strong>Siempre comparar con el lado asintomático.</strong> También la tenía el 74 % de los hombros sin dolor, así que verla no explica por sí sola el dolor.</p>
-              <h5>Guía de Infiltración</h5>
-              <p>La infiltración ecoguiada de la bursa mejora la precisión frente a la técnica ciega, especialmente en pacientes obesos o con anatomía difícil.</p>
+              <h5>Una bursa fina no es siempre normal, ni una gruesa enferma</h5>
+              <p>Los 2 mm que se dan como límite no separan: en Tsai, la media del hombro con dolor no llegaba. Y en hombres sin dolor, la bursa engrosada es lo más frecuente.</p>
             </div>`,
             // D-6 · Iconografía (tanda 3, 2026-11-26)
             media: [
@@ -10420,20 +10430,13 @@ CONCLUSIÓN:`,
             ],
             reportFields: [
               {
-                id: 'bursa_grosor', label: 'Grosor bursa (lado sintomático)', type: 'number', unit: 'mm', step: 0.1, min: 0, max: 20,
-                thresholds: [
-                  { min: 0,   max: 2.0, cls: 'badge-normal', label: 'Normal / no visible (< 2 mm)' },
-                  { min: 2.1, max: 5.0, cls: 'badge-warn',   label: 'Bursitis (> 2 mm — comparar bilateral)' },
-                  { min: 5.1, max: 999, cls: 'badge-alert',  label: 'Bursitis importante (> 5 mm)' }
-                ]
+                // Sin umbrales: ningún corte separa la bursa sana de la enferma (Tsai 2007, Eliason 2021).
+                id: 'bursa_grosor', label: 'Grosor de la bursa (lado con dolor)', type: 'number', unit: 'mm', step: 0.1, min: 0, max: 20
               },
-              {
-                id: 'bursa_asimetria', label: 'Asimetría vs hombro contralateral', type: 'number', unit: 'mm', step: 0.1, min: 0, max: 20,
-                thresholds: [
-                  { min: 0,   max: 1.9, cls: 'badge-normal', label: 'Sin asimetría significativa (< 2 mm)' },
-                  { min: 2.0, max: 999, cls: 'badge-alert',  label: 'Asimetría significativa (≥ 2 mm)' }
-                ]
-              }
+              { id: 'bursa_grosor_contra', label: 'Grosor de la bursa (otro hombro)', type: 'number', unit: 'mm', step: 0.1, min: 0, max: 20 }
+            ],
+            reportLimits: [
+              { fields: ['bursa_grosor', 'bursa_grosor_contra'], text: 'Ningún grosor de la bursa establece ni descarta por sí solo que sea la causa del dolor.' }
             ],
             reportTemplate: `POCUS BURSITIS SUBACROMIAL
 Fecha: ${new Date().toLocaleDateString('es-ES')}    Explorador: ____________________
@@ -10441,8 +10444,8 @@ Fecha: ${new Date().toLocaleDateString('es-ES')}    Explorador: ________________
 TÉCNICA: Sonda lineal. Rotación interna. Secciones longitudinal + transversal.
 
 HALLAZGOS:
-Grosor bursa (sintomático): [[bursa_grosor]]
-Asimetría vs contralateral: [[bursa_asimetria]]
+Grosor de la bursa (lado con dolor): [[bursa_grosor]]
+Grosor de la bursa (otro hombro): [[bursa_grosor_contra]]
 Tendón supraespinoso: ____   Doppler: ____
 
 CONCLUSIÓN:`,
@@ -10732,13 +10735,13 @@ Derivar a cirugía de la mano si la contractura MCF es ≥ 30° o hay cualquier 
               </li>
               <li><strong>Varicocele y fertilidad:</strong> en varones infértiles, tener varicocele clínico se asoció con azoospermia (OR ajustada 3,23) y con oligozoospermia (OR sin ajustar 2,71) (Misra 2025).</li>
             </ul>`,
-            evidence: `<p><strong>Freeman et al. (ESUR-SPIWG, 2020, <em>European Radiology</em>)</strong> — Guía de práctica clínica del consenso europeo (15 preguntas clínicas): estándar de exploración, criterios diagnósticos y clasificación Doppler. El criterio de 3 mm con reflujo Doppler es el umbral validado por consenso europeo. <a href="https://doi.org/10.1007/s00330-019-06280-y" target="_blank">DOI</a></p>
+            evidence: `<p><strong>Freeman et al. (ESUR-SPIWG, 2020, <em>European Radiology</em>)</strong> — Guía de práctica clínica del consenso europeo (15 preguntas clínicas): cómo explorar, interpretar y clasificar el varicocele con ecografía. Los autores parten de que no hay acuerdo general sobre la técnica ni sobre los criterios. <a href="https://doi.org/10.1007/s00330-019-06280-y" target="_blank">DOI</a></p>
               <p><strong>Misra &amp; Srivastava (2025, <em>Cureus</em>)</strong> — Prospectivo, 90 varones infértiles, 45 con varicocele clínico y 45 sin él: azoospermia, OR ajustada 3,23 (IC 95% 1,18–8,82); oligozoospermia, OR sin ajustar 2,71 (1,12–6,55). El alto grado izquierdo también se asoció con las dos (p = 0,014 y p = 0,007). Diámetro medio del plexo izquierdo: 2,95 vs 1,47 mm (p &lt; 0,001). <a href="https://doi.org/10.7759/cureus.95873" target="_blank">DOI</a></p>
               <p><strong>Guía de la EAU sobre salud sexual y reproductiva</strong>, capítulo de infertilidad masculina (consultada el 21/12/2026): el diagnóstico es por exploración física; el Doppler, si no es concluyente. Criterio: &gt; 3 mm de pie y con Valsalva, y reflujo de más de 2 segundos. <a href="https://uroweb.org/guidelines/sexual-and-reproductive-health/chapter/male-infertility" target="_blank" rel="noopener">EAU</a></p>
-              <p><strong>Certeza: Alta</strong> (diagnóstico técnico) · <strong>Moderada</strong> (correlación con infertilidad y decisión de tratamiento)</p>`,
+              <p><strong>Certeza:</strong> sin graduar. El criterio sale de una guía; la asociación con la infertilidad, de un estudio de 90 varones que no evalúa tratamientos.</p>`,
             pearls: `<div class="pearls-section">
-              <h5>Doppler Color — Imprescindible</h5>
-              <p>El diámetro de 3 mm es necesario pero no suficiente. El <strong>reflujo Doppler color con Valsalva</strong> es lo que confirma el diagnóstico de varicocele. Sin Doppler el diagnóstico es incompleto.</p>
+              <h5>Diámetro y reflujo, los dos juntos</h5>
+              <p>Ninguno basta por sí solo. El criterio de la EAU pide venas de más de 3 mm, de pie y con Valsalva, <strong>y además</strong> un reflujo de más de 2 segundos en el Doppler color. Hay que medir cuánto dura: un reflujo breve no lo cumple.</p>
               <h5>Impacto en Fertilidad</h5>
               <p>En varones infértiles, tener varicocele se asocia con azoospermia (OR ajustada 3,23) y con oligozoospermia (OR sin ajustar 2,71). El estudio no evalúa si la ecografía debe ir antes de derivar. Para la guía de la EAU, el varicocele se diagnostica con la exploración física, y el Doppler se añade cuando no es concluyente.</p>
             </div>`,
@@ -10800,21 +10803,25 @@ Derivar a cirugía de la mano si la contractura MCF es ≥ 30° o hay cualquier 
               'Sonda lineal ≥ 7,5 MHz, paciente de pie con Valsalva',
               'Plexo pampiniforme bilateral evaluado',
               'Diámetros medidos en reposo y con Valsalva',
-              'Doppler color con Valsalva realizado (reflujo)',
+              'Doppler color con Valsalva: reflujo y cuánto dura',
               'Testículo evaluado (volumen, ecoestructura)'
             ],
             reportFields: [
               {
                 id: 'varicocele_diametro', label: 'Diámetro plexo pampiniforme (izq.)', type: 'number', unit: 'mm', step: 0.1, min: 0, max: 15,
                 thresholds: [
-                  { min: 0,   max: 2.9, cls: 'badge-normal', label: 'Normal (< 3 mm)' },
-                  { min: 3.0, max: 999, cls: 'badge-alert',  label: 'Varicocele (≥ 3 mm — confirmar con Doppler)' }
+                  { max: 3, cls: 'badge-info', label: '≤ 3 mm: no llega al criterio de la EAU' },
+                  { min: 3, cls: 'badge-warn', label: '> 3 mm: valorar junto con el reflujo' }
                 ]
               },
               {
-                id: 'varicocele_reflujo', label: 'Reflujo Doppler con Valsalva', type: 'boolean', yesIsAlert: false,
-                yesLabel: 'REFLUJO PRESENTE — varicocele confirmado', noLabel: 'Sin reflujo',
-                yesInterpretation: 'Varicocele confirmado — clasificar grado clínico', noInterpretation: 'Sin reflujo — no varicocele hemodinámico'
+                id: 'varicocele_reflujo', label: 'Reflujo en Doppler color con Valsalva (izq.)', type: 'select',
+                options: [
+                  { value: 'mas_2s',       label: 'Más de 2 segundos (criterio de la EAU si las venas pasan de 3 mm)', cls: 'badge-warn', badge: 'Más de 2 s: valorar con el diámetro' },
+                  { value: 'breve',        label: '2 segundos o menos (no llega al criterio de la EAU)',               cls: 'badge-info', badge: '2 s o menos: no llega al criterio' },
+                  { value: 'no_visible',   label: 'No visible',                                                        cls: 'badge-info', badge: 'No visible' },
+                  { value: 'no_valorable', label: 'No valorable',                                                      cls: 'badge-warn', badge: 'No valorable' }
+                ]
               }
             ],
             reportTemplate: `POCUS VARICOCELE
@@ -10838,17 +10845,18 @@ CONCLUSIÓN:`,
           color: "slate",
           title: "Quiste de Baker / Diagnóstico Diferencial TVP",
           keywords: ["pierna hinchada", "dolor de pantorrilla", "quiste poplíteo", "rotura de quiste de Baker", "hueco poplíteo", "trombosis venosa"],
+          refIds: ["baker_ward_2001", "baker_tejero_2019"],
           content: {
             technique: `<ul>
               <li><strong>Sonda:</strong> Lineal sobre la fosa poplítea.</li>
               <li><strong>Buscar el quiste:</strong> Entre la cabeza medial del gastrocnemio y el tendón del semimembranoso.</li>
-              <li><strong>Identificar el cuello de comunicación</strong> entre el quiste y la articulación de la rodilla — signo patognomónico (presente en el 90–95% de los casos).</li>
+              <li><strong>Identificar el cuello de comunicación</strong> entre el quiste y la articulación de la rodilla. Es lo que distingue un quiste de Baker de otras lesiones de la fosa poplítea.</li>
               <li><strong>Doppler color:</strong> Ausencia de señal dentro del quiste (vs TVP: ausencia de señal dentro del trombo, pero la vena es compresible hasta el trombo).</li>
               <li><strong>Si hay sospecha de TVP:</strong> comprimir la vena poplítea. Que se colapse solo informa de ese segmento; si la sospecha persiste, hace falta la exploración venosa completa.</li>
             </ul>`,
             findings: `<ul>
               <li><strong>Quiste de Baker íntegro:</strong> Imagen quística (anecogénica, refuerzo posterior acústico) en la fosa poplítea.</li>
-              <li><strong>Cuello de comunicación:</strong> Canal entre el quiste y la articulación de la rodilla — <em>signo patognomónico</em>.</li>
+              <li><strong>Cuello de comunicación:</strong> Canal entre el quiste y la articulación, que pasa entre el semimembranoso y la cabeza medial del gemelo. Si no se ve, la colección puede ser otra cosa, como un quiste de menisco o un tumor.</li>
               <li><strong>Quiste roto:</strong> Imagen "cometaria" — contenido líquido que diseca los planos musculares distalmente por la pantorrilla.</li>
               <li><strong>Quiste y TVP se confunden, y pueden coexistir:</strong>
                 <ul>
@@ -10858,7 +10866,8 @@ CONCLUSIÓN:`,
                 </ul>
               </li>
             </ul>`,
-            evidence: `<p><strong>Tejero et al. (2018, <em>Emergencias</em>)</strong> — Serie, 7 casos (Hospital Virgen del Rocío, Sevilla): todos diagnosticados de TVP sin imagen y tratados con HBPM terapéutica → empeoramiento súbito y síndrome compartimental en <strong>los 7</strong>; 4 necesitaron fasciotomía urgente. Los autores piden una eco-Doppler para distinguirlos. PMID 30638346</p>
+            evidence: `<p><strong>Cómo se reconoce, Ward et al. (2001, <em>AJR</em>)</strong>: 36 rodillas comparadas con la RM. Al releer las imágenes, el líquido entre los dos tendones y comunicado con el quiste acertó siempre. En los informes originales, 2 de los 23 llamados quiste de Baker eran otra cosa: un quiste de menisco y un liposarcoma mixoide. <a href="https://pubmed.ncbi.nlm.nih.gov/11159077/" target="_blank" rel="noopener noreferrer">PubMed</a></p>
+              <p><strong>Tejero et al. (2018, <em>Emergencias</em>)</strong> — Serie, 7 casos (Hospital Virgen del Rocío, Sevilla): todos diagnosticados de TVP sin imagen y tratados con HBPM terapéutica → empeoramiento súbito y síndrome compartimental en <strong>los 7</strong>; 4 necesitaron fasciotomía urgente. Los autores piden una eco-Doppler para distinguirlos. PMID 30638346</p>
               <p><strong>Gao et al. (2024, <em>J Clin Ultrasound</em>)</strong> — Revisión con imágenes: el quiste de Baker es una de las lesiones cuyo aspecto ecográfico puede confundirse con el de una trombosis, junto con hematomas, tumores vasculares y tumores de nervio periférico. <a href="https://doi.org/10.1002/jcu.23689" target="_blank">DOI</a></p>
               <p><strong>Langsfeld et al. (1997, <em>J Vasc Surg</em>)</strong> — 3.072 pacientes estudiados con dúplex venoso por sospecha de TVP: 95 (3,1%) tenían quiste de Baker; de ellos, 7 tenían también una TVP y 10 el quiste roto. Los autores aconsejan mirar siempre la fosa poplítea durante el estudio venoso. <a href="https://doi.org/10.1016/s0741-5214(97)70292-1" target="_blank">DOI</a></p>
               <p><strong>Certeza:</strong> sin graduar. Estos trabajos muestran que los dos cuadros se confunden y coexisten; no miden la exactitud del POCUS para distinguirlos.</p>`,
@@ -10867,8 +10876,8 @@ CONCLUSIÓN:`,
               <p>El quiste de Baker roto puede presentarse como "gemelo doloroso" indistinguible de TVP. En la serie española de Tejero (2018), los 7 pacientes con un quiste roto tratado como TVP con heparina desarrollaron síndrome compartimental, y 4 necesitaron fasciotomía urgente.</p>
               <h5>Mira Siempre la Fosa Poplítea</h5>
               <p><strong>En un dolor de pantorrilla con sospecha de TVP, el estudio venoso incluye la fosa poplítea.</strong> Si la prueba se retrasa, la decisión de tratar mientras tanto es del protocolo de TVP, no de esta ficha.</p>
-              <h5>Cuello de Comunicación — Patognomónico</h5>
-              <p>Si se visualiza el cuello de comunicación entre el quiste y la rodilla + Doppler negativo en el contenido → es un quiste de Baker. Eso no descarta una TVP a la vez: comprime también la vena poplítea y, si la sospecha persiste, completa la exploración venosa.</p>
+              <h5>Ver el cuello no cierra el estudio</h5>
+              <p>Un cuello hacia la rodilla, entre los dos tendones, y un contenido sin señal Doppler apoyan que sea un quiste de Baker. Eso no descarta una TVP a la vez: comprime también la vena poplítea y, si la sospecha persiste, completa la exploración venosa.</p>
             </div>`,
             // D-6 · Iconografía (tanda 3, 2026-11-26)
             media: [
@@ -10966,20 +10975,41 @@ CONCLUSIÓN:`,
             ],
             reportFields: [
               {
-                id: 'baker_presencia', label: 'Quiste poplíteo', type: 'boolean', yesIsAlert: false,
-                yesLabel: 'PRESENTE — quiste en fosa poplítea', noLabel: 'Ausente',
-                yesInterpretation: 'Buscar cuello de comunicación y descartar TVP', noInterpretation: 'Sin quiste poplíteo'
+                id: 'baker_presencia', label: 'Colección en la fosa poplítea', type: 'select',
+                options: [
+                  { value: 'visible',      label: 'Visible',      cls: 'badge-warn', badge: 'Visible: no descarta una TVP' },
+                  { value: 'no_visible',   label: 'No visible',   cls: 'badge-info', badge: 'No visible: no descarta una TVP' },
+                  { value: 'no_valorable', label: 'No valorable', cls: 'badge-warn', badge: 'No valorable' }
+                ]
               },
               {
-                id: 'baker_cuello', label: 'Cuello de comunicación con rodilla', type: 'boolean', yesIsAlert: false,
-                yesLabel: 'PRESENTE — quiste de Baker confirmado', noLabel: 'No visualizado',
-                yesInterpretation: 'Quiste de Baker — no descarta una TVP a la vez', noInterpretation: 'Diagnóstico no confirmado — considerar TVP'
+                id: 'baker_cuello', label: 'Cuello hacia la rodilla', type: 'select',
+                options: [
+                  { value: 'visible',      label: 'Visible (apoya que sea un quiste de Baker)',     cls: 'badge-warn', badge: 'Apoya quiste de Baker' },
+                  { value: 'no_visible',   label: 'No visible (la colección puede ser otra cosa)',  cls: 'badge-info', badge: 'No visible: puede ser otra cosa' },
+                  { value: 'no_valorable', label: 'No valorable',                                   cls: 'badge-warn', badge: 'No valorable' }
+                ]
               },
               {
-                id: 'baker_roto', label: 'Signos de rotura', type: 'boolean', yesIsAlert: true,
-                yesLabel: 'ROTO — líquido disecando planos musculares', noLabel: 'Íntegro',
-                yesInterpretation: 'Signos de quiste roto — no descarta una TVP a la vez', noInterpretation: 'Sin signos de rotura'
+                id: 'baker_roto', label: 'Signos de rotura', type: 'select',
+                options: [
+                  { value: 'visibles',     label: 'Líquido que baja por la pantorrilla (compatible con quiste roto)', cls: 'badge-alert', badge: 'Compatible con quiste roto' },
+                  { value: 'no_visibles',  label: 'No visibles',                                                      cls: 'badge-info',  badge: 'No visibles' },
+                  { value: 'no_valorable', label: 'No valorable',                                                     cls: 'badge-warn',  badge: 'No valorable' }
+                ]
+              },
+              {
+                id: 'baker_vena', label: 'Vena poplítea con compresión', type: 'select',
+                options: [
+                  { value: 'colapsa',      label: 'Se colapsa (solo informa de ese segmento)',          cls: 'badge-info',  badge: 'Se colapsa: solo ese segmento' },
+                  { value: 'no_colapsa',   label: 'No se colapsa (compatible con trombosis poplítea)', cls: 'badge-alert', badge: 'Compatible con trombosis' },
+                  { value: 'no_valorable', label: 'No valorable',                                       cls: 'badge-warn',  badge: 'No valorable' },
+                  { value: 'no_explorada', label: 'No explorada',                                       cls: 'badge-warn',  badge: 'No explorada' }
+                ]
               }
+            ],
+            reportLimits: [
+              { fields: ['baker_presencia', 'baker_cuello', 'baker_roto'], text: 'Ver o no un quiste de Baker no descarta una trombosis venosa profunda.' }
             ],
             reportTemplate: `POCUS FOSA POPLÍTEA — QUISTE DE BAKER / TVP
 Fecha: ${new Date().toLocaleDateString('es-ES')}    Explorador: ____________________
@@ -10987,10 +11017,11 @@ Fecha: ${new Date().toLocaleDateString('es-ES')}    Explorador: ________________
 TÉCNICA: Sonda lineal. Fosa poplítea. Doppler color. Compresión venosa.
 
 HALLAZGOS:
-Quiste poplíteo: [[baker_presencia]]
-Cuello de comunicación: [[baker_cuello]]
+Colección en la fosa poplítea: [[baker_presencia]]
+Cuello hacia la rodilla: [[baker_cuello]]
 Signos de rotura: [[baker_roto]]
-Vena poplítea compresible: Sí / No
+Vena poplítea con compresión: [[baker_vena]]
+(Ver o no un quiste de Baker no descarta una trombosis venosa profunda)
 
 CONCLUSIÓN:`,
           },
@@ -11237,7 +11268,7 @@ CONCLUSIÓN:`,
             </ul>`,
             findings: `<ul>
               <li><strong>Glándula normal:</strong> Estructura hiperecoica homogénea, granular fina.</li>
-              <li><strong>Litiasis:</strong> Imagen hiperecoica con sombra posterior dentro del conducto o de la glándula. Los cálculos de menos de 3 mm se escapan a menudo.</li>
+              <li><strong>Litiasis:</strong> Imagen hiperecoica con sombra posterior dentro del conducto o de la glándula. Se escapan sobre todo los de menos de 3 mm.</li>
               <li><strong>Absceso:</strong> Colección hipoecoica con pared definida y posible señal Doppler periférica. La causa más frecuente es un cálculo: hay que buscarlo.</li>
               <li><strong>Quiste:</strong> Anecoico, refuerzo posterior.</li>
               <li><strong>Adenopatía:</strong> Hipoecogénica, pérdida de hilio graso, Doppler periférico.</li>
@@ -11251,15 +11282,15 @@ CONCLUSIÓN:`,
                 Desde el grado 2 se considera patológica. Apoya el diagnóstico, no lo establece: la sarcoidosis y otras enfermedades del tejido conectivo pueden dar la misma imagen.</li>
             </ul>`,
             evidence: `<p><strong>Litiasis, Kim et al. (2022, <em>Laryngoscope</em>)</strong>: metaanálisis. Sensibilidad 89,9 % y especificidad 96,6 %. Una ecografía negativa pesa más en la parótida (valor predictivo negativo del 94 %) que en la submandibular (67 %). <a href="https://doi.org/10.1002/lary.30020" target="_blank" rel="noopener noreferrer">DOI</a></p>
-              <p><strong>Lo que se escapa, Terraz et al. (2013, <em>AJR</em>)</strong>: sensibilidad del 77 %; los falsos negativos fueron cálculos de menos de 3 mm. Con sospecha y ecografía normal, proponen seguir el estudio. <a href="https://doi.org/10.2214/AJR.12.9383" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Lo que se escapa, Terraz et al. (2013, <em>AJR</em>)</strong>: sensibilidad del 77 %; los cálculos que se escaparon eran sobre todo de menos de 3 mm. Con sospecha y ecografía normal, proponen seguir el estudio. <a href="https://doi.org/10.2214/AJR.12.9383" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>Glándula inflamada u obstruida, Koch et al. (2021, <em>J Clin Med</em>)</strong>: revisión y experiencia propia. La ecografía es la primera prueba. El conducto estaba dilatado en el 95 % de los casos en que el cálculo no se vio, y la litiasis es la causa más frecuente de absceso. <a href="https://doi.org/10.3390/jcm10163547" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>Sjögren: qué cuenta en los criterios.</strong> Los de clasificación ACR/EULAR de 2016 suman cinco elementos: anticuerpos anti-SSA, biopsia de glándula salival menor, tinción ocular, prueba de Schirmer y flujo salival. <strong>La ecografía no está entre ellos</strong> (Shiboski 2017) <a href="https://doi.org/10.1002/art.39859" target="_blank" rel="noopener noreferrer">DOI</a>. La guía de la British Society for Rheumatology (2025) dice que hoy no sustituye ni a los anticuerpos ni a la histología en esos criterios <a href="https://doi.org/10.1093/rheumatology/keae152" target="_blank" rel="noopener noreferrer">DOI</a>.</p>
               <p><strong>Sjögren: exactitud, Olivas-Vergara et al. (2026, <em>Joint Bone Spine</em>)</strong>: 30 estudios en el metaanálisis. Sensibilidad 77,3 % (IC 95 %: 71,5-82,1) y especificidad 87,4 % (83,9-90,2), con mucha diferencia entre estudios. <a href="https://doi.org/10.1016/j.jbspin.2026.106182" target="_blank" rel="noopener noreferrer">DOI</a></p>
-              <p><strong>Sequedad con anti-SSA negativos, Al Tabaa et al. (2021, <em>RMD Open</em>)</strong>: 269 pacientes de una consulta especializada. En los negativos, una ecografía con grado menor de 2 tuvo un valor predictivo negativo del 92 %. <a href="https://doi.org/10.1136/rmdopen-2020-001503" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Sequedad con anti-SSA negativos, Al Tabaa et al. (2021, <em>RMD Open</em>)</strong>: 269 pacientes de una consulta especializada en sequedad; se puntuó la peor glándula. En los negativos, un grado menor de 2 tuvo un valor predictivo negativo del 92 %. <a href="https://doi.org/10.1136/rmdopen-2020-001503" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>Papel en AP, Sisó-Almirall et al. (2021, <em>Clin Exp Rheumatol</em>)</strong>: la ecografía parotídea «puede suponer un avance importante» en el enfoque diagnóstico desde la primaria. <a href="https://doi.org/10.55563/clinexprheumatol/pal3z7" target="_blank" rel="noopener noreferrer">DOI</a></p>`,
             pearls: `<div class="pearls-section">
               <h5>Sequedad de boca y ojos: qué aporta aquí la ecografía</h5>
-              <p>Una glándula claramente alterada refuerza la sospecha de Sjögren y una normal, con anti-SSA negativos, la hace poco probable. No sustituye a los anticuerpos ni a la biopsia.</p>
+              <p>Una glándula claramente alterada refuerza la sospecha de Sjögren. En una consulta especializada, si la peor glándula no llegaba al grado 2 y los anti-SSA eran negativos, el Sjögren era poco probable (valor predictivo negativo del 92 %). No sustituye a los anticuerpos ni a la histología.</p>
               <h5>Submandibular sin cálculo visible</h5>
               <p>Si la glándula se hincha al comer y no se ve el cálculo, buscar un conducto dilatado. En la submandibular, una ecografía negativa deja escapar cálculos con más frecuencia.</p>
               <h5>Primera Imagen en Patología Aguda</h5>
@@ -13512,6 +13543,7 @@ CONCLUSIÓN / PLAN:
         const title = app ? app.title : 'POCUS';
         const fields = app?.content?.reportFields || [];
         const parts = [];
+        const rellenos = new Set();
 
         fields.forEach(field => {
           const fid = `mf-${cardId}-${field.id}`;
@@ -13528,10 +13560,19 @@ CONCLUSIÓN / PLAN:
             const sel = document.getElementById(fid);
             if (sel && sel.value) valText = sel.options[sel.selectedIndex].text;
           }
-          if (valText) parts.push(`${field.label}: ${valText}`);
+          if (valText) {
+            parts.push(`${field.label}: ${valText}`);
+            rellenos.add(field.id);
+          }
         });
 
-        return parts.length ? `${title}: ${parts.join(', ')}.` : '';
+        // Revisión Codex 12, P1: la etiqueta de un campo numérico no se copia, así que su límite se
+        // quedaba en pantalla. `reportLimits` ({ fields, text }) lo añade si alguno lleva dato.
+        const limites = (app?.content?.reportLimits || [])
+          .filter(limite => limite.fields.some(id => rellenos.has(id)))
+          .map(limite => limite.text);
+
+        return parts.length ? [`${title}: ${parts.join(', ')}.`, ...limites].join(' ') : '';
       }
 
       function assembleNeckLateralReport(cardId, app) {

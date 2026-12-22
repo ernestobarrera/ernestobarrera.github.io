@@ -61,12 +61,6 @@
     "verified": "2026-06-02",
     "verifiedBy": "pubmed+crossref"
   },
-  "ocular_pocus101_guide": {
-    "citation": "POCUS 101. Ocular Ultrasound Made Easy: Step-by-Step Guide. POCUS 101. Consultado el 7 de julio de 2025.",
-    "url": "https://www.pocus101.com/ocular-ultrasound-made-easy-step-by-step-guide/",
-    "verified": false,
-    "verifiedBy": null
-  },
   "tvp_rioja_2024": {
     "citation": "Rioja Delgado EM, et al. Diagnóstico ecográfico de trombosis venosa profunda de extremidades inferiores. FMC. 2024;31(6):320-5.",
     "url": "https://www.fmc.es/es-diagnostico-ecografico-de-trombosis-veno-articulo-S113420722400077X",
@@ -1582,5 +1576,60 @@
     "url": "https://www.acep.org/sonoguide/advanced/ocular-emergencies",
     "verified": "2026-12-22",
     "verifiedBy": "web-oficial"
+  },
+  "ocular_seguridad_srivastava_2026": {
+    "citation": "Srivastava S, Yu B, Giraud D, et al. Overview of Diagnostic Ultrasound Safety: Review for Research and Institutional Review Boards. J Ultrasound Med. 2026;45(3):487-496.",
+    "url": "https://doi.org/10.1002/jum.70085",
+    "doi": "10.1002/jum.70085",
+    "pmid": "41059940",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed+texto-completo"
+  },
+  "dequervain_bhat_2022": {
+    "citation": "Bhat AK, Vyas R, Acharya AM, et al. De Quervain's tenosynovitis: a non-randomized two-armed study comparing ultrasound-guided steroid injection with surgical release. Musculoskelet Surg. 2023;107(1):105-114.",
+    "url": "https://doi.org/10.1007/s12306-022-00735-0",
+    "doi": "10.1007/s12306-022-00735-0",
+    "pmid": "35195844",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "dequervain_ferreira_2025": {
+    "citation": "Ferreira Villanova FJ, Martinel V, Marès O. De Quervain's disease: Ultrasound-guided release. Hand Surg Rehabil. 2025;44S:102087.",
+    "url": "https://doi.org/10.1016/j.hansur.2025.102087",
+    "doi": "10.1016/j.hansur.2025.102087",
+    "pmid": "39824460",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "fascitis_mcmillan_2013": {
+    "citation": "McMillan AM, Landorf KB, Gregg JM, et al. Hyperemia in plantar fasciitis determined by power Doppler ultrasound. J Orthop Sports Phys Ther. 2013;43(12):875-80.",
+    "url": "https://doi.org/10.2519/jospt.2013.4810",
+    "doi": "10.2519/jospt.2013.4810",
+    "pmid": "24175601",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "fascitis_walther_2004": {
+    "citation": "Walther M, Radke S, Kirschner S, et al. Power Doppler findings in plantar fasciitis. Ultrasound Med Biol. 2004;30(4):435-40.",
+    "url": "https://doi.org/10.1016/j.ultrasmedbio.2004.01.006",
+    "doi": "10.1016/j.ultrasmedbio.2004.01.006",
+    "pmid": "15121244",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "bursa_tsai_2007": {
+    "citation": "Tsai YH, Huang TJ, Hsu WH, et al. Detection of subacromial bursa thickening by sonography in shoulder impingement syndrome. Chang Gung Med J. 2007;30(2):135-41.",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/17596002/",
+    "pmid": "17596002",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "bursa_girish_2011": {
+    "citation": "Girish G, Lobo LG, Jacobson JA, et al. Ultrasound of the shoulder: asymptomatic findings in men. AJR Am J Roentgenol. 2011;197(4):W713-9.",
+    "url": "https://doi.org/10.2214/AJR.11.6971",
+    "doi": "10.2214/AJR.11.6971",
+    "pmid": "21940544",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
   }
 }
