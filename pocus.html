@@ -8767,9 +8767,10 @@ distingue derrame séptico de no séptico]`,
           color: "orange",
           title: "Fascitis Plantar",
           keywords: ["dolor de talón", "talalgia", "dolor en la planta del pie", "fascia plantar", "espolón calcáneo", "dolor al levantarse"],
+          refIds: ["fascitis_costello_2024"],
           content: {
             technique: `<ul>
-              <li><strong>Posición:</strong> Prono, pie en reposo ≥ 10 min antes de medir.</li>
+              <li><strong>Posición:</strong> Prono, con el pie en reposo unos minutos si se va a hacer elastografía. El grosor no cambia con la carga reciente.</li>
               <li><strong>Sonda:</strong> Lineal ≥ 7,5 MHz.</li>
               <li><strong>Plano longitudinal</strong> sobre la inserción calcánea medial, tobillo en dorsiflexión neutra.</li>
               <li><strong>Medir:</strong> Grosor máximo de la fascia en la inserción + documentar textura (normal: hiperecoica, fibrilar).</li>
@@ -8789,16 +8790,17 @@ distingue derrame séptico de no séptico]`,
               <li><strong>Si grosor 3,5–4,5 mm:</strong> La textura ecográfica es decisiva para el diagnóstico.</li>
             </ul>`,
             evidence: `<p><strong>Rogers et al. (2022, <em>Arthritis Care &amp; Research</em>)</strong> — Caso-control, 218 casos vs 100 controles: hipoecogenicidad focal OR 24,92, difusa OR 7,89; Doppler exclusivo en casos sintomáticos. <a href="https://doi.org/10.1002/acr.24887" target="_blank">DOI</a></p>
-              <p><strong>Ramu et al. (2022)</strong> — Grosor B-mode: S 70%, E 67%. Elastografía SWE: S 97%, E 100%. La SWE requiere ≥ 10 min de reposo (Costello 2024: 5 min de marcha elevan velocidad SWE un 14%). <a href="https://doi.org/10.1007/s40477-022-00694-z" target="_blank">DOI</a></p>
+              <p><strong>Ramu et al. (2022)</strong> — Grosor B-mode: S 70%, E 67%. Elastografía SWE: S 97%, E 100%. <a href="https://doi.org/10.1007/s40477-022-00694-z" target="_blank">DOI</a></p>
+              <p><strong>Reposo previo, Costello et al. (2024, <em>Sensors</em>)</strong>: 29 personas sanas, medidas tras 5 minutos de reposo. Andar 5 minutos subió un 14 % la velocidad de la elastografía y no cambió el grosor. No se sabe cuánto reposo hace falta. <a href="https://doi.org/10.3390/s24144552" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>Nafees et al. (2022)</strong> — IMC elevado y carga física aumentan el grosor fisiológicamente; en obesos usar asimetría ≥ 1 mm. <a href="https://doi.org/10.1002/sono.12342" target="_blank">DOI</a></p>
               <p><strong>Certeza diagnóstica: Moderada</strong> · Certeza guía procedimientos: Moderada</p>`,
             pearls: `<div class="pearls-section">
               <h5>Perlas Clínicas</h5>
               <p>Un grosor ≥ 4 mm aislado tiene sensibilidad moderada (70%): <strong>la textura ecográfica es el hallazgo que discrimina</strong>. En pacientes con IMC alto, el grosor puede ser ≥ 4 mm por adaptación fisiológica; el Doppler y la asimetría entre pies son más útiles.</p>
               <h5>Errores Comunes</h5>
-              <p>Medir con el pie en flexión plantar (acorta la fascia y sobreestima el grosor). No documentar la textura ecográfica. No pedir suficiente reposo previo al estudio dinámico.</p>
+              <p>Medir con el pie en flexión plantar (acorta la fascia y sobreestima el grosor). No documentar la textura ecográfica. Hacer la elastografía nada más llegar andando el paciente.</p>
               <h5>Impacto Clínico</h5>
-              <p>Confirma diagnóstico, guía la infiltración ecoguiada en plano y permite el seguimiento de respuesta al tratamiento. En casos refractarios > 6 meses, la RFA ecoguiada + corticoide tiene tasa de recidiva del 14,8% vs 38% (Aktan 2025).</p>
+              <p>Apoya el diagnóstico clínico y ayuda a distinguirlo de otras causas de dolor en la planta, como la fibromatosis.</p>
             </div>`,
             // D-6 · Iconografía (tanda 4, 2026-11-26)
             media: [
@@ -8855,7 +8857,7 @@ distingue derrame séptico de no séptico]`,
               },
             ],
             reportChecklist: [
-              'Reposo previo ≥ 10 min documentado',
+              'Reposo previo anotado si se hace elastografía',
               'Sonda lineal ≥ 7,5 MHz, plano longitudinal inserción calcánea',
               'Grosor fascia medido en inserción',
               'Textura ecográfica documentada (normal/hipoecogénica focal/difusa)',
@@ -8888,7 +8890,7 @@ distingue derrame séptico de no séptico]`,
             reportTemplate: `POCUS FASCITIS PLANTAR
 Fecha: ${new Date().toLocaleDateString('es-ES')}    Explorador: ____________________
 
-TÉCNICA: Sonda lineal. Prono, reposo ≥ 10 min. Plano longitudinal inserción calcánea.
+TÉCNICA: Sonda lineal. Prono. Plano longitudinal inserción calcánea.
 
 HALLAZGOS:
 Grosor fascia plantar: [[fascia_grosor]]
@@ -8992,32 +8994,40 @@ CONCLUSIÓN:`,
           color: "amber",
           title: "Tendinopatía / Rotura de Aquiles",
           keywords: ["dolor de talón", "tendón de Aquiles", "rotura del Aquiles", "tendinitis aquílea", "tendinitis", "pedrada", "Thompson"],
+          refIds: ["aquiles_aminlari_2021", "aquiles_griffin_2017", "aquiles_devos_2021", "aquiles_tillander_2019", "aquiles_kim_2021", "aquiles_junyent_2005", "aquiles_hirschmuller_2010", "aquiles_cushman_2024", "talon_morancie_2025"],
           content: {
             technique: `<ul>
               <li><strong>Posición:</strong> Prono, pies sobresaliendo de la camilla, tobillo neutro.</li>
               <li><strong>Sonda:</strong> Lineal ≥ 7,5 MHz.</li>
-              <li><strong>Plano longitudinal</strong> (visualización de fibras) + <strong>plano transversal</strong> (medición del grosor).</li>
-              <li><strong>Doppler potencia:</strong> Para detectar neovascularización en tendinopatía activa.</li>
-              <li><strong>Si sospecha de rotura:</strong> Ecografía dinámica con compresión gemelar (maniobra de Thompson sonográfica). La ausencia de movimiento tendinoso + brecha = rotura completa.</li>
+              <li><strong>Plano longitudinal</strong> (visualización de fibras) + <strong>plano transversal</strong> (medición del grosor, de delante atrás).</li>
+              <li><strong>Los dos tendones, a la misma altura.</strong> No hay un grosor normal que valga para todos: la referencia es el otro lado.</li>
+              <li><strong>Doppler potencia:</strong> Anotar si hay flujo dentro o alrededor del tendón.</li>
+              <li><strong>Si sospecha de rotura:</strong> Ecografía dinámica con compresión gemelar (maniobra de Thompson sonográfica), mirando si el movimiento pasa de un cabo al otro.</li>
             </ul>`,
             findings: `<ul>
-              <li><strong>Tendón sano:</strong> Hiperecoico, fibrilar, uniforme. Grosor normal en porción media: 4–6 mm.</li>
-              <li><strong>Tendinopatía:</strong> Engrosamiento fusiforme, áreas hipoecoicas intrasustancia, neovascularización en Doppler.</li>
-              <li><strong>Rotura completa:</strong> Discontinuidad total de fibras + ausencia de movimiento en ecografía dinámica (compresión gemelar). → <em>Derivación urgente a traumatología.</em></li>
+              <li><strong>Tendón sano:</strong> Hiperecoico, fibrilar, uniforme y parecido al del otro lado.</li>
+              <li><strong>Tendinopatía:</strong> Engrosamiento fusiforme y áreas oscuras dentro del tendón. El flujo Doppler puede acompañar, pero también aparece en tendones sin dolor.</li>
+              <li><strong>Rotura completa:</strong> Interrupción de todo el grosor, hueco entre los cabos y movimiento que no se transmite al comprimir la pantorrilla. → <em>Derivación urgente a traumatología.</em></li>
               <li><strong>Rotura parcial:</strong> Interrupción focal con continuidad parcial de fibras.</li>
-              <li><strong>POCUS como test de descarte en atletas asintomáticos:</strong> VPN 92% (tendón normal = riesgo futuro muy bajo). VPP solo 27% → no justifica cribado sistemático (Cushman 2024).</li>
+              <li><strong>Tendones muy gruesos en los dos lados:</strong> pensar en xantomas. Con un LDL sin tratar por encima de 5,0 mmol/l (unos 190 mg/dl), hay que considerar una hipercolesterolemia familiar.</li>
             </ul>`,
-            evidence: `<p><strong>Cushman et al. (2024, <em>Clin J Sport Med</em>)</strong> — MA, 16 estudios, 810 tendones asintomáticos: RR 3,96 (IC 2,21–7,09) para desarrollo de dolor futuro con hallazgos ecográficos anormales. VPN 92%, VPP 27%. <a href="https://doi.org/10.1097/JSM.0000000000001236" target="_blank">DOI</a></p>
-              <p><strong>Habibullah et al. (2023)</strong> — POCUS diagnóstico de rotura incluso en entornos de recursos limitados, resolviendo la ambigüedad clínica existente en el 20–30% de casos. <a href="https://doi.org/10.1186/s12245-023-00544-7" target="_blank">DOI</a></p>
-              <p><strong>Morancie et al. (2025, <em>Am Fam Physician</em>)</strong> — Algoritmo dolor de talón en AP: POCUS de primera línea diagnóstica, con criterios de derivación quirúrgica. PMID 41533410</p>
-              <p><strong>Certeza: Alta</strong> (rotura completa) · <strong>Moderada</strong> (tendinopatía, rotura parcial) · <strong>Baja</strong> (predicción pronóstica)</p>`,
+            evidence: `<p><strong>Rotura completa, Aminlari et al. (2021, <em>J Emerg Med</em>)</strong>: revisión de 15 estudios y 808 pacientes operados. Sensibilidad 94,8 % (IC 95 %: 91,3-97,2) y especificidad 98,7 % (97,0-99,6). Al incluir solo operados, no se sabe cuánto acierta en quien consulta con dudas. <a href="https://doi.org/10.1016/j.jemermed.2021.09.008" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Compresión gemelar bajo ecografía, Griffin et al. (2017, <em>Foot Ankle Int</em>)</strong>: 22 roturas operadas, vídeos leídos por 47 principiantes. Con la maniobra, sensibilidad del 87,2 % y especificidad del 81,1 %; con la imagen fija, 76,8 % y 74,8 %. <a href="https://doi.org/10.1177/1071100716669983" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Cuándo pedir imagen, guía multidisciplinar holandesa (de Vos 2021, <em>Br J Sports Med</em>)</strong>: la tendinopatía se diagnostica con la clínica: síntomas en el tendón, dolor con la carga, engrosamiento local y dolor al palparlo. La imagen se considera si no se cumplen los cuatro criterios, si la evolución no es la esperada o antes de operar. No se hace para conocer el pronóstico ni para vigilar la respuesta. <a href="https://doi.org/10.1136/bjsports-2020-103867" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Grosor.</strong> En corredores de larga distancia, el grosor máximo medio fue de 5,7 ± 1,0 mm sin dolor y de 6,7 ± 0,8 mm con dolor: se solapan (Tillander 2019, 42 tendones) <a href="https://doi.org/10.3390/sports7120245" target="_blank" rel="noopener noreferrer">DOI</a>. En la inserción, el grosor no distinguió la tendinopatía del tendón normal y la ecogenicidad sí (Kim 2021) <a href="https://doi.org/10.3390/jcm10102165" target="_blank" rel="noopener noreferrer">DOI</a>.</p>
+              <p><strong>Xantomas, Junyent et al. (2005, <em>Arterioscler Thromb Vasc Biol</em>)</strong>: en pacientes con dislipemia, los umbrales para sospechar hipercolesterolemia familiar fueron 5,3 mm (hombres menores de 45 años) y 5,7 mm (mayores), y 4,8 mm (mujeres menores de 50) y 4,9 mm (mayores). La zona oscura dentro del tendón solo apareció en la forma familiar. <a href="https://doi.org/10.1161/01.ATV.0000183888.48105.d1" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Doppler, Hirschmüller et al. (2010, <em>Ultraschall Med</em>)</strong>: 953 corredores. Con un Doppler de alta resolución había neovasos en el 35 % de los que no tenían molestias. <a href="https://doi.org/10.1055/s-0029-1245189" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Tendón sin dolor, Cushman et al. (2025, <em>Clin J Sport Med</em>)</strong>: 16 estudios en deportistas, 810 tendones de Aquiles. Acabaron doliendo 27 de cada 100 con ecografía alterada y 8 de cada 100 con ecografía normal. <a href="https://doi.org/10.1097/JSM.0000000000001236" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Dolor de talón en AP, Morancie et al. (2025, <em>Am Fam Physician</em>)</strong>: la RM es la prueba más exacta en la mayoría de las causas; la ecografía se usa cada vez más por su disponibilidad. <a href="https://pubmed.ncbi.nlm.nih.gov/41533410/" target="_blank" rel="noopener noreferrer">PubMed</a></p>`,
             pearls: `<div class="pearls-section">
               <h5>Clave Diagnóstica</h5>
-              <p>La ecografía dinámica (compresión gemelar) es el gesto diferenciador entre rotura completa y tendinopatía severa. En la rotura completa: el pie <em>no</em> se flexiona plantarmente cuando se comprime la pantorrilla.</p>
-              <h5>Test de Descarte vs Confirmación</h5>
-              <p>El POCUS es un excelente <strong>test de descarte</strong> en atletas asintomáticos (VPN 92%), pero el VPP bajo (27%) impide su uso como cribado sistemático.</p>
-              <h5>Impacto Clínico</h5>
-              <p>Rotura completa confirmada por POCUS = derivación urgente a traumatología sin necesidad de RMN previa. Evita demora diagnóstica en el 20–30% de casos con clínica ambigua.</p>
+              <p>La compresión gemelar bajo ecografía ayuda más que la imagen quieta a reconocer una rotura completa: el movimiento no pasa de un cabo al otro.</p>
+              <h5>Si la clínica es de rotura, manda la clínica</h5>
+              <p>Pedrada, hueco palpable o Thompson positivo se derivan con urgencia aunque la ecografía no enseñe la rotura: se escapan unas 5 de cada 100, y eso en estudios de pacientes operados.</p>
+              <h5>El Doppler no mide la actividad</h5>
+              <p>Ver flujo no significa que la tendinopatía esté activa, y en un tendón sin dolor puede no significar nada.</p>
+              <h5>No buscar en quien no tiene dolor</h5>
+              <p>De cada 100 deportistas con el tendón alterado y sin dolor, unos 73 no llegan a tenerlo. No sirve como cribado.</p>
             </div>`,
             // D-6 · Iconografía (tanda 3, 2026-11-26)
             media: [
@@ -9118,25 +9128,29 @@ CONCLUSIÓN:`,
             reportChecklist: [
               'Posición prono, tobillo neutro',
               'Plano longitudinal + transversal evaluados',
-              'Grosor medido en porción media del tendón',
+              'Grosor medido en los dos lados, a la misma altura',
               'Doppler potencia realizado',
               'Ecografía dinámica (compresión gemelar) si sospecha de rotura'
             ],
             reportFields: [
-              {
-                id: 'aquiles_grosor', label: 'Grosor tendón Aquiles', type: 'number', unit: 'mm', step: 0.1, min: 0, max: 30,
-                thresholds: [
-                  { min: 0,   max: 6.0, cls: 'badge-normal', label: 'Normal (4–6 mm)' },
-                  { min: 6.1, max: 9.0, cls: 'badge-warn',   label: 'Engrosamiento — tendinopatía (6–9 mm)' },
-                  { min: 9.1, max: 999, cls: 'badge-alert',  label: 'Engrosamiento severo (> 9 mm)' }
-                ]
-              },
+              // Sin umbrales: ningún corte de grosor separa el tendón sano del enfermo (Kim 2021, Tillander 2019).
+              { id: 'aquiles_grosor', label: 'Grosor tendón Aquiles', type: 'number', unit: 'mm', step: 0.1, min: 0, max: 30 },
+              { id: 'aquiles_grosor_contra', label: 'Grosor del otro lado', type: 'number', unit: 'mm', step: 0.1, min: 0, max: 30 },
               {
                 id: 'aquiles_continuidad', label: 'Continuidad de fibras', type: 'select',
                 options: [
-                  { value: 'integro',   label: 'Íntegro — fibras continuas',            cls: 'badge-normal', badge: 'Íntegro',        interpretation: 'Sin rotura' },
-                  { value: 'parcial',   label: 'Rotura parcial — interrupción focal',   cls: 'badge-warn',   badge: 'Rotura parcial', interpretation: 'Control traumatología' },
-                  { value: 'completa',  label: 'Rotura completa — brecha + sin movim.', cls: 'badge-alert',  badge: 'ROTURA COMPLETA', interpretation: 'URGENTE — derivación traumatología' }
+                  { value: 'integro',      label: 'Conservada en lo explorado (no descarta rotura si la clínica la sugiere)',      cls: 'badge-info',  badge: 'Conservada: no descarta rotura' },
+                  { value: 'parcial',      label: 'Interrupción focal (compatible con rotura parcial)',                            cls: 'badge-warn',  badge: 'Compatible con rotura parcial' },
+                  { value: 'completa',     label: 'Interrupción de todo el grosor, con hueco (compatible con rotura completa)',    cls: 'badge-alert', badge: 'Compatible con rotura completa' },
+                  { value: 'no_valorable', label: 'No valorable',                                                                  cls: 'badge-warn',  badge: 'No valorable' }
+                ]
+              },
+              {
+                id: 'aquiles_dinamica', label: 'Compresión gemelar bajo ecografía', type: 'select',
+                options: [
+                  { value: 'transmite',    label: 'El movimiento se transmite',                          cls: 'badge-info',  badge: 'Se transmite' },
+                  { value: 'no_transmite', label: 'El movimiento no pasa de un cabo al otro',            cls: 'badge-alert', badge: 'No se transmite' },
+                  { value: 'no_realizada', label: 'No realizada',                                        cls: 'badge-info',  badge: 'No realizada' }
                 ]
               }
             ],
@@ -9146,10 +9160,11 @@ Fecha: ${new Date().toLocaleDateString('es-ES')}    Explorador: ________________
 TÉCNICA: Sonda lineal. Prono, tobillo neutro. Longitudinal + transversal + Doppler.
 
 HALLAZGOS:
-Grosor tendón (porción media): [[aquiles_grosor]]
+Grosor tendón: [[aquiles_grosor]]
+Grosor del otro lado: [[aquiles_grosor_contra]]
 Continuidad fibras: [[aquiles_continuidad]]
+Compresión gemelar bajo ecografía: [[aquiles_dinamica]]
 Doppler potencia: ____
-Ecografía dinámica: ____
 
 CONCLUSIÓN:`,
           },
@@ -9161,33 +9176,38 @@ CONCLUSIÓN:`,
           color: "lime",
           title: "Epicondilitis Lateral",
           keywords: ["codo de tenista", "dolor de codo", "epicondilalgia", "tendinopatía", "tendinitis", "extensores del codo"],
+          refIds: ["codo_dones_2014", "codo_latham_2014", "codo_miller_2002", "codo_bachta_2017", "codo_krogh_2020", "codo_clarke_2010", "codo_jaen_2010", "codo_lerchbaumer_2023", "codo_fry_2023"],
           content: {
             technique: `<ul>
               <li><strong>Sonda:</strong> Lineal ≥ 10 MHz.</li>
               <li><strong>Posición:</strong> Codo en flexión 90°, antebrazo en pronación.</li>
               <li><strong>Plano longitudinal</strong> sobre la inserción del ECRB (extensor carpi radialis brevis) en el epicóndilo lateral.</li>
+              <li><strong>Los dos codos.</strong> El otro, si no duele, es mejor referencia que cualquier cifra de grosor.</li>
               <li><strong>Documentar:</strong> Hipoecogenicidad intrasustancia, calcificaciones, irregularidades entesiales, integridad del tendón, señal Doppler.</li>
-              <li><strong>Para infiltración:</strong> Abordaje en plano, aguja en la interfaz tendinosa (nunca intratendinosa).</li>
-              <li><strong>Exploración dinámica:</strong> Permite valorar el engrosamiento bajo tensión activa.</li>
             </ul>`,
             findings: `<ul>
               <li><strong>Hipoecogenicidad intrasustancia</strong> en la inserción humeral del extensor común (origen del ECRB).</li>
               <li><strong>Calcificaciones:</strong> Imágenes hiperecoicas con o sin sombra posterior.</li>
-              <li><strong>Irregularidades entesiales:</strong> Irregularidad del córtex óseo en la inserción.</li>
+              <li><strong>Irregularidad del hueso</strong> en la inserción. Un espolón aislado dice poco: lo tiene la mitad de la población.</li>
               <li><strong>Desgarro:</strong> Parcial (discontinuidad focal) o total (brecha completa).</li>
-              <li><strong>Doppler potencia:</strong> Neovascularización en fase activa → incrementa sensibilidad diagnóstica y puede aparecer antes que los cambios estructurales en B-mode.</li>
+              <li><strong>Doppler potencia:</strong> El flujo dentro del tendón apoya la tendinopatía, pero no mide el dolor ni la gravedad.</li>
             </ul>`,
-            evidence: `<p><strong>Lerchbaumer &amp; Diekhoff (2023, <em>Orthopadie</em>, Charité Berlín)</strong> — Revisión comparativa ecografía/RMN: la ecografía es la técnica de primera elección (disponibilidad, coste, capacidad dinámica, point-of-care). RMN reservada para hallazgos equívocos o extensión profunda. El Doppler potencia detecta neovascularización antes de los cambios estructurales en B-mode. <a href="https://doi.org/10.1007/s00132-023-04368-4" target="_blank">DOI</a></p>
-              <p><strong>Fry et al. (2023, <em>FP Essentials</em>)</strong> — Revisión desde AP: POCUS guía la infiltración mejorando la precisión frente a la técnica anatómica ciega. PMID 38109045</p>
-              <p><strong>Masiello et al. (2022, <em>Blood Transfus</em>)</strong> — MA de PRP ecoguiado en tendinopatías, 33 ECA (5 en fascitis plantar): sin diferencias claras frente a corticoide u otros comparadores; certeza baja-muy baja. <a href="https://doi.org/10.2450/2022.0087-22" target="_blank">DOI</a></p>
-              <p><strong>Certeza: Moderada</strong> (diagnóstico) · <strong>Moderada</strong> (guía infiltración) · <strong>Baja</strong> (elección del injectato)</p>`,
+            evidence: `<p><strong>Exactitud, Dones et al. (2014, <em>BMC Med Imaging</em>)</strong>: revisión sistemática. Hipoecogenicidad: sensibilidad 64 %, especificidad 82 %. Doppler: 26 % y 100 %, con solo dos estudios. <a href="https://doi.org/10.1186/1471-2342-14-10" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Latham y Smith (2014, <em>Orthop Traumatol Surg Res</em>)</strong>: 10 estudios y 1.077 codos. La sensibilidad fue del 64 al 100 % y la especificidad del 36 al 100 %: depende mucho del explorador, el equipo y la fase. <a href="https://doi.org/10.1016/j.otsr.2014.01.006" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Frente a la RM, Miller et al. (2002, <em>J Clin Ultrasound</em>)</strong>: la RM detectó más (sensibilidad del 90 al 100 %, frente al 64-82 % de la ecografía). Proponen empezar por la ecografía y dejar la RM para quien sigue con síntomas y tiene una ecografía normal. Estudio muy pequeño. <a href="https://doi.org/10.1002/jcu.10063" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Desgarros, Bachta et al. (2017, <em>PLoS One</em>)</strong>: 58 pacientes con epicondilitis crónica, comparados con la RM. Sensibilidad 64,5 % y especificidad 85,2 %. A ninguno sin desgarro en la ecografía se le encontró uno de más de la mitad del grosor en la RM. <a href="https://doi.org/10.1371/journal.pone.0181828" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Doppler, grosor y espolón, Krogh et al. (2020, <em>Am J Sports Med</em>)</strong>: 60 pacientes y 264 personas con codos sanos. El flujo apoya el diagnóstico, pero ni el flujo ni el grosor ni el espolón se relacionaron con el dolor, la función o la duración. Espolón en el 78 % de los codos enfermos y en el 50 % de la población. <a href="https://doi.org/10.1177/0363546520921949" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Los estudios no coinciden sobre el Doppler negativo.</strong> Para Krogh obliga a pensar en otro diagnóstico; en la revisión de Dones faltaba en unos 3 de cada 4 codos con epicondilitis.</p>
+              <p><strong>Evolución, Clarke et al. (2010, <em>Am J Sports Med</em>)</strong>: un desgarro grande dentro del tendón y la rotura del ligamento colateral lateral se asociaron a peor evolución. La cantidad de flujo Doppler, no. <a href="https://doi.org/10.1177/0363546509359066" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Codos sin historia de dolor, Jaén-Díaz et al. (2010, <em>J Ultrasound Med</em>)</strong>: 240 pacientes en España. Tenían alteraciones el 7,7 % de quienes nunca habían tenido epicondilalgia y el 79,5 % de quienes sí. <a href="https://doi.org/10.7863/jum.2010.29.12.1717" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Qué prueba primero:</strong> la ecografía, por accesible, y la RM si el resultado es dudoso o la lesión es extensa (Lerchbaumer y Diekhoff 2023) <a href="https://doi.org/10.1007/s00132-023-04368-4" target="_blank" rel="noopener noreferrer">DOI</a>. El diagnóstico es clínico, y en el dolor crónico de codo se prefiere la RM (Fry 2023) <a href="https://pubmed.ncbi.nlm.nih.gov/38109045/" target="_blank" rel="noopener noreferrer">PubMed</a>.</p>`,
             pearls: `<div class="pearls-section">
-              <h5>Primera Elección sobre RMN</h5>
-              <p>La ecografía supera a la RMN en epicondilitis por su capacidad dinámica y point-of-care. La RMN se reserva para hallazgos equívocos, extensión profunda o ausencia de equipo/experiencia.</p>
-              <h5>Doppler como Marcador de Actividad</h5>
-              <p>La neovascularización en Doppler potencia puede preceder a los cambios estructurales y es útil para monitorizar la respuesta al tratamiento.</p>
-              <h5>Elección de Injectato</h5>
-              <p>PRP vs corticoide: sin diferencias claras en ensayos. La guía ecográfica mejora la precisión de la infiltración independientemente del injectato elegido.</p>
+              <h5>El diagnóstico es clínico</h5>
+              <p>La ecografía lo apoya y busca un desgarro. Si es normal y el dolor persiste, no descarta la epicondilitis: la RM detecta más.</p>
+              <h5>El Doppler no sirve para seguir la evolución</h5>
+              <p>La cantidad de flujo no se relaciona con el dolor ni predice la respuesta. Que siga ahí no significa que el paciente vaya peor.</p>
+              <h5>Alteraciones sin dolor</h5>
+              <p>Un espolón o un cambio leve en el tendón, sobre todo después de los 55 años, puede no tener relación con el dolor de hoy.</p>
             </div>`,
             videos: [
               {
@@ -9207,15 +9227,20 @@ CONCLUSIÓN:`,
               {
                 id: 'epicondilo_patron', label: 'Patrón ecográfico', type: 'select',
                 options: [
-                  { value: 'normal',     label: 'Normal — hiperecoico homogéneo',        cls: 'badge-normal', badge: 'Normal',          interpretation: 'Sin tendinopatía' },
-                  { value: 'tendinop',   label: 'Tendinopatía — hipoecogenicidad',        cls: 'badge-warn',   badge: 'Tendinopatía',    interpretation: 'Infiltración / fisioterapia' },
-                  { value: 'desgarro',   label: 'Desgarro parcial — discontinuidad focal', cls: 'badge-alert',  badge: 'Desgarro parcial', interpretation: 'Valorar derivación' }
+                  { value: 'normal',       label: 'Sin alteraciones visibles (no descarta epicondilitis)',              cls: 'badge-info',  badge: 'Sin alteraciones: no la descarta' },
+                  { value: 'tendinop',     label: 'Zonas hipoecoicas en la inserción (compatible con tendinopatía)',    cls: 'badge-warn',  badge: 'Compatible con tendinopatía' },
+                  { value: 'desgarro',     label: 'Discontinuidad focal (compatible con desgarro parcial)',             cls: 'badge-alert', badge: 'Compatible con desgarro parcial' },
+                  { value: 'completo',     label: 'Brecha de todo el grosor (compatible con desgarro completo)',        cls: 'badge-alert', badge: 'Compatible con desgarro completo' },
+                  { value: 'no_valorable', label: 'No valorable',                                                       cls: 'badge-warn',  badge: 'No valorable' }
                 ]
               },
               {
-                id: 'epicondilo_doppler', label: 'Neovascularización Doppler', type: 'boolean', yesIsAlert: false,
-                yesLabel: 'Presente — fase activa', noLabel: 'Negativo',
-                yesInterpretation: 'Actividad inflamatoria activa', noInterpretation: 'Fase inactiva / crónica'
+                id: 'epicondilo_doppler', label: 'Flujo Doppler en el tendón', type: 'select',
+                options: [
+                  { value: 'presente',     label: 'Presente (apoya la tendinopatía; no mide su gravedad)', cls: 'badge-warn', badge: 'Presente: no mide gravedad' },
+                  { value: 'ausente',      label: 'No visible (no descarta la tendinopatía)',              cls: 'badge-info', badge: 'No visible: no la descarta' },
+                  { value: 'no_realizado', label: 'No realizado',                                          cls: 'badge-info', badge: 'No realizado' }
+                ]
               }
             ],
             reportTemplate: `POCUS EPICONDILITIS LATERAL
@@ -9323,27 +9348,32 @@ CONCLUSIÓN:`,
           color: "pink",
           title: "Tenosinovitis de De Quervain",
           keywords: ["dolor en la muñeca", "dolor en el pulgar", "tendinitis del pulgar", "tenosinovitis", "Finkelstein", "estiloides radial", "primer compartimento extensor"],
+          refIds: ["dequervain_lee_2017", "dequervain_rousset_2010", "dequervain_kitridis_2024", "dequervain_mcdermott_2012", "dequervain_jung_2022"],
           content: {
             technique: `<ul>
               <li><strong>Sonda:</strong> Lineal ≥ 15 MHz si disponible.</li>
               <li><strong>Plano transversal</strong> sobre la estiloides radial.</li>
-              <li><strong>Identificar APL y EPB</strong> (tendones del 1.er compartimento extensor) y el <strong>tabique interpuesto</strong> antes de cualquier procedimiento (presente en ≈ 30% de los casos).</li>
+              <li><strong>Identificar APL y EPB</strong> (tendones del 1.er compartimento extensor) y el <strong>tabique interpuesto</strong> antes de cualquier procedimiento (lo tenía el 62 % de los pacientes operados). Una cresta en el hueso, con doble surco, lo delata.</li>
               <li><strong>Para infiltración:</strong> Abordaje en plano, aguja paralela al tendón largo, inyectar en la vaina sinovial (el líquido debe rodear el tendón en tiempo real).</li>
-              <li><strong>Si hay tabique:</strong> Considerar infiltración de ambos compartimentos por separado para evitar fracaso terapéutico.</li>
+              <li><strong>Si hay tabique:</strong> El que suele estar enfermo es el compartimento del EPB. Anotar si el tabique es completo.</li>
             </ul>`,
             findings: `<ul>
               <li><strong>Engrosamiento</strong> de los tendones APL y EPB en plano transversal.</li>
               <li><strong>Líquido peritendinoso:</strong> Halo hipoecogénico rodeando el tendón.</li>
-              <li><strong>Tabique interpuesto:</strong> Presente en ≈ 30% de los casos — relevante para planificar cualquier procedimiento invasivo. Si no se identifica y la infiltración alcanza solo un compartimento, la tasa de recurrencia se multiplica.</li>
+              <li><strong>Tabique interpuesto:</strong> Divide el compartimento en dos, uno para cada tendón. Es frecuente también en muñecas sin enfermedad, así que no diagnostica nada por sí solo. Importa si se va a infiltrar, porque con tabique hay más recaídas.</li>
               <li><strong>Signo de la "bufanda":</strong> Los tendones no se deslizan libremente al mover el pulgar (visible en exploración dinámica).</li>
             </ul>`,
             evidence: `<p><strong>Bhat et al. (2022, <em>Musculoskeletal Surgery</em>)</strong> — Comparativo no aleatorizado, 62 pacientes: a los 6 meses, resultados funcionales (DASH/PRWE/VAS) comparables entre infiltración ecoguiada (32) y cirugía (30). Tras infiltrar hubo 2 recurrencias, a los 8 y a los 10 meses. Tras operar, 3 pacientes con dolor a la presión y 2 con adormecimiento en la cicatriz. Cada paciente eligió su tratamiento. <a href="https://doi.org/10.1007/s12306-022-00735-0" target="_blank">DOI</a></p>
               <p><strong>Ferreira Villanova et al. (2025, <em>Hand Surg Rehab</em>)</strong> — Cohorte, 34 pacientes refractarios: liberación percutánea ecoguiada VAS 7,4 → 1,1; QuickDASH 55 → 9,4, solo 3 complicaciones menores. <a href="https://doi.org/10.1016/j.hansur.2025.102087" target="_blank">DOI</a></p>
               <p><strong>Silva et al. (2022, <em>Skeletal Radiol</em>)</strong> — Protocolo infiltración ecoguiada tendones MMSS con énfasis en tabique de De Quervain. <a href="https://doi.org/10.1007/s00256-022-04174-7" target="_blank">DOI</a></p>
+              <p><strong>Frecuencia del tabique, Lee et al. (2017, <em>J Plast Reconstr Aesthet Surg</em>)</strong>: revisión sistemática. En el 62,2 % de los pacientes operados y en el 43,7 % de los cadáveres sin enfermedad; más de la mitad eran incompletos. <a href="https://doi.org/10.1016/j.bjps.2016.08.020" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Se ve con ecografía, Rousset et al. (2010, <em>Radiology</em>)</strong>: 40 antebrazos de cadáver. Acertó en el 95 % al buscar el tabique y en el 100 % al buscar la cresta ósea, que lo acompañaba siempre. <a href="https://doi.org/10.1148/radiol.10092265" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Tabique y recaída.</strong> De 50 pacientes infiltrados, 15 recayeron en 6 semanas, más si había tabique (Kitridis 2024) <a href="https://doi.org/10.3390/jpm14090928" target="_blank" rel="noopener noreferrer">DOI</a>. En otra serie recayó el 14 % de las muñecas, todas con el compartimento dividido (McDermott 2012) <a href="https://doi.org/10.1007/s11999-012-2369-5" target="_blank" rel="noopener noreferrer">DOI</a>.</p>
+              <p><strong>¿Los dos compartimentos o solo uno? Jung et al. (2022, <em>Clin Orthop Relat Res</em>)</strong>: ensayo aleatorizado con 50 pacientes y tabique completo. Infiltrar solo el compartimento del EPB alivió el dolor igual que infiltrar los dos, con menos pérdida de color en la piel (33 % frente a 67 %). <a href="https://doi.org/10.1097/CORR.0000000000002018" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>Certeza: Moderada</strong> (diagnóstico) · <strong>Moderada</strong> (infiltración ecoguiada vs ciega) · <strong>Baja</strong> (liberación percutánea)</p>`,
             pearls: `<div class="pearls-section">
               <h5>El Tabique — La Aportación Diferencial del POCUS</h5>
-              <p>El tabique interpuesto entre APL y EPB está presente en el 30% de los casos. <strong>Si no se identifica</strong> y la infiltración alcanza solo un compartimento → alta tasa de recurrencia. El POCUS permite identificarlo antes de cualquier procedimiento.</p>
+              <p>El tabique entre APL y EPB aparece en unos 6 de cada 10 pacientes operados, y con él hay más recaídas tras infiltrar. La ecografía lo identifica antes de cualquier procedimiento. Encontrarlo no obliga a pinchar dos veces: en un ensayo bastó con el compartimento del EPB.</p>
               <h5>Infiltración y Cirugía: Comparables a 6 Meses</h5>
               <p>En un estudio no aleatorizado de 62 pacientes, la infiltración corticoidea ecoguiada dio resultados funcionales comparables a los de la cirugía a los 6 meses; las 2 recurrencias aparecieron después. Cada paciente eligió su tratamiento, así que el estudio no dice cuál debe ir primero.</p>
             </div>`,
@@ -9357,20 +9387,27 @@ CONCLUSIÓN:`,
             reportChecklist: [
               'Sonda lineal ≥ 15 MHz, plano transversal estiloides radial',
               'APL y EPB identificados',
-              'Tabique interpuesto evaluado: Presente / Ausente',
+              'Tabique interpuesto evaluado: completo, incompleto o no visible',
               'Líquido peritendinoso evaluado',
               'Exploración dinámica (deslizamiento tendones con movimiento pulgar)'
             ],
             reportFields: [
               {
-                id: 'dq_tabique', label: 'Tabique interpuesto (1er compartimento)', type: 'boolean', yesIsAlert: false,
-                yesLabel: 'PRESENTE — infiltrar ambos compartimentos', noLabel: 'Ausente — compartimento único',
-                yesInterpretation: 'Infiltrar ambos compartimentos por separado', noInterpretation: 'Infiltración estándar de compartimento único'
+                id: 'dq_tabique', label: 'Tabique interpuesto (1er compartimento)', type: 'select',
+                options: [
+                  { value: 'completo',     label: 'Completo (dos compartimentos separados)', cls: 'badge-info', badge: 'Completo' },
+                  { value: 'incompleto',   label: 'Incompleto',                              cls: 'badge-info', badge: 'Incompleto' },
+                  { value: 'no_visible',   label: 'No visible',                              cls: 'badge-info', badge: 'No visible' },
+                  { value: 'no_valorable', label: 'No valorable',                            cls: 'badge-warn', badge: 'No valorable' }
+                ]
               },
               {
-                id: 'dq_liquido', label: 'Líquido peritendinoso', type: 'boolean', yesIsAlert: false,
-                yesLabel: 'Halo hipoecogénico presente', noLabel: 'Sin líquido peritendinoso',
-                yesInterpretation: 'Sinovitis activa', noInterpretation: 'Sin sinovitis'
+                id: 'dq_liquido', label: 'Líquido peritendinoso', type: 'select',
+                options: [
+                  { value: 'visible',      label: 'Halo oscuro alrededor de los tendones', cls: 'badge-warn', badge: 'Visible' },
+                  { value: 'no_visible',   label: 'No visible',                            cls: 'badge-info', badge: 'No visible' },
+                  { value: 'no_valorable', label: 'No valorable',                          cls: 'badge-warn', badge: 'No valorable' }
+                ]
               }
             ],
             reportTemplate: `POCUS TENOSINOVITIS DE QUERVAIN
@@ -10313,7 +10350,7 @@ CONCLUSIÓN:`,
                   nivel: "Con patología del tendón de debajo",
                   clave: "Tendinopatía o rotura bajo la bursa",
                   ve: `Tendinopatía o rotura del supraespinoso bajo la bursa (ver la escalera de la ficha de manguito).`,
-                  lectura: `Es la situación habitual. La bursitis aislada, sin tendinopatía ni asimetría, tiene poco peso para decidir el tratamiento y no justifica cirugía.`,
+                  lectura: `Es la situación habitual. Una bursitis aislada, sin tendinopatía ni asimetría, dice poco: es un hallazgo frecuente también en el hombro que no duele.`,
                 },
                 {
                   nivel: "Con pinzamiento dinámico",
@@ -10329,13 +10366,11 @@ CONCLUSIÓN:`,
                 `<strong>Líquido en la bursa y derrame articular a la vez:</strong> obliga a buscar una rotura completa del manguito que comunique los dos espacios.`,
               ],
             },
-            evidence: `<p><strong>Eliason et al. (2021, <em>Physiother Theory &amp; Practice</em>)</strong> — 115 pacientes de AP con síndrome subacromial unilateral (Estocolmo): bursitis en el 90% del hombro sintomático vs 74% del asintomático; <strong>73% de bursitis bilaterales</strong>; calcificaciones sin diferencias entre hombros (18% vs 12%). La bursitis aislada no justifica cirugía sin tendinopatía subyacente. <a href="https://doi.org/10.1080/09593985.2021.1962462" target="_blank">DOI</a></p>
+            evidence: `<p><strong>Eliason et al. (2021, <em>Physiother Theory &amp; Practice</em>)</strong> — 115 pacientes de AP con síndrome subacromial unilateral (Estocolmo): bursitis en el 90% del hombro sintomático vs 74% del asintomático; <strong>73% de bursitis bilaterales</strong>; calcificaciones sin diferencias entre hombros (18% vs 12%). <a href="https://doi.org/10.1080/09593985.2021.1962462" target="_blank">DOI</a></p>
               <p><strong>Certeza: Moderada</strong> (diagnóstico de bursitis) · <strong>Baja</strong> (interpretación aislada sin tendinopatía)</p>`,
             pearls: `<div class="pearls-section">
               <h5>La Bursitis Bilateral es la Regla</h5>
-              <p>El 73% de las bursitis en hombro sintomático son bilaterales. <strong>Siempre comparar con el lado asintomático.</strong> Un hallazgo de bursitis sin asimetría ni tendinopatía subyacente tiene poco peso para decisiones terapéuticas.</p>
-              <h5>No Operar la Bursitis Aislada</h5>
-              <p>La bursitis aislada (sin rotura del manguito ni tendinopatía significativa) no justifica cirugía. Interpretar siempre en contexto clínico + comparativa bilateral.</p>
+              <p>El 73% de las bursitis en hombro sintomático son bilaterales. <strong>Siempre comparar con el lado asintomático.</strong> También la tenía el 74 % de los hombros sin dolor, así que verla no explica por sí sola el dolor.</p>
               <h5>Guía de Infiltración</h5>
               <p>La infiltración ecoguiada de la bursa mejora la precisión frente a la técnica ciega, especialmente en pacientes obesos o con anatomía difícil.</p>
             </div>`,
@@ -11190,33 +11225,45 @@ CONCLUSIÓN:`,
           color: "fuchsia",
           title: "Patología Parotídea y Submandibular",
           keywords: ["parótida", "glándula salival", "submandibular", "litiasis salival", "hinchazón de la cara", "bulto bajo la mandíbula", "bulto delante de la oreja", "tumor parotídeo"],
+          refIds: ["sialolitiasis_kim_2022", "sialolitiasis_terraz_2013", "salival_koch_2021", "sjogren_shiboski_2017", "sjogren_price_bsr_2025", "sjogren_olivas_2026", "sjogren_altabaa_2021", "sjogren_siso_2021"],
           content: {
             technique: `<ul>
               <li><strong>Sonda:</strong> Lineal ≥ 12 MHz.</li>
               <li><strong>Posición:</strong> Paciente sentado con cuello en extensión ligera.</li>
               <li><strong>Explorar ambas parótidas y ambas glándulas submandibulares</strong> en planos longitudinal y transversal.</li>
-              <li><strong>En sospecha de litiasis:</strong> Explorar también el trayecto del conducto de Stenon (parotídeo) o Wharton (submandibular).</li>
-              <li><strong>En sospecha de Sjögren:</strong> Buscar el patrón en "panal" (múltiples áreas hipoecoicas &lt; 6 mm dentro de la glándula).</li>
+              <li><strong>En sospecha de litiasis:</strong> Explorar también el trayecto del conducto de Stenon (parotídeo) o Wharton (submandibular). Un conducto dilatado sugiere un cálculo aunque no se vea.</li>
+              <li><strong>En sospecha de Sjögren:</strong> Puntuar cada una de las cuatro glándulas con la escala OMERACT (0-3) y anotar la peor.</li>
               <li><strong>Si duda de extensión profunda:</strong> TC con contraste.</li>
             </ul>`,
             findings: `<ul>
               <li><strong>Glándula normal:</strong> Estructura hiperecoica homogénea, granular fina.</li>
-              <li><strong>Litiasis:</strong> Imagen hiperecoica con sombra posterior dentro del conducto.</li>
-              <li><strong>Absceso:</strong> Colección hipoecoica con pared definida y posible señal Doppler periférica.</li>
+              <li><strong>Litiasis:</strong> Imagen hiperecoica con sombra posterior dentro del conducto o de la glándula. Los cálculos de menos de 3 mm se escapan a menudo.</li>
+              <li><strong>Absceso:</strong> Colección hipoecoica con pared definida y posible señal Doppler periférica. La causa más frecuente es un cálculo: hay que buscarlo.</li>
               <li><strong>Quiste:</strong> Anecoico, refuerzo posterior.</li>
               <li><strong>Adenopatía:</strong> Hipoecogénica, pérdida de hilio graso, Doppler periférico.</li>
-              <li><strong>Síndrome de Sjögren:</strong> Múltiples áreas hipoecoicas &lt; 2–6 mm ("patrón en panal"), arquitectura glandular heterogénea. Puede sustituir a la biopsia de glándula menor si el operador tiene la formación adecuada (criterio ACR/EULAR 2016).</li>
+              <li><strong>Escala OMERACT (Sjögren):</strong>
+                <ul>
+                  <li>0: glándula normal</li>
+                  <li>1: heterogeneidad leve, sin áreas oscuras</li>
+                  <li>2: áreas oscuras focales, con tejido normal alrededor</li>
+                  <li>3: áreas oscuras en toda la glándula</li>
+                </ul>
+                Desde el grado 2 se considera patológica. Apoya el diagnóstico, no lo establece: la sarcoidosis y otras enfermedades del tejido conectivo pueden dar la misma imagen.</li>
             </ul>`,
-            evidence: `<p><strong>Sisó-Almirall et al. (2021, <em>Clin Exp Rheumatology</em>)</strong> — Guía práctica de la Sociedad Catalana de MFiC + expertos europeos (centros de referencia en Sjögren): la ecografía parotídea es un <strong>avance diagnóstico no invasivo en AP</strong>. En el contexto del criterio ACR/EULAR 2016 para Sjögren, la ecografía de glándulas salivares puede sustituir a la biopsia de glándula menor si el operador tiene la formación adecuada. El perfil de presentación en AP (mujer 30–50 años con sequedad + astenia-polialgia) hace al MF el primer interlocutor. <a href="https://doi.org/10.55563/clinexprheumatol/pal3z7" target="_blank">DOI</a></p>
-              <p><strong>Para patología aguda</strong> (litiasis submandibular, absceso parotídeo): POCUS es la primera técnica de imagen recomendada. TC con contraste reservado para extensión profunda o complicaciones sistémicas.</p>
-              <p><strong>Certeza: Moderada</strong> (Sjögren: ecografía como criterio diagnóstico alternativo) · <strong>Alta</strong> (litiasis y absceso: primera imagen)</p>`,
+            evidence: `<p><strong>Litiasis, Kim et al. (2022, <em>Laryngoscope</em>)</strong>: metaanálisis. Sensibilidad 89,9 % y especificidad 96,6 %. Una ecografía negativa pesa más en la parótida (valor predictivo negativo del 94 %) que en la submandibular (67 %). <a href="https://doi.org/10.1002/lary.30020" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Lo que se escapa, Terraz et al. (2013, <em>AJR</em>)</strong>: sensibilidad del 77 %; los falsos negativos fueron cálculos de menos de 3 mm. Con sospecha y ecografía normal, proponen seguir el estudio. <a href="https://doi.org/10.2214/AJR.12.9383" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Glándula inflamada u obstruida, Koch et al. (2021, <em>J Clin Med</em>)</strong>: revisión y experiencia propia. La ecografía es la primera prueba. El conducto estaba dilatado en el 95 % de los casos en que el cálculo no se vio, y la litiasis es la causa más frecuente de absceso. <a href="https://doi.org/10.3390/jcm10163547" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Sjögren: qué cuenta en los criterios.</strong> Los de clasificación ACR/EULAR de 2016 suman cinco elementos: anticuerpos anti-SSA, biopsia de glándula salival menor, tinción ocular, prueba de Schirmer y flujo salival. <strong>La ecografía no está entre ellos</strong> (Shiboski 2017) <a href="https://doi.org/10.1002/art.39859" target="_blank" rel="noopener noreferrer">DOI</a>. La guía de la British Society for Rheumatology (2025) dice que hoy no sustituye ni a los anticuerpos ni a la histología en esos criterios <a href="https://doi.org/10.1093/rheumatology/keae152" target="_blank" rel="noopener noreferrer">DOI</a>.</p>
+              <p><strong>Sjögren: exactitud, Olivas-Vergara et al. (2026, <em>Joint Bone Spine</em>)</strong>: 30 estudios en el metaanálisis. Sensibilidad 77,3 % (IC 95 %: 71,5-82,1) y especificidad 87,4 % (83,9-90,2), con mucha diferencia entre estudios. <a href="https://doi.org/10.1016/j.jbspin.2026.106182" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Sequedad con anti-SSA negativos, Al Tabaa et al. (2021, <em>RMD Open</em>)</strong>: 269 pacientes de una consulta especializada. En los negativos, una ecografía con grado menor de 2 tuvo un valor predictivo negativo del 92 %. <a href="https://doi.org/10.1136/rmdopen-2020-001503" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Papel en AP, Sisó-Almirall et al. (2021, <em>Clin Exp Rheumatol</em>)</strong>: la ecografía parotídea «puede suponer un avance importante» en el enfoque diagnóstico desde la primaria. <a href="https://doi.org/10.55563/clinexprheumatol/pal3z7" target="_blank" rel="noopener noreferrer">DOI</a></p>`,
             pearls: `<div class="pearls-section">
-              <h5>Sjögren en AP — El Médico de Familia como Primer Interlocutor</h5>
-              <p>El perfil típico de Sjögren (mujer 30–50 años, síndrome de sequedad + astenia + polialgia) llega primero al médico de familia. La ecografía parotídea puede sustituir a la biopsia de glándula menor en el algoritmo diagnóstico ACR/EULAR 2016 si hay formación adecuada.</p>
-              <h5>Patrón en "Panal"</h5>
-              <p>Múltiples áreas hipoecoicas &lt; 6 mm dentro de la glándula = patrón altamente sugestivo de Sjögren. Es bilateral y afecta a las cuatro glándulas salivares mayores.</p>
+              <h5>Sequedad de boca y ojos: qué aporta aquí la ecografía</h5>
+              <p>Una glándula claramente alterada refuerza la sospecha de Sjögren y una normal, con anti-SSA negativos, la hace poco probable. No sustituye a los anticuerpos ni a la biopsia.</p>
+              <h5>Submandibular sin cálculo visible</h5>
+              <p>Si la glándula se hincha al comer y no se ve el cálculo, buscar un conducto dilatado. En la submandibular, una ecografía negativa deja escapar cálculos con más frecuencia.</p>
               <h5>Primera Imagen en Patología Aguda</h5>
-              <p>Litiasis del conducto submandibular o parotídeo, absceso parotídeo: el POCUS con sonda de alta frecuencia tiene excelente resolución y es la primera técnica de imagen a usar. TC reservado para extensión profunda.</p>
+              <p>Es la primera prueba ante sospecha de litiasis o absceso. La extensión profunda se estudia con TC con contraste.</p>
             </div>`,
             // D-6 · Iconografía (tanda 4, 2026-11-26)
             media: [
@@ -11282,17 +11329,30 @@ CONCLUSIÓN:`,
               'Ambas parótidas exploradas (longitudinal + transversal)',
               'Ambas submandibulares exploradas',
               'Conductos (Stenon / Wharton) explorados si sospecha de litiasis',
-              'Patrón en panal buscado bilateralmente si sospecha Sjögren',
+              'Las cuatro glándulas puntuadas con la escala OMERACT si sospecha Sjögren',
               'Doppler color realizado en lesiones sólidas'
             ],
             reportFields: [
               {
-                id: 'glandula_patron', label: 'Patrón ecográfico glandular', type: 'select',
+                id: 'glandula_patron', label: 'Hallazgo principal', type: 'select',
                 options: [
-                  { value: 'normal',    label: 'Normal — homogéneo, hiperecoico',              cls: 'badge-normal', badge: 'Normal',          interpretation: 'Sin hallazgos patológicos' },
-                  { value: 'panal',     label: 'Patrón en panal — áreas hipoecoicas < 6 mm',  cls: 'badge-warn',   badge: 'Sjögren',         interpretation: 'Compatible con Sjögren — criterio ACR/EULAR 2016' },
-                  { value: 'coleccion', label: 'Colección / absceso',                          cls: 'badge-alert',  badge: 'Absceso',         interpretation: 'Valorar drenaje + antibioterapia' },
-                  { value: 'litiasis',  label: 'Litiasis en conducto',                         cls: 'badge-warn',   badge: 'Litiasis',        interpretation: 'Valorar derivación ORL / cirugía oral' }
+                  { value: 'normal',       label: 'Glándulas sin alteraciones visibles (no descarta un cálculo pequeño)',   cls: 'badge-info',  badge: 'Sin alteraciones: no descarta un cálculo pequeño' },
+                  { value: 'litiasis',     label: 'Cálculo en conducto o glándula',                                         cls: 'badge-warn',  badge: 'Cálculo' },
+                  { value: 'conducto',     label: 'Conducto dilatado sin cálculo visible (sugiere obstrucción)',            cls: 'badge-warn',  badge: 'Conducto dilatado: sugiere obstrucción' },
+                  { value: 'coleccion',    label: 'Colección compatible con absceso',                                       cls: 'badge-alert', badge: 'Compatible con absceso' },
+                  { value: 'solida',       label: 'Lesión focal (la ecografía no establece su naturaleza)',                 cls: 'badge-warn',  badge: 'Lesión focal' },
+                  { value: 'difusa',       label: 'Alteración difusa de la glándula (puntuar OMERACT)',                     cls: 'badge-warn',  badge: 'Alteración difusa' },
+                  { value: 'no_valorable', label: 'No valorable',                                                           cls: 'badge-warn',  badge: 'No valorable' }
+                ]
+              },
+              {
+                id: 'glandula_omeract', label: 'OMERACT, la peor de las cuatro glándulas', type: 'select',
+                options: [
+                  { value: 'g0',        label: 'Grado 0: normal (no descarta Sjögren por sí sola)',                               cls: 'badge-info', badge: 'Grado 0: no lo descarta por sí sola' },
+                  { value: 'g1',        label: 'Grado 1: heterogeneidad leve (no descarta Sjögren por sí sola)',                  cls: 'badge-info', badge: 'Grado 1: no lo descarta por sí sola' },
+                  { value: 'g2',        label: 'Grado 2: áreas oscuras focales (apoya Sjögren, no lo confirma)',                  cls: 'badge-warn', badge: 'Grado 2: apoya Sjögren, no lo confirma' },
+                  { value: 'g3',        label: 'Grado 3: áreas oscuras en toda la glándula (apoya Sjögren, no lo confirma)',      cls: 'badge-warn', badge: 'Grado 3: apoya Sjögren, no lo confirma' },
+                  { value: 'no_procede', label: 'No puntuada',                                                                    cls: 'badge-info', badge: 'No puntuada' }
                 ]
               }
             ],
@@ -11302,7 +11362,8 @@ Fecha: ${new Date().toLocaleDateString('es-ES')}    Explorador: ________________
 TÉCNICA: Sonda lineal ≥ 12 MHz. Ambas parótidas y submandibulares. Longitudinal + transversal.
 
 HALLAZGOS:
-Patrón ecográfico: [[glandula_patron]]
+Hallazgo principal: [[glandula_patron]]
+OMERACT, la peor de las cuatro: [[glandula_omeract]]
 Glándula derecha: ____    Glándula izquierda: ____
 Conducto Stenon/Wharton: ____
 
