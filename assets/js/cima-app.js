@@ -53,6 +53,21 @@ class MedCheckApp {
     ]);
     static PGX_CPIC_BASE = 'https://www.clinpgx.org/cpic/guidelines?gene=';
 
+    // Niveles de recomendación de HIGEA (AEMPS), con el nombre y la definición de su página de
+    // criterios. Sin color de semáforo: su web pinta «útil» en verde, y aquí un verde se leería
+    // como «sin problema».
+    static HIGEA_URL = 'https://www.aemps.gob.es/medicamentos-de-uso-humano/base-de-datos-de-biomarcadores-farmacogenomicos/';
+    static HIGEA_CRITERIOS_URL = `${MedCheckApp.HIGEA_URL}criterios-de-asignacion-de-niveles-de-recomendacion-de-higea/`;
+    static HIGEA_NIVELES = {
+        'I': 'Requerido', 'II': 'Recomendado', 'III': 'Útil', 'IV a': 'Informativo', 'IV b': 'Informativo',
+    };
+    static HIGEA_DEFINICIONES = [
+        ['Requerido (I)', 'la ficha técnica establece, de forma explícita o implícita, la necesidad de hacer la prueba antes de iniciar el tratamiento.'],
+        ['Recomendado (II)', 'la ficha técnica sugiere o aconseja la prueba antes de prescribir, sin obligación estricta.'],
+        ['Útil (III)', 'la ficha técnica da información relevante para decidir, pero no exige ni recomienda la prueba.'],
+        ['Informativo (IV)', 'la ficha técnica menciona un biomarcador que puede influir, sin acciones clínicas concretas. IV a: indica además el fenotipo metabólico; IV b: no.'],
+    ];
+
     // Hashes SHA-256 de códigos de acceso válidos.
     // Para añadir un código: await MedCheckApp._hashCode('NUEVO-CÓDIGO') en consola.
     // Para revocar: eliminar el hash correspondiente y subir nueva versión.
@@ -10193,9 +10208,9 @@ class MedCheckApp {
     async renderPharmacogenomics() {
         this.content.innerHTML = '<div class="loading-spinner"></div>';
         if (!this._pgxViewState) {
-            this._pgxViewState = { query: '', biomarcador: null, clase: null, groupBy: 'biomarcador' };
+            this._pgxViewState = { query: '', biomarcador: null, clase: null, nivel: null, groupBy: 'biomarcador' };
         }
-        const data = await this.api.getPgxAll();
+        const [data, higea] = await Promise.all([this.api.getPgxAll(), this._loadHigeaIndex()]);
         if (!data || !Array.isArray(data.items) || data.items.length === 0) {
             this.content.innerHTML = `
                 <div class="view-container">
@@ -10207,11 +10222,21 @@ class MedCheckApp {
                 </div>`;
             return;
         }
-        this._pgxAll = data.items;
+        this._pgxAll = data.items.map(m => ({ ...m, biom: MedCheckApp._pgxConHigea(m.biom, m.atc, higea) }));
         this._pgxAllMeta = data.meta || {};
         // Construir índices de filtros
         const biomCounts = new Map();
         const claseCounts = new Map();
+        // Niveles HIGEA, en el orden de la AEMPS y contando medicamentos, no asociaciones. Sin
+        // índice no hay filtro: contar «Sin nivel» sería pintar un fallo de carga como un dato.
+        const nivelCounts = new Map();
+        if (higea) {
+            for (const nombre of ['Requerido', 'Recomendado', 'Útil', 'Informativo', 'Sin nivel']) {
+                const n = this._pgxAll.filter(m => m.biom.some(b => MedCheckApp._pgxNivelFiltro(b) === nombre)).length;
+                if (n) nivelCounts.set(nombre, n);
+            }
+        }
+        this._pgxNivelCounts = nivelCounts;
         for (const m of data.items) {
             for (const b of m.biom || []) {
                 if (b.biomarcador) biomCounts.set(b.biomarcador, (biomCounts.get(b.biomarcador) || 0) + 1);
@@ -10244,7 +10269,11 @@ class MedCheckApp {
                 <button class="pgx-chip ${state.clase === name ? 'active' : ''}" data-pgx-clase="${this._escapeHtml(name)}" title="${this._escapeHtml(claseTooltip(name))}">
                     ${this._escapeHtml(name)} <span class="pgx-chip-count">${count}</span>
                 </button>`).join('');
-        const activeFilters = state.biomarcador || state.clase;
+        const nivelChips = [...this._pgxNivelCounts.entries()].map(([name, count]) => `
+                <button class="pgx-chip ${state.nivel === name ? 'active' : ''}" data-pgx-nivel="${name}">
+                    ${name} <span class="pgx-chip-count">${count}</span>
+                </button>`).join('');
+        const activeFilters = state.biomarcador || state.clase || state.nivel;
         this.content.innerHTML = `
             <div class="view-container pgx-view">
                 <header class="pgx-view-header">
@@ -10272,6 +10301,7 @@ class MedCheckApp {
                             <div class="pgx-glossary-note">Los biomarcadores oncológicos (EGFR, ALK, BRCA, etc.) figuran porque sus medicamentos están autorizados para usarse condicionados al perfil tumoral. No son relevantes para la prescripción habitual en AP.</div>
                         </div>
                     </details>
+                    ${nivelChips ? this._higeaLeyendaHtml() : ''}
                 </header>
 
                 <div class="pgx-controls">
@@ -10288,12 +10318,18 @@ class MedCheckApp {
                     </div>
 
                     <div class="pgx-filter-group">
-                        <label class="pgx-filter-label">Filtrar · Biomarcador</label>
-                        <div class="pgx-chips">${biomChips}</div>
+                        <label class="pgx-filter-label">Filtrar · Nivel HIGEA de la prueba</label>
+                        ${nivelChips
+                            ? `<div class="pgx-chips">${nivelChips}</div>`
+                            : `<p class="text-muted pgx-higea-fallo"><i class="fas fa-exclamation-triangle"></i> No se han podido cargar los niveles de HIGEA; el resto de la vista está completo.</p>`}
                     </div>
                     <div class="pgx-filter-group">
                         <label class="pgx-filter-label">Filtrar · Clase</label>
                         <div class="pgx-chips">${claseChips}</div>
+                    </div>
+                    <div class="pgx-filter-group">
+                        <label class="pgx-filter-label">Filtrar · Biomarcador</label>
+                        <div class="pgx-chips">${biomChips}</div>
                     </div>
 
                     ${activeFilters || state.query ? `
@@ -10306,19 +10342,35 @@ class MedCheckApp {
 
                 <footer class="pgx-view-footer text-muted">
                     Fuente: Agencia Española de Medicamentos y Productos Sanitarios (AEMPS) ·
-                    <a href="https://www.aemps.gob.es/medicamentos-de-uso-humano/base-de-datos-de-biomarcadores-farmacogenomicos/" target="_blank" rel="noopener">base de datos de biomarcadores</a>
+                    <a href="${MedCheckApp.HIGEA_URL}" target="_blank" rel="noopener">HIGEA, base de datos de biomarcadores</a>
                 </footer>
             </div>`;
         this._renderPgxResults();
         this._wirePgxControls();
     }
 
+    /** Nombre del nivel para el filtro: «Sin nivel» si HIGEA no recoge esa asociación. */
+    static _pgxNivelFiltro(b) {
+        return MedCheckApp.HIGEA_NIVELES[b?.higea?.nivel] || 'Sin nivel';
+    }
+
+    /**
+     * ¿Cumple ESTA asociación los filtros puestos? Se miran juntos sobre el mismo biomarcador: por
+     * separado, «Germinal» + «Requerido» devolvía el tamoxifeno, que tiene un CYP2D6 germinal
+     * («útil») y un receptor hormonal requerido, pero del tumor.
+     */
+    _pgxAsociacionCasa(b) {
+        const s = this._pgxViewState;
+        return (!s.biomarcador || b.biomarcador === s.biomarcador)
+            && (!s.clase || b.clase === s.clase)
+            && (!s.nivel || MedCheckApp._pgxNivelFiltro(b) === s.nivel);
+    }
+
     _filterPgxItems() {
         const s = this._pgxViewState;
         const q = (s.query || '').trim().toLowerCase();
         return this._pgxAll.filter(m => {
-            if (s.biomarcador && !(m.biom || []).some(b => b.biomarcador === s.biomarcador)) return false;
-            if (s.clase && !(m.biom || []).some(b => b.clase === s.clase)) return false;
+            if ((s.biomarcador || s.clase || s.nivel) && !(m.biom || []).some(b => this._pgxAsociacionCasa(b))) return false;
             if (q) {
                 const hayName = (m.n || '').toLowerCase().includes(q);
                 const hayBiom = (m.biom || []).some(b => (b.biomarcador || '').toLowerCase().includes(q));
@@ -10342,7 +10394,13 @@ class MedCheckApp {
                 const partes = [`<span class="pgx-result-biom">${this._escapeHtml(b.biomarcador || '—')}</span>`];
                 if (b.genotipo) partes.push(`<span class="pgx-result-geno">${this._escapeHtml(b.genotipo)}</span>`);
                 if (b.clase) partes.push(`<span class="pgx-result-clase">${this._escapeHtml(b.clase)}</span>`);
-                return `<div class="pgx-result-biom-row">${partes.join(' ')}</div>`;
+                const nivel = MedCheckApp._higeaNombre(b.higea);
+                if (nivel) partes.push(`<span class="pgx-result-nivel" title="Nivel de recomendación de HIGEA (AEMPS)">${nivel}</span>`);
+                // La frase genérica de los tumorales solo repite el nivel; las demás llevan la condición.
+                const frase = MedCheckApp._higeaFrase(b.higea);
+                const detalle = frase && frase !== 'Análisis requerido antes de iniciar el tratamiento'
+                    ? `<div class="pgx-result-frase">${this._escapeHtml(frase)}</div>` : '';
+                return `<div class="pgx-result-biom-row">${partes.join(' ')}</div>${detalle}`;
             }).join('');
             return `
                 <div class="pgx-result-card" data-pgx-nreg="${this._escapeHtml(m.nreg)}" role="button" tabindex="0">
@@ -10363,7 +10421,9 @@ class MedCheckApp {
             for (const m of items) {
                 let keys;
                 if (state.groupBy === 'biomarcador') {
-                    keys = (m.biom || []).map(b => b.biomarcador || '—');
+                    // Solo las asociaciones que casan: filtrando «Requerido», la carbamazepina va a
+                    // HLA-B y no también a HLA-A, que en ella es «útil».
+                    keys = (m.biom || []).filter(b => this._pgxAsociacionCasa(b)).map(b => b.biomarcador || '—');
                 } else if (state.groupBy === 'specialty') {
                     keys = [this._specialtyForAtc(m.atc)?.name || 'Sin especialidad asignada'];
                 } else { // atc
@@ -10426,6 +10486,13 @@ class MedCheckApp {
                 this._renderPgxView();
             });
         });
+        this.content.querySelectorAll('[data-pgx-nivel]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const v = btn.dataset.pgxNivel;
+                this._pgxViewState.nivel = this._pgxViewState.nivel === v ? null : v;
+                this._renderPgxView();
+            });
+        });
         this.content.querySelectorAll('[data-group]').forEach(btn => {
             btn.addEventListener('click', () => {
                 this._pgxViewState.groupBy = btn.dataset.group;
@@ -10435,7 +10502,7 @@ class MedCheckApp {
         const clearBtn = document.getElementById('pgx-clear-filters');
         if (clearBtn) {
             clearBtn.addEventListener('click', () => {
-                this._pgxViewState = { query: '', biomarcador: null, clase: null, groupBy: this._pgxViewState.groupBy };
+                this._pgxViewState = { query: '', biomarcador: null, clase: null, nivel: null, groupBy: this._pgxViewState.groupBy };
                 this._renderPgxView();
             });
         }
@@ -12541,8 +12608,9 @@ class MedCheckApp {
         let pgxHtml = '';
         let aiBlock = '';
         if (pgx && pgx.found && Array.isArray(pgx.biom)) {
-            pgxHtml = pgx.biom.map(b => this._renderPgxCard(b)).join('');
-            aiBlock = this._renderPgxAiBlock(pgx.n || `nregistro ${nregistro}`, pgx.atc, pgx.biom);
+            const biom = MedCheckApp._pgxConHigea(pgx.biom, pgx.atc, await this._loadHigeaIndex());
+            pgxHtml = biom.map(b => this._renderPgxCard(b)).join('');
+            aiBlock = this._renderPgxAiBlock(pgx.n || `nregistro ${nregistro}`, pgx.atc, biom);
         }
 
         this.modalBody.innerHTML = `
@@ -12569,7 +12637,7 @@ class MedCheckApp {
             <div class="pgx-cards">${pgxHtml}</div>
             ${aiBlock}
             <p class="pgx-attribution text-muted">
-                Fuente: AEMPS · <a href="https://www.aemps.gob.es/medicamentos-de-uso-humano/base-de-datos-de-biomarcadores-farmacogenomicos/" target="_blank" rel="noopener">base de datos de biomarcadores</a>
+                Fuente: AEMPS · <a href="${MedCheckApp.HIGEA_URL}" target="_blank" rel="noopener">HIGEA, base de datos de biomarcadores</a>
                 ${fecha ? ` · Datos al ${fecha}` : ''}
             </p>` : `<p class="text-muted" style="padding: 1rem;">Sin datos farmacogenómicos adicionales para este registro.</p>`}
         `;
@@ -18201,7 +18269,7 @@ ${conFT ? this._capitulo5Html() : ''}
         const container = document.getElementById('pgx-content');
         if (!container) return;
         try {
-            const data = await this.api.getPgxByNregistro(nregistro);
+            const [data, higea] = await Promise.all([this.api.getPgxByNregistro(nregistro), this._loadHigeaIndex()]);
             if (!data) {
                 const nregJs = String(nregistro).replace(/[^0-9A-Za-z]/g, '');
                 container.innerHTML = `
@@ -18224,7 +18292,7 @@ ${conFT ? this._capitulo5Html() : ''}
                 container.dataset.loaded = 'true';
                 return;
             }
-            const biom = Array.isArray(data.biom) ? data.biom : [];
+            const biom = MedCheckApp._pgxConHigea(data.biom, data.atc, higea);
             const meta = data._meta || {};
             const cards = biom.map(b => this._renderPgxCard(b)).join('');
 
@@ -18239,6 +18307,7 @@ ${conFT ? this._capitulo5Html() : ''}
                     </p>
                 </div>
                 <div class="pgx-cards">${cards}</div>
+                ${higea ? this._higeaLeyendaHtml() : `<p class="text-muted pgx-higea-fallo"><i class="fas fa-exclamation-triangle"></i> No se han podido cargar los niveles de HIGEA; el resto está completo. Vuelve a abrir la ficha para reintentarlo.</p>`}
                 ${aiBlock}
                 <footer class="pgx-tab-footer text-muted">
                     <p style="margin: 0 0 0.5rem 0;">
@@ -18248,7 +18317,7 @@ ${conFT ? this._capitulo5Html() : ''}
                         de AEMPS — un fichero técnico paralelo, no la ficha técnica formal que ves en CIMA.
                     </p>
                     <p class="pgx-attribution" style="margin: 0;">
-                        Fuente: AEMPS · <a href="https://www.aemps.gob.es/medicamentos-de-uso-humano/base-de-datos-de-biomarcadores-farmacogenomicos/" target="_blank" rel="noopener">base de datos de biomarcadores</a>
+                        Fuente: AEMPS · <a href="${MedCheckApp.HIGEA_URL}" target="_blank" rel="noopener">HIGEA, base de datos de biomarcadores</a>
                         ${fecha ? ` · ${fecha}` : ''}
                     </p>
                 </footer>`;
@@ -18258,6 +18327,94 @@ ${conFT ? this._capitulo5Html() : ''}
         } catch (err) {
             container.innerHTML = `<p class="text-muted">No se ha podido cargar la información farmacogenómica. Reintenta en unos minutos.</p>`;
         }
+    }
+
+    /**
+     * Índice de HIGEA (AEMPS): nivel de recomendación por principio activo (ATC) y biomarcador.
+     * Lo genera scripts/etl-higea/build_higea.py, que explica por qué no se usa el campo
+     * `nivel_recomendacion` del Nomenclátor. Lazy: solo se pide al abrir Farmacogenómica.
+     * @returns {Promise<Object|null>} `null` es un FALLO de carga, no «sin nivel»; no se memoiza.
+     */
+    _loadHigeaIndex(url = 'assets/data/higea-index.json?v=20261222b') {
+        if (this._higeaIndex) return Promise.resolve(this._higeaIndex);
+        if (!this._higeaEnVuelo) {
+            this._higeaEnVuelo = fetch(url, { cache: 'force-cache' })
+                .then(r => (r.ok ? r.json() : null))
+                .then(data => {
+                    if (!data || !data.indice || typeof data.indice !== 'object') return null;
+                    this._higeaMeta = data._meta || {};
+                    this._higeaIndex = data.indice;
+                    return this._higeaIndex;
+                })
+                .catch(() => null)
+                .finally(() => { this._higeaEnVuelo = null; });
+        }
+        return this._higeaEnVuelo;
+    }
+
+    /** Biomarcador comparable entre las dos fuentes. MISMA regla que `clave_bio` en build_higea.py. */
+    static _claveBiomarcador(s) {
+        return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    }
+
+    /**
+     * Añade a cada biomarcador del Nomenclátor lo que HIGEA dice de él: `higea` es su entrada,
+     * `null` si HIGEA no lo recoge para ese ATC, y `undefined` si el índice no cargó.
+     *
+     * También repone la descripción cuando el Nomenclátor la ha pisado con la nota. Desde el
+     * 18/12/2026 pasa en 228 medicamentos: celecoxib perdió «considerar la reducción a la mitad de
+     * la dosis» y tramadol, el riesgo en ultrarrápidos. Solo se repone si el texto publicado ES la
+     * nota de HIGEA: el día que la AEMPS lo corrija, esto deja de actuar solo.
+     */
+    static _pgxConHigea(biom, atc, indice) {
+        const clave = MedCheckApp._claveBiomarcador;
+        return (Array.isArray(biom) ? biom : []).map(b => {
+            if (!indice) return { ...b, higea: undefined };
+            const h = indice[`${atc || ''}|${clave(b.biomarcador)}`] || null;
+            const out = { ...b, higea: h };
+            const publicado = clave(b.descripcion);
+            const nota = clave(h?.notas);
+            if (h?.desc && publicado && nota && publicado !== clave(h.desc)
+                && (publicado === nota || (publicado.length >= 40 && nota.includes(publicado)))) {
+                out.descripcion = h.desc;
+                out.notas = h.notas;
+                out.descripcionDeHigea = true;
+            }
+            return out;
+        });
+    }
+
+    /** «Útil (III)»; cadena vacía si no hay nivel. */
+    static _higeaNombre(h) {
+        const nombre = MedCheckApp.HIGEA_NIVELES[h?.nivel];
+        return nombre ? `${nombre} (${h.nivel})` : '';
+    }
+
+    /**
+     * Frase de HIGEA que acompaña al nivel, o vacía si solo lo repite. Va siempre con él: en
+     * carbamazepina/HLA-B «Requerido» solo se entiende con «ancestría de origen chino Han y
+     * tailandés». Se corrigen erratas inequívocas de la fuente («NUTD15», «trtamiento»…).
+     */
+    static _higeaFrase(h) {
+        const t = String(h?.util || '');
+        if (/^Test informativo/.test(t)) return '';
+        return [['NUTD15', 'NUDT15'], ['trtamiento', 'tratamiento'], ['ánalisis', 'análisis'],
+            ['seleción', 'selección'], ['especificamente', 'específicamente']]
+            .reduce((s, [mal, bien]) => s.replaceAll(mal, bien), t);
+    }
+
+    /** Leyenda plegada de los niveles, para la pestaña de la ficha y la vista global. */
+    _higeaLeyendaHtml() {
+        const fecha = this._higeaMeta?.fuente_fecha;
+        return `
+            <details class="pgx-glossary">
+                <summary>¿Qué significa el nivel HIGEA? <i class="fas fa-chevron-down"></i></summary>
+                <div class="pgx-glossary-body">
+                    ${MedCheckApp.HIGEA_DEFINICIONES.map(([n, d]) => `<div><strong>${n}</strong> — ${d}</div>`).join('')}
+                    <div class="pgx-glossary-note">HIGEA es la base de biomarcadores farmacogenómicos de la AEMPS. El nivel clasifica lo que dice la ficha técnica, no la solidez de la evidencia: una asociación «informativa» puede tener guía CPIC. Se asigna al principio activo a partir de una sola ficha técnica, la enlazada como referencia, así que la de este medicamento puede decir otra cosa.
+                    <a href="${MedCheckApp.HIGEA_CRITERIOS_URL}" target="_blank" rel="noopener">Criterios de la AEMPS</a>${fecha ? ` · HIGEA al ${this._escapeHtml(fecha)}` : ''}</div>
+                </div>
+            </details>`;
     }
 
     // El Nomenclátor separa con «|» las secciones de ficha técnica de un mismo biomarcador
@@ -18291,6 +18448,12 @@ ${conFT ? this._capitulo5Html() : ''}
         const textoCompleto = `${b.descripcion || ''} ${b.notas || ''}`;
         const secciones = MedCheckApp._seccionesFt(b.secciones_ft);
         const citadoAemps = /\bCPIC\b/i.test(textoCompleto);
+        const nivel = MedCheckApp._higeaNombre(b.higea);
+        const frase = MedCheckApp._higeaFrase(b.higea);
+        const filaNivel = b.higea === undefined ? '' : `
+                <div class="pgx-row"><span class="pgx-label">Nivel HIGEA</span><span class="pgx-value">${nivel
+                    ? `<strong class="pgx-nivel">${nivel}</strong>${frase ? ` ${this._escapeHtml(frase)}` : ''}${b.higea.ft ? ` <a class="pgx-higea-ft" href="${this._escapeHtml(b.higea.ft)}" target="_blank" rel="noopener" title="Ficha técnica de la que la AEMPS tomó el nivel de ${this._escapeHtml(b.higea.pa)}. Puede no ser la de este medicamento.">ficha de referencia</a>` : ''}`
+                    : `<span class="text-muted">HIGEA no lo recoge para este ATC</span>`}</span></div>`;
         const cpicLink = tieneCpic ? `
             <div class="pgx-cpic">
                 <a class="pgx-cpic-link" href="${MedCheckApp.PGX_CPIC_BASE}${encodeURIComponent(bm)}" target="_blank" rel="noopener" title="Guideline de implementación clínica para ${this._escapeHtml(bm)} (en inglés)">
@@ -18304,10 +18467,10 @@ ${conFT ? this._capitulo5Html() : ''}
                 <div class="pgx-card-header">
                     <span class="pgx-biomarker"><i class="fas fa-dna"></i> ${this._escapeHtml(bm || '—')}</span>
                     ${partes.join(' ')}
-                </div>
+                </div>${filaNivel}
                 ${b.genotipo     ? `<div class="pgx-row"><span class="pgx-label">Genotipo/Fenotipo</span><span class="pgx-value">${this._escapeHtml(b.genotipo)}</span></div>` : ''}
                 ${secciones.length ? `<div class="pgx-row"><span class="pgx-label">${secciones.length > 1 ? 'Secciones FT' : 'Sección FT'}</span><span class="pgx-value">${secciones.length > 1 ? `<ul class="pgx-secciones">${secciones.map(x => `<li>${this._escapeHtml(x)}</li>`).join('')}</ul>` : this._escapeHtml(secciones[0])}</span></div>` : ''}
-                ${b.descripcion  ? `<div class="pgx-description">${this._escapeHtml(MedCheckApp._normalizarHgvs(b.descripcion))}</div>` : ''}
+                ${b.descripcion  ? `<div class="pgx-description">${this._escapeHtml(MedCheckApp._normalizarHgvs(b.descripcion))}${b.descripcionDeHigea ? `<div class="pgx-desc-origen">Texto tomado de HIGEA: el Nomenclátor trae aquí la nota en lugar de la descripción.</div>` : ''}</div>` : ''}
                 ${b.notas        ? `<div class="pgx-notes"><strong>Notas:</strong> ${this._escapeHtml(MedCheckApp._normalizarHgvs(b.notas))}</div>` : ''}
                 ${cpicLink}
             </div>`;
@@ -18347,6 +18510,7 @@ ${conFT ? this._capitulo5Html() : ''}
             return [
                 `Biomarcador ${i + 1}: ${b.biomarcador || '—'}${b.clase ? ` (clase ${b.clase})` : ''}`,
                 b.genotipo     ? `  Genotipo/fenotipo: ${b.genotipo}` : null,
+                b.higea        ? `  Nivel HIGEA (AEMPS; clasifica lo que dice la ficha técnica del principio activo): ${[MedCheckApp._higeaNombre(b.higea), MedCheckApp._higeaFrase(b.higea)].filter(Boolean).join('. ')}` : null,
                 b.secciones_ft ? `  Secciones FT afectadas: ${MedCheckApp._seccionesFt(b.secciones_ft).join('; ')}` : null,
                 desc           ? `  Texto regulatorio AEMPS: "${desc}"` : null,
                 b.notas        ? `  Notas AEMPS (Nomenclátor de Prescripción): ${MedCheckApp._normalizarHgvs(b.notas)}` : null,
@@ -26874,7 +27038,8 @@ ${conFT ? this._capitulo5Html() : ''}
                         title: 'Filtrar o agrupar',
                         icon: 'fa-filter',
                         body: `
-                            <p>Busca por medicamento o biomarcador, filtra por gen/clase y agrupa por biomarcador, ATC o especialidad.</p>
+                            <p>Busca por medicamento o biomarcador, filtra por nivel HIGEA, clase o gen y agrupa por biomarcador, ATC o especialidad.</p>
+                            <p>El <strong>nivel HIGEA</strong> es de la AEMPS y dice si la ficha técnica requiere, recomienda o solo menciona la prueba genética. Con <em>Germinal</em> y <em>Requerido</em> ves los fármacos que la piden al paciente, sin los oncológicos.</p>
                             <p>Los grupos empiezan cerrados para que se vea primero la estructura completa.</p>
                             <p class="guide-case"><strong>Caso</strong>Agrupando por gen ves de una vez qué medicamentos de tu colección citan <em>CYP2C19</em>, en vez de comprobarlo fármaco a fármaco.</p>
                         `,

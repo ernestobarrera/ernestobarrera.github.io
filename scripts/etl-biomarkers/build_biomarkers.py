@@ -122,6 +122,26 @@ def find_entity_leaks(obj: Any, path: str = "") -> list[str]:
     return leaks
 
 
+# Campos del bloque <biomarcadores> que el ETL conoce. El 18/12/2026 la AEMPS añadió uno nuevo
+# (`nivel_recomendacion`) y este script lo tiró cuatro días sin decir nada: lee con expresiones
+# regulares lo que busca y no ve lo que no busca. Ahora lo desconocido se cuenta y viaja en `meta`,
+# donde lo mira el smoke. No bloquea: un campo de más no estropea los que sí se leen.
+CAMPOS_LEIDOS = {"clase", "biomarcador", "genotipo_fenotipo", "secciones_ft", "descripcion",
+                 "inclusion_cartera_sns", "notas"}
+# Se descarta A PROPÓSITO: junta los niveles de todos los biomarcadores del principio activo y
+# contradice a HIGEA en 219 medicamentos. El nivel sale de scripts/etl-higea, que explica el porqué.
+CAMPOS_DESCARTADOS = {"nivel_recomendacion"}
+
+
+def campos_desconocidos(xml: str) -> dict[str, int]:
+    cuenta: dict[str, int] = {}
+    for blk in re.findall(r"<biomarcadores>([\s\S]*?)</biomarcadores>", xml):
+        for tag in re.findall(r"<([A-Za-z_][\w.-]*)[^>]*>", blk):
+            if tag not in CAMPOS_LEIDOS and tag not in CAMPOS_DESCARTADOS:
+                cuenta[tag] = cuenta.get(tag, 0) + 1
+    return cuenta
+
+
 def parse(xml: str) -> dict[str, Any]:
     by_nreg: "OrderedDict[str, dict[str, Any]]" = OrderedDict()
 
@@ -254,6 +274,10 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print("[etl] entidades: OK (ningún texto con &...; sin decodificar)", file=sys.stderr)
 
+    desconocidos = campos_desconocidos(xml)
+    if desconocidos:
+        print(f"::warning::La AEMPS trae campos de biomarcador que este ETL no lee: {desconocidos}", file=sys.stderr)
+
     out = {
         "meta": {
             "schema_version": SCHEMA_VERSION,
@@ -263,6 +287,7 @@ def main(argv: list[str] | None = None) -> int:
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "medicamentos_con_biomarcador": len(by_nreg),
             "presentaciones_con_biomarcador": len(cn_index),
+            "campos_desconocidos": desconocidos,
         },
         "by_nregistro": by_nreg,
         "cn_to_nregistro": cn_index,

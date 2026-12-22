@@ -58,6 +58,17 @@
       "vigilancia": "Sin umbral de edad aqui A PROPOSITO (02/11/2026), mismo caso que materiales-catalog.json. El ETL mensual solo commitea si el indice CAMBIA, asi que generated_at del fichero envejece mientras MedyNut no cambie: el 07/10/2026 el ETL salio en verde sin cambios, el fichero se quedo en el 18/09 y desde el 28/10 el watchdog fallaba cada dia (OBSOLETO y DATO VIEJO) por un dato al dia. Lo vigilable es que el ETL siga corriendo, y eso lo mide medynut:meta en SOURCES (umbral 40 dias), que el workflow sube en cada pasada sin condicion de cambio. Mas el latido.",
       "degradacion": null
     },
+    "higea-index.json": {
+      "fuente": "HIGEA (AEMPS): Excel publico que lee su propia web, https://www.aemps.gob.es/assets/data/BIOMARCADORES.xlsx",
+      "mantenimiento": "auto",
+      "workflow": ".github/workflows/etl-higea.yml",
+      "campo_fecha": "_meta.generated_at",
+      "max_age_days": null,
+      "campo_fecha_fuente": "_meta.fuente_fecha",
+      "desfase_dato_max_days": null,
+      "vigilancia": "Sin umbral de edad A PROPOSITO, mismo caso que medynut-index.json: el ETL semanal solo commitea si el indice CAMBIA, y la AEMPS paso de julio de 2025 a diciembre de 2026 sin actualizar HIGEA. Que el ETL siga corriendo lo mide el latido (scripts/watchdog/check-runs.mjs), que descubre su cron solo.",
+      "degradacion": "Si no carga, la pestaña y la vista de Farmacogenomica muestran lo del Nomenclator sin nivel y lo dicen; nunca «sin nivel»."
+    },
     "clinical-ontology.json": {
       "fuente": "Ontología indicación→ATC, curada a mano",
       "mantenimiento": "humano",

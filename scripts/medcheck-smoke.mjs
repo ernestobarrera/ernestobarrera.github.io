@@ -101,6 +101,10 @@ try {
         const detail = `nomenclátor=${body.list_prescription_date}, ${body.medicamentos_con_biomarcador} medicamentos`;
         if (!body.generated_at || age > 7) report('AVISO', 'PGx envejecido (>7 días; revisar cron etl-biomarkers)', detail);
         else report('OK', 'PGx en KV', detail);
+        // Un campo nuevo de la fuente que nadie lee: pasó cuatro días en silencio con
+        // `nivel_recomendacion` (18/12/2026). Decidir si se lee o se descarta en build_biomarkers.py.
+        const nuevos = Object.keys(body.campos_desconocidos || {});
+        if (nuevos.length) report('AVISO', 'PGx: la AEMPS trae campos que el ETL no lee', nuevos.join(', '));
     }
 } catch (e) {
     report('FALLO', 'PGx /meta', e.message);

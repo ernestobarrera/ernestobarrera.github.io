@@ -1814,6 +1814,23 @@ a.badge-seguimiento:focus-visible {
 .pgx-value {
     flex: 1;
 }
+.pgx-nivel {
+    color: var(--pgx-text);
+}
+.pgx-higea-ft {
+    color: var(--pgx-link);
+    text-decoration: underline;
+    white-space: nowrap;
+}
+.pgx-higea-fallo {
+    margin: 0;
+    font-size: 0.85rem;
+}
+.pgx-desc-origen {
+    margin-top: 0.35rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
 
 /* Varias secciones de ficha técnica: una por línea, sin viñetas (ver `_seccionesFt`). */
 .pgx-secciones {
@@ -2351,6 +2368,15 @@ a.badge-seguimiento:focus-visible {
     font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
+}
+.pgx-result-nivel {
+    color: var(--pgx-text);
+    font-weight: 600;
+}
+.pgx-result-frase {
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--text-secondary);
 }
 .pgx-view-footer {
     margin-top: var(--space-lg);

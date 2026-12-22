@@ -1,0 +1,90 @@
+name: ETL HIGEA (niveles farmacogenómicos AEMPS)
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 06:23 UTC de cada lunes. La AEMPS retocó el Excel tres días después de anunciarlo
+    # (18/12 → 21/12/2026) y son 90 KB: semanal sale barato y recoge antes las correcciones.
+    - cron: '23 6 * * 1'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: etl-higea
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      # Sale con 2, y el run en rojo, si el Excel cambia de forma, un nivel no se reconoce o el color
+      # de la celda y su texto dicen cosas distintas. El índice publicado sigue siendo el bueno.
+      - name: Construir índice de HIGEA
+        id: build
+        run: |
+          python scripts/etl-higea/build_higea.py --out /tmp/higea-index.json
+          {
+            echo "fecha=$(jq -r '._meta.fuente_fecha' /tmp/higea-index.json)"
+            echo "asociaciones=$(jq -r '._meta.asociaciones' /tmp/higea-index.json)"
+            echo "niveles=$(jq -c '._meta.por_nivel' /tmp/higea-index.json)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: ¿Ha cambiado el contenido?
+        id: diff
+        run: |
+          # Solo `.indice`: `_meta.generated_at` cambia en cada pasada.
+          jq -S '.indice' assets/data/higea-index.json > /tmp/viejo.json
+          jq -S '.indice' /tmp/higea-index.json > /tmp/nuevo.json
+          if cmp -s /tmp/viejo.json /tmp/nuevo.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            { echo "### Qué ha cambiado"; echo '```diff'; diff -U0 /tmp/viejo.json /tmp/nuevo.json | cut -c1-240 | head -80; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # Árbol candidato entero antes del gate, cache-bust incluido: el cliente pide el índice con
+      # `force-cache`, así que publicar el JSON sin subir su `?v=` no llegaría al navegador.
+      - name: Armar el árbol candidato
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          cp /tmp/higea-index.json assets/data/higea-index.json
+          node scripts/medcheck-bump-version.mjs higea
+
+      - name: Gate — los bancos sobre el árbol candidato
+        if: steps.diff.outputs.changed == 'true'
+        uses: ./.github/actions/bancos
+        with:
+          titulo: Gate del ETL de HIGEA — bancos sobre el índice candidato
+
+      - name: Commitear el árbol candidato
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # `sw.js` también: el bump lo sube, y dejarlo fuera es el defecto de etl-packs (COLA 12 b).
+          git add assets/data/higea-index.json assets/js/cima-app.js medcheck.html sw.js
+          git commit -m "Actualiza los niveles de HIGEA (AEMPS, ${{ steps.build.outputs.fecha }})
+
+          ${{ steps.build.outputs.asociaciones }} asociaciones: ${{ steps.build.outputs.niveles }}
+          Generado por .github/workflows/etl-higea.yml."
+          git push
+
+      - name: Resumen
+        run: |
+          {
+            echo "## ETL HIGEA"
+            echo ""
+            echo "- Excel de la AEMPS del: ${{ steps.build.outputs.fecha }}"
+            echo "- Asociaciones: ${{ steps.build.outputs.asociaciones }} (${{ steps.build.outputs.niveles }})"
+            echo "- Contenido cambiado: ${{ steps.diff.outputs.changed }}"
+          } >> "$GITHUB_STEP_SUMMARY"

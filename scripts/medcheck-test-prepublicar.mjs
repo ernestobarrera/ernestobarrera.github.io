@@ -64,12 +64,13 @@ try {
     `fetch('assets/data/packs-index.json?v=${V}');`,
     `fetch('assets/data/medynut-index.json?v=${V}');`,
     `fetch('assets/data/financiacion-index.json?v=${V}');`,
+    `fetch('assets/data/higea-index.json?v=${V}');`,
   ].join('\n'));
   escribe(W, 'assets/js/cima-api.js', `fetch('assets/data/clinical-ontology.json?v=${V}');\n`);
   escribe(W, 'assets/js/inn-dict.js', `fetch('assets/data/inn-es-en.json?v=${V}');\n`);
   escribe(W, 'assets/js/extra.js', '// extra\n');
   escribe(W, 'assets/css/cima-app.css', '/* css */\n');
-  for (const d of ['packs-index', 'medynut-index', 'financiacion-index', 'clinical-ontology', 'inn-es-en']) escribe(W, `assets/data/${d}.json`, '{}\n');
+  for (const d of ['packs-index', 'medynut-index', 'financiacion-index', 'higea-index', 'clinical-ontology', 'inn-es-en']) escribe(W, `assets/data/${d}.json`, '{}\n');
   mkdirSync(join(W, 'scripts'), { recursive: true });
   copyFileSync(join(RAIZ, 'scripts', 'medcheck-bump-version.mjs'), join(W, 'scripts', 'medcheck-bump-version.mjs'));
   copyFileSync(SCRIPT, join(W, 'scripts', 'medcheck-prepublicar.mjs'));

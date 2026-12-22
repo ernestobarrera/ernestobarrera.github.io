@@ -52,6 +52,7 @@ const RECURSO = {
   'assets/data/packs-index.json': 'packs',
   'assets/data/medynut-index.json': 'medynut',
   'assets/data/financiacion-index.json': 'financiacion',
+  'assets/data/higea-index.json': 'higea',
 };
 // Ficheros donde viven las referencias `?v=`: cualquier ruta que aparezca ahí está versionada.
 const CON_REFERENCIAS = [...new Set(Object.values(TARGETS).map(t => t.file).filter(f => f !== 'sw.js'))];

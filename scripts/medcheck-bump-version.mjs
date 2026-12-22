@@ -18,7 +18,7 @@
  * idéntica, y quien tuviera la `c` en caché no habría recibido la segunda. Bumpa AL FINAL, tras
  * rebasar sobre main, y comprueba con `node scripts/medcheck-prepublicar.mjs` antes del push.
  *
- * Objetivos: app · api · css · dict · ontology · innjson · packs · all
+ * Objetivos: app · api · css · dict · ontology · innjson · packs · medynut · financiacion · higea · all
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -38,6 +38,7 @@ export const TARGETS = {
     packs:    { file: 'assets/js/cima-app.js',  pattern: /(packs-index\.json\?v=)(\d{8}[a-z]?)/g },
     medynut:  { file: 'assets/js/cima-app.js',  pattern: /(medynut-index\.json\?v=)(\d{8}[a-z]?)/g },
     financiacion: { file: 'assets/js/cima-app.js', pattern: /(financiacion-index\.json\?v=)(\d{8}[a-z]?)/g },
+    higea:    { file: 'assets/js/cima-app.js',  pattern: /(higea-index\.json\?v=)(\d{8}[a-z]?)/g },
     // El service worker no lleva `?v=`: lleva su propia VERSION, que nombra el caché. Subir el
     // `?v=` arregla la actualización ONLINE; subir esta VERSION arregla la OFFLINE, porque el
     // fallback usa `ignoreSearch: true` y devuelve la primera entrada insertada, que es la ANTIGUA
@@ -51,7 +52,7 @@ export const TARGETS = {
 // derecha. El `?v=` de packs-index.json vive DENTRO de cima-app.js, así que renovar solo
 // `packs` no llega al navegador: seguiría sirviendo el cima-app.js cacheado, con la URL
 // antigua del JSON. Misma cadena que ontology→api e innjson→dict.
-export const IMPLICA = { packs: 'app', medynut: 'app', financiacion: 'app', ontology: 'api', innjson: 'dict' };
+export const IMPLICA = { packs: 'app', medynut: 'app', financiacion: 'app', higea: 'app', ontology: 'api', innjson: 'dict' };
 
 /** Compara dos versiones `YYYYMMDD[x]`. Sin letra cuenta como anterior a la `a`. */
 export function compararVersion(a, b) {
