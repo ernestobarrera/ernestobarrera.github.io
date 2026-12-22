@@ -37,7 +37,7 @@ const document = {
 };
 const frames = [];
 const App = runInNewContext(`${src}\nMedCheckApp;`, {
-    document, window: { innerWidth: 1280, innerHeight: 800 },
+    document, window: { innerWidth: 1280, innerHeight: 800, location: { search: '' } }, URLSearchParams,
     setTimeout: fn => { timers.push(fn); },
     // Devuelve un identificador truthy: el filtro de reentrada del observador de tamaño lo usa
     // para no encadenar frames, y con un `rAF` que devolvía `undefined` ese filtro no se probaba.
@@ -452,6 +452,20 @@ await test('mejora 12: la guía ya no se abre sola (ni al aceptar el aviso ni al
     const bloque = src.slice(ini, src.indexOf('    hasAcceptedLegalDisclaimer() {', ini));
     assert.ok(ini >= 0 && bloque.length > 200, 'se localiza checkLegalDisclaimer');
     assert.ok(!/startGuide\(/.test(bloque), 'checkLegalDisclaimer no lanza la guía');
+});
+await test('primera visita: Buscar de fondo no pisa el enlace con el que se entró', async () => {
+    // El aviso legal se acepta después, y es entonces cuando `processURLParams` lee la URL. Si el
+    // fondo la reescribe a `?view=search`, quien abre un enlace compartido por primera vez lo pierde.
+    const { app } = setup(); let llamada = null;
+    for (const m of ['setupURLRouter', 'checkLegalDisclaimer', 'setupNavigation', 'setupModal', 'setupBookmarkletModal',
+        'setupGuide', 'setupMovil', 'checkAPIStatus', 'updateATCVersion', 'updateFavoritesBadge', '_asegurarIndicePgx']) app[m] = () => {};
+    app.checkAccessGate = async () => true;
+    app.hasAcceptedLegalDisclaimer = () => false;
+    app.api = { getSuministroIndex: async () => null };
+    app.loadView = (vista, escribeURL = true) => { llamada = { vista, escribeURL }; };
+    await app.init();
+    assert.equal(llamada.vista, 'search');
+    assert.equal(llamada.escribeURL, false, 'la vista de fondo no debe tocar la URL');
 });
 await test('mejora 12: bienvenida de Buscar con tres tipos de consulta y solo una marca guardada', () => {
     const ini = src.indexOf('    _pintarBienvenidaBusqueda() {');

@@ -492,8 +492,9 @@ class MedCheckApp {
         if (this.hasAcceptedLegalDisclaimer() || isDemoMode) {
             this.processURLParams();
         } else {
-            // Default view while waiting for legal acceptance
-            this.loadView('search');
+            // Default view while waiting for legal acceptance. Sin tocar la URL: se lee al aceptar, y
+            // reescribirla a `?view=search` perdía el enlace compartido en la primera visita.
+            this.loadView('search', false);
         }
     }
 
