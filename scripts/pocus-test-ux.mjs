@@ -109,7 +109,29 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const GATE = 'async function checkPocusGate() {';
 // Cómo sirve el servidor pocus-refs.json: 'normal' | '404' | 'invalido' | 'lento'.
 let modoRefs = 'normal';
-const REFS_LENTO_MS = 4000;
+// «lento»: la respuesta se retiene hasta que la prueba la suelta. Con un plazo fijo (4 s), los bloques
+// en paralelo podían tardar más en abrir la página que el plazo, y la prueba fallaba sin motivo.
+const refsRetenidas = [];
+// La página ha terminado con las fuentes, bien o mal: se lee su estado, no se cuenta el tiempo.
+async function refsResueltas(ev) {
+  for (let i = 0; i < 100; i++) {
+    if (await ev(`typeof _refsEstado === 'undefined' || _refsEstado !== 'cargando'`)) { await espera(300); return; }
+    await espera(100);
+  }
+  // Sin salir: la comprobación que viene detrás dirá qué ve la página.
+}
+async function soltarRefs(ev) {
+  let sueltas = 0;
+  for (let i = 0; i < 100; i++) {
+    const tanda = refsRetenidas.splice(0);
+    tanda.forEach((responder) => responder());
+    sueltas += tanda.length;
+    // Se espera a lo que dice la página, no a un plazo: «cargando» hasta que ha pintado las fuentes.
+    if (sueltas && (await ev(`typeof _refsEstado === 'undefined' || _refsEstado !== 'cargando'`))) { await espera(300); return; }
+    await espera(100);
+  }
+  inconcluso(sueltas ? 'pocus-refs.json servido y la página sigue «cargando» a los 10 s' : 'la página no ha pedido pocus-refs.json en 10 s');
+}
 const REF_QUITADA = 'aaa_uspstf_2019'; // fuente del AAA (zona epigástrica) que se retira en el modo «parcial»
 let servidor, chrome, perfil, ws;
 
@@ -323,7 +345,7 @@ async function main() {
       }
       if (modoRefs === 'lento') {
         const cuerpoRefs = fs.readFileSync(f);
-        return setTimeout(() => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(cuerpoRefs); }, REFS_LENTO_MS);
+        return refsRetenidas.push(() => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(cuerpoRefs); });
       }
     }
     let cuerpo = fs.readFileSync(f);
@@ -1248,7 +1270,7 @@ async function main() {
 
   modoRefs = 'normal';
   await abrir(ZONA_REFS, 1366, 800, false);
-  await espera(300);
+  await refsResueltas(ev);
   let r = await estadoRefs();
   comprobar('refs 200 · lista de fuentes con entradas, etiquetas con autor y año, sin aviso de error', r.items > 0 && !r.error && !r.cargando && etiquetasReales(r) && !r.idCrudo, r);
 
@@ -1258,7 +1280,7 @@ async function main() {
   for (const modo of ['404', 'invalido', 'vacio']) {
     modoRefs = modo;
     await abrir(ZONA_REFS, 1366, 800, false);
-    await espera(500);
+    await refsResueltas(ev);
     r = await estadoRefs();
     comprobar(`refs ${modo} · la zona se pinta entera y el fallo se avisa en pantalla, sin identificadores internos`,
       r.estado === 'error' && r.tarjetas > 0 && r.errorVisible && r.items === 0 && r.etiquetas.length > 0 && r.etiquetas.every((t) => t === 'fuente') && !r.idCrudo, r);
@@ -1268,7 +1290,7 @@ async function main() {
   // demás y dice cuántas faltan; la etiqueta de la que falta dice «fuente», no su identificador.
   modoRefs = 'parcial';
   await abrir(ZONA_REFS, 1366, 800, false);
-  await espera(500);
+  await refsResueltas(ev);
   r = await estadoRefs();
   r.faltan = await ev(`(() => { const a = document.querySelector('#references-section [data-refs-faltan]');
     return a && a.getBoundingClientRect().height > 0 ? a.dataset.refsFaltan : null; })()`);
@@ -1278,15 +1300,15 @@ async function main() {
   modoRefs = 'lento';
   await abrir(ZONA_REFS, 1366, 800, false);
   r = await estadoRefs();
-  comprobar(`refs lento (${REFS_LENTO_MS} ms) · las fichas están pintadas antes de que lleguen las fuentes, con «Cargando»`, r.estado === 'cargando' && r.tarjetas > 0 && r.cargando && r.items === 0 && !r.idCrudo, r);
-  await espera(REFS_LENTO_MS + 500);
+  comprobar(`refs lento · las fichas están pintadas antes de que lleguen las fuentes, con «Cargando»`, r.estado === 'cargando' && r.tarjetas > 0 && r.cargando && r.items === 0 && !r.idCrudo, r);
+  await soltarRefs(ev);
   r = await estadoRefs();
   comprobar('refs lento · al llegar, la lista se completa y las etiquetas pasan a autor y año', r.estado === 'ok' && !r.cargando && r.items > 0 && etiquetasReales(r), r);
 
   // Si se vuelve al inicio antes de que lleguen, la lista no reaparece sobre la portada.
   await abrir(ZONA_REFS, 1366, 800, false);
   await ev(`resetToWelcome({ escribirUrl: false })`);
-  await espera(REFS_LENTO_MS + 500);
+  await soltarRefs(ev);
   r = await ev(`({ estado: (typeof _refsEstado === 'undefined' ? 'sin-estado' : _refsEstado), html: document.getElementById('references-section').innerHTML.trim().length, tarjetas: document.querySelectorAll('.content-card').length })`);
   comprobar('refs lento · volver al inicio antes de que lleguen deja la portada sin lista de fuentes', r.estado === 'ok' && r.html === 0 && r.tarjetas === 0, r);
 
@@ -1295,7 +1317,7 @@ async function main() {
   await abrir(ZONA_REFS, 1366, 800, false);
   await ev(`void renderSegmentContent('shoulder')`);
   await ev(`void renderSegmentContent('renal')`);
-  await espera(REFS_LENTO_MS + 500);
+  await soltarRefs(ev);
   const idsLista = `[...document.querySelectorAll('#references-section li[id^="ref-"]')].map(li => li.id).sort().join(',')`;
   const trasCarrera = await ev(idsLista);
   await ev(`renderSegmentContent('renal')`);
@@ -1314,7 +1336,7 @@ async function main() {
     items: document.querySelectorAll('#references-section li[id^="ref-"]').length })`);
   r = await vr();
   comprobar('refs lento · Valores de referencia se pinta sin esperar, con citas provisionales', r.estado === 'cargando' && r.tablas > 0 && r.citas.length > 0 && r.citas.every((t) => t === 'fuente') && r.items === 0, r);
-  await espera(REFS_LENTO_MS + 500);
+  await soltarRefs(ev);
   r = await vr();
   comprobar('refs lento · Valores de referencia completa citas y lista al llegar', r.estado === 'ok' && r.items > 0 && r.citas.every((t) => /(19|20)\d{2}$/.test(t)), r);
   modoRefs = 'normal';
