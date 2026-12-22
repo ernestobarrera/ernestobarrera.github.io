@@ -18336,7 +18336,7 @@ ${conFT ? this._capitulo5Html() : ''}
      * `nivel_recomendacion` del Nomenclátor. Lazy: solo se pide al abrir Farmacogenómica.
      * @returns {Promise<Object|null>} `null` es un FALLO de carga, no «sin nivel»; no se memoiza.
      */
-    _loadHigeaIndex(url = 'assets/data/higea-index.json?v=20261222b') {
+    _loadHigeaIndex(url = 'assets/data/higea-index.json?v=20261222c') {
         if (this._higeaIndex) return Promise.resolve(this._higeaIndex);
         if (!this._higeaEnVuelo) {
             this._higeaEnVuelo = fetch(url, { cache: 'force-cache' })
