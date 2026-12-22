@@ -383,6 +383,11 @@ comprobar('ninguna marca empieza a mitad de palabra', marcasOk, true);
   ['litiasis salival', 'patologia-parotidea-y-submandibular'],
   ['FAST', 'efast-simplificado'],
   ['embolia pulmonar', 'ecografia-cardiaca-focalizada-focus'],
+  // Una palabra clave entera pesa más que sus palabras sueltas en otra ficha (22/12/2026).
+  ['bazo grande', 'esplenomegalia'],
+  ['dolor en la pantorrilla', 'trombosis-venosa-profunda-tvp'],
+  ['hormigueo en los dedos', 'sindrome-del-tunel-carpiano'],
+  ['bursitis subacromial', 'bursitis-subacromial-subdeltoidea'],
 ].forEach(([q, slug]) => comprobar(`«${q}» da primero ${slug}`, primero(q), slug));
 // Una palabra clave que no encuentra su propia ficha es una palabra clave inútil.
 const clavesPerdidas = pocusData.flatMap((a) => (a.keywords || []).filter((k) => !buscar(k, 99).some((r) => r.slug === api.pocusSlug(a.title))).map((k) => `${k} → ${a.title}`));

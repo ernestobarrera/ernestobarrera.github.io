@@ -324,7 +324,7 @@
           display: block;
           height: calc(var(--alto-maniqui, 70vh) * var(--zoom-maniqui, 1));
           width: auto !important;
-          max-width: none !important;
+          max-width: calc(100% * var(--zoom-maniqui, 1)) !important;
           margin-inline: auto;
           transform: none !important;
         }
@@ -1771,7 +1771,7 @@
           display: block;
           height: calc(var(--alto-maniqui, 70vh) * var(--zoom-maniqui, 1));
           width: auto !important;
-          max-width: none !important;
+          max-width: calc(100% * var(--zoom-maniqui, 1)) !important;
           margin-inline: auto;
         }
       }
@@ -2567,7 +2567,7 @@
       // `_refsEstado`: "cargando" | "ok" | "error".
       let references = {};
       let _refsEstado = "cargando";
-      const _refsReady = fetch("assets/data/pocus-refs.json?v=ed3d871425", { integrity: "sha256-7T2HFCUTDptSqDLPxmZMTrTigvTLAWqOKIhGqhrMsIs=" })
+      const _refsReady = fetch("assets/data/pocus-refs.json?v=44d3fe4cce", { integrity: "sha256-RNP+TM659P+UGnOT4jjKUlPsmADAQiN4A67n6+/2TXc=" })
         .then((r) => {
           if (!r.ok) throw new Error("HTTP " + r.status);
           return r.json();
@@ -4103,11 +4103,12 @@ CONCLUSIÓN / RECOMENDACIÓN:
                   <line x1="10" y1="15" x2="90" y2="15" stroke="#fff" stroke-width="2"/>
                   <line x1="10" y1="30" x2="90" y2="30" stroke="#fff" stroke-width="1" opacity="0.7"/>
                   <line x1="10" y1="45" x2="90" y2="45" stroke="#fff" stroke-width="1" opacity="0.5"/>
-                  <text x="50" y="57" text-anchor="middle" font-size="8" fill="#fff">Pulmón aireado normal</text>
+                  <text x="50" y="57" text-anchor="middle" font-size="8" fill="#fff">Pulmón con aire</text>
                 </svg>
               </div>
               <div class="mt-2 p-2 bg-green-50 rounded text-xs">
-                <strong>Patrón normal = Pulmón aireado</strong> ✓
+                <p><strong>Hay aire bajo la pleura: no equivale a pulmón sano</strong></p>
+                <p class="mt-1">Con disnea, se ven igual en el asma, la EPOC y la embolia; si además falta el deslizamiento, piensa en neumotórax</p>
               </div>
             </div>
           </div>
@@ -4124,15 +4125,15 @@ CONCLUSIÓN / RECOMENDACIÓN:
                 <svg width="100" height="60" viewBox="0 0 100 60" class="mx-auto">
                   <rect x="0" y="0" width="100" height="60" fill="#1f2937"/>
                   <line x1="10" y1="10" x2="90" y2="10" stroke="#fff" stroke-width="2"/>
-                  <path d="M 25 10 L 25 60" stroke="#60a5fa" stroke-width="3" opacity="0.8"/>
-                  <path d="M 50 10 L 50 60" stroke="#60a5fa" stroke-width="3" opacity="0.8"/>
-                  <path d="M 75 10 L 75 60" stroke="#60a5fa" stroke-width="3" opacity="0.8"/>
-                  <text x="50" y="57" text-anchor="middle" font-size="8" fill="#60a5fa">Borran líneas A</text>
+                  <path d="M 25 10 L 25 48" stroke="#60a5fa" stroke-width="3" opacity="0.8"/>
+                  <path d="M 50 10 L 50 48" stroke="#60a5fa" stroke-width="3" opacity="0.8"/>
+                  <path d="M 75 10 L 75 48" stroke="#60a5fa" stroke-width="3" opacity="0.8"/>
+                  <text x="50" y="57" text-anchor="middle" font-size="8" fill="#fff">Borran líneas A</text>
                 </svg>
               </div>
               <div class="mt-2 p-2 bg-yellow-50 rounded text-xs">
-                <p><strong>Múltiples y difusas = EDEMA PULMONAR</strong> 💧</p>
-                <p class="mt-1">Focales pueden indicar NEUMONÍA</p>
+                <p><strong>Múltiples, anteriores y difusas, con deslizamiento: orientan a edema pulmonar</strong></p>
+                <p class="mt-1">Si son asimétricas o falta el deslizamiento, piensa en neumonía</p>
               </div>
             </div>
           </div>
@@ -4157,7 +4158,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
                 </svg>
               </div>
               <div class="mt-2 p-2 bg-purple-50 rounded text-xs">
-                <p><strong>Con broncograma aéreo = NEUMONÍA</strong> 🦠</p>
+                <p><strong>Con broncograma aéreo: orienta a neumonía, pero la atelectasia también puede tenerlo</strong></p>
                 <p class="text-[10px] mt-1">Líneas hiperecogénicas dentro del tejido consolidado</p>
               </div>
             </div>
@@ -4170,9 +4171,9 @@ CONCLUSIÓN / RECOMENDACIÓN:
         <p class="font-bold text-sm text-blue-800">🧠 Nemotecnia: "DABC del Pulmón"</p>
         <p class="text-xs mt-1 text-gray-700">
           <strong>D</strong>eslizamiento ausente → ¿Neumotórax? |
-          <strong>A</strong>-líneas → Normal |
-          <strong>B</strong>-líneas → Edema |
-          <strong>C</strong>onsolidación → Neumonía
+          <strong>A</strong>-líneas → hay aire, no siempre sano |
+          <strong>B</strong>-líneas → ¿Edema? |
+          <strong>C</strong>onsolidación → ¿Neumonía?
         </p>
       </div>
 
@@ -4188,6 +4189,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
       </div>
     </div>`,
             evidence: `<p>La ecografía pulmonar, utilizando protocolos como el BLUE, ha demostrado una alta precisión diagnóstica para las principales causas de insuficiencia respiratoria aguda, superando en muchos casos a la radiografía de tórax portátil.</p>
+              <p class="mt-3"><strong>Lichtenstein y Mezière (2008, <em>Chest</em>)</strong>: 260 pacientes ingresados en UCI con insuficiencia respiratoria aguda y diagnóstico final claro. El perfil manda sobre el artefacto suelto. Líneas A con deslizamiento: asma o EPOC (S 89 %, E 97 %). Perfil anterior normal con trombosis venosa: embolia (S 81 %, E 99 %). Líneas B anteriores difusas con deslizamiento: edema pulmonar (S 97 %, E 95 %). Líneas A sin deslizamiento y con punto pulmonar: neumotórax (S 81 %, E 100 %). En la consulta, con menos gravedad y otra prevalencia, un hallazgo positivo se confirmará menos veces. <a href="https://pubmed.ncbi.nlm.nih.gov/18403664/" target="_blank" rel="noopener">PubMed</a></p>
               <p class="mt-3"><strong>Manual práctico de ecografía clínica en emergencias prehospitalarias (CES 061 de Andalucía, 2025)</strong> — manual docente en español, de acceso libre (CC BY-NC-SA 4.0). De él salen los matices del deslizamiento abolido (también sin ventilación de ese pulmón y sobre bullas), el pulso pulmonar y el código de barras sobre una bulla (p. 35-36 y 42). Es una fuente secundaria: las cifras de esta ficha salen de los estudios citados. <a href="https://doi.org/10.5281/zenodo.17151581" target="_blank" rel="noopener">DOI</a></p>`,
             pearls: `<div class="pearls-section"><h5>Clave de la Exploración</h5><p>El punto PLAPS (PosteroLateral Alveolar and/or Pleural Syndrome) es el área más sensible para detectar derrames pleurales y consolidaciones basales, que son las más comunes.</p><h5>Errores Comunes</h5><p>Confundir una línea B con una línea Z (más corta, no borra las líneas A). En un neumotórax, asegúrate de buscar el "punto pulmonar" (donde el deslizamiento reaparece), que es patognomónico.</p><p>Dar por neumotórax un deslizamiento abolido: también falta cuando ese pulmón no ventila (atelectasia, intubación selectiva) y puede faltar sobre las bullas del EPOC avanzado. Si en ese punto se ve el <strong>pulso pulmonar</strong> (la línea pleural late al ritmo del corazón), las dos hojas pleurales están juntas y ahí no hay neumotórax (manual del 061 de Andalucía, 2025, p. 35-36 y 42).</p></div>`,
             videos: [
@@ -5259,13 +5261,13 @@ CONCLUSIÓN / RECOMENDACIÓN:
           <p class="mb-1">• Centro hipoecoico = luz</p>
           <p class="mb-1">• Anillo intermedio hiperecogénico = mucosa/submucosa</p>
           <p class="mb-1">• Anillo externo hipoecoico = muscular</p>
-          <p class="font-bold text-red-600">Diámetro total > 6 mm = Apendicitis</p>
+          <p class="font-bold text-gray-800">Más de 6 mm y no se comprime: apoya la apendicitis, no la confirma</p>
         </div>
       </div>
     </div>`,
             evidence: `<p>El POCUS de apendicitis realizado por urgenciólogos tiene un rendimiento <strong>moderado</strong> y depende de lograr visualizar el apéndice. En una serie multicéntrica de urgencias (Becker et al., 2022): S 85 %, E 63 %, <strong>LR+ 2,29</strong>, LR− 0,24 — insuficiente como prueba definitiva. Un estudio positivo con el apéndice claramente visualizado (estructura tubular no compresible &gt; 6 mm) apoya el diagnóstico; un POCUS negativo o no concluyente <strong>no descarta</strong> y obliga a completar el estudio.</p>
               <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <a href="https://www.acep.org/sonoguide/advanced/appendicitis" target="_blank" rel="noopener">Sonoguide de ACEP</a>: psoas y vasos ilíacos como referencias, compresión graduada, diámetro transverso mayor de 6 mm comprimiendo, signos secundarios, íleon terminal y ganglios mesentéricos como imitadores, y «no visto no es normal». · <strong>Lee et al. (2005, <em>AJR</em>)</strong>: en 877 sujetos, la compresión manual posterior, la sonda convexa, la compresión ascendente y el decúbito lateral izquierdo oblicuo elevaron la visualización del apéndice al 98-99 %. <a href="https://doi.org/10.2214/ajr.184.1.01840091" target="_blank" rel="noopener">DOI</a> · <strong>Chan et al. (2011, <em>Ultrasound Q</em>)</strong>: pérdida de la submucosa sin flujo en la gangrena; líquido loculado, grasa prominente y pérdida circunferencial de la submucosa como signos de perforación. <a href="https://doi.org/10.1097/RUQ.0b013e31821b6eea" target="_blank" rel="noopener">DOI</a> · <strong>Xu et al. (2017, <em>J Ultrasound Med</em>)</strong>: en 119 apendicitis confirmadas, la pérdida de la submucosa fue el único indicador independiente de apendicitis complicada (S 100 %, E 92 %). <a href="https://doi.org/10.7863/ultra.16.03109" target="_blank" rel="noopener">DOI</a></p>`,
-            pearls: `<div class="pearls-section"><h5>Errores Comunes</h5><p>Confundir un asa intestinal o un vaso con el apéndice. El apéndice es de extremo ciego y no tiene peristaltismo. La clave es la no compresibilidad.</p><h5>Impacto Clínico</h5><p>Un POCUS positivo es diagnóstico; uno negativo o no concluyente requiere más estudios o valoración clínica.</p></div>`,
+            pearls: `<div class="pearls-section"><h5>Errores Comunes</h5><p>Confundir un asa intestinal o un vaso con el apéndice. El apéndice es de extremo ciego y no tiene peristaltismo. La clave es la no compresibilidad.</p><h5>Impacto Clínico</h5><p>Un POCUS positivo apoya el diagnóstico, no lo confirma (E 63 % en la serie de Becker); uno negativo o no concluyente requiere más estudios o valoración clínica.</p></div>`,
           },
         },
         {
@@ -9987,7 +9989,7 @@ CONCLUSIÓN:`,
           color: "sky",
           title: "Neumonía / Consolidación Pulmonar",
           keywords: ["neumonía", "tos", "fiebre", "fiebre y tos", "infección respiratoria", "consolidación", "broncograma", "crepitantes", "derrame pleural"],
-          refIds: ["pocus_manual_061_andalucia_2025", "pleura_yang_1992"],
+          refIds: ["pocus_manual_061_andalucia_2025", "pleura_yang_1992", "neumonia_lichtenstein_2009"],
           content: {
             // P-10, fila 4 (04/12/2026): cuándo no aporta en el niño. Matriz en
             // documentos/externos/pocus-trazabilidad-p10.md.
@@ -10010,8 +10012,8 @@ CONCLUSIÓN:`,
               <li><strong>Consolidación subpleural:</strong> Imagen hipoecogénica con estructura hepatizada (aspecto similar al parénquima hepático).</li>
               <li><strong>Broncograma aéreo:</strong> Puntiforme o lineal hiperecoico dentro de la consolidación.
                 <ul>
-                  <li><em>Dinámico</em> (se mueve con la respiración) → Neumonía</li>
-                  <li><em>Estático</em> (no se mueve) → Atelectasia</li>
+                  <li><em>Dinámico</em> (se mueve con la respiración): apoya neumonía frente a atelectasia</li>
+                  <li><em>Estático</em> (no se mueve): no las distingue; también lo tiene cerca de 4 de cada 10 neumonías</li>
                 </ul>
               </li>
               <li><strong>Derrame paraneumónico:</strong> líquido junto a la consolidación, por encima del diafragma. Su aspecto orienta su naturaleza: con tabiques, con ecos o de ecogenicidad homogénea, es un exudado; anecoico, puede ser trasudado o exudado, así que no lo aclara (Yang 1992). Los ecos finos que flotan y se arremolinan (signo del plancton) apuntan también a exudado (manual del 061 de Andalucía, 2025, p. 45-47).</li>
@@ -10020,6 +10022,7 @@ CONCLUSIÓN:`,
             evidence: `<p><strong>Gentilotti et al. (2021, <em>Clin Microbiol Infect</em>)</strong> — MA, 421 estudios POC en infección respiratoria baja comunitaria: <strong>POCUS S 90%, E 90% para neumonía bacteriana</strong>, superando a la Rx de tórax en sensibilidad en urgencias. <a href="https://doi.org/10.1016/j.cmi.2021.09.025" target="_blank">DOI</a></p>
               <p><strong>Shi et al. (2024, <em>Pediatric Pulmonology</em>)</strong> — MA, 30 estudios, 4.546 niños: S 94%, E 86%, AUC 0,97. Supera a la Rx en sensibilidad, sin radiación ionizante. <a href="https://doi.org/10.1002/ppul.27221" target="_blank">DOI</a></p>
               <p><strong>ACR Appropriateness Criteria (2020, <em>J Am Coll Radiol</em>)</strong> — en el niño inmunocompetente con neumonía adquirida en la comunidad no complicada, el diagnóstico es clínico y la imagen no tiene papel. La imagen se reserva para las complicaciones: la radiografía para buscarlas y la ecografía o la TC para confirmarlas. La precisión de Shi 2024 responde a cómo de bien ve la ecografía, no a cuándo hay que pedirla. <a href="https://doi.org/10.1016/j.jacr.2020.01.033" target="_blank">DOI</a></p>
+              <p><strong>Lichtenstein et al. (2009, <em>Chest</em>)</strong> — Prospectivo, UCI: 52 neumonías y 16 atelectasias, todas con consolidación y broncograma aéreo en la ecografía y con ventilación mecánica. El broncograma era dinámico en 32 de las 52 neumonías y en 1 de las 16 atelectasias (S 61 %, E 94 %). <a href="https://doi.org/10.1378/chest.08-2281" target="_blank" rel="noopener">DOI</a></p>
               <p><strong>Blazic et al. (2023, <em>ERJ Open Research</em>)</strong> — POCUS pulmonar aplicable en AP, urgencias, planta y UCI con dispositivos portátiles. Los patrones de COVID son los mismos que en otras neumonías virales — aprendizaje transferible. <a href="https://doi.org/10.1183/23120541.00196-2022" target="_blank">DOI</a></p>
               <p class="mt-3"><strong>Yang et al. (1992, <em>AJR</em>)</strong> — Prospectivo, 320 derrames pleurales (224 exudados y 96 trasudados) con la naturaleza confirmada por el estudio del líquido, la biopsia o la evolución: todos los trasudados eran anecoicos, pero un derrame anecoico podía ser cualquiera de los dos; los patrones con tabiques, complejos o ecogénicos homogéneos fueron siempre exudados. <a href="https://doi.org/10.2214/ajr.159.1.1609716" target="_blank" rel="noopener">DOI</a></p>
               <p class="mt-3"><strong>Manual práctico de ecografía clínica en emergencias prehospitalarias (CES 061 de Andalucía, 2025)</strong> — manual docente en español, de acceso libre (CC BY-NC-SA 4.0). De él se toman el límite de la exploración (solo se ve la consolidación que llega a la pleura), el signo del plancton y la imagen del derrame tabicado (p. 37, 41 y 45-47). Es una fuente secundaria: las cifras de esta ficha salen de los estudios citados. <a href="https://doi.org/10.5281/zenodo.17151581" target="_blank" rel="noopener">DOI</a></p>
@@ -10027,8 +10030,8 @@ CONCLUSIÓN:`,
             pearls: `<div class="pearls-section">
               <h5>Supera a la Rx en Sensibilidad</h5>
               <p>POCUS S 90%, E 90% para neumonía bacteriana — superior a la Rx convencional en sensibilidad en el contexto de urgencias. En niños: S 94% sin radiación ionizante.</p>
-              <h5>Broncograma Dinámico — Clave Diferencial</h5>
-              <p>El broncograma aéreo <em>dinámico</em> (que se mueve con la respiración) es el signo que diferencia consolidación neumónica de atelectasia. Es el gesto diagnóstico definitorio.</p>
+              <h5>Broncograma dinámico: ayuda si está, no si falta</h5>
+              <p>El broncograma aéreo <em>dinámico</em> (que se mueve con la respiración) apoya neumonía frente a atelectasia (E 94 %). Que sea estático no descarta la neumonía: el signo faltaba en 20 de 52 (S 61 %). Los datos son de pacientes de UCI con ventilación mecánica.</p>
               <h5>COVID y Otras Neumonías Virales</h5>
               <p>Los patrones ecográficos del COVID (líneas B confluentes, consolidaciones subpleurales, anomalías pleurales) son los mismos que en otras neumonías virales — el aprendizaje es transferible entre patógenos.</p>
             </div>`,
@@ -10167,9 +10170,9 @@ CONCLUSIÓN:`,
               {
                 id: 'neumonia_broncograma', label: 'Broncograma aéreo', type: 'select',
                 options: [
-                  { value: 'ausente',   label: 'Ausente / no consolidación',         cls: 'badge-normal', badge: 'Sin consolidación', interpretation: 'No neumonía por este criterio' },
-                  { value: 'dinamico',  label: 'Dinámico — se mueve con respiración', cls: 'badge-warn',   badge: 'NEUMONÍA',         interpretation: 'Compatible con neumonía bacteriana' },
-                  { value: 'estatico',  label: 'Estático — no se mueve',              cls: 'badge-warn',   badge: 'Atelectasia',      interpretation: 'Compatible con atelectasia — buscar causa' }
+                  { value: 'ausente',   label: 'No visible',                          cls: 'badge-info',   badge: 'No visible' },
+                  { value: 'dinamico',  label: 'Dinámico, se mueve con la respiración (apoya neumonía)', cls: 'badge-warn', badge: 'Apoya neumonía' },
+                  { value: 'estatico',  label: 'Estático, no se mueve (no distingue neumonía de atelectasia)', cls: 'badge-warn', badge: 'No las distingue' }
                 ]
               },
               {
@@ -15167,8 +15170,11 @@ CONCLUSIÓN / PLAN:
           }
           // La frase entera en el título suma; el título exacto gana siempre, para que «Lipoma»
           // abra «Lipoma» y no «Lipoma vs Quiste Epidérmico».
-          if (fraseCompleta.length >= 3 && pocusTiene(e.fTitulo, fraseCompleta)) puntos += 15;
+          if (fraseCompleta.length >= 3 && pocusTiene(e.fTitulo, fraseCompleta)) puntos += terminos.length > 1 ? 25 : 15;
           if (e.fTitulo === fraseCompleta) puntos += 100;
+          // Lo mismo, con menos peso, si la consulta es una palabra clave entera: «embolia pulmonar» es de
+          // FoCUS aunque Exploración Pulmonar lleve «pulmonar» en el título y nombre la embolia.
+          if (terminos.length > 1 && e.fClaves && e.fClaves.split(' · ').indexOf(fraseCompleta) >= 0) puntos += 10;
 
           var coincidentes = [];
           pasajesUtiles.forEach(function(pj, orden) {

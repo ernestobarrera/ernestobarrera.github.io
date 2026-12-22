@@ -31,11 +31,11 @@
 // por tanto, Cache Storage: cada worker borra SOLO las cachés de su prefijo.
 
 // <nucleo> — generado por scripts/pocus-pwa.mjs; no editar a mano
-const VERSION = 'c435cd178ddb';
+const VERSION = 'b199108812b5';
 const NUCLEO = [
-    { url: '/pocus.html', sha256: 'c16be59ebe8a4a75b00561c321345fc432dc9d4181314c9fb472f338baa6303c' },
+    { url: '/pocus.html', sha256: '33c9b7c5a6a31950f2a1a11b7e54712b8527d5e99bd9932671f22b744a1d65c8' },
     { url: '/assets/css/pocus-tailwind.css?v=a2747b4d1a', sha256: 'a2747b4d1aae390068b1acf1ee67309507653e4b7f5205ce9021b73809b1cb79' },
-    { url: '/assets/data/pocus-refs.json?v=ed3d871425', sha256: 'ed3d871425130e9b52a832cfc6664c4eb4e282f4cb016a8e288846aa1accb08b' },
+    { url: '/assets/data/pocus-refs.json?v=44d3fe4cce', sha256: '44d3fe4cceb9f4ff941a7393e238ca5253ec9800c042237803aee7ebeff64d77' },
     { url: '/pocus-manifest.json', sha256: '553d6adcf686ca62e17c7a8e8325325dbaab94e273e8c7bdd05e16b8aab4f0fb' },
     { url: '/assets/icons/pocus-favicon.ico', sha256: 'e8cc496d7b4fb719d233c34b15f180bfcc6f6545aa0b29969f04a7560a41e876' },
     { url: '/assets/icons/pocus-apple-touch-icon-180.png', sha256: 'f4c1a8641a5a4cc981941a9381a8e2eea7210b82ad738c403e085b3e6bfe8f5b' },

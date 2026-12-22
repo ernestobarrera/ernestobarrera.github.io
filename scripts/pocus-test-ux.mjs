@@ -267,6 +267,11 @@ async function probarInformes({ abrir, ev, base }) {
   r = await rellenar('neumonia-consolidacion-pulmonar', [['neumonia_consolidacion', 'no_visible'], ['neumonia_derrame', 'no']]);
   comprobar('Neumonía · «no visible» no sale en rojo, dice que no descarta la profunda y el derrame no se copia como «No»',
     listo(r) && !/badge-alert/.test(r.etiquetas['neumonia_consolidacion=no_visible'][1]) && /no descarta una neumonía que no llegue a la pleura/.test(r.copiado || '') && /Derrame paraneumónico: No visible/.test(r.copiado), r);
+  await ev(`sessionStorage.clear()`); // misma ficha dos veces: sin esto recupera el borrador anterior
+  r = await rellenar('neumonia-consolidacion-pulmonar', [['neumonia_broncograma', 'ausente'], ['neumonia_broncograma', 'dinamico'], ['neumonia_broncograma', 'estatico']]);
+  comprobar('Neumonía · el broncograma apoya o no distingue; ni su tipo ni su falta se convierten en diagnóstico',
+    listo(r) && !/badge-normal/.test(r.etiquetas['neumonia_broncograma=ausente'][1]) && r.etiquetas['neumonia_broncograma=dinamico'][0] === 'Apoya neumonía'
+      && r.etiquetas['neumonia_broncograma=estatico'][0] === 'No las distingue' && /no distingue neumonía de atelectasia/.test(r.copiado || ''), r);
   r = await rellenar('sindrome-del-tunel-carpiano', [['nervio_bifido', 'no_bifido']]);
   comprobar('Túnel carpiano · un nervio no bífido no sale en rojo', listo(r) && !/badge-alert/.test(r.etiquetas['nervio_bifido=no_bifido'][1]) && /Forma del nervio mediano: No bífido/.test(r.copiado || ''), r);
   // El «No» solo es rojo donde avisa de un fallo de la propia exploración.

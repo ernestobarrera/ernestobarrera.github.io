@@ -321,6 +321,22 @@ for (const app of data) {
   }
 }
 
+/* Un hallazgo no es un diagnóstico (22/12/2026). Los esquemas de Apendicitis, Pulmonar y Neumonía
+   decían «> 6 mm = Apendicitis», «A-líneas → Normal» o «Estático → Atelectasia», en contra del texto
+   de su propia ficha y de su fuente. Vigila la forma «signo = / → enfermedad» sin interrogación y los
+   «positivo es diagnóstico»; no sabe si una frase escrita de otro modo dice lo mismo. */
+const ENFERMEDAD = 'normal|edema|neumon|neumot|apendic|atelect|trombosis|absceso|colecist|divertic|torsi|fractura|tumor|malign|benign|artritis';
+const IGUALA = new RegExp(`(?:[=→])\\s*(?:${ENFERMEDAD})`, 'i');
+for (const app of data) {
+  for (const campo of ['findings', 'technique', 'evidence', 'pearls']) {
+    const html = app.content?.[campo];
+    if (typeof html !== 'string') continue;
+    const texto = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '').replace(/&gt;/g, '>').replace(/\s+/g, ' ');
+    const m = texto.match(IGUALA) || texto.match(/positivo es diagnóstico|gesto diagnóstico definitorio/i);
+    if (m) problemas.push(`«${app.title}» (${campo}): iguala un signo a un diagnóstico: «…${texto.slice(Math.max(0, m.index - 40), m.index + 40)}…»`);
+  }
+}
+
 /* `visibleWhen` se consume como { fieldId, equals }. Escribirlo como { field, value } no rompe
    nada visiblemente: el atributo sale como "undefined" y la fila condicional queda muerta, así que
    el campo simplemente no aparece nunca. Se cazó así, a mano, en la primera ficha de procedimiento

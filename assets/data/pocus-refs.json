@@ -1766,5 +1766,13 @@
     "pmid": "42337790",
     "verified": "2026-12-22",
     "verifiedBy": "pubmed-resumen"
+  },
+  "neumonia_lichtenstein_2009": {
+    "citation": "Lichtenstein D, Mezière G, Seitz J. The dynamic air bronchogram. A lung ultrasound sign of alveolar consolidation ruling out atelectasis. Chest. 2009;135(6):1421-1425.",
+    "url": "https://doi.org/10.1378/chest.08-2281",
+    "doi": "10.1378/chest.08-2281",
+    "pmid": "19225063",
+    "verified": "2026-12-22",
+    "verifiedBy": "pubmed-resumen"
   }
 }
