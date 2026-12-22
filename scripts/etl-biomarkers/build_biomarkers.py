@@ -142,6 +142,32 @@ def campos_desconocidos(xml: str) -> dict[str, int]:
     return cuenta
 
 
+# Lo normal entre dos ediciones es que no cambie NINGUNA descripción (medido del 14 al 22/12/2026:
+# cinco pares de ediciones, 0 cambios). El 18/12 cambiaron 867 de 3.932 (22 %) y en 228 medicamentos
+# la frase de la ficha se había perdido; nadie lo vio en cuatro días porque el número de
+# medicamentos, los centinelas y la fecha seguían bien. No bloquea la publicación —ese día casi todos
+# los cambios eran correctos—: lo marca en `meta` y el watchdog avisa para compararlas.
+UMBRAL_CAMBIO = 0.05
+
+
+def cambio_descripciones(previo: dict[str, Any], actual: dict[str, Any]) -> dict[str, Any]:
+    comunes = cambiadas = 0
+    for nreg, med in actual["by_nregistro"].items():
+        antes = {(b.get("biomarcador"), b.get("genotipo")): b.get("descripcion")
+                 for b in (previo["by_nregistro"].get(nreg) or {}).get("biom") or []}
+        for b in med["biom"]:
+            clave = (b.get("biomarcador"), b.get("genotipo"))
+            if clave in antes:
+                comunes += 1
+                cambiadas += antes[clave] != b.get("descripcion")
+    return {
+        "desde": previo["list_prescription_date"],
+        "comunes": comunes,
+        "cambiadas": cambiadas,
+        "masivo": comunes > 0 and cambiadas / comunes > UMBRAL_CAMBIO,
+    }
+
+
 def parse(xml: str) -> dict[str, Any]:
     by_nreg: "OrderedDict[str, dict[str, Any]]" = OrderedDict()
 
@@ -237,6 +263,7 @@ def validate_sentinels(by_nreg: dict[str, Any], sentinels: list[dict[str, Any]])
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--from-file", help="Ruta a un prescripcion.zip local (modo dev)")
+    ap.add_argument("--previo", help="prescripcion.zip de la edición anterior, para comparar descripciones")
     ap.add_argument("--out", default="biomarkers.json", help="Ruta del JSON de salida")
     ap.add_argument("--head-only", action="store_true", help="Solo imprime ETag/Last-Modified del ZIP remoto y termina")
     ap.add_argument("--sentinels", default=None, help="Ruta a sentinels.json (default: junto al script)")
@@ -278,6 +305,17 @@ def main(argv: list[str] | None = None) -> int:
     if desconocidos:
         print(f"::warning::La AEMPS trae campos de biomarcador que este ETL no lee: {desconocidos}", file=sys.stderr)
 
+    cambio = None
+    if args.previo and Path(args.previo).exists():
+        # Una comparación que falla no puede impedir publicar un dato que está bien.
+        try:
+            cambio = cambio_descripciones(parse(read_xml_from_zip(Path(args.previo).read_bytes())[0]), parsed)
+            print(f"[etl] descripciones frente a la edición anterior: {cambio}", file=sys.stderr)
+        except Exception as exc:  # noqa: BLE001
+            print(f"::warning::No se pudo comparar con la edición anterior: {exc}", file=sys.stderr)
+    if cambio and cambio["masivo"]:
+        print(f"::warning::Cambio masivo de descripciones: {cambio}", file=sys.stderr)
+
     out = {
         "meta": {
             "schema_version": SCHEMA_VERSION,
@@ -288,6 +326,7 @@ def main(argv: list[str] | None = None) -> int:
             "medicamentos_con_biomarcador": len(by_nreg),
             "presentaciones_con_biomarcador": len(cn_index),
             "campos_desconocidos": desconocidos,
+            "descripciones_cambiadas": cambio,
         },
         "by_nregistro": by_nreg,
         "cn_to_nregistro": cn_index,

@@ -178,6 +178,9 @@ if (!py) {
     ok('dos filas para la misma asociación → no se publica', r.repetida.some(x => x.includes('dos filas')), r.repetida);
     ok('libro recortado → no se publica', r.corto.some(x => x.includes('mínimo')), r.corto);
     ok('el ETL de biomarcadores cuenta solo el campo que no conoce', JSON.stringify(r.campos) === '{"evidencia_nueva":1}', JSON.stringify(r.campos));
+    ok('dos ediciones iguales → 0 cambios, sin alarma', r.cambio_igual.cambiadas === 0 && !r.cambio_igual.masivo, JSON.stringify(r.cambio_igual));
+    ok('unas pocas descripciones retocadas (4 %) → sin alarma', r.cambio_poco.cambiadas === 4 && !r.cambio_poco.masivo, JSON.stringify(r.cambio_poco));
+    ok('cambio de golpe como el del 18/12 (22 %) → alarma', r.cambio_golpe.cambiadas === 22 && r.cambio_golpe.masivo, JSON.stringify(r.cambio_golpe));
     ok('la clave del ETL y la del cliente son la misma', NOMBRES.every((n, i) => App._claveBiomarcador(n) === r.clave[i]), JSON.stringify(r.clave));
 }
 

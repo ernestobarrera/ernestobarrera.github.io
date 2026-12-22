@@ -488,6 +488,22 @@ def send_email(api_key: str, to: str, sender: str, subject: str, text: str) -> i
         return resp.status
 
 
+def avisos_de_contenido(label: str, meta: dict) -> list[str]:
+    """Un dato FRESCO puede venir estropeado. El 18/12/2026 el Nomenclator perdio la frase de la
+    ficha tecnica en 228 medicamentos con la fecha al dia y el mismo numero de registros: todas las
+    capas de este watchdog callaron con razon. El ETL marca en su meta el cambio masivo respecto a
+    la edicion anterior; aqui solo se cuenta. Sale una vez: la edicion siguiente vuelve a cero."""
+    cambio = meta.get("descripciones_cambiadas") or {}
+    if not cambio.get("masivo"):
+        return []
+    return [
+        f"{label}: la AEMPS ha cambiado de golpe {cambio.get('cambiadas')} de {cambio.get('comunes')} "
+        f"descripciones de biomarcadores respecto a la edicion del {cambio.get('desde')} (lo normal es 0). "
+        "Puede ser una actualizacion correcta o un error suyo, como el del 18/12/2026: pide a Claude que "
+        "compare las dos ediciones; los artefactos del ETL se borran a los 7 dias."
+    ]
+
+
 def main() -> int:
     # Modo prueba: envia un email de prueba y termina. Sirve para validar Resend
     # sin esperar a que una fuente se quede obsoleta de verdad.
@@ -538,6 +554,10 @@ def main() -> int:
             problems.append(f"{src['label']}: la clave {src['key']} no existe en KV")
             lines.append(f"[FALTA]    {src['label']}: {src['key']} no existe (¿ETL nunca ejecutado?)")
             continue
+
+        for aviso in avisos_de_contenido(src["label"], meta):
+            problems.append(aviso)
+            lines.append(f"[CAMBIO]   {aviso}")
 
         used_field = None
         dt = None

@@ -59,7 +59,20 @@ def fallos(filas):
     return h.construir(libro(filas))[1]
 
 
+def edicion(textos):
+    return {"list_prescription_date": "2026-12-17",
+            "by_nregistro": {str(i): {"biom": [{"biomarcador": "GEN", "descripcion": t}]} for i, t in enumerate(textos)}}
+
+
+ANTES = [f"(4.2) Texto {i}" for i in range(100)]
+
+
+def cambio(n):
+    return build_biomarkers.cambio_descripciones(edicion(ANTES), edicion(["Una nota"] * n + ANTES[n:]))
+
+
 print(json.dumps({
+    "cambio_igual": cambio(0), "cambio_poco": cambio(4), "cambio_golpe": cambio(22),
     "limpio": problemas,
     "doble": [indice.get("L01EG02|ESR1RECEPTORHORMONAL"), indice.get("L04AH02|ESR1RECEPTORHORMONAL")],
     "sin_nota": indice["B01AC04|CYP2C19"],

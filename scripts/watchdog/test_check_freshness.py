@@ -398,6 +398,25 @@ def probar_worker(fuente: str) -> int:
     return fallos
 
 
+def probar_contenido(fuente: str) -> int:
+    """El dato fresco y estropeado del 18/12/2026: 867 de 3.932 descripciones de golpe."""
+    f = _cargar(fuente, FUENTE.parent)["avisos_de_contenido"]
+    masivo = {"descripciones_cambiadas": {"desde": "2026-12-17", "comunes": 3932, "cambiadas": 867, "masivo": True}}
+    casos = [
+        ("cambio masivo: avisa con las cifras", lambda: len(f("PGx", masivo)) == 1 and "867 de 3932" in f("PGx", masivo)[0]),
+        ("cambio normal: calla", lambda: f("PGx", {"descripciones_cambiadas": {"comunes": 9, "cambiadas": 0, "masivo": False}}) == []),
+        ("sin comparacion, o fuente que no la tiene: calla", lambda: f("x", {"descripciones_cambiadas": None}) == [] and f("x", {}) == []),
+        ("el bucle principal lo llama", lambda: 'avisos_de_contenido(src["label"], meta)' in fuente),
+    ]
+    fallos = 0
+    print("\n  == Contenido estropeado ==")
+    for titulo, cond in casos:
+        ok = _seguro(lambda p, l: cond(), None, None)
+        print(f"  {'OK  ' if ok else 'FALLO'} {titulo}")
+        fallos += 0 if ok else 1
+    return fallos
+
+
 def main() -> int:
     fuente = FUENTE.read_text(encoding="utf-8")
     problemas, lineas = _ejecutar(fuente)
@@ -430,6 +449,7 @@ def main() -> int:
 
     fallos += probar_latidos(fuente)
     fallos += probar_worker(fuente)
+    fallos += probar_contenido(fuente)
 
     total_a = len(CASOS) + len(CASOS_LATIDOS) + len(CASOS_WORKER)
     total_m = len(MUTANTES) + len(MUTANTES_LATIDOS) + len(MUTANTES_WORKER)

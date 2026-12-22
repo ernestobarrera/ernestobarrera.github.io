@@ -73,6 +73,9 @@ jobs:
           set -e
 
           if [ "$curl_status" -eq 0 ]; then
+            # La caché restaurada por prefijo es la edición anterior: se guarda para comparar sus
+            # descripciones con las de hoy (ver `cambio_descripciones` en el ETL).
+            if [ -f prescripcion.zip ]; then mv prescripcion.zip prescripcion-previo.zip; fi
             mv prescripcion.zip.new prescripcion.zip
             echo "ZIP descargado desde AEMPS"
           elif [ -f prescripcion.zip ]; then
@@ -89,6 +92,7 @@ jobs:
         run: |
           python scripts/etl-biomarkers/build_biomarkers.py \
             --from-file prescripcion.zip \
+            --previo prescripcion-previo.zip \
             --out biomarkers.json
           list_date=$(python -c "import json; print(json.load(open('biomarkers.json'))['meta']['list_prescription_date'] or 'unknown')")
           {
