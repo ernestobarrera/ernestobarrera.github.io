@@ -47,6 +47,12 @@ const app = nueva();
 const CARTAS = [
   { id: '5145', principioActivo: 'Salbutamol', nombreComercial: 'VENTOLIN', asunto: 'RIESGO DE ISQUEMIA MIOCÁRDICA', rutaPDF: 'SALBUTAMOL.pdf', fecha: 'abril-2007' },
   { id: '5400', principioActivo: 'Insulina lispro', nombreComercial: 'HUMALOG', asunto: 'NUEVA CONCENTRACIÓN', rutaPDF: 'h.pdf', fecha: 'julio-2015' },
+  { id: '5189', principioActivo: 'Insulina inhalada', nombreComercial: 'EXUBERA', asunto: 'SUSPENSIÓN DE COMERCIALIZACIÓN', rutaPDF: 'x.pdf', fecha: 'junio-2008' },
+  { id: '5201', principioActivo: 'Soluciones de diálisis peritoneal', nombreComercial: 'DIANEAL PD1 GLUCOSA, EXTRANEAL', asunto: 'RIESGO DE PERITONITIS ASÉPTICA', rutaPDF: 'd.pdf', fecha: 'enero-2011' },
+  { id: '5202', principioActivo: 'Tacrolimus', nombreComercial: 'PROTOPIC POMADA', asunto: 'VIGILANCIA', rutaPDF: 'p.pdf', fecha: 'mayo-2012' },
+  { id: '5203', principioActivo: 'Saccharomyces boulardii', nombreComercial: 'ULTRA-LEVURA', asunto: 'NUEVA CONTRAINDICACIÓN', rutaPDF: 'u.pdf', fecha: 'enero-2018' },
+  { id: '5204', principioActivo: 'Adrenalina', nombreComercial: 'ALTELLUS', asunto: 'RETIRADA DE EXISTENCIAS', rutaPDF: 'a.pdf', fecha: 'enero-2014' },
+  { id: '5205', principioActivo: 'Bortezomid', nombreComercial: 'OTRA Y VELCADE', asunto: 'ERRORES DE ADMINISTRACIÓN', rutaPDF: 'b.pdf', fecha: 'enero-2013' },
   { id: '5500', principioActivo: 'Valproato sódico', nombreComercial: 'MEDICAMENTOS QUE CONTIENEN VALPROATO', asunto: 'RECOMENDACIONES', rutaPDF: 'v.pdf', fecha: 'febrero-2024' },
   { id: '5510', principioActivo: 'Ácido tranexámico', nombreComercial: 'MEDICAMENTOS QUE CONTIENEN ÁCIDO TRANEXÁMICO', asunto: 'VÍA INTRATECAL', rutaPDF: 't.pdf', fecha: 'Diciembre-2025' },
   { id: '5520', principioActivo: 'Sofosbuvir', nombreComercial: 'SOVALDI', asunto: 'BRADICARDIA GRAVE CON AMIODARONA', rutaPDF: 's.pdf', fecha: 'mayo-2015' },
@@ -63,7 +69,16 @@ ok('sin tildes en la búsqueda ni en la carta', ids({ nombre: 'AMCHAFIBRIN', vtm
 ok('un fármaco citado solo en el asunto también', ids({ nombre: 'TRANGOREX', vtm: { nombre: 'amiodarona' } }) === '5520');
 ok('MUTANTE: palabra completa, «citalopram» no casa con escitalopram', ids({ nombre: 'CITALOPRAM CINFA', vtm: { nombre: 'citalopram' } }) === '');
 ok('MUTANTE: «ácido» y «sódico» no arrastran cartas ajenas', ids({ nombre: 'ACIDO FOLICO', vtm: { nombre: 'ácido fólico' }, principiosActivos: [{ nombre: 'FOLATO SODICO' }] }) === '');
-ok('las palabras buscadas se conservan con su tilde', de({ nombre: 'X', vtm: { nombre: 'ácido fólico' } }).palabras.join() === 'fólico');
+const LANTUS = { nombre: 'LANTUS SOLOSTAR 100 UNIDADES/ML', vtm: { nombre: 'insulina glargina' }, principiosActivos: [{ nombre: 'INSULINA GLARGINA' }] };
+ok('LANTUS no enseña cartas de otra insulina (24/12/2026)', ids(LANTUS) === '' && de(LANTUS).palabras.join() === 'insulina glargina,lantus');
+ok('Humalog sí enseña la suya, y no la de la insulina inhalada', ids({ nombre: 'HUMALOG KWIKPEN', vtm: { nombre: 'insulina lispro' } }) === '5400');
+ok('en «INSULINA ASPARTA SANOFI» la primera palabra no hace de marca', ids({ nombre: 'INSULINA ASPARTA SANOFI', vtm: { nombre: 'insulina asparta' } }) === '');
+ok('un suero glucosado no enseña la de «DIANEAL PD1 GLUCOSA»', ids({ nombre: 'GLUCOSADO GRIFOLS', vtm: { nombre: 'glucosa' } }) === '');
+ok('ni «POMADA…» ni «ULTRA…» casan como marca con las de otro', ids({ nombre: 'POMADA ANTIBIOTICA', vtm: { nombre: 'neomicina' } }) === '' && ids({ nombre: 'ULTRA ADSORB', vtm: { nombre: 'carbón activado' } }) === '');
+ok('la marca se reconoce aunque no sea la primera de la carta', ids({ nombre: 'VELCADE 3,5 MG', vtm: { nombre: 'bortezomib' } }) === '5205');
+ok('«ADRENALINA LEVEL», que CIMA llama epinefrina', ids({ nombre: 'ADRENALINA LEVEL', vtm: { nombre: 'epinefrina' } }) === '5204');
+ok('en una combinación basta uno de sus principios, entero', ids({ nombre: 'X', vtm: { nombre: 'insulina glargina + amiodarona' } }) === '5520');
+ok('las palabras buscadas se conservan con su tilde', de({ nombre: 'X', vtm: { nombre: 'ácido fólico' } }).palabras[0] === 'fólico');
 ok('sin nombre útil no casa con nada', ids({}) === '' && ids({ nombre: 'AGUA', vtm: { nombre: 'agua' } }) === '');
 
 console.log('\n2) las fechas de la fuente');
@@ -80,6 +95,8 @@ for (const [k, h] of Object.entries(estados)) {
   ok(`${k}: no afirma ausencia`, !/no hay cartas|no tiene cartas|sin cartas/i.test(h));
 }
 ok('sin hallazgos: dice qué ha buscado y que puede haberlas', /«ibuprofeno»/.test(sin) && /Puede haberlas con otro nombre/.test(sin));
+const npt = app._renderCartas({ palabras: 'abcdefghij'.split(''), cartas: [], ultima: '' });
+ok('con muchos principios cita tres y cuenta el resto', /nombra «a», «b», «c» ni otros 7 nombres\./.test(npt));
 ok('con hallazgos: avisa de otra marca y fecha la última carta', /otra marca/.test(con) && /última carta de diciembre de 2026/.test(con));
 ok('el nombre del PDF va codificado', con.includes('/PDF/VENTOLIN%202026.pdf"'));
 const muchas = app._renderCartas({ palabras: ['x'], cartas: Array.from({ length: 8 }, (_, i) => ({ ...CARTAS[0], id: String(i) })), ultima: '' });
@@ -110,6 +127,8 @@ await cargar(json(CARTAS), a); ok('no pinta en la ficha de otro medicamento', co
 console.log('\n6) contrato');
 ok('la pestaña la pide al abrirse por los dos caminos', APP.split('this.loadCartas(med)').length === 3);
 ok('se lee en vivo, sin índice propio', !/assets\/data\/cartas/.test(APP));
+const doc = nueva().renderDocumentacionTab({ nregistro: '1', docs: [{ tipo: 3, url: 'https://cima.aemps.es/x.pdf' }] });
+ok('las cartas van DESPUÉS del IPE (24/12/2026)', doc.indexOf('Otros documentos de CIMA') > 0 && doc.indexOf('doccomp-cartas-tit') > doc.indexOf('No es el informe de posicionamiento'));
 ok('la guía la menciona', /cartas de seguridad<\/span> que los laboratorios envían/.test(APP));
 
 console.log(fallos ? `\n${fallos} FALLO(S)` : '\nTodo en orden');

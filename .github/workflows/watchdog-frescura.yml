@@ -68,6 +68,8 @@ jobs:
           # El Worker vivo: /health y una búsqueda real. Hasta el 30/09/2026 solo lo miraba el
           # smoke, a mano; el resto de capas leen KV sin pasar por él.
           WATCHDOG_WORKER_URL: https://medcheck-proxy.medtools.workers.dev
+          # Las cartas de seguridad que MedCheck lee en vivo de la AEMPS: pagina, listado y PDF.
+          WATCHDOG_CARTAS: '1'
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_KV_NAMESPACE_ID: ${{ secrets.CF_KV_NAMESPACE_ID }}
           # Token de solo lectura recomendado; si no existe, se usa CF_API_TOKEN.

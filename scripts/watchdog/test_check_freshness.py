@@ -398,6 +398,110 @@ def probar_worker(fuente: str) -> int:
     return fallos
 
 
+# ---------------------------------------------------------------------------
+# Quinta capa: las cartas de la AEMPS (24/12/2026). Sin red: se sustituye `_http_cartas`.
+# ---------------------------------------------------------------------------
+_AHORA = datetime.datetime(2026, 12, 24, tzinfo=datetime.timezone.utc)
+_CORS = {"access-control-allow-origin": "*"}
+
+
+def _lista(n=413, fecha="Diciembre 2026", **extra):
+    return json.dumps([{"principioActivo": "x", "asunto": "y", "rutaPDF": f"{i}.pdf", "fecha": fecha, **extra}
+                       for i in range(n)])
+
+
+def _cartas(fuente_texto: str, *, pagina=None, listado=None, pdf=None, declarar: bool = True):
+    """Cada guion es una lista de respuestas (la ultima se repite); una Exception se lanza."""
+    ruta_ok = '<iframe src="https://docswebaemps.aemps.es/cartasfarmacovigilancia">'
+    guion = {"pagina": list(pagina or [(200, {}, ruta_ok)]), "listado": list(listado or [(200, _CORS, _lista())])}
+
+    def falso(url, method="GET"):
+        if "/PDF/" in url:
+            r = (pdf or (lambda u: (200, {"content-type": "application/pdf"}, "")))(url)
+        else:
+            cola = guion["listado" if "mostrar.php" in url else "pagina"]
+            r = cola.pop(0) if len(cola) > 1 else cola[0]
+        if isinstance(r, Exception):
+            raise r
+        return r
+
+    with tempfile.TemporaryDirectory() as td:
+        ns = _cargar(fuente_texto, Path(td))
+        ns["_http_cartas"] = falso
+        ns["_pausa"] = lambda s: None
+        previo = os.environ.pop("WATCHDOG_CARTAS", None)
+        if declarar:
+            os.environ["WATCHDOG_CARTAS"] = "1"
+        try:
+            return ns["check_cartas"](_AHORA)
+        finally:
+            os.environ.pop("WATCHDOG_CARTAS", None)
+            if previo is not None:
+                os.environ["WATCHDOG_CARTAS"] = previo
+
+
+def _dice(res, texto) -> bool:
+    return len(res[0]) == 1 and texto in res[0][0]
+
+
+CASOS_CARTAS = [
+    ("todo sano NO despierta a nadie",
+     lambda f: _cartas(f)[0] == [] and sum(x.startswith("[OK]") for x in _cartas(f)[1]) == 3),
+    ("la AEMPS muda la tabla y deja el listado viejo: PROBLEMA",
+     lambda f: _dice(_cartas(f, pagina=[(200, {}, "<p>otra tabla</p>")]), "mudado")),
+    ("enlace oficial roto: PROBLEMA", lambda f: _dice(_cartas(f, pagina=[(404, {}, "")]), "404")),
+    ("sin permiso CORS el navegador no lo lee: PROBLEMA",
+     lambda f: _dice(_cartas(f, listado=[(200, {}, _lista())]), "CORS")),
+    ("listado vacio, encogido o con otra forma: PROBLEMA",
+     lambda f: _dice(_cartas(f, listado=[(200, _CORS, "[]")]), "0 cartas")
+     and _dice(_cartas(f, listado=[(200, _CORS, _lista(200))]), "200 cartas")
+     and _dice(_cartas(f, listado=[(200, _CORS, '{"success":0}')]), "0 cartas")
+     and _dice(_cartas(f, listado=[(200, _CORS, "<html>")]), "JSON")),
+    ("once meses sin cartas nuevas: PROBLEMA; ocho, no",
+     lambda f: _dice(_cartas(f, listado=[(200, _CORS, _lista(fecha="enero-26"))]), "11 meses")
+     and _cartas(f, listado=[(200, _CORS, _lista(fecha="abril-2026"))])[0] == []),
+    ("un PDF que no se abre: PROBLEMA, con su nombre",
+     lambda f: _dice(_cartas(f, pdf=lambda u: (404, {}, "") if u.endswith("/7.pdf")
+                             else (200, {"content-type": "application/pdf"}, "")), "7.pdf (HTTP 404)")),
+    ("una pagina de error servida con 200 no cuenta como PDF",
+     lambda f: _dice(_cartas(f, pdf=lambda u: (200, {"content-type": "text/html"}, "")), "413 de 413")),
+    ("un parpadeo se reintenta y NO despierta a nadie",
+     lambda f: _cartas(f, listado=[(502, {}, ""), (200, _CORS, _lista())])[0] == []),
+    ("no poder preguntar es PROBLEMA, no aprobado",
+     lambda f: len(_cartas(f, pagina=[OSError("sin red")], listado=[OSError("sin red")])[0]) == 2),
+    ("sin declarar la variable, no corre y lo DICE",
+     lambda f: _cartas(f, declarar=False)[0] == [] and "no declarado" in _cartas(f, declarar=False)[1][0]),
+    ("el programa principal la llama", lambda f: "check_cartas(now)\n    problems.extend(cartas_problems)" in f),
+]
+
+MUTANTES_CARTAS = [
+    ("no mira si la pagina oficial sigue usando la tabla", "if CARTAS_TABLA not in cuerpo:", "if False:"),
+    ("no mira el CORS", 'if cab.get("access-control-allow-origin") not in ("*", SITIO):', "if False:"),
+    ("da por bueno un listado vacio", "if len(validas) < CARTAS_MINIMO:", "if False:"),
+    ("no mira la edad de la ultima carta", "if meses > CARTAS_MESES_SIN_NUEVAS:", "if False:"),
+    ("acepta cualquier 200 como PDF", 'if status == 200 and "pdf" in cab.get("content-type", ""):', "if status == 200:"),
+    ("sin reintentos", "CARTAS_REINTENTOS = 3", "CARTAS_REINTENTOS = 1"),
+]
+
+
+def probar_cartas(fuente: str) -> int:
+    fallos = 0
+    print("\n  == Cartas de la AEMPS ==")
+    for titulo, cond in CASOS_CARTAS:
+        ok = _seguro_l(cond, fuente)
+        print(f"  {'OK  ' if ok else 'FALLO'} {titulo}")
+        fallos += 0 if ok else 1
+    for titulo, viejo, nuevo in MUTANTES_CARTAS:
+        if fuente.count(viejo) != 1:
+            print(f"  FALLO mutante sin anclaje: {titulo}")
+            fallos += 1
+            continue
+        sobrevive = all(_seguro_l(cond, fuente.replace(viejo, nuevo, 1)) for _, cond in CASOS_CARTAS)
+        print(f"  {'OK  ' if not sobrevive else 'FALLO'} MUTANTE: {titulo}")
+        fallos += 1 if sobrevive else 0
+    return fallos
+
+
 def probar_contenido(fuente: str) -> int:
     """El dato fresco y estropeado del 18/12/2026: 867 de 3.932 descripciones de golpe."""
     f = _cargar(fuente, FUENTE.parent)["avisos_de_contenido"]
@@ -449,10 +553,11 @@ def main() -> int:
 
     fallos += probar_latidos(fuente)
     fallos += probar_worker(fuente)
+    fallos += probar_cartas(fuente)
     fallos += probar_contenido(fuente)
 
-    total_a = len(CASOS) + len(CASOS_LATIDOS) + len(CASOS_WORKER)
-    total_m = len(MUTANTES) + len(MUTANTES_LATIDOS) + len(MUTANTES_WORKER)
+    total_a = len(CASOS) + len(CASOS_LATIDOS) + len(CASOS_WORKER) + len(CASOS_CARTAS)
+    total_m = len(MUTANTES) + len(MUTANTES_LATIDOS) + len(MUTANTES_WORKER) + len(MUTANTES_CARTAS)
     print(f"\n  {total_a} aserciones + {total_m} mutantes · fallos: {fallos}")
     if fallos:
         print("\n  Problemas detectados en la pasada limpia:")

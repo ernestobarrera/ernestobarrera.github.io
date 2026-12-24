@@ -13501,8 +13501,9 @@ ${conFT ? this._capitulo5Html() : ''}
      * consulta menos. Nace el 30/09/2026 al separarlo de «Ficha y prospecto».
      *
      * ORDEN POR USO EN CONSULTA: primero los IPT (posicionamiento en el SNS), después los materiales
-     * informativos (tarjetas de paciente, guías de dosificación, vídeos) y al final los otros
-     * documentos de CIMA (IPE, plan de riesgos). Es el sitio donde encajan fuentes futuras.
+     * informativos (tarjetas de paciente, guías de dosificación, vídeos), los otros documentos de CIMA
+     * (IPE, plan de riesgos) y, al final, las cartas de seguridad: son lo único que no está asignado
+     * a este medicamento, sino buscado por su nombre (petición de Ernesto, 24/12/2026).
      *
      * Los IPT no los publica CIMA: salen de `assets/data/ipt-index.json`, que regenera cada semana
      * `etl-ipt.yml` a partir de la lista pública de la AEMPS. Se cargan aparte (`loadIpt`).
@@ -13519,16 +13520,16 @@ ${conFT ? this._capitulo5Html() : ''}
         <div id="doccomp-ipt" data-nregistro="${this._escapeHtml(String(med.nregistro ?? ''))}"><p class="text-muted doccomp-cargando"><i class="fas fa-spinner fa-spin"></i> Buscando en la lista de la AEMPS…</p></div>
     </section>
     <div id="docs-materiales">${materiales}</div>
-    <section class="doccomp-bloque" aria-labelledby="doccomp-cartas-tit">
-        <h4 id="doccomp-cartas-tit" class="doccomp-tit"><i class="fas fa-envelope-open-text"></i> Cartas de seguridad a profesionales</h4>
-        <div id="doccomp-cartas" data-nregistro="${this._escapeHtml(String(med.nregistro ?? ''))}">${this._renderCartas(null)}</div>
-    </section>
     ${otros.length ? `
     <section class="doccomp-bloque">
         <h4 class="doccomp-tit"><i class="fas fa-folder-open"></i> Otros documentos de CIMA</h4>
         <div class="detail-list">${otros.map(doc => this._renderDocLink(med, doc)).join('')}</div>
         ${otros.some(d => d.tipo === 3) ? '<p class="doccomp-nota">El IPE es el informe público de la evaluación que llevó a la autorización del medicamento. No es el informe de posicionamiento terapéutico (IPT).</p>' : ''}
     </section>` : ''}
+    <section class="doccomp-bloque" aria-labelledby="doccomp-cartas-tit">
+        <h4 id="doccomp-cartas-tit" class="doccomp-tit"><i class="fas fa-envelope-open-text"></i> Cartas de seguridad a profesionales</h4>
+        <div id="doccomp-cartas" data-nregistro="${this._escapeHtml(String(med.nregistro ?? ''))}">${this._renderCartas(null)}</div>
+    </section>
 </div>`;
     }
 
@@ -13548,7 +13549,8 @@ ${conFT ? this._capitulo5Html() : ''}
             + 'succinato fumarato lactato gluconato carbonato bicarbonato nitrato oxido hidroxido hidrocloruro clorhidrato '
             + 'dihidrato monohidrato trihidrato hidrato anhidro anhidra disodico disodica esteres etilicos aceite alcohol agua '
             + 'suero solucion preparaciones inyectable inyectables esteril vacuna virus antigeno hepatitis pulmonar esencial '
-            + 'alfa beta gamma humano humana recombinante bitartrato anti provisional almidon maiz para como otros combinacion').split(' ')));
+            + 'alfa beta gamma recombinante bitartrato anti provisional almidon maiz para como otros combinacion '
+            + 'mofetilo mofetil carboximaltosa proteinsuccinilato salmon sintetica angiotensina multicomponente hexahidrato dodecahidrato disodio trisodio').split(' ')));
     }
 
     /**
@@ -13587,26 +13589,40 @@ ${conFT ? this._capitulo5Html() : ''}
      * Qué cartas NOMBRAN este medicamento. Función pura, para el banco.
      *
      * Las cartas vienen sin número de registro ni ATC, así que no se asignan a un medicamento: se
-     * buscan palabras completas de su principio activo (VTM y principios de CIMA) y la primera de su
-     * nombre, y se enseña con qué palabras se ha buscado. Una carta de otra marca del mismo
-     * principio sale también, y su título lo dice.
+     * buscan, por palabra completa, los nombres de sus principios activos (VTM y principios de CIMA)
+     * en el principio y el título de la carta, y su marca entre las marcas de la carta. Cruzarlos
+     * traía cartas ajenas: los sueros glucosados, la de «DIANEAL PD1 GLUCOSA» (diálisis).
+     *
+     * El nombre de un principio se busca ENTERO: han de estar todas sus palabras. Con una sola,
+     * Lantus (insulina glargina) enseñaba cartas de insulina lispro (visto por Ernesto, 24/12/2026).
      */
     _cartasDe(med, cartas) {
         const llano = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
         const trocear = s => String(s || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-        const palabras = new Map(); // llana → como se escribe
-        const anotar = w => {
+        const utiles = s => trocear(s).filter(w => {
             const k = llano(w);
-            if (k.length >= 4 && !/^\d/.test(k) && !MedCheckApp.CARTAS_RUIDO.has(k) && !palabras.has(k)) palabras.set(k, w);
-        };
-        trocear(med?.vtm?.nombre).forEach(anotar);
-        (med?.principiosActivos || []).forEach(p => trocear(p?.nombre).forEach(anotar));
-        trocear(med?.nombre).slice(0, 1).forEach(anotar);
-        const halladas = (cartas || []).filter(c =>
-            trocear(`${c.principioActivo} ${c.nombreComercial || ''} ${c.asunto}`).some(w => palabras.has(llano(w))));
+            return k.length >= 4 && !/^\d/.test(k) && !MedCheckApp.CARTAS_RUIDO.has(k);
+        });
+        const nombres = [...String(med?.vtm?.nombre || '').split('+'), ...(med?.principiosActivos || []).map(p => p?.nombre)]
+            .map(utiles).filter(ws => ws.length)
+            .map(ws => ({ texto: ws.join(' '), llanas: [...new Set(ws.map(llano))] }));
+        // Fuera los repetidos y los que solo añaden palabras a otro más corto, que ya los encuentra.
+        const principios = nombres.filter((t, i) => !nombres.some((o, j) => j !== i && o.llanas.every(w => t.llanas.includes(w))
+            && (o.llanas.length < t.llanas.length || j < i)));
+        // La marca, con sus guiones («ultra» no es «Ultra-Levura»), y solo si no es ya parte del
+        // principio: en «INSULINA LISPRO SANOFI» no hay marca. Se busca también en el principio de la
+        // carta por los nombres que CIMA traduce: «ADRENALINA LEVEL» es epinefrina.
+        const primera = s => String(s || '').trim().toLowerCase().split(/[^\p{L}\p{N}-]+/u).find(Boolean) || '';
+        const marca = primera(med?.nombre);
+        const hayMarca = utiles(marca).length > 0 && !nombres.some(n => trocear(marca).some(w => n.llanas.includes(llano(w))));
+        const halladas = (cartas || []).filter(c => {
+            const texto = new Set(trocear(`${c.principioActivo} ${c.asunto}`).map(llano));
+            return principios.some(p => p.llanas.every(w => texto.has(w)))
+                || (hayMarca && (new Set(trocear(c.principioActivo).map(llano)).has(llano(marca)) || String(c.nombreComercial || '').split(/[,;/()]|\s[ye]\s/i).some(m => llano(primera(m)) === llano(marca))));
+        });
         const orden = c => MedCheckApp._fechaCarta(c.fecha).orden;
         return {
-            palabras: [...palabras.values()],
+            palabras: [...principios.map(p => p.texto), ...(hayMarca ? [marca] : [])],
             cartas: halladas.sort((a, b) => orden(b) - orden(a) || Number(b.id) - Number(a.id)),
         };
     }
@@ -13629,16 +13645,21 @@ ${conFT ? this._capitulo5Html() : ''}
         };
         const TOPE = 5;
         const lista = cs => `<div class="ipt-lista">${cs.map(fila).join('')}</div>`;
-        const buscadas = d.palabras.map(p => `«${esc(p)}»`).join(', ');
+        // Una nutrición parenteral tiene más de veinte principios: se citan tres y se cuenta el resto.
+        const citar = ultimo => {
+            const ps = d.palabras.slice(0, d.palabras.length > 4 ? 3 : 4).map(p => `«${esc(p)}»`);
+            if (d.palabras.length > ps.length) ps.push(`otros ${d.palabras.length - ps.length} nombres`);
+            return ps.length > 1 ? `${ps.slice(0, -1).join(', ')} ${ultimo} ${ps.at(-1)}` : ps.join('');
+        };
         let html = '';
         if (d.cartas.length) {
             html += lista(d.cartas.slice(0, TOPE));
             const resto = d.cartas.slice(TOPE);
             if (resto.length) html += `<details class="doccomp-mas"><summary>Ver ${resto.length === 1 ? 'otra carta anterior' : `otras ${resto.length} cartas anteriores`}</summary>${lista(resto)}</details>`;
         } else {
-            html += `<p class="text-muted doccomp-vacio">${buscadas ? `Ninguna carta del listado contiene ${buscadas}. Puede haberlas con otro nombre.` : 'No se ha podido buscar por el nombre de este medicamento.'}</p>`;
+            html += `<p class="text-muted doccomp-vacio">${d.palabras.length ? `Ninguna carta del listado nombra ${citar('ni')}. Puede haberlas con otro nombre o para todo el grupo.` : 'No se ha podido buscar por el nombre de este medicamento.'}</p>`;
         }
-        html += `<p class="doccomp-fuente">${d.cartas.length ? `Cartas que contienen ${buscadas}; pueden referirse a otra marca o presentación, y puede haber más con otro nombre. ` : ''}Fuente: ${enlace}${d.ultima ? `, última carta de ${esc(d.ultima)}` : ''}.</p>`;
+        html += `<p class="doccomp-fuente">${d.cartas.length ? `Cartas que nombran ${citar('o')}; pueden referirse a otra marca o presentación, y puede haber más con otro nombre. ` : ''}Fuente: ${enlace}${d.ultima ? `, última carta de ${esc(d.ultima)}` : ''}.</p>`;
         return html;
     }
 

@@ -425,6 +425,138 @@ def check_worker():
     return problems, lines
 
 
+# ---------------------------------------------------------------------------
+# Quinta capa: las cartas de seguridad de la AEMPS (24/12/2026)
+#
+# El navegador las lee EN VIVO del mismo listado que alimenta la tabla de la web de la AEMPS, asi
+# que no hay copia nuestra que envejezca. Lo que puede fallar es ajeno y seria silencioso: que la
+# AEMPS mude la tabla a otro sitio y deje ese listado congelado, que cambie su forma o retire el
+# permiso CORS, o que se rompan los PDF. Eso es lo que se mira aqui, y nada mas.
+CARTAS_PAGINA = ("https://www.aemps.gob.es/medicamentos-de-uso-humano/farmacovigilancia-de-medicamentos-"
+                 "de-uso-humano/cartas-de-seguridad-a-los-profesionales-sanitarios/")
+CARTAS_ORIGEN = "https://docswebaemps.aemps.es"
+CARTAS_TABLA = "docswebaemps.aemps.es/cartasfarmacovigilancia"
+SITIO = "https://ernestobarrera.github.io"
+CARTAS_MINIMO = 400  # 413 el 24/12/2026; el listado solo crece
+# El mayor hueco entre cartas de 2007 a 2026 es de 8 meses.
+CARTAS_MESES_SIN_NUEVAS = 10
+# Rotos en la propia AEMPS desde antes de publicar esto; ningun medicamento de CIMA los enseña.
+CARTAS_PDF_ROTOS = {"NELFINAVIR.pdf"}
+CARTAS_REINTENTOS = 3
+MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
+         "septiembre", "octubre", "noviembre", "diciembre"]
+
+
+def _http_cartas(url: str, method: str = "GET") -> tuple[int, dict, str]:
+    """(estado, cabeceras en minusculas, cuerpo). Un 404 es respuesta; sin red, excepcion."""
+    req = urllib.request.Request(url, method=method, headers={"User-Agent": WORKER_UA, "Origin": SITIO})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            cuerpo = "" if method == "HEAD" else resp.read().decode("utf-8", "replace")
+            return resp.status, {k.lower(): v for k, v in resp.headers.items()}, cuerpo
+    except urllib.error.HTTPError as exc:
+        return exc.code, {}, ""
+
+
+def _mes_carta(fecha) -> int:
+    """«febrero-2026», «Febrero 2026», «agosto-24» -> meses desde el año 0. 0 si no se lee."""
+    import re
+    m = re.match(r"^([a-zñ]+)[\s-]+(\d{4}|\d{2})$", str(fecha or "").strip().lower())
+    if not m or m.group(1) not in MESES:
+        return 0
+    anio = int(m.group(2)) + (2000 if len(m.group(2)) == 2 else 0)
+    return anio * 12 + MESES.index(m.group(1))
+
+
+def _sonda_pagina_cartas() -> str | None:
+    status, _, cuerpo = _http_cartas(CARTAS_PAGINA)
+    if status != 200:
+        return f"la pagina oficial responde HTTP {status}: el enlace de MedCheck esta roto"
+    if CARTAS_TABLA not in cuerpo:
+        return "la pagina oficial ya no enseña esa tabla: la AEMPS puede haberla mudado y MedCheck leer una congelada"
+    return None
+
+
+def _sonda_listado_cartas(now) -> tuple[str | None, list[dict]]:
+    status, cab, cuerpo = _http_cartas(f"{CARTAS_ORIGEN}/php/mostrar.php")
+    if status != 200:
+        return f"el listado responde HTTP {status}", []
+    if cab.get("access-control-allow-origin") not in ("*", SITIO):
+        return "el listado ya no permite que lo lea MedCheck (CORS)", []
+    try:
+        lista = json.loads(cuerpo)
+    except ValueError:
+        return "el listado ya no es JSON", []
+    validas = [c for c in lista if isinstance(c, dict) and c.get("asunto") and c.get("rutaPDF")
+               and c.get("principioActivo")] if isinstance(lista, list) else []
+    if len(validas) < CARTAS_MINIMO:
+        return f"el listado trae {len(validas)} cartas con la forma esperada (minimo {CARTAS_MINIMO})", []
+    meses = now.year * 12 + now.month - 1 - max(_mes_carta(c.get("fecha")) for c in validas)
+    if meses > CARTAS_MESES_SIN_NUEVAS:
+        return f"la ultima carta es de hace {meses} meses: el listado puede estar congelado", validas
+    return None, validas
+
+
+def _pdf_roto(ruta: str) -> str | None:
+    """None si el PDF se sirve; si no, el motivo, tras reintentar."""
+    motivo = None
+    for intento in range(CARTAS_REINTENTOS):
+        if intento:
+            _pausa(2)
+        try:
+            status, cab, _ = _http_cartas(f"{CARTAS_ORIGEN}/PDF/{urllib.parse.quote(ruta, safe='')}", "HEAD")
+            if status == 200 and "pdf" in cab.get("content-type", ""):
+                return None
+            motivo = f"HTTP {status}"
+        except Exception as exc:  # noqa: BLE001
+            motivo = f"sin respuesta ({exc})"
+    return motivo
+
+
+def check_cartas(now):
+    """`CONTRATO:` igual que el Worker: sin WATCHDOG_CARTAS no corre y lo dice; con ella, no poder
+    preguntar es PROBLEMA, nunca aprobado."""
+    if os.environ.get("WATCHDOG_CARTAS") != "1":
+        return [], ["(no declarado: esta pasada no mira las cartas de la AEMPS)"]
+
+    problems, lines, cartas = [], [], []
+
+    def listado():
+        nonlocal cartas
+        motivo, cartas = _sonda_listado_cartas(now)
+        return motivo
+
+    for nombre, sonda in (("pagina oficial", _sonda_pagina_cartas), ("listado", listado)):
+        motivo = None
+        for intento in range(CARTAS_REINTENTOS):
+            if intento:
+                _pausa(WORKER_REINTENTO_S)
+            try:
+                motivo = sonda()
+            except Exception as exc:  # noqa: BLE001
+                motivo = f"sin respuesta ({exc})"
+            if motivo is None:
+                break
+        if motivo is None:
+            lines.append(f"[OK]       Cartas AEMPS, {nombre}")
+        else:
+            problems.append(f"Cartas de seguridad de la AEMPS, {nombre}: {motivo}. Mira {CARTAS_PAGINA}")
+            lines.append(f"[FALLA]    Cartas AEMPS, {nombre}: {motivo}")
+
+    if cartas:
+        from concurrent.futures import ThreadPoolExecutor
+        rutas = sorted({str(c["rutaPDF"]) for c in cartas} - CARTAS_PDF_ROTOS)
+        with ThreadPoolExecutor(max_workers=6) as grupo:
+            rotos = [(r, m) for r, m in zip(rutas, grupo.map(_pdf_roto, rutas)) if m]
+        if rotos:
+            detalle = "; ".join(f"{r} ({m})" for r, m in rotos[:5])
+            problems.append(f"Cartas de seguridad de la AEMPS: {len(rotos)} de {len(rutas)} PDF no se abren: {detalle}")
+            lines.append(f"[FALLA]    Cartas AEMPS, PDF: {len(rotos)} de {len(rutas)} no se abren")
+        else:
+            lines.append(f"[OK]       Cartas AEMPS, PDF: {len(rutas)} se abren")
+    return problems, lines
+
+
 RESEND_API = "https://api.resend.com/emails"
 
 
@@ -608,6 +740,13 @@ def main() -> int:
     lines.append("")
     lines.append("== Worker (medcheck-proxy) ==")
     lines.extend(worker_lines)
+
+    # Quinta capa: las cartas de la AEMPS, que el navegador lee sin pasar por nosotros.
+    cartas_problems, cartas_lines = check_cartas(now)
+    problems.extend(cartas_problems)
+    lines.append("")
+    lines.append("== Cartas de seguridad (AEMPS, en vivo) ==")
+    lines.extend(cartas_lines)
 
     report = "\n".join(lines)
     print(report)
