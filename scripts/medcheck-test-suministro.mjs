@@ -229,6 +229,14 @@ console.log('\n— Inhaladores de la lista de no sustituibles (COLA 42) —');
     ok('en Equivalencias la lleva su fila, y solo la suya', (tabla.match(/No sustituible · vía inhalatoria/g) || []).length === 1);
 }
 
+console.log('\n— El cursor entra en la caja al abrir la vista (24/12/2026) —');
+{
+    const mapa = (FUENTE.match(/const focusTargets = \{([\s\S]*?)\};/) || [])[1] || '';
+    for (const [vista, caja] of [['supply', 'supply-search'], ['utilization', 'util-buscar'], ['materials', 'mat-busqueda']]) {
+        ok(`${vista} pone el foco en #${caja}, que existe`, mapa.includes(`${vista}: '${caja}'`) && FUENTE.includes(`id="${caja}"`), mapa);
+    }
+}
+
 console.log('\n— Bordes —');
 app.filterSupplyList('no existe nada así');
 ok('un filtro sin resultados lo dice', /Ningún problema de suministro coincide/.test(nodo('supply-list').innerHTML) && boton() === '', nodo('supply-list').innerHTML.slice(0, 80));

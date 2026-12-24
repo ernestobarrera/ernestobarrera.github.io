@@ -936,7 +936,8 @@ class MedCheckApp {
         const focusTargets = {
             search: 'search-input', indications: 'indication-input', safety: 'safety-input',
             combo: 'combo-drug-search', interactions: 'combo-drug-search', adverse: 'combo-drug-search',
-            equivalences: 'equiv-input', pharmacogenomics: 'pgx-search'
+            equivalences: 'equiv-input', pharmacogenomics: 'pgx-search',
+            supply: 'supply-search', utilization: 'util-buscar', materials: 'mat-busqueda'
         };
         const focusId = focusTargets[viewName];
         if (focusId) setTimeout(() => {
