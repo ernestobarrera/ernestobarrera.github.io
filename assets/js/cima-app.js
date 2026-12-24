@@ -9613,7 +9613,7 @@ class MedCheckApp {
                     Encuentra genéricos y alternativas de un medicamento.
                 </p>
                 <div class="search-input-wrapper" style="position: relative;">
-                    <i class="fas fa-pills"></i>
+                    <i class="fas fa-search"></i>
                     <input type="text" id="equiv-input" class="search-input" 
                            placeholder="Nombre del medicamento o principio activo..."
                            autocomplete="off">
@@ -10326,9 +10326,16 @@ class MedCheckApp {
                     ${nivelChips ? this._higeaLeyendaHtml() : ''}
                 </header>
 
-                <div class="pgx-controls">
-                    <input type="search" id="pgx-search" class="pgx-search-input" placeholder="Buscar por nombre de medicamento o biomarcador..." value="${this._escapeHtml(state.query)}">
+                <div class="search-input-wrapper pgx-caja">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                    <input type="text" id="pgx-search" class="search-input"
+                           placeholder="Buscar por nombre de medicamento o biomarcador..."
+                           value="${this._escapeHtml(state.query)}" autocomplete="off"
+                           aria-label="Buscar por nombre de medicamento o biomarcador">
+                    <button type="button" class="search-clear" title="Borrar" aria-label="Borrar lo escrito" onclick="app._vaciarCaja('pgx-search')"><span aria-hidden="true">×</span></button>
+                </div>
 
+                <div class="pgx-controls">
                     <div class="pgx-group-bar">
                         <span class="pgx-group-bar-label"><i class="fas fa-layer-group"></i> Agrupar la lista por:</span>
                         <div class="pgx-group-toggle">
@@ -10625,16 +10632,15 @@ class MedCheckApp {
                     </div>
                 </div>
 
+                <div class="search-box">
                 <div class="supply-controls">
-                    <div class="supply-search-wrap">
-                        <i class="fas fa-search supply-search-icon"></i>
-                        <input
-                            type="text"
-                            id="supply-search"
-                            class="supply-search-input"
-                            placeholder="Filtrar por medicamento u observaciones..."
-                            oninput="app.filterSupplyList(this.value)"
-                        >
+                    <div class="search-input-wrapper">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                        <input type="text" id="supply-search" class="search-input"
+                               placeholder="Filtrar por medicamento u observaciones..." autocomplete="off"
+                               aria-label="Filtrar por medicamento u observaciones"
+                               oninput="app.filterSupplyList(this.value)">
+                        <button type="button" class="search-clear" title="Borrar" aria-label="Borrar lo escrito" onclick="app._vaciarCaja('supply-search')"><span aria-hidden="true">×</span></button>
                     </div>
                     <div class="supply-sort-wrap">
                         <select id="supply-sort" class="supply-sort-select" onchange="app.sortSupplyList(this.value)">
@@ -10652,6 +10658,7 @@ class MedCheckApp {
                     <button class="supply-filter-tag" data-filter="no-end" onclick="app.setSupplyFilter('no-end', this)">Sin fecha fin</button>
                     <button class="supply-filter-tag" data-filter="ending-soon" onclick="app.setSupplyFilter('ending-soon', this)">Resolviendo pronto</button>
                     ${foreignOption.length > 0 ? `<button class="supply-filter-tag" data-filter="foreign" title="La observación de la AEMPS menciona medicamento o unidades extranjeras" onclick="app.setSupplyFilter('foreign', this)">Med. extranjero</button>` : ''}
+                </div>
                 </div>
 
                 <div id="supply-list"></div>
@@ -11104,8 +11111,9 @@ class MedCheckApp {
                     <i class="fas fa-search"></i>
                     <input type="text" id="mat-busqueda" class="search-input"
                            placeholder="Buscar por medicamento o principio activo..."
-                           value="${this._escapeHtml(this._materialesBusqueda)}">
-                    ${this._materialesBusqueda ? `<button class="search-clear-btn" onclick="app._clearMaterialesBusqueda()"><i class="fas fa-times"></i></button>` : ''}
+                           value="${this._escapeHtml(this._materialesBusqueda)}" autocomplete="off"
+                           aria-label="Buscar por medicamento o principio activo">
+                    <button type="button" class="search-clear" title="Borrar" aria-label="Borrar lo escrito" onclick="app._vaciarCaja('mat-busqueda')"><span aria-hidden="true">×</span></button>
                 </div>
             </div>`;
 
@@ -11260,11 +11268,6 @@ class MedCheckApp {
 
     _toggleMaterialesVideo() {
         this._materialesSoloVideo = !this._materialesSoloVideo;
-        this._renderMaterialesView();
-    }
-
-    _clearMaterialesBusqueda() {
-        this._materialesBusqueda = '';
         this._renderMaterialesView();
     }
 
@@ -24793,10 +24796,13 @@ ${conFT ? this._capitulo5Html() : ''}
                     </div>
                 </header>
 
-                <div class="util-search">
-                    <input type="search" id="util-buscar" class="form-input"
+                <div class="search-input-wrapper util-search">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                    <input type="text" id="util-buscar" class="search-input"
                         placeholder="Código ATC o principio activo (p. ej. R03AK07, omeprazol)"
-                        value="${esc(st.query)}" autocomplete="off">
+                        value="${esc(st.query)}" autocomplete="off"
+                        aria-label="Buscar por código ATC o principio activo">
+                    <button type="button" class="search-clear" title="Borrar" aria-label="Borrar lo escrito" onclick="app._vaciarCaja('util-buscar')"><span aria-hidden="true">×</span></button>
                 </div>
                 <div id="util-sugerencias" class="util-suggest"></div>
 
@@ -27752,6 +27758,19 @@ ${conFT ? this._capitulo5Html() : ''}
                 ],
             },
         ];
+    }
+
+    /**
+     * La × de las cajas que filtran mientras se escribe. Lanza `input`, el mismo aviso que al
+     * teclear, para que cada vista repinte por su camino. El foco se pone después y por id:
+     * Materiales sustituye la caja al repintar.
+     */
+    _vaciarCaja(id) {
+        const caja = document.getElementById(id);
+        if (!caja) return;
+        caja.value = '';
+        caja.dispatchEvent(new Event('input', { bubbles: true }));
+        document.getElementById(id)?.focus();
     }
 
     /**

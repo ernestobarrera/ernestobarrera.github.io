@@ -106,5 +106,20 @@ ok('la barra no recorta el desplegable (overflow visible, también con la ficha 
   /\.app-nav,\s*body:has\(#med-modal:not\(\.hidden\)\) \.app-nav \{\s*overflow: visible;\s*\}/.test(CSS));
 ok('en el móvil la barra es una fila de cuatro', /@media \(max-width: 768px\) \{\s*\.app-nav \{\s*position: relative;\s*flex-wrap: nowrap;/.test(CSS));
 
+// 24/12/2026: Farmacogenómica, Utilización y Suministro tenían cada una su caja, y la primera salía
+// sin borde ni fondo porque sus variables de color no existían. Todas usan la pieza de Buscar.
+console.log('La misma caja de búsqueda en todas las vistas');
+const CAJAS = ['search-input', 'indication-input', 'combo-drug-search', 'equiv-input', 'pgx-search', 'util-buscar', 'supply-search', 'mat-busqueda'];
+for (const id of CAJAS) {
+  ok(`#${id} va en .search-input-wrapper, con icono y .search-input`,
+    new RegExp(`<div class="search-input-wrapper[^>]*>\\s*<i class="fas fa-(?:search|plus-circle)"[^>]*></i>\\s*<input type="text" id="${id}" class="search-input"`).test(APP));
+}
+ok('las cajas que filtran al escribir llevan la × de la pieza común',
+  ['pgx-search', 'util-buscar', 'supply-search', 'mat-busqueda'].every(id => APP.includes(`onclick="app._vaciarCaja('${id}')"`)));
+ok('ninguna vista de «Más» vuelve a tener estilos de caja propios',
+  !/\.(?:pgx-search-input|supply-search-input|util-search input)\b/.test(CSS));
+ok('dentro de la caja el botón no ocupa la fila entera (en móvil dejaba el campo sin sitio)',
+  /\.search-input-wrapper \.search-btn \{\s*width: auto;/.test(CSS));
+
 console.log(fallos ? `\n${fallos} FALLO(S)` : '\nmenú «Más»: todo en orden');
 process.exit(fallos ? 1 : 0);

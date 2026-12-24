@@ -1228,6 +1228,7 @@ body:has(#med-modal:not(.hidden)) .atajo-cabecera + .tema-selector {
 
 .search-input {
     flex: 1;
+    min-width: 0; /* sin esto, en móvil el campo no encoge y saca el botón fuera de la caja */
     background: transparent;
     border: none;
     color: var(--text-primary);
@@ -1248,6 +1249,7 @@ body:has(#med-modal:not(.hidden)) .atajo-cabecera + .tema-selector {
     justify-content: center;
     width: 1.75rem;
     height: 1.75rem;
+    margin-block: -0.25rem; /* que la caja no crezca al escribir la primera letra */
     padding: 0;
     border: 0;
     border-radius: 50%;
@@ -1264,7 +1266,8 @@ body:has(#med-modal:not(.hidden)) .atajo-cabecera + .tema-selector {
     color: var(--text-primary);
 }
 
-.search-clear[hidden] { display: none; }
+.search-clear[hidden],
+.search-input:placeholder-shown ~ .search-clear { display: none; }
 
 .search-btn {
     padding: 0.6rem 1.25rem;
@@ -1277,6 +1280,12 @@ body:has(#med-modal:not(.hidden)) .atajo-cabecera + .tema-selector {
     cursor: pointer;
     transition: background var(--transition-fast);
     font-family: inherit;
+}
+
+/* Dentro de la caja, el botón mide lo que su texto: en móvil `.search-btn` ocupa la fila entera. */
+.search-input-wrapper .search-btn {
+    width: auto;
+    flex-shrink: 0;
 }
 
 .search-btn:hover {
@@ -2160,20 +2169,7 @@ a.badge-seguimiento:focus-visible {
     background: var(--bg-secondary);
     border-radius: var(--radius-md);
 }
-.pgx-search-input {
-    width: 100%;
-    padding: 0.65rem var(--space-md);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    background: var(--bg-primary);
-    color: var(--text-primary);
-    font-size: 0.95rem;
-}
-.pgx-search-input:focus {
-    outline: none;
-    border-color: var(--pgx-text);
-    box-shadow: 0 0 0 3px rgba(var(--pgx-tint-rgb), 0.15);
-}
+.pgx-caja { margin-bottom: var(--space-md); }
 .pgx-filter-group {
     display: flex;
     flex-direction: column;
@@ -4085,36 +4081,6 @@ a.badge-seguimiento:focus-visible {
     gap: var(--space-sm);
     margin-bottom: var(--space-sm);
 }
-.supply-search-wrap {
-    flex: 1;
-    position: relative;
-}
-.supply-search-icon {
-    position: absolute;
-    left: 0.75rem;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--text-muted);
-    font-size: 0.85rem;
-    pointer-events: none;
-}
-.supply-search-input {
-    width: 100%;
-    background: var(--bg-surface);
-    border: 1px solid var(--control-border);
-    border-radius: var(--radius-md);
-    padding: 0.5rem 0.75rem 0.5rem 2.2rem;
-    color: var(--text-primary);
-    font-size: 0.875rem;
-    transition: border-color 0.15s;
-    box-sizing: border-box;
-}
-.supply-search-input:focus {
-    outline: none;
-    border-color: var(--border-active);
-}
-.supply-search-input::placeholder { color: var(--text-muted); }
-
 .supply-sort-wrap {
     flex-shrink: 0;
 }
@@ -4134,7 +4100,6 @@ a.badge-seguimiento:focus-visible {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-xs);
-    margin-bottom: var(--space-md);
 }
 .supply-filter-tag {
     background: var(--bg-surface);
@@ -15349,7 +15314,6 @@ a.ipt-item:hover {
 .util-view-intro { margin: 0 0 0.9rem; font-size: var(--util-fs-cuerpo); max-width: var(--util-medida); line-height: 1.6; }
 
 .util-search { margin-bottom: 0.5rem; }
-.util-search input { width: 100%; }
 .util-suggest { margin-bottom: var(--space-sm); }
 .util-suggest-item {
     display: flex;
@@ -17708,30 +17672,6 @@ body:has(#med-modal:not(.hidden)) .atajo-cabecera { display: none; }
     .pgx-view {
         padding: var(--space-md);
     }
-}
-
-/* El buscador de Utilización llevaba la clase `form-input`, que no tiene estilos: salía el campo
-   del navegador, de 20 px de alto. Mismo aspecto que el buscador principal. */
-.util-search input {
-    min-height: 40px;
-    padding: 0.5rem 0.75rem;
-    background: var(--bg-dark);
-    border: 1px solid var(--control-border);
-    border-radius: var(--radius-md);
-    color: var(--text-primary);
-    font: inherit;
-    font-size: 0.95rem;
-    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.util-search input::placeholder {
-    color: var(--text-muted);
-}
-
-.util-search input:focus {
-    outline: none;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px var(--primary-light);
 }
 
 /* ============================================
