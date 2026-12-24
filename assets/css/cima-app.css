@@ -14870,6 +14870,13 @@ a.fin-cn:hover { text-decoration: underline; }
     font-size: 0.6rem;
 }
 
+.doccomp-mas > summary {
+    padding: 0.4rem 0.35rem;
+    font-size: 0.75rem;
+    color: var(--primary);
+    cursor: pointer;
+}
+
 .ipt-lista {
     display: flex;
     flex-direction: column;

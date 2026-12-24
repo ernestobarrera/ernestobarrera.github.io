@@ -12380,7 +12380,7 @@ class MedCheckApp {
                     <button class="modal-tab ${isAdverseActive ? 'active' : ''}" data-tab="adverse" title="Ficha técnica, sección 4.8: reacciones adversas">Reacciones</button>
                     <button class="modal-tab ${isSafetyActive ? 'active' : ''}" data-tab="safety">Seguridad</button>
                     <button class="modal-tab ${isDocsActive ? 'active' : ''}" data-tab="docs">Índice de la ficha${ftRecentDot}</button>
-                    <button class="modal-tab ${isDocumentacionActive ? 'active' : ''} ${hasMateriales ? 'modal-tab-materials' : ''}" data-tab="documentacion" title="IPT, materiales informativos de la AEMPS, informe de evaluación y plan de riesgos">Otros documentos${hasMateriales ? '<i class="fas fa-file-medical-alt modal-tab-marca" title="Tiene materiales informativos de la AEMPS"></i>' : ''}</button>
+                    <button class="modal-tab ${isDocumentacionActive ? 'active' : ''} ${hasMateriales ? 'modal-tab-materials' : ''}" data-tab="documentacion" title="IPT, materiales informativos de la AEMPS, cartas de seguridad a profesionales, informe de evaluación y plan de riesgos">Otros documentos${hasMateriales ? '<i class="fas fa-file-medical-alt modal-tab-marca" title="Tiene materiales informativos de la AEMPS"></i>' : ''}</button>
                     ${/*
                         ORDEN ESTABLE (mejora 9, 05/12/2026, contraste con Codex): primero las pestañas que
                         tiene toda ficha, y DESPUÉS las que dependen del medicamento. Antes Alertas y
@@ -12491,7 +12491,7 @@ class MedCheckApp {
             }
             // IPT: siempre, pero en diferido. Además de llenar la pestaña, pone la marca «IPT» en su
             // rótulo, y eso solo sirve si ocurre sin tener que abrirla.
-            if (isDocumentacionActive) this.loadIpt(med);
+            if (isDocumentacionActive) { this.loadIpt(med); this.loadCartas(med); }
             else (window.requestIdleCallback || (fn => setTimeout(fn, 300)))(() => this.loadIpt(med));
             // El índice de secciones de la ficha, igual de perezoso que los materiales.
             if (initialTab === 'docs') {
@@ -12544,6 +12544,7 @@ class MedCheckApp {
                     if (tab.dataset.tab === 'documentacion') {
                         if (!document.getElementById('docs-materiales')?.dataset.loaded) this.loadMateriales(med.nregistro);
                         this.loadIpt(med);
+                        this.loadCartas(med);
                     }
                     if (tab.dataset.tab === 'docs') {
                         this.loadIndiceFT(med);
@@ -13518,6 +13519,10 @@ ${conFT ? this._capitulo5Html() : ''}
         <div id="doccomp-ipt" data-nregistro="${this._escapeHtml(String(med.nregistro ?? ''))}"><p class="text-muted doccomp-cargando"><i class="fas fa-spinner fa-spin"></i> Buscando en la lista de la AEMPS…</p></div>
     </section>
     <div id="docs-materiales">${materiales}</div>
+    <section class="doccomp-bloque" aria-labelledby="doccomp-cartas-tit">
+        <h4 id="doccomp-cartas-tit" class="doccomp-tit"><i class="fas fa-envelope-open-text"></i> Cartas de seguridad a profesionales</h4>
+        <div id="doccomp-cartas" data-nregistro="${this._escapeHtml(String(med.nregistro ?? ''))}">${this._renderCartas(null)}</div>
+    </section>
     ${otros.length ? `
     <section class="doccomp-bloque">
         <h4 class="doccomp-tit"><i class="fas fa-folder-open"></i> Otros documentos de CIMA</h4>
@@ -13525,6 +13530,138 @@ ${conFT ? this._capitulo5Html() : ''}
         ${otros.some(d => d.tipo === 3) ? '<p class="doccomp-nota">El IPE es el informe público de la evaluación que llevó a la autorización del medicamento. No es el informe de posicionamiento terapéutico (IPT).</p>' : ''}
     </section>` : ''}
 </div>`;
+    }
+
+    /** Página oficial del listado de cartas: el enlace que está siempre, se lea o no el listado. */
+    static get CARTAS_PAGINA() { return 'https://www.aemps.gob.es/medicamentos-de-uso-humano/farmacovigilancia-de-medicamentos-de-uso-humano/cartas-de-seguridad-a-los-profesionales-sanitarios/'; }
+
+    /** De dónde lee la propia AEMPS su listado (JSON sin documentar, CORS abierto: 23/12/2026). */
+    static get CARTAS_ORIGEN() { return 'https://docswebaemps.aemps.es'; }
+
+    /**
+     * Palabras de un nombre de medicamento que no identifican el principio activo: sales, tipos de
+     * producto y conectores. Medido el 23/12/2026 con los 16.105 comercializados y las 413 cartas.
+     */
+    static get CARTAS_RUIDO() {
+        return this._cartasRuido || (this._cartasRuido = new Set(('acido sodio sodico sodica potasio potasico potasica calcio calcico calcica '
+            + 'magnesio magnesico magnesica cloruro bromuro acetato citrato sulfato fosfato maleato tartrato mesilato besilato '
+            + 'succinato fumarato lactato gluconato carbonato bicarbonato nitrato oxido hidroxido hidrocloruro clorhidrato '
+            + 'dihidrato monohidrato trihidrato hidrato anhidro anhidra disodico disodica esteres etilicos aceite alcohol agua '
+            + 'suero solucion preparaciones inyectable inyectables esteril vacuna virus antigeno hepatitis pulmonar esencial '
+            + 'alfa beta gamma humano humana recombinante bitartrato anti provisional almidon maiz para como otros combinacion').split(' ')));
+    }
+
+    /**
+     * El listado de cartas, EN VIVO: MedCheck no guarda copia, así que no hay nada que mantener ni
+     * que pueda quedarse viejo sin que se note (criterio de Ernesto, 23/12/2026). Se relee a las
+     * seis horas, porque la app instalada puede pasar días abierta. Si falla, se olvida para reintentar.
+     */
+    _loadCartas() {
+        const CADUCA = 6 * 3600 * 1000;
+        if (!this._cartasPromise || Date.now() - this._cartasAt > CADUCA) {
+            this._cartasAt = Date.now();
+            this._cartasPromise = fetch(`${MedCheckApp.CARTAS_ORIGEN}/php/mostrar.php`, { signal: AbortSignal.timeout(12000) })
+                .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+                .then(lista => {
+                    // Vacío o con otra forma no es «no hay cartas»: es que el listado ha cambiado.
+                    const validas = Array.isArray(lista) ? lista.filter(c => c?.asunto && c?.rutaPDF && c?.principioActivo) : [];
+                    if (!validas.length) throw new Error('El listado de cartas no tiene la forma esperada');
+                    return validas;
+                })
+                .catch(err => { this._cartasPromise = null; throw err; });
+        }
+        return this._cartasPromise;
+    }
+
+    /** «febrero-2026», «Febrero 2026» o «agosto-24» → { orden, texto }. Sin fecha legible, orden 0. */
+    static _fechaCarta(fecha) {
+        const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+        const m = String(fecha || '').trim().toLowerCase().match(/^([a-zñ]+)[\s-]+(\d{4}|\d{2})$/);
+        const mes = m ? MESES.indexOf(m[1]) : -1;
+        if (mes < 0) return { orden: 0, texto: String(fecha || '').trim() };
+        const anio = m[2].length === 2 ? 2000 + Number(m[2]) : Number(m[2]);
+        return { orden: anio * 12 + mes, texto: `${m[1]} de ${anio}` };
+    }
+
+    /**
+     * Qué cartas NOMBRAN este medicamento. Función pura, para el banco.
+     *
+     * Las cartas vienen sin número de registro ni ATC, así que no se asignan a un medicamento: se
+     * buscan palabras completas de su principio activo (VTM y principios de CIMA) y la primera de su
+     * nombre, y se enseña con qué palabras se ha buscado. Una carta de otra marca del mismo
+     * principio sale también, y su título lo dice.
+     */
+    _cartasDe(med, cartas) {
+        const llano = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        const trocear = s => String(s || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+        const palabras = new Map(); // llana → como se escribe
+        const anotar = w => {
+            const k = llano(w);
+            if (k.length >= 4 && !/^\d/.test(k) && !MedCheckApp.CARTAS_RUIDO.has(k) && !palabras.has(k)) palabras.set(k, w);
+        };
+        trocear(med?.vtm?.nombre).forEach(anotar);
+        (med?.principiosActivos || []).forEach(p => trocear(p?.nombre).forEach(anotar));
+        trocear(med?.nombre).slice(0, 1).forEach(anotar);
+        const halladas = (cartas || []).filter(c =>
+            trocear(`${c.principioActivo} ${c.nombreComercial || ''} ${c.asunto}`).some(w => palabras.has(llano(w))));
+        const orden = c => MedCheckApp._fechaCarta(c.fecha).orden;
+        return {
+            palabras: [...palabras.values()],
+            cartas: halladas.sort((a, b) => orden(b) - orden(a) || Number(b.id) - Number(a.id)),
+        };
+    }
+
+    /**
+     * El bloque de cartas. Sin datos (`null`) o con error queda el enlace oficial, que está en todos
+     * los casos. LO QUE NUNCA DICE: que no haya cartas de este medicamento. Dice qué palabras ha
+     * buscado y que puede haberlas con otro nombre.
+     * @param {null|{error: true}|{palabras: string[], cartas: Array, ultima: string}} d
+     */
+    _renderCartas(d) {
+        const esc = s => this._escapeHtml(String(s ?? ''));
+        const enlace = `<a href="${MedCheckApp.CARTAS_PAGINA}" target="_blank" rel="noopener">listado de cartas de la AEMPS <i class="fas fa-external-link-alt"></i></a>`;
+        if (!d) return `<p class="doccomp-fuente">Las envía el laboratorio, con texto acordado con la AEMPS. Ver el ${enlace}.</p>`;
+        if (d.error) return `<p class="text-muted doccomp-vacio">No se ha podido leer ahora. Puedes abrir el ${enlace}.</p>`;
+
+        const fila = c => {
+            const meta = [c.principioActivo, c.nombreComercial, MedCheckApp._fechaCarta(c.fecha).texto].map(s => String(s || '').trim()).filter(Boolean);
+            return `<a class="ipt-item" href="${MedCheckApp.CARTAS_ORIGEN}/PDF/${esc(encodeURIComponent(c.rutaPDF))}" target="_blank" rel="noopener"><span class="ipt-ind">${esc(c.asunto)}</span><span class="ipt-meta">${meta.map(esc).join(' · ')}</span><i class="fas fa-file-pdf ipt-ext" aria-hidden="true"></i></a>`;
+        };
+        const TOPE = 5;
+        const lista = cs => `<div class="ipt-lista">${cs.map(fila).join('')}</div>`;
+        const buscadas = d.palabras.map(p => `«${esc(p)}»`).join(', ');
+        let html = '';
+        if (d.cartas.length) {
+            html += lista(d.cartas.slice(0, TOPE));
+            const resto = d.cartas.slice(TOPE);
+            if (resto.length) html += `<details class="doccomp-mas"><summary>Ver ${resto.length === 1 ? 'otra carta anterior' : `otras ${resto.length} cartas anteriores`}</summary>${lista(resto)}</details>`;
+        } else {
+            html += `<p class="text-muted doccomp-vacio">${buscadas ? `Ninguna carta del listado contiene ${buscadas}. Puede haberlas con otro nombre.` : 'No se ha podido buscar por el nombre de este medicamento.'}</p>`;
+        }
+        html += `<p class="doccomp-fuente">${d.cartas.length ? `Cartas que contienen ${buscadas}; pueden referirse a otra marca o presentación, y puede haber más con otro nombre. ` : ''}Fuente: ${enlace}${d.ultima ? `, última carta de ${esc(d.ultima)}` : ''}.</p>`;
+        return html;
+    }
+
+    /** Rellena el bloque de cartas al abrir «Otros documentos», no antes: son 124 KB de otra web. */
+    async loadCartas(med) {
+        const nr = String(med?.nregistro ?? '');
+        const suyo = () => {
+            const c = document.getElementById('doccomp-cartas');
+            return c && c.dataset.nregistro === nr ? c : null;
+        };
+        const cont = suyo();
+        if (!cont || cont.dataset.loaded) return;
+        cont.dataset.loaded = 'true';
+        let datos;
+        try {
+            const cartas = await this._loadCartas();
+            const ultima = cartas.map(c => MedCheckApp._fechaCarta(c.fecha)).reduce((a, b) => (b.orden > a.orden ? b : a));
+            datos = { ...this._cartasDe(med, cartas), ultima: ultima.orden ? ultima.texto : '' };
+        } catch {
+            datos = { error: true };
+            delete cont.dataset.loaded; // volver a la pestaña reintenta
+        }
+        if (suyo() === cont) cont.innerHTML = this._renderCartas(datos);
     }
 
     /** El índice de IPT, una vez por sesión. Si falla, se olvida la promesa para reintentar luego. */
@@ -26662,7 +26799,7 @@ ${conFT ? this._capitulo5Html() : ''}
                         icon: 'fa-balance-scale',
                         action: { type: 'modalTab', tab: 'documentacion' },
                         body: `
-                            <p><span class="guide-key">Otros documentos</span> reúne lo oficial que acompaña a la ficha: los <span class="guide-highlight">informes de posicionamiento terapéutico (IPT)</span> de la AEMPS —que CIMA no publica—, los <span class="guide-highlight">materiales informativos</span> (tarjetas de paciente, guías de dosificación, vídeos) y el informe de evaluación y el plan de riesgos.</p>
+                            <p><span class="guide-key">Otros documentos</span> reúne lo oficial que acompaña a la ficha: los <span class="guide-highlight">informes de posicionamiento terapéutico (IPT)</span> de la AEMPS —que CIMA no publica—, los <span class="guide-highlight">materiales informativos</span> (tarjetas de paciente, guías de dosificación, vídeos), las <span class="guide-highlight">cartas de seguridad</span> que los laboratorios envían a los profesionales, y el informe de evaluación y el plan de riesgos.</p>
                             <p>Si el medicamento tiene IPT propio, la pestaña lo avisa con la marca <span class="guide-highlight">IPT</span> sin necesidad de abrirla. En un genérico verás el IPT de la marca evaluada, rotulado como tal.</p>
                             <p class="guide-case"><strong>Caso</strong>Duda sobre los criterios de uso de un anticoagulante oral: aquí están el informe de la AEMPS sobre los ACOD y la tarjeta de paciente oficial.</p>
                         `,
