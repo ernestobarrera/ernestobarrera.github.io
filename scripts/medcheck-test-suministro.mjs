@@ -17,6 +17,9 @@
  *   - cambiar texto, chip u orden vuelve a las primeras 50;
  *   - «Sin fecha fin primero» ordena exactamente así (luego fin en 30 días, luego el resto);
  *   - ningún rótulo de la vista dice «urgencia»;
+ *   - «Hay alternativas» sale del código de CIMA (5 y 6), así que las asociaciones lo llevan, y
+ *     «se puede solicitar como extranjero» solo se dice cuando lo dice la AEMPS (COLA 42);
+ *   - los 257 inhaladores de la lista de no sustituibles lo dicen en tarjeta y Equivalencias;
  *   - una lista incompleta conserva «CIMA declara M»; un filtro sin resultados lo dice.
  *
  * CÓMO: `renderSupply` y compañía reales, sobre un DOM mínimo de cuatro nodos.
@@ -175,6 +178,55 @@ console.log('\n— Rótulos —');
     const visibles = cuerpoVista.replace(/class="[^"]*"/g, '').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
     ok('ningún rótulo de la vista dice «urgencia» ni «crítico»', !/\burgencia\b|\bcr[ií]tic[oa]s?\b/i.test(visibles),
         (visibles.match(/.{0,40}(\burgencia\b|\bcr[ií]tic[oa]s?\b).{0,40}/i) || [''])[0]);
+}
+
+console.log('\n— Código de la AEMPS, no redacción (COLA 42) —');
+{
+    // Observaciones literales de CIMA del 24/12/2026.
+    const caso = (tipo, observ, ffin = hoy + 90 * DIA) => ({ nombre: 'X', cn: '1', fini: hoy - DIA, ffin, tipoProblemaSuministro: tipo, observ });
+    const ASOC = caso(6, 'Existe/n otro/s medicamento/s con los mismos principios activos y para la misma vía de administración.');
+    const MONO = caso(5, 'Existe/n otro/s medicamento/s con el mismo principio activo y para la misma vía de administración.');
+    const MEDICO = caso(3, 'El médico prescriptor deberá determinar la posibilidad de utilizar otros tratamientos comercializados.');
+    const EXTR = caso(7, 'Se puede solicitar como medicamento extranjero.');
+    const GESTION = caso(4, 'Desabastecimiento temporal. Se está gestionando la importación de medicamento extranjero.');
+    const UNIDADES = caso(9, 'El titular de autorización de comercialización está realizando una distribución controlada al existir unidades limitadas. Hay unidades extranjeras disponibles a través del Servicio de medicamentos en situaciones especiales para aquellos pacientes que no lo encuentren en las oficinas de farmacia');
+    const LONITEN = caso(9, 'Además, se puede solicitar como medicamento extranjero únicamente para aquellos pacientes que cumplan la indicación autorizada');
+    const app2 = await pintar([ASOC, MONO, MEDICO, EXTR, GESTION, UNIDADES, LONITEN]);
+    const t = (it) => app2.renderSupplyCard(it);
+    ok('una asociación (código 6) lleva «Hay alternativas» y su botón', /Hay alternativas/.test(t(ASOC)) && /Ver alternativas disponibles/.test(t(ASOC)));
+    ok('un solo principio activo (código 5), también', /Hay alternativas/.test(t(MONO)) && /Ver alternativas disponibles/.test(t(MONO)));
+    ok('«el médico deberá determinar» (código 3) no promete alternativas', !/Hay alternativas|Ver alternativas/.test(t(MEDICO)));
+    ok('manda el código aunque la frase cambie', app2._supplyExisteOtro({ tipoProblemaSuministro: 6, observ: '' }) && !app2._supplyExisteOtro({ tipoProblemaSuministro: 3, observ: 'mismo principio activo' }));
+    ok('sin código, la frase sirve de respaldo, en singular y en plural',
+        app2._supplyExisteOtro({ observ: ASOC.observ }) && app2._supplyExisteOtro({ observ: MONO.observ }) && !app2._supplyExisteOtro({ observ: MEDICO.observ }) && !app2._supplyExisteOtro({}));
+    const nota = /Se puede solicitar como medicamento extranjero<\/span>/;
+    ok('código 7: dice que se puede solicitar como extranjero', nota.test(t(EXTR)));
+    ok('la misma frase en otro código (Loniten), también', nota.test(t(LONITEN)));
+    ok('«se está gestionando la importación» (Ikervis) no se da por disponible', !nota.test(t(GESTION)) && !/Disponible como/.test(t(GESTION)));
+    app2.setSupplyFilter('alternatives', null);
+    ok('el chip «Con alternativas» trae las dos', app2._supplyItemsVisibles().length === 2);
+    app2.setSupplyFilter('foreign', null);
+    ok('el chip «Med. extranjero» trae toda mención, «unidades extranjeras» incluida (4)', app2._supplyItemsVisibles().length === 4, String(app2._supplyItemsVisibles().length));
+    ok('la cabecera cuenta las mismas que el chip', /<span class="supply-stat-value">2<\/span>\s*<span class="supply-stat-label">Con alternativas/.test(app2.content.innerHTML));
+}
+
+console.log('\n— Inhaladores de la lista de no sustituibles (COLA 42) —');
+{
+    const CAT4 = { id: 4, nombre: 'Medicamentos para el aparato respiratorio administrados por vía inhalatoria' };
+    const app3 = Object.create(MedCheckApp.prototype);
+    const insignias = (m) => app3._renderProductTypeBadges(m).join('');
+    const ventolin = { nregistro: '1', nombre: 'VENTOLIN', nosustituible: CAT4 };
+    ok('Ventolin dice «No sustituible · vía inhalatoria» y el nombre literal de la categoría',
+        /No sustituible · vía inhalatoria/.test(insignias(ventolin)) && insignias(ventolin).includes(CAT4.nombre), insignias(ventolin));
+    ok('un inhalador genérico lleva las dos insignias', /Genérico/.test(insignias({ ...ventolin, generico: true })) && /No sustituible/.test(insignias({ ...ventolin, generico: true })));
+    ok('un gas con vía inhalatoria fuera de la categoría no la lleva',
+        !/No sustituible/.test(insignias({ nosustituible: { id: 0, nombre: 'N/A' }, viasAdministracion: [{ nombre: 'VÍA INHALATORIA' }] })));
+    ok('un biológico sigue diciendo «Biológico» y no esto', /Biológico/.test(insignias({ nosustituible: { id: 1, nombre: 'Biológicos' } })) && !/No sustituible ·/.test(insignias({ nosustituible: { id: 1, nombre: 'Biológicos' } })));
+    nodos = new Map();
+    app3.equivAllResults = [ventolin, { nregistro: '2', nombre: 'OTRO', nosustituible: { id: 0 } }];
+    app3.applyEquivFilters();
+    const tabla = nodo('equiv-filtered-results').innerHTML;
+    ok('en Equivalencias la lleva su fila, y solo la suya', (tabla.match(/No sustituible · vía inhalatoria/g) || []).length === 1);
 }
 
 console.log('\n— Bordes —');

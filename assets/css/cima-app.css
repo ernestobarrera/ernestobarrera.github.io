@@ -123,7 +123,6 @@
     --pgx-link-hover: #f5d0fe;
     --blue-text: #93c5fd;
     --lime-text: #bef264;
-    --supply-critical-border: #dc2626;
     --qt-mark-text: #fcd34d;
     --qt-possible-border: #a3e635;
     --qt-known-border: #f87171;
@@ -177,7 +176,6 @@
     --emerald-tint-rgb: 16, 185, 129;
     --green-tint-rgb: 34, 197, 94;
     --rose-tint-rgb: 239, 68, 68;
-    --supply-critical-tint-rgb: 220, 38, 38;
     --amber-tint-rgb: 245, 158, 11;
     --amber-mark-tint-rgb: 251, 191, 36;
     --indigo-tint-rgb: 99, 102, 241;
@@ -305,7 +303,6 @@
     --pgx-link-hover: #701a75;
     --blue-text: #1e40af;
     --lime-text: #3f6212;
-    --supply-critical-border: #b91c1c;
     --qt-mark-text: #78350f;
     --qt-possible-border: #4d7c0f;
     --qt-known-border: #b91c1c;
@@ -353,7 +350,6 @@
     --mark-ev51-disp-fg: #475569;
     --sky-soft-tint-rgb: 3, 105, 161;
     --supply-ending-tint-rgb: 14, 165, 233;
-    --supply-critical-tint-rgb: 239, 68, 68;
     --amber-mark-tint-rgb: 245, 158, 11;
     --ecg-tint-rgb: 59, 130, 246;
     --combination-tint-rgb: 99, 102, 241;
@@ -3955,6 +3951,15 @@ a.badge-seguimiento:focus-visible {
     border-color: var(--primary);
 }
 
+/* Insignia de no sustituible bajo el nombre: en columnas estrechas parte en dos líneas */
+.equiv-no-sust {
+    margin-top: 0.25rem;
+}
+
+.equiv-no-sust .badge {
+    white-space: normal;
+}
+
 /* Compact summary */
 .equiv-summary {
     background: var(--bg-surface);
@@ -4194,10 +4199,6 @@ a.badge-seguimiento:focus-visible {
     background: var(--bg-surface-hover);
     border-color: rgba(var(--rose-tint-rgb), 0.5);
 }
-.supply-card--critical {
-    border-left-color: var(--supply-critical-border);
-    background: rgba(var(--supply-critical-tint-rgb), 0.06);
-}
 .supply-card--no-end {
     border-left-color: var(--warning);
 }
@@ -4242,11 +4243,6 @@ a.badge-seguimiento:focus-visible {
     text-transform: uppercase;
     letter-spacing: 0.04em;
     flex-shrink: 0;
-}
-.supply-urgency-critical {
-    background: rgba(var(--supply-critical-tint-rgb), 0.2);
-    color: var(--danger);
-    border: 1px solid rgba(var(--supply-critical-tint-rgb), 0.4);
 }
 .supply-urgency-warning {
     background: rgba(var(--amber-tint-rgb), 0.15);

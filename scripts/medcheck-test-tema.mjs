@@ -39,7 +39,6 @@ const PARES = [
     ['Insignia morada', 'violet-text', 'rgba(var(--violet-tint-rgb), 0.15)', 4.5, 'bg-surface'],
     ['Insignia dorada', 'warning', 'rgba(var(--gold-tint-rgb), 0.15)', 4.5, 'bg-surface'],
     ['Insignia EML', 'teal-text', 'rgba(var(--eml-tint-rgb), 0.14)', 4.5, 'bg-surface'],
-    ['Suministro crítico', 'danger', 'rgba(var(--supply-critical-tint-rgb), 0.2)', 4.5, 'bg-surface'],
     ['Suministro aviso', 'warning', 'rgba(var(--amber-tint-rgb), 0.15)', 4.5, 'bg-surface'],
     ['Suministro en resolución', 'supply-sky-text', 'rgba(var(--supply-ending-tint-rgb), 0.12)', 4.5, 'bg-surface'],
     ['Suministro resuelto', 'success', 'rgba(var(--emerald-tint-rgb), 0.12)', 4.5, 'bg-surface'],

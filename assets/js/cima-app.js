@@ -3851,6 +3851,8 @@ class MedCheckApp {
         } else if (med.nosustituible && med.nosustituible.id === 1) {
             badges.push('<span class="badge badge-purple" title="Medicamento biológico (categoría «Biológicos» de la lista de no sustituibles de la AEMPS). No indica si es el medicamento de referencia."><i class="fas fa-microscope"></i> Biológico</span>');
         }
+        const noSustInhalatoria = this._badgeNoSustituibleInhalatoria(med);
+        if (noSustInhalatoria) badges.push(noSustInhalatoria);
         // Registro centralizado EMA
         if (med.ema) badges.push('<span class="badge badge-ema" title="Autorizado por procedimiento centralizado de la EMA"><i class="fas fa-globe-europe"></i> EMA</span>');
         // Condiciones de prescripción (cpresc). Se deriva de `_utilCanal`, que es la MISMA función
@@ -3869,6 +3871,20 @@ class MedCheckApp {
             badges.push(`<span class="badge badge-pgx badge-clickable" title="Ver pestaña Farmacogenómica — biomarcador farmacogenómico (AEMPS)" onclick="event.stopPropagation(); app.openMedDetails('${med.nregistro}', 'pgx')"><i class="fas fa-dna"></i> PGx</span>`);
         }
         return badges;
+    }
+
+    /**
+     * Insignia de la categoría 4 de la lista de no sustituibles («Medicamentos para el aparato
+     * respiratorio administrados por vía inhalatoria»; 257 comercializados el 24/12/2026). Hasta
+     * entonces se enseñaban las categorías 1 (biológicos) y 2 (estrecho margen) y esta se callaba.
+     * Sale del código de CIMA, no de la vía: 75 medicamentos con vía inhalatoria (gases
+     * medicinales, anestésicos…) no están en la categoría y no la llevan.
+     */
+    _badgeNoSustituibleInhalatoria(med) {
+        const cat = med?.nosustituible;
+        if (!cat || cat.id !== 4) return '';
+        const nombre = this._escapeHtml(cat.nombre || 'Medicamentos para el aparato respiratorio administrados por vía inhalatoria');
+        return `<span class="badge badge-purple" title="Categoría «${nombre}» de la lista de no sustituibles de la AEMPS (dato de CIMA)"><i class="fas fa-lungs"></i> No sustituible · vía inhalatoria</span>`;
     }
 
     // ============================================
@@ -10054,6 +10070,9 @@ class MedCheckApp {
                 ? `<span class="badge ${supply.badgeClass} ml-sm" title="${this._escapeHtml(supply.tooltip)}"><i class="fas ${supply.icon}"></i> ${supply.label}</span>`
                 : '';
 
+            // Bajo el nombre y no en «Tipo»: en móvil esa columna queda cortada y no se leía.
+            const noSust = this._badgeNoSustituibleInhalatoria(med);
+
             // Tipo: un solo badge por fila (coherente con _renderProductTypeBadges,
             // pero limitado a la tipología para no saturar la columna en móvil).
             let tipoBadge;
@@ -10072,6 +10091,7 @@ class MedCheckApp {
                     <td>
                         <strong>${nombre}</strong>
                         ${dosis || forma ? `<br><span class="text-muted text-xs">${[dosis, forma].filter(Boolean).join(' · ')}</span>` : ''}
+                        ${noSust ? `<div class="equiv-no-sust">${noSust}</div>` : ''}
                     </td>
                     <td>${lab}</td>
                     <td>
@@ -10514,6 +10534,33 @@ class MedCheckApp {
     // ============================================
 
 
+    /**
+     * ¿Dice la AEMPS que existe otro medicamento con el mismo principio (o los mismos principios)
+     * activo y la misma vía? Lo dice el código `tipoProblemaSuministro`: 5 (un principio activo) y 6
+     * (asociación). Antes se buscaba «principio activo» en la observación, y las asociaciones, que
+     * dicen «los mismos principios activos», salían sin botón de alternativas (70 el 24/12/2026).
+     * La frase queda solo como respaldo si CIMA dejara de enviar el código.
+     */
+    _supplyExisteOtro(item) {
+        const tipo = Number(item?.tipoProblemaSuministro);
+        if (Number.isInteger(tipo) && tipo > 0) return tipo === 5 || tipo === 6;
+        return /mismos? principios? activos?/i.test(item?.observ || '');
+    }
+
+    /** La observación nombra medicamento o unidades extranjeras. Es una mención: también lo es «se han agotado». */
+    _supplyMencionaExtranjero(item) {
+        return Number(item?.tipoProblemaSuministro) === 7 || /extranjer[oa]/i.test(item?.observ || '');
+    }
+
+    /**
+     * La AEMPS dice que se puede pedir como medicamento extranjero (código 7, o esa frase añadida a
+     * otro código). «Se está gestionando la importación» no es eso, y hasta el 24/12/2026 salía como
+     * «Disponible como medicamento extranjero».
+     */
+    _supplySolicitableExtranjero(item) {
+        return Number(item?.tipoProblemaSuministro) === 7 || /solicitar como medicamento extranjero/i.test(item?.observ || '');
+    }
+
     async renderSupply() {
         this.content.innerHTML = '<div class="loading-spinner"></div>';
 
@@ -10539,16 +10586,14 @@ class MedCheckApp {
             }
 
             const now = new Date();
-            const withAlternatives = data.filter(item =>
-                item.observ && /principio activo/i.test(item.observ));
+            const withAlternatives = data.filter(item => this._supplyExisteOtro(item));
             const noEndDate = data.filter(item => !item.ffin);
             const endingSoon = data.filter(item => {
                 if (!item.ffin) return false;
                 const days = Math.ceil((new Date(item.ffin) - now) / (1000 * 60 * 60 * 24));
                 return days >= 0 && days <= 30;
             });
-            const foreignOption = data.filter(item =>
-                item.observ && /extranjero/i.test(item.observ));
+            const foreignOption = data.filter(item => this._supplyMencionaExtranjero(item));
 
             this.content.innerHTML = `
                 <div class="supply-header">
@@ -10605,7 +10650,7 @@ class MedCheckApp {
                     <button class="supply-filter-tag" data-filter="alternatives" onclick="app.setSupplyFilter('alternatives', this)">Con alternativas</button>
                     <button class="supply-filter-tag" data-filter="no-end" onclick="app.setSupplyFilter('no-end', this)">Sin fecha fin</button>
                     <button class="supply-filter-tag" data-filter="ending-soon" onclick="app.setSupplyFilter('ending-soon', this)">Resolviendo pronto</button>
-                    ${foreignOption.length > 0 ? `<button class="supply-filter-tag" data-filter="foreign" onclick="app.setSupplyFilter('foreign', this)">Med. extranjero</button>` : ''}
+                    ${foreignOption.length > 0 ? `<button class="supply-filter-tag" data-filter="foreign" title="La observación de la AEMPS menciona medicamento o unidades extranjeras" onclick="app.setSupplyFilter('foreign', this)">Med. extranjero</button>` : ''}
                 </div>
 
                 <div id="supply-list"></div>
@@ -10659,16 +10704,11 @@ class MedCheckApp {
         const daysRemaining = ffin ? Math.ceil((ffin - now) / (1000 * 60 * 60 * 24)) : null;
 
         const observ = item.observ || '';
-        const hasAlternatives = /principio activo/i.test(observ);
-        const hasForeignOption = /extranjero/i.test(observ);
-        const hasNoAlternatives = /sin alternativas/i.test(observ);
+        const hasAlternatives = this._supplyExisteOtro(item);
 
         let cardClass = 'supply-card';
         let urgencyBadge = '';
-        if (hasNoAlternatives) {
-            cardClass += ' supply-card--critical';
-            urgencyBadge = `<span class="supply-urgency-badge supply-urgency-critical"><i class="fas fa-exclamation-circle"></i> Sin alternativas</span>`;
-        } else if (!ffin) {
+        if (!ffin) {
             cardClass += ' supply-card--no-end';
             urgencyBadge = `<span class="supply-urgency-badge supply-urgency-warning"><i class="fas fa-hourglass-half"></i> Sin fecha fin</span>`;
         } else if (daysRemaining !== null && daysRemaining <= 0) {
@@ -10693,15 +10733,15 @@ class MedCheckApp {
             actionBtn = `<button class="supply-action-btn" onclick="app.showSupplyAlternativesByCNOrName('${cn}', '${safeName}')">
                 <i class="fas fa-exchange-alt"></i> Ver alternativas disponibles
             </button>`;
-        } else if (hasForeignOption) {
-            actionBtn = `<span class="supply-foreign-note"><i class="fas fa-globe-europe"></i> Disponible como medicamento extranjero</span>`;
+        } else if (this._supplySolicitableExtranjero(item)) {
+            actionBtn = `<span class="supply-foreign-note"><i class="fas fa-globe-europe"></i> Se puede solicitar como medicamento extranjero</span>`;
         }
 
         const filterAttrs = [
             hasAlternatives ? 'data-has-alternatives="1"' : '',
             !ffin ? 'data-no-end="1"' : '',
             (daysRemaining !== null && daysRemaining >= 0 && daysRemaining <= 30) ? 'data-ending-soon="1"' : '',
-            hasForeignOption ? 'data-foreign="1"' : '',
+            this._supplyMencionaExtranjero(item) ? 'data-foreign="1"' : '',
         ].filter(Boolean).join(' ');
 
         return `
@@ -10750,14 +10790,14 @@ class MedCheckApp {
                 const obs = observ.replace(/<[^>]*>/g, '').toLowerCase();
                 if (!nombre.includes(texto) && !obs.includes(texto)) return false;
             }
-            if (filtro === 'alternatives') return /principio activo/i.test(observ);
+            if (filtro === 'alternatives') return this._supplyExisteOtro(item);
             if (filtro === 'no-end') return !item.ffin;
             if (filtro === 'ending-soon') {
                 if (!item.ffin) return false;
                 const dias = Math.ceil((new Date(item.ffin) - ahora) / (1000 * 60 * 60 * 24));
                 return dias >= 0 && dias <= 30;
             }
-            if (filtro === 'foreign') return /extranjero/i.test(observ);
+            if (filtro === 'foreign') return this._supplyMencionaExtranjero(item);
             return true;
         });
         const orden = this._supplyOrden || 'fini-desc';
@@ -27471,6 +27511,7 @@ ${conFT ? this._capitulo5Html() : ''}
                         body: `
                             <p>Parte de un medicamento y lista los que comparten <span class="guide-highlight">principio activo, dosis y forma</span> según CIMA. Sirve para ver qué hay disponible ante un desabastecimiento o al buscar un genérico.</p>
                             <p>Compartir principio activo, dosis y forma no demuestra por sí solo que dos medicamentos sean intercambiables: pueden diferir en vía, dispositivo, excipientes o condiciones de sustitución. La decisión es clínica.</p>
+                            <p>Los inhaladores que están en la lista de no sustituibles de la AEMPS llevan la insignia <span class="guide-key">No sustituible · vía inhalatoria</span>, aquí, en la tarjeta de resultados y en la ficha.</p>
                             <p class="guide-case"><strong>Caso</strong>Una presentación que no llega a las farmacias: aquí ves qué otros registros existen con la misma dosis y forma.</p>
                         `,
                         position: 'bottom',
