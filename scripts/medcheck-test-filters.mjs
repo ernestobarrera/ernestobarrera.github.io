@@ -954,5 +954,34 @@ console.log('\n— Casillas que restringen, a cero: atenuadas y no marcables (6b
         cuerpoDe('    _revelarFiltroFinanciacion(').includes('_casillaCero('), true);
 }
 
+console.log('\n— Medicamentos con varias vías (COLA 41) —');
+{
+    // Orden literal de CIMA el 24/12/2026: la subcutánea nunca va primera en la enoxaparina.
+    const v = (...n) => n.map((nombre, id) => ({ id, nombre }));
+    const VIAS = [
+        med({ nr: 'CLEXANE', pa: 'enoxaparina', viasAdministracion: v('HEMODIÁLISIS', 'VÍA INTRAVENOSA', 'VÍA SUBCUTÁNEA') }),
+        med({ nr: 'INHIXA', pa: 'enoxaparina', viasAdministracion: v('VÍA INTRAVENOSA', 'VÍA SUBCUTÁNEA', 'USO EXTRACORPORAL') }),
+        med({ nr: 'FONDA', pa: 'fondaparinux', viasAdministracion: v('VÍA SUBCUTÁNEA') }),
+        med({ nr: 'APIX', pa: 'apixaban', forma: 'COMPRIMIDO', viasAdministracion: v('VÍA ORAL') }),
+        med({ nr: 'DUP', pa: 'x', viasAdministracion: v('VÍA RECTAL', 'VÍA RECTAL') }),
+        med({ nr: 'SINVIA', pa: 'x', forma: 'CREMA', viasAdministracion: [] }),
+    ];
+    const app = appWith();
+    const chips = Object.fromEntries(app.extractUniqueRoutes(VIAS).map(r => [r.name, r.count]));
+    check('la subcutánea se ofrece y cuenta aunque no vaya primera', chips['VÍA SUBCUTÁNEA'], 3);
+    check('una vía repetida cuenta una vez; sin vías, respaldo por forma', [chips['VÍA RECTAL'], chips['Tópica']], [1, 1]);
+    const con = (...rutas) => { const a = appWith({ routes: rutas }); return a._applyResultFilters(VIAS, a._filterSnapshot()).map(m => m.nregistro); };
+    check('filtrar por subcutánea conserva la enoxaparina', con('VÍA SUBCUTÁNEA'), ['CLEXANE', 'INHIXA', 'FONDA']);
+    check('dos vías marcadas no duplican el medicamento', con('VÍA INTRAVENOSA', 'VÍA SUBCUTÁNEA'), ['CLEXANE', 'INHIXA', 'FONDA']);
+    check('cada chip filtra exactamente los que cuenta', Object.entries(chips).filter(([r, n]) => con(r).length !== n), []);
+    const grupos = app.groupResultsByField(VIAS, 'route');
+    check('agrupar por vía no repite medicamentos y nombra todas sus vías',
+        [grupos.reduce((n, g) => n + g.meds.length, 0), grupos.some(g => g.name === 'HEMODIÁLISIS · VÍA INTRAVENOSA · VÍA SUBCUTÁNEA')], [VIAS.length, true]);
+    check('Mi vademécum guarda todas las vías', app._buildFavoriteRecord(VIAS[0]).via, 'HEMODIÁLISIS, VÍA INTRAVENOSA, VÍA SUBCUTÁNEA');
+    check('«extracorporal» no lleva el icono de la vía oral',
+        [app.getRouteIcon('USO EXTRACORPORAL'), app.getRouteIcon('VÍA ORAL')], ['💉', '💊']);
+    check('nadie vuelve a leer solo la primera vía', /viasAdministracion\??\.?\[0\]/.test(src.replace(/`viasAdministracion\[0\]`/g, '')), false);
+}
+
 console.log(`\n${failures === 0 ? 'TODO OK' : `${failures} FALLO(S)`}`);
 process.exit(failures === 0 ? 0 : 1);

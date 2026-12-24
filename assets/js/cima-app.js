@@ -19829,8 +19829,10 @@ ${conFT ? this._capitulo5Html() : ''}
                     break;
                 }
                 case 'route':
-                    if (med.viasAdministracion?.[0]?.nombre) {
-                        key = med.viasAdministracion[0].nombre;
+                    // Con varias vías, un solo grupo que las nombra todas: repetir la tarjeta en
+                    // cada vía descuadraría el total de la lista.
+                    if (this._medVias(med).length) {
+                        key = this._medVias(med).join(' · ');
                     } else {
                         // Try to infer from forma farmaceutica
                         const forma = (med.formaFarmaceutica?.nombre || '').toLowerCase();
@@ -19931,16 +19933,26 @@ ${conFT ? this._capitulo5Html() : ''}
     }
 
     /**
-     * Extracts unique routes from results for filter chips
+     * TODAS las vías que CIMA da para el medicamento, sin repetir. Hasta el 24/12/2026 se leía
+     * solo `viasAdministracion[0]`, y CIMA no pone delante la principal: las 33 enoxaparinas
+     * empiezan por hemodiálisis o intravenosa y ninguna salía como subcutánea (COLA 41).
+     */
+    _medVias(med) {
+        const vias = Array.isArray(med?.viasAdministracion) ? med.viasAdministracion : [];
+        return [...new Set(vias.map(v => v?.nombre).filter(Boolean))];
+    }
+
+    /**
+     * Extracts unique routes from results for filter chips. Un medicamento con varias vías cuenta
+     * en cada una, así que la suma de los chips puede pasar del total de la lista.
      */
     extractUniqueRoutes(results) {
         const routeCounts = new Map();
 
         results.forEach(med => {
+            const vias = this._medVias(med);
             let route = 'Otros';
-            if (med.viasAdministracion?.[0]?.nombre) {
-                route = med.viasAdministracion[0].nombre;
-            } else {
+            if (!vias.length) {
                 // Infer from forma farmacéutica
                 const forma = (med.formaFarmaceutica?.nombre || '').toLowerCase();
                 if (forma.includes('comprimid') || forma.includes('cápsula') || forma.includes('jarabe')) {
@@ -19955,7 +19967,7 @@ ${conFT ? this._capitulo5Html() : ''}
                     route = 'Inhalada';
                 }
             }
-            routeCounts.set(route, (routeCounts.get(route) || 0) + 1);
+            (vias.length ? vias : [route]).forEach(r => routeCounts.set(r, (routeCounts.get(r) || 0) + 1));
         });
 
         return Array.from(routeCounts.entries())
@@ -20193,9 +20205,8 @@ ${conFT ? this._capitulo5Html() : ''}
 
     /** ¿Encaja `med` en la vía `filterRoute`? (incluye los respaldos por forma farmacéutica) */
     _medMatchesRoute(med, filterRoute) {
-        const route = med.viasAdministracion?.[0]?.nombre || '';
         const forma = (med.formaFarmaceutica?.nombre || '').toLowerCase();
-        if (route === filterRoute) return true;
+        if (this._medVias(med).includes(filterRoute)) return true;
         if (filterRoute === 'Oral' && (forma.includes('comprimid') || forma.includes('cápsula'))) return true;
         if (filterRoute === 'Transdérmica' && forma.includes('parche')) return true;
         if (filterRoute === 'Parenteral' && (forma.includes('inyectable') || forma.includes('jeringa'))) return true;
@@ -20759,6 +20770,8 @@ ${conFT ? this._capitulo5Html() : ''}
         // de fallo que tenía el icono de la tarjeta —un cajón de sastre que AFIRMA en vez de
         // abstenerse—, así que aquí el desconocido es explícito y neutro.
         const r = route.toLowerCase();
+        // «extracorporal» contiene «oral»: va antes, con la hemodiálisis.
+        if (r.includes('extracorporal')) return '💉';
         if (r.includes('oral') || r.includes('bucodisper')) return '💊';
         if (r.includes('transdérm') || r.includes('transderm') || r.includes('parche')) return '🩹';
         if (r.includes('parenteral') || r.includes('intraveno') || r.includes('intramus')
@@ -23169,7 +23182,7 @@ ${conFT ? this._capitulo5Html() : ''}
             principioActivo,
             dosis: med.dosis || '',
             formaFarmaceutica: med.formaFarmaceutica?.nombre || '',
-            via: med.viasAdministracion?.[0]?.nombre || '',
+            via: this._medVias(med).join(', '),
             cns,
             cpresc,
             atcCodigo,
@@ -23464,7 +23477,9 @@ ${conFT ? this._capitulo5Html() : ''}
                     try {
                         const d = await this.api.getMedicamento(f.nregistro, noTrack);
                         if (!d) throw Object.assign(new Error('vacío'), { code: 'NO_CONTENT' });
-                        leidos.set(String(f.nregistro), { psum: !!d.psum, notas: !!d.notas, materialesInf: !!d.materialesInf });
+                        // La vía, de paso: hasta el 24/12/2026 se guardaba solo la primera (COLA 41).
+                        const via = this._medVias(d).join(', ');
+                        leidos.set(String(f.nregistro), { psum: !!d.psum, notas: !!d.notas, materialesInf: !!d.materialesInf, ...(via && { via }) });
                     } catch (e) {
                         fallidos.push({ nregistro: f.nregistro, nombre: f.nombre, motivo: e?.code === 'NO_CONTENT' ? 'no_expuesto' : 'fallo' });
                     }

@@ -200,7 +200,7 @@ if (!existsSync(rutaWorker)) {
   const construir = new Function('med', 'extra', cuerpoMetodo('    _buildFavoriteRecord(med, extra = {}) {'));
   const incompleto = new Function('f', cuerpoMetodo('    _favAtcIncompleto(f) {'));
   // SADMANS se retiró el 14/11/2026 (dossier de cualificación, B5); queda el contrato del ATC.
-  const ctx = { _inferAtcLetter: () => '' };
+  const ctx = { _inferAtcLetter: () => '', _medVias: () => [] };
 
   const fav = construir.call(ctx, dianben, {});
   ok('el favorito guarda el ATC de nivel 5', fav.atcCodigo === 'A10BA02', `guardó ${fav.atcCodigo}`);

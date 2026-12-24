@@ -176,6 +176,16 @@ console.log('\n— Refresco al abrir Mi Perfil, con red —');
     ok('forzar sí vuelve a pedir, y sin cambios no cuenta cambiados', res3.comprobados === 3 && res3.cambiados === 0, JSON.stringify(res3));
 }
 
+// ── 2 bis. Guardados antes del 24/12/2026, con solo la primera vía de CIMA (COLA 41) ─────────
+{
+    const app = nuevaApp([fav('400', 'ENOXAPARINA', {}, { via: 'HEMODIÁLISIS' }), fav('500', 'OTRO', {}, { via: 'VÍA ORAL' })]);
+    red = cimaHoy({ '400': { viasAdministracion: [{ id: 1, nombre: 'HEMODIÁLISIS' }, { id: 2, nombre: 'VÍA SUBCUTÁNEA' }] }, '500': {} });
+    await app._refrescarEstadoFavoritos();
+    await esperarRonda(app);
+    const vias = app.getFavorites().map(f => f.via).join(' | ');
+    ok('la relectura completa las vías; si CIMA no las da, no borra la guardada', vias === 'HEMODIÁLISIS, VÍA SUBCUTÁNEA | VÍA ORAL', vias);
+}
+
 // ── 3. Red cortada: nada se da por comprobado y el aviso dice la fecha ───────────────────────
 console.log('\n— Refresco con la red cortada —');
 {
