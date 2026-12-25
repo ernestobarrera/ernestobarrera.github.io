@@ -1264,6 +1264,66 @@ async function main() {
   await captura('informe-borrador-recuperado');
   await ev(`sessionStorage.clear()`).catch(() => {});
 
+  // Aviso falso (25/12/2026): la síntesis automática escribe sola la conclusión, se guardaba como un
+  // campo más y al volver a la ficha el Informe avisaba de «Datos guardados» y se bloqueaba sin que
+  // nadie hubiera escrito nada. Se pinta cada zona dos veces, sin tocar nada, en todas las fichas; y
+  // después se comprueba lo contrario: un solo dato, del tipo que sea, sí avisa.
+  console.log('\nInforme · aviso de borrador: solo si el médico ha puesto algo');
+  await abrir(base, 1366, 800, false);
+  const sinTocar = await ev(`(async () => {
+    sessionStorage.clear();
+    const zonas = [...new Set(pocusData.map(a => a.segment))];
+    const falsos = []; let fichas = 0;
+    for (const vuelta of [1, 2]) for (const z of zonas) {
+      await window.renderSegmentContent(z);
+      if (vuelta === 1) continue;
+      document.querySelectorAll('.content-card').forEach(c => {
+        fichas++;
+        const compartir = [...c.querySelectorAll('[id^="btnCopy-"], [id^="btnWa-"], [id^="btnMail-"]')];
+        if (!c.querySelector('.rp-recuperado').hidden || compartir.some(b => b.disabled) || c.querySelector('[data-rp-bloqueado]')) falsos.push(c.dataset.ficha);
+      });
+    }
+    return { fichas, total: pocusData.length, falsos };
+  })()`);
+  comprobar(`borrador · volver a una ficha sin haber escrito nada no avisa ni bloquea (${sinTocar && sinTocar.fichas} fichas)`,
+    !!sinTocar && sinTocar.fichas === sinTocar.total && sinTocar.falsos.length === 0, sinTocar);
+  const conDato = await ev(`(async () => {
+    const res = {};
+    const lanza = (el, tipo) => el.dispatchEvent(new Event(tipo, { bubbles: true }));
+    const abre = async (slug) => { await window.abrirFicha(slug, { escribirUrl: false, suave: false }); return document.querySelector('.content-card[data-ficha="' + slug + '"]'); };
+    const conclusion = (c) => c.querySelector('[id^="rp-conclusion-"]');
+    // Una ficha por asistente (TVP y cuello) y otra sin él: la que tenga número y Sí/No.
+    const sin = pocusData.find(a => !asistenteDe(a) && ['number', 'boolean'].every(t => (a.content.reportFields || []).some(f => f.type === t && !f.visibleWhen)));
+    const fichas = [pocusData.find(a => asistenteDe(a) === 'tvp'), pocusData.find(a => asistenteDe(a) === 'cuello'), sin].map(a => pocusSlug(a.title));
+    const datos = {
+      casilla: (c) => { const el = c.querySelector('input[data-chk-card]'); el.checked = true; lanza(el, 'change'); return true; },
+      lista: (c) => { const el = c.querySelector('.rp-form-row:not([hidden]) select'); if (!el) return false; el.selectedIndex = 1; lanza(el, 'change'); return true; },
+      numero: (c) => { const el = c.querySelector('.rp-form-row:not([hidden]) input[type="number"]'); if (!el) return false; el.value = '3'; lanza(el, 'input'); return true; },
+      siNo: (c) => { const el = c.querySelector('.rp-form-row:not([hidden]) input[type="radio"]'); if (!el) return false; el.checked = true; lanza(el, 'change'); return true; },
+      texto: (c) => { const el = conclusion(c); el.value = 'Texto escrito a mano'; lanza(el, 'input'); return true; },
+    };
+    for (const slug of fichas) for (const [tipo, pon] of Object.entries(datos)) {
+      sessionStorage.clear();
+      let c = await abre(slug);
+      if (!pon(c)) continue;
+      const antes = conclusion(c).value;
+      await window.renderSegmentContent(pocusData.find(a => a.segment !== c.id.split('-').slice(1, -1).join('-')).segment);
+      c = await abre(slug);
+      const aviso = !c.querySelector('.rp-recuperado').hidden && c.querySelector('[id^="btnCopy-"]').disabled;
+      // «Nuevo informe» y volver otra vez: ya no hay nada que recuperar.
+      [...c.querySelectorAll('.rp-recuperado button')].find(b => /Nuevo informe/.test(b.textContent)).click();
+      const mismo = antes === conclusion(c).value;
+      c = await abre(slug);
+      res[slug + ' · ' + tipo] = { aviso, limpioDespues: c.querySelector('.rp-recuperado').hidden, conclusionBorrada: tipo !== 'texto' || !mismo };
+    }
+    sessionStorage.clear();
+    return res;
+  })()`);
+  const casos = Object.entries(conDato || {});
+  comprobar(`borrador · un solo dato (casilla, lista, número, Sí/No o texto propio) sí avisa y bloquea, en TVP, cuello y una ficha corriente (${casos.length} casos)`,
+    casos.length >= 11 && casos.every(([, r]) => r.aviso), conDato);
+  comprobar('borrador · tras «Nuevo informe», volver a la ficha ya no avisa', casos.length >= 11 && casos.every(([, r]) => r.limpioDespues && r.conclusionBorrada), conDato);
+
   // El control se elige de la propia página: el primer segmento en el que ninguna ficha tiene
   // medios ni enlaces. Antes era 'cardiac' fijo, y dejó de servir en cuanto FoCUS tuvo imágenes.
   const otraFicha = await ev(`(async () => {

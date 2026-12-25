@@ -13710,7 +13710,9 @@ CONCLUSIÓN / PLAN:
         if (!raw) return conclusion !== '';
         try {
           const state = JSON.parse(raw);
-          return Object.values(state.fields || {}).some(v => String(v).trim() !== '')
+          // La conclusión también está en `fields`, y en TVP y Adenopatías la escribe sola la síntesis
+          // automática: no es un dato del médico. Solo cuenta si la escribió a mano (última condición).
+          return Object.entries(state.fields || {}).some(([id, v]) => id !== `rp-conclusion-${cardId}` && String(v).trim() !== '')
             || Object.values(state.checks || {}).some(Boolean)
             || Object.keys(state.radios || {}).length > 0
             || (Boolean(state.meta?.conclusionManual) && conclusion !== '');
