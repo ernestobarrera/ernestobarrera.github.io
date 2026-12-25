@@ -466,6 +466,25 @@ async function main() {
   comprobar('portada sin desborde horizontal', d.scrollW <= d.vw && d.fuera === 0, d);
   comprobar('portada sin zona marcada en la barra', (await marcados()).length === 0, await marcados());
   await captura('movil-portada');
+  // Portada con índice por aparatos (25/12/2026): la primera pantalla enseña por dónde entrar. La
+  // cuenta se contrasta con la barra y con pocusData, que son las dos fuentes de las que se lee.
+  const indice = () => ev(`(() => { const b = [...document.querySelectorAll('.portada-region')]; const n = (e) => Number(e.querySelector('.region-cuenta').textContent.split(' ')[0]); return { nombres: b.map(e => e.querySelector('.portada-region-nombre').textContent), barra: [...document.querySelectorAll('#system-nav .system-nav-scroll > *')].map(e => (e.querySelector('.nav-chip-has-dropdown') || e).firstChild.textContent.trim()), suma: b.reduce((a, e) => a + n(e), 0), fichas: pocusData.length, titulo: document.getElementById('portada-total').textContent, enteras: b.filter(e => e.getBoundingClientRect().bottom <= innerHeight).length, minAlto: Math.min(...b.map(e => e.getBoundingClientRect().height)), cortadas: b.filter(e => { const d = e.querySelector('.de-subzonas'); return d && d.scrollHeight > d.clientHeight + 1; }).length }; })()`);
+  const ind = await indice();
+  comprobar('portada · el índice sigue a la barra, en su orden, menos «Valores normales»', ind.nombres.length === 9 && JSON.stringify([...ind.nombres, 'Valores normales']) === JSON.stringify(ind.barra), ind);
+  comprobar('portada · las cuentas del índice suman todas las fichas, una vez cada una', ind.suma === ind.fichas && ind.titulo === `${ind.fichas} fichas`, ind);
+  comprobar('portada · en la primera pantalla del móvil caben al menos cuatro aparatos', ind.enteras >= 4, ind);
+  comprobar('portada · entradas de 44 px o más y con las subzonas enteras', ind.minAlto >= 44 && ind.cortadas === 0, ind);
+  for (const [nombre, parametro, valor] of [['Cardíaco', 'zona', 'cardiac'], ['Cuello', 'region', 'cuello']]) {
+    await abrir(base, 390, 844, true);
+    const p = await centro(`[...document.querySelectorAll('.portada-region')].find(b => b.querySelector('.portada-region-nombre').textContent === '${nombre}')`);
+    await tocar(p.x, p.y);
+    await espera(1000);
+    const tras = await ev(`({ url: location.search, pintadas: document.querySelectorAll('.content-card, .region-fichas .zona-fichas-btn').length, portada: !!document.querySelector('.portada-indice'), flotante: getComputedStyle(document.getElementById('abrir-maniqui')).display })`);
+    comprobar(`portada · tocar «${nombre}» abre su contenido y deja el botón flotante`, tras.url === `?${parametro}=${valor}` && tras.pintadas > 0 && !tras.portada && tras.flotante !== 'none', tras);
+    await ev(`resetToWelcome()`);
+    await espera(300);
+    comprobar(`portada · al volver de «${nombre}» el índice sigue entero`, (await indice()).suma === ind.fichas);
+  }
 
   await abrir(base + '?zona=shoulder', 390, 844, true);
   d = await desbordes();
@@ -516,13 +535,14 @@ async function main() {
   // Maniquí a pantalla completa
   await abrir(base, 390, 844, true);
   const abierto = () => ev(`document.body.classList.contains('maniqui-abierto')`);
-  const hayBoton = await ev(`(() => { const b = document.getElementById('abrir-maniqui'); return !!b && getComputedStyle(b).display !== 'none'; })()`);
-  comprobar('el botón flotante «Maniquí» se ve en el móvil', hayBoton);
+  const hayBoton = await ev(`(() => { const b = document.getElementById('abrir-maniqui-portada'); return !!b && getComputedStyle(b).display !== 'none' && b.getBoundingClientRect().bottom < innerHeight; })()`);
+  comprobar('«Elegir en el maniquí» se ve en la primera pantalla del móvil', hayBoton);
+  comprobar('…y en la portada el botón flotante no tapa el índice', await ev(`getComputedStyle(document.getElementById('abrir-maniqui')).display === 'none'`));
   // Sin botón, el resto de esta parte no se puede ejecutar: cuenta como fallo, no como inconcluso.
   if (hayBoton) {
   comprobar('el panel del maniquí sigue oculto hasta pedirlo', await ev(`getComputedStyle(document.querySelector('.anatomy-container')).display === 'none'`));
-  const chipManiqui = await centro(`document.getElementById('abrir-maniqui')`);
-  await tocar(chipManiqui.x, chipManiqui.y);
+  const chipPortada = await centro(`document.getElementById('abrir-maniqui-portada')`);
+  await tocar(chipPortada.x, chipPortada.y);
   await espera(500);
   const panel = await ev(`(() => { const p = document.querySelector('.anatomy-container').getBoundingClientRect(); const s = document.getElementById('anatomical-svg').getBoundingClientRect(); return { top: Math.round(p.top), alto: Math.round(p.height), svgArriba: Math.round(s.top), svgAbajo: Math.round(s.bottom), svgAncho: Math.round(s.width), vh: innerHeight, expandido: document.getElementById('abrir-maniqui').getAttribute('aria-expanded'), bloqueo: getComputedStyle(document.body).overflow }; })()`);
   comprobar('al tocar «Maniquí» el panel cubre la pantalla', (await abierto()) && panel.top === 0 && panel.alto === panel.vh, panel);
@@ -598,8 +618,11 @@ async function main() {
 
   await ev(`window.scrollTo(0, 0)`);
   await espera(200);
+  comprobar('con una zona abierta, el botón flotante «Maniquí» se ve', await ev(`getComputedStyle(document.getElementById('abrir-maniqui')).display !== 'none'`));
+  const chipManiqui = await centro(`document.getElementById('abrir-maniqui')`);
   await tocar(chipManiqui.x, chipManiqui.y);
   await espera(300);
+  comprobar('el botón flotante abre el maniquí', await abierto());
   const cruz = await centro(`document.getElementById('maniqui-cerrar')`);
   await tocar(cruz.x, cruz.y);
   await espera(300);
@@ -608,6 +631,10 @@ async function main() {
   await tecla('Escape', 'Escape', 27);
   await espera(200);
   comprobar('Escape cierra el maniquí', !(await abierto()));
+  await ev(`resetToWelcome(); document.getElementById('abrir-maniqui-portada').click()`);
+  await tecla('Escape', 'Escape', 27);
+  await espera(200);
+  comprobar('abierto desde la portada, al cerrarlo el foco vuelve a su botón', !(await abierto()) && (await ev(`document.activeElement.id`)) === 'abrir-maniqui-portada');
   }
 
   }
@@ -621,11 +648,23 @@ async function main() {
   m = await marcados();
   comprobar('tablet muestra la subzona en el chip («MSK/Reuma · Rodilla»)', m.includes('MSK/Reuma · Rodilla ▾'), m);
   await captura('tablet-rodilla');
+  // En tableta el panel se quedaba recortado a 240 px y solo enseñaba la cabeza (25/12/2026).
+  for (const [ancho, alto] of [[820, 1180], [1024, 768]]) {
+    await abrir(base, ancho, alto, true);
+    d = await desbordes();
+    comprobar(`tablet ${ancho} · portada sin desborde`, d.scrollW <= d.vw && d.fuera === 0, d);
+    const bt = await centro(`document.getElementById('abrir-maniqui-portada')`);
+    await tocar(bt.x, bt.y);
+    await espera(500);
+    const mt = await ev(`(() => { const s = document.getElementById('anatomical-svg').getBoundingClientRect(); const pie = [...document.querySelectorAll('#vista-anterior .anatomy-segment[data-segment="foot"]')].pop().getBoundingClientRect(); const e = document.elementFromPoint(pie.x + pie.width / 2, pie.y + pie.height / 2); return { arriba: Math.round(s.top), abajo: Math.round(s.bottom), vh: innerHeight, pie: !!e && !!e.closest('[data-segment="foot"]') }; })()`);
+    comprobar(`tablet ${ancho} · el maniquí se abre entero y se puede tocar hasta el pie`, mt.arriba >= 0 && mt.abajo <= mt.vh && mt.pie, mt);
+    await captura(`tablet-maniqui-${ancho}`);
+  }
 
   // ── Escritorio ───────────────────────────────────────────────────────────────────────────
   console.log('\nEscritorio 1366×800, ratón');
   await abrir(base, 1366, 800, false);
-  comprobar('en escritorio no aparece el botón «Maniquí» (el panel ya está a la vista)', await ev(`(() => { const b = document.getElementById('abrir-maniqui'); return !!b && getComputedStyle(b).display === 'none'; })()`));
+  comprobar('en escritorio no aparece el botón «Maniquí» (el panel ya está a la vista)', await ev(`(() => { const b = document.getElementById('abrir-maniqui'); return !!b && getComputedStyle(b).display === 'none' && getComputedStyle(document.getElementById('abrir-maniqui-portada')).display === 'none'; })()`));
   // «¿Qué trae el paciente?» con ratón: la lista se abre, sobrevive al clic (el listener de
   // document la cerraría) y el foco queda en el campo para seguir con flechas e Intro.
   await ev(`(() => { const d = document.querySelector('details.consulta-entrada'); d.open = true; d.scrollIntoView({ block: 'center' }); })()`);
@@ -696,9 +735,9 @@ async function main() {
 
   await ev(`document.body.focus()`);
   let enCuello = false;
-  for (let i = 0; i < 40 && !enCuello; i++) {
+  for (let i = 0; i < 60 && !enCuello; i++) { // el índice de la portada también tiene un «Cuello»
     await tecla('Tab', 'Tab', 9);
-    enCuello = await ev(`document.activeElement.textContent.trim().startsWith('Cuello')`);
+    enCuello = await ev(`!!document.activeElement.closest('#system-nav') && document.activeElement.textContent.trim().startsWith('Cuello')`);
   }
   comprobar('con el teclado, el foco en «Cuello» abre su desplegable', enCuello && (await menuVisible(0)));
 

@@ -260,7 +260,8 @@
       }
 
       /* ── Maniquí a pantalla completa en el móvil ──────────────────────────────────────────
-         Por debajo de 640 px el panel está oculto (empujaría las fichas una pantalla abajo).
+         Hasta 1024 px el panel está oculto (empujaría las fichas una pantalla abajo). En tableta
+         se quedaba recortado a 240 px: solo se veía la cabeza (medido el 25/12/2026).
          El chip «Maniquí» lo abre por encima de todo; al tocar una zona se cierra y se abre esa
          zona, como con cualquier chip. El dibujo usa el mismo marco con zoom que el escritorio:
          --alto-maniqui (ajustarManiqui) lo ajusta a la pantalla y --zoom-maniqui lo agranda
@@ -296,7 +297,7 @@
         border: none;
         cursor: pointer;
       }
-      @media (max-width: 640px) {
+      @media (max-width: 1024px) {
         .maniqui-fab { display: inline-flex; }
         body.maniqui-abierto { overflow: hidden; }
         /* <main> es `relative z-10` y crea su propio contexto de apilamiento: sin subirlo, el
@@ -1252,18 +1253,6 @@
         box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
       }
 
-      .feature-icon {
-        width: 64px;
-        height: 64px;
-        background: var(--primary-gradient);
-        border-radius: 20px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 0 auto 24px;
-        box-shadow: 0 8px 16px rgba(102, 126, 234, 0.2);
-      }
-
       @media (max-width: 1024px) {
         .grid-layout {
           grid-template-columns: 1fr !important;
@@ -1714,14 +1703,6 @@
           padding: 5px 10px !important;
         }
 
-        /* Panel anatómico: oculto en móvil por defecto */
-        .anatomy-container {
-          display: none;
-        }
-
-        /* Layout: una sola columna en móvil (el grid de Tailwind ya lo hace
-           pero el anatomy-container necesita estar hidden para no ocupar espacio) */
-
         /* Panel informe: inputs a full width en pantallas muy pequeñas */
         .rp-form-row {
           gap: 6px;
@@ -1739,12 +1720,9 @@
         }
       }
 
-      /* --- Tablet: mostrar panel anatómico de forma colapsada --- */
-      @media (max-width: 1024px) and (min-width: 641px) {
-        .anatomy-container {
-          max-height: 240px;
-          overflow: hidden;
-        }
+      /* --- Móvil y tableta: panel anatómico oculto; se abre a pantalla completa --- */
+      @media (max-width: 1024px) {
+        .anatomy-container { display: none; }
       }
 
       /* --- Escritorio: el maniquí acompaña al scroll y cabe en la pantalla ---
@@ -1959,7 +1937,66 @@
       .region-zona:hover { text-decoration: underline; }
       .region-fichas { display: flex; flex-wrap: wrap; gap: 6px; }
       .region-fichas .zona-fichas-btn { white-space: normal; text-align: left; }
-      .maniqui-fab, .vr-acceso { background: var(--atlas-accent); color: var(--atlas-paper); }
+      .maniqui-fab { background: var(--atlas-accent); color: var(--atlas-paper); }
+      /* ── Portada: índice por aparatos (25/12/2026) ──
+         D-8: lo canónico es elegir región por aparatos o en el maniquí, así que eso es lo primero
+         que se ve; valores normales y motivo de consulta van detrás. */
+      .portada-titulo { margin: 0 0 4px; font-size: 1.4rem; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; color: var(--atlas-deep); }
+      .portada-intro { margin: 0 0 14px; font-size: .92rem; line-height: 1.5; color: var(--atlas-muted); }
+      .portada-maniqui {
+        display: none;
+        width: 100%;
+        min-height: 48px;
+        margin-bottom: 12px;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 0;
+        border-radius: var(--atlas-radius);
+        background: var(--atlas-accent);
+        color: var(--atlas-paper);
+        font: 600 .95rem 'Inter', sans-serif;
+        cursor: pointer;
+      }
+      .portada-indice { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+      .portada-region {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        align-content: flex-start;
+        width: 100%;
+        height: 100%;
+        min-height: 56px;
+        padding: 8px 12px;
+        border: 1px solid var(--atlas-border);
+        border-radius: var(--atlas-radius);
+        background: var(--atlas-paper);
+        text-align: left;
+        cursor: pointer;
+      }
+      .portada-region:is(:hover, :focus-visible) { background: var(--atlas-selection); border-color: var(--atlas-accent); }
+      .portada-region-nombre { font-size: 1rem; font-weight: 700; color: var(--atlas-deep); }
+      .portada-indice li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+      .portada-region-detalle {
+        flex: 0 0 100%;
+        margin-top: 2px;
+        font-size: .8rem;
+        line-height: 1.4;
+        color: var(--atlas-muted);
+      }
+      /* Las subzonas se leen enteras; una lista larga de títulos de ficha, no: la cuenta ya dice cuántas. */
+      .portada-region-detalle.de-fichas { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .vr-acceso { width: 100%; min-height: 44px; margin-top: 12px; justify-content: center; border: 1px solid var(--atlas-control); border-radius: var(--atlas-radius); background: var(--atlas-paper); color: var(--atlas-deep); }
+      .vr-acceso:hover { background: var(--atlas-selection); opacity: 1; }
+      .consulta-entrada { margin-top: 12px; }
+      .consulta-chip:is(:hover, :focus-visible) { background: var(--atlas-selection); border-color: var(--atlas-accent); }
+      .welcome-card { text-align: left; padding: 24px; box-shadow: 0 6px 24px #163c3510; }
+      @media (max-width: 1024px) {
+        .portada-maniqui { display: flex; }
+        body:has(#welcome-message) .maniqui-fab { display: none; }
+      }
+      @media (max-width: 1024px) { body.maniqui-abierto .anatomy-container { background: var(--atlas-bg); } }
+      @media (max-width: 640px) { .welcome-card { padding: 16px; } }
       .anatomy-container .glass-morphism {
         background: var(--atlas-deep);
         border-color: var(--atlas-deep);
@@ -1984,7 +2021,6 @@
         .header-row > [role=button] > :first-child { width: 32px; height: 32px; flex-basis: 32px; }
         .header-row > [role=button] > :first-child svg { width: 19px; height: 19px; }
         .header-row p { display: none; }
-        body.maniqui-abierto .anatomy-container { background: var(--atlas-bg); }
         .nav-chip { min-height: 38px; }
       }
     </style>
@@ -2008,7 +2044,7 @@
     </script>
     <!-- Tailwind compilado (v3.4.17), ya no el Play CDN. Va al final del <head>, donde el CDN
          ponía su hoja, para conservar la cascada. Regenerar: node scripts/pocus-tailwind.mjs --escribir -->
-    <link rel="stylesheet" href="assets/css/pocus-tailwind.css?v=a2747b4d1a" integrity="sha256-onR7TRquOQBosazx7mcwlQdlPkt/UgXOkCG3OAmxy3k=" onerror="_pocusHojaFallo()" />
+    <link rel="stylesheet" href="assets/css/pocus-tailwind.css?v=678329147a" integrity="sha256-Z4MpFHoImstxSugPIOok2v+cHoFXhRNuxLkiSmxQL3w=" onerror="_pocusHojaFallo()" />
   </head>
   <body>
     <header
@@ -2032,19 +2068,22 @@
             <div
               class="w-12 h-12 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full flex items-center justify-center"
             >
+              <!-- La misma sonda que el icono de la app instalada (assets/icons/pocus-icon-*.png) -->
               <svg
                 class="w-6 h-6 text-white"
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                aria-hidden="true"
               >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"
-                />
+                <g transform="rotate(-35 12 12)">
+                  <path d="M12 1C12-1 10.5-2 8.5-2" />
+                  <path d="M10.6 1h2.8l1.6 3.6v4.2l1 3.2q-4 1.6-8 0l1-3.2V4.6z" fill="currentColor" stroke-linejoin="round" />
+                  <path d="M8 16.4q4 1.6 8 0M7 19.8q5 2 10 0" stroke-width="1.5" />
+                </g>
               </svg>
             </div>
             <div>
@@ -2147,10 +2186,10 @@
       </nav>
     </header>
 
-    <!-- Solo en el móvil, donde el panel del maniquí está oculto: lo abre a pantalla completa.
+    <!-- En móvil y tableta, donde el panel del maniquí está oculto: lo abre a pantalla completa.
          Flotante y no en la barra: allí añadía una fila a una cabecera que ya ocupaba un tercio
          de la pantalla, y aquí sigue a mano cuando la cabecera se retira al leer. -->
-    <button type="button" id="abrir-maniqui" class="maniqui-fab" aria-expanded="false" onclick="abrirManiquiMovil()">
+    <button type="button" id="abrir-maniqui" class="maniqui-fab abre-maniqui" aria-expanded="false" onclick="abrirManiquiMovil(this)">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="4.5" r="2.5" />
         <path d="M12 7.5v7m0 0l-3 7m3-7l3 7M6 10.5l6-1.5 6 1.5" />
@@ -2458,37 +2497,24 @@
         <!-- Panel Derecho: Contenido -->
         <div id="content-area" class="lg:col-span-2">
           <div id="welcome-message" class="welcome-card">
-            <div class="feature-icon">
-              <svg
-                class="w-8 h-8 text-white"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M13 10V3L4 14h7v7l9-11h-7z"
-                />
-              </svg>
-            </div>
-            <h3
-              class="text-3xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent mb-4"
-            >
-              Atlas POCUS Interactivo
-              <span class="text-sm align-top">(versión docente)</span>
-            </h3>
-
-            <p class="text-gray-600 text-lg mb-6">
-              Seleccione una región anatómica para acceder a protocolos
-              ecográficos paso a paso, clips comentados y bibliografía, para el
-              autoaprendizaje de POCUS (Point-of-Care ultrasonography o
-              Ecografía Clínica).
+            <h2 class="portada-titulo"><span id="portada-total"></span> por aparatos</h2>
+            <p class="portada-intro">
+              Seleccione una región en el maniquí o en esta lista.
+              Protocolos ecográficos paso a paso, clips comentados y bibliografía.
             </p>
+            <!-- Donde no hay panel lateral (móvil y tableta). Con la portada a la vista sustituye al
+                 botón flotante, que taparía la lista. -->
+            <button type="button" id="abrir-maniqui-portada" class="portada-maniqui abre-maniqui" aria-expanded="false" onclick="abrirManiquiMovil(this)">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="4.5" r="2.5" />
+                <path d="M12 7.5v7m0 0l-3 7m3-7l3 7M6 10.5l6-1.5 6 1.5" />
+              </svg>
+              Elegir en el maniquí
+            </button>
+            <!-- La rellena pintarIndicePortada() leyendo la barra por aparatos y pocusData -->
+            <nav aria-label="Fichas por aparatos"><ul id="portada-indice" class="portada-indice"></ul></nav>
             <button type="button" class="vr-acceso" onclick="mostrarValoresReferencia()">
-              📏 Valores normales de referencia (adultos y pediatría)
+              Valores normales de referencia (adultos y pediatría)
             </button>
             <!-- Entrada por motivo de consulta (quick-win, 03/12/2026): SECUNDARIA y plegada por
                  decisión suya. La navegación canónica es por aparatos y con el maniquí; esto es un
@@ -2518,6 +2544,11 @@
               <h4 class="text-sm font-semibold text-gray-700 mb-1">
                 Alcance del atlas
               </h4>
+              <p class="text-sm text-gray-600 mb-2">
+                Atlas POCUS Interactivo (versión docente), para el
+                autoaprendizaje de POCUS (Point-of-Care ultrasonography o
+                Ecografía Clínica).
+              </p>
               <p class="text-sm text-gray-600">
                 La selección de aplicaciones se orienta por las recomendaciones
                 publicadas sobre qué exploraciones ecográficas deberían formar
@@ -2531,7 +2562,7 @@
               ></p>
             </div>
             <p class="text-xs text-gray-500 mt-8">
-              Autor: Ernesto Barrera Linares. Médico de Familia · 2025-2026
+              Autor: Ernesto Barrera. Médico de Familia · 2025-2026
             </p>
             <p class="text-xs text-gray-500 mt-1">
               Las imágenes y los clips de terceros conservan su propia licencia, indicada al pie de cada uno.
@@ -14101,9 +14132,10 @@ CONCLUSIÓN / PLAN:
          conserva el punto que estaba en el centro del marco. En tableta (panel recortado a
          240 px) y móvil (panel oculto) se mantiene el comportamiento anterior. */
       const POCUS_ESCRITORIO = window.matchMedia("(min-width: 1025px)");
-      const POCUS_MOVIL = window.matchMedia("(max-width: 640px)");
+      // Sin sitio para el panel lateral (móvil y tableta): el maniquí se abre a pantalla completa.
+      const POCUS_SIN_PANEL = window.matchMedia("(max-width: 1024px)");
       // El maniquí abierto a pantalla completa en el móvil usa el mismo marco que el escritorio.
-      const maniquiAPantallaCompleta = () => POCUS_MOVIL.matches && document.body.classList.contains("maniqui-abierto");
+      const maniquiAPantallaCompleta = () => POCUS_SIN_PANEL.matches && document.body.classList.contains("maniqui-abierto");
       const maniquiEnMarco = () => POCUS_ESCRITORIO.matches || maniquiAPantallaCompleta();
 
       // Altura disponible para el dibujo: la ventana menos la cabecera fija (que en el móvil a
@@ -14123,10 +14155,15 @@ CONCLUSIÓN / PLAN:
         raiz.style.setProperty("--alto-maniqui", Math.floor(disponible) + "px");
       };
 
-      window.abrirManiquiMovil = function () {
+      // Lo abren dos botones (el de la portada y el flotante): el foco vuelve al que se usó.
+      let origenManiqui = null;
+      const anunciarManiqui = (abierto) => document.querySelectorAll(".abre-maniqui").forEach((b) => b.setAttribute("aria-expanded", String(abierto)));
+      window.enfocarOrigenManiqui = () => { if (origenManiqui) origenManiqui.focus({ preventScroll: true }); };
+
+      window.abrirManiquiMovil = function (origen) {
+        origenManiqui = origen || document.getElementById("abrir-maniqui");
         document.body.classList.add("maniqui-abierto");
-        const chip = document.getElementById("abrir-maniqui");
-        if (chip) chip.setAttribute("aria-expanded", "true");
+        anunciarManiqui(true);
         ajustarManiqui();
         updateZoom();
         const cerrar = document.getElementById("maniqui-cerrar");
@@ -14136,8 +14173,7 @@ CONCLUSIÓN / PLAN:
       window.cerrarManiquiMovil = function () {
         if (!document.body.classList.contains("maniqui-abierto")) return;
         document.body.classList.remove("maniqui-abierto");
-        const chip = document.getElementById("abrir-maniqui");
-        if (chip) chip.setAttribute("aria-expanded", "false");
+        anunciarManiqui(false);
         updateZoom();
       };
 
@@ -14714,6 +14750,46 @@ CONCLUSIÓN / PLAN:
         const menu = wrapper.querySelector('.nav-chip-dropdown');
         menu.insertBefore(todas, menu.firstChild);
       });
+
+      /* Índice de la portada: una entrada por aparato, en el orden de la barra y leída de ella, para
+         no tener una tercera lista que se desincronice. Un aparato con desplegable abre su región y
+         enseña sus subzonas; uno directo abre su zona y enseña sus fichas. */
+      (function pintarIndicePortada() {
+        const lista = document.getElementById('portada-indice');
+        const cuenta = function(n) { return n + ' ficha' + (n === 1 ? '' : 's'); };
+        const entrada = function(nombre, total, detalle, clase, abrir) {
+          const li = document.createElement('li');
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'portada-region';
+          [['portada-region-nombre', nombre], ['region-cuenta', cuenta(total)], ['portada-region-detalle ' + clase, detalle]].forEach(function(par, i) {
+            const s = document.createElement('span');
+            s.className = par[0];
+            s.textContent = par[1];
+            if (i) b.appendChild(document.createTextNode(' '));
+            b.appendChild(s);
+          });
+          b.addEventListener('click', abrir);
+          li.appendChild(b);
+          lista.appendChild(li);
+        };
+        document.querySelectorAll('#system-nav .system-nav-scroll > *').forEach(function(el) {
+          const todas = el.querySelector('.nav-chip-todas');
+          if (todas) {
+            const region = window.POCUS_REGIONES[todas.dataset.region];
+            entrada(region.nombre, region.total, region.zonas.map(function(z) { return z.etiqueta; }).join(' · '), 'de-subzonas',
+              function() { window.mostrarRegion(todas.dataset.region); });
+            return;
+          }
+          const m = (el.getAttribute('onclick') || '').match(/navigateToSegment\('([a-z_]+)'\)/);
+          if (!m) return;
+          const fichas = pocusData.filter(function(d) { return d.segment === m[1]; });
+          // Título sin la aclaración entre paréntesis ni tras los dos puntos: aquí orienta, no nombra.
+          entrada(el.textContent.trim(), fichas.length, fichas.map(function(d) { return d.title.split(/ \(|:/)[0]; }).join(' · '), 'de-fichas',
+            function() { window.navigateToSegment(m[1]); });
+        });
+        document.getElementById('portada-total').textContent = cuenta(pocusData.length);
+      })();
 
       // Al elegir una opción, el menú se cierra aunque el ratón o el foco sigan dentro.
       document.querySelectorAll('.nav-chip-wrapper').forEach(function(wrapper) {
@@ -15828,14 +15904,13 @@ CONCLUSIÓN / PLAN:
         // ser móvil (girar una tableta pequeña), y devuelve el foco al chip que lo abrió.
         const cerrarYVolver = () => {
           window.cerrarManiquiMovil();
-          const chip = document.getElementById("abrir-maniqui");
-          if (chip && POCUS_MOVIL.matches) chip.focus({ preventScroll: true });
+          if (POCUS_SIN_PANEL.matches) window.enfocarOrigenManiqui();
         };
         document.getElementById("maniqui-cerrar").addEventListener("click", cerrarYVolver);
         document.addEventListener("keydown", (e) => {
           if (e.key === "Escape" && document.body.classList.contains("maniqui-abierto")) cerrarYVolver();
         });
-        POCUS_MOVIL.addEventListener("change", () => { if (!POCUS_MOVIL.matches) window.cerrarManiquiMovil(); });
+        POCUS_SIN_PANEL.addEventListener("change", () => { if (!POCUS_SIN_PANEL.matches) window.cerrarManiquiMovil(); });
 
         /* Móvil: la cabecera se retira al bajar y vuelve al subir (CSS: .cabecera-retirada).
            Solo reacciona a desplazamientos que haya hecho la persona —un gesto táctil, la rueda
