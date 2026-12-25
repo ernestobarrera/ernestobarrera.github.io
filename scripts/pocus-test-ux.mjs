@@ -45,7 +45,7 @@ const CAPTURAS = argCapturas ? path.resolve(argCapturas.split('=')[1]) : null;
 
 const argSolo = process.argv.find((a) => a.startsWith('--solo='));
 const SOLO = argSolo ? argSolo.split('=')[1] : null;
-const BLOQUES = ['movil', 'imagenes-1', 'imagenes-2', 'refs', 'zonas', 'informes', 'informes-previos', 'visor', 'procedimientos', 'escritorio', 'buscador'];
+const BLOQUES = ['movil', 'imagenes-1', 'imagenes-2', 'refs', 'zonas', 'informes', 'informes-previos', 'visor', 'procedimientos', 'escritorio', 'buscador', 'accesibilidad'];
 const PEDIDOS = SOLO ? SOLO.split(',') : BLOQUES;
 const desconocidos = PEDIDOS.filter((b) => !BLOQUES.includes(b));
 if (desconocidos.length) { console.log(`INCONCLUSO: bloque desconocido «${desconocidos.join(', ')}» (existen: ${BLOQUES.join(', ')})`); process.exit(2); }
@@ -318,6 +318,104 @@ async function probarBuscador({ abrir, ev, base, desbordes }) {
   comprobar('«ascitis» da primero Paracentesis y no resalta «fascitis»', /Paracentesis/.test(r.titulos[0]) && r.marcas.length > 0 && r.marcas.every((x) => /^ascitis$/i.test(x)) && !r.titulos.includes('Fascitis Plantar'), r);
   r = await buscar('mioma');
   comprobar('«mioma» dice que ninguna ficha lo trata', r.vacio && !r.titulos.length, r);
+}
+
+// Accesibilidad (25/12/2026). Lo que un lector de pantalla o el teclado necesitan y no se ve en una
+// captura, y el contraste de todos los textos de todas las fichas, también los de los esquemas SVG.
+async function probarAccesibilidad({ abrir, ev, base, tecla, raton, clic, centro, menuVisible, captura }) {
+  console.log('\nAccesibilidad');
+  const pestanas = () => ev(`(() => { const c = document.querySelector('.content-card'), l = c.querySelector('[role="tablist"]'), t = [...l.querySelectorAll('[role="tab"]')];
+    return { titulo: (document.getElementById(l.getAttribute('aria-labelledby')) || {}).textContent, tabs: t.length, botones: c.querySelectorAll('.tab-button').length,
+      sel: t.filter(b => b.getAttribute('aria-selected') === 'true').map(b => b.textContent.trim()), tabulables: t.filter(b => b.tabIndex === 0).map(b => b.textContent.trim()),
+      paneles: t.every(b => { const p = document.getElementById(b.getAttribute('aria-controls')); return !!p && p.getAttribute('role') === 'tabpanel' && p.getAttribute('aria-labelledby') === b.id && (getComputedStyle(p).display !== 'none') === (b.getAttribute('aria-selected') === 'true'); }),
+      foco: document.activeElement.textContent.trim().slice(0, 30), altos: t.map(b => Math.round(b.getBoundingClientRect().height)) }; })()`);
+  const TVP = base + '?ficha=trombosis-venosa-profunda-tvp';
+  await abrir(TVP, 1366, 800, false);
+  await espera(400);
+  let r = await pestanas();
+  comprobar('las pestañas de la ficha son un grupo con el título de la ficha y dicen cuál está abierta',
+    /TVP/.test(r.titulo || '') && r.tabs >= 5 && r.tabs === r.botones && r.sel.join() === 'Hallazgos Clave' && r.tabulables.join() === 'Hallazgos Clave' && r.paneles, r);
+  await ev(`document.querySelector('.content-card [role="tab"]').focus()`);
+  await tecla('ArrowRight', 'ArrowRight', 39);
+  r = await pestanas();
+  comprobar('la flecha mueve el foco a la pestaña siguiente sin abrirla', r.foco === 'Técnica' && r.sel.join() === 'Hallazgos Clave', r);
+  await ev(`document.activeElement.click()`);
+  r = await pestanas();
+  comprobar('al abrirla, el estado, el tabulador y el panel cambian juntos', r.sel.join() === 'Técnica' && r.tabulables.join() === 'Técnica' && r.paneles, r);
+  await tecla('End', 'End', 35);
+  const ultima = (await pestanas()).foco;
+  await tecla('ArrowRight', 'ArrowRight', 39);
+  comprobar('Fin lleva a la última y la flecha da la vuelta a la primera', /Informe/.test(ultima) && (await pestanas()).foco === 'Hallazgos Clave', ultima);
+  await ev(`(async () => { const i = document.getElementById('atlas-search-input'); i.value = 'compresibilidad'; i.dispatchEvent(new Event('input')); await new Promise(r => setTimeout(r, 200)); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await new Promise(r => setTimeout(r, 900)); })()`);
+  r = await ev(`[...document.querySelectorAll('.content-card')].every(c => { const a = c.querySelectorAll('.tab-button.active'), s = c.querySelectorAll('[aria-selected="true"]'); return a.length === 1 && s.length === 1 && a[0] === s[0]; })`);
+  comprobar('al llegar desde el buscador, la pestaña anunciada es la que se ve', r === true, r);
+
+  await abrir(base, 1366, 800, false);
+  r = await ev(`({ zoom: [...document.querySelectorAll('.zoom-button')].map(b => b.getAttribute('aria-label')), logo: (() => { const l = document.querySelector('header [role="button"]'); return [l.getAttribute('aria-label'), l.title, l.innerText.replace(/\\s+/g, ' ').trim()]; })() })`);
+  comprobar('los tres botones de zoom del maniquí tienen nombre', r.zoom.length === 3 && r.zoom.every((x) => /maniquí/.test(x || '')) && new Set(r.zoom).size === 3, r.zoom);
+  comprobar('el nombre del logotipo es su texto visible', !r.logo[0] && /inicio/.test(r.logo[1]) && /^Atlas POCUS/.test(r.logo[2]), r.logo);
+  const expandidos = () => ev(`[...document.querySelectorAll('.nav-chip-has-dropdown')].map(b => b.getAttribute('aria-expanded')).join()`);
+  const CERRADOS = 'false,false,false,false';
+  comprobar('los menús de la barra empiezan anunciados como cerrados', (await expandidos()) === CERRADOS, await expandidos());
+  const chip = await centro(`document.querySelectorAll('.nav-chip-has-dropdown')[1]`);
+  await raton('mouseMoved', chip.x, chip.y);
+  await espera(150);
+  let e = await expandidos();
+  comprobar('con el ratón encima, el menú se abre y lo anuncia', (await menuVisible(1)) && e === 'false,true,false,false', e);
+  await clic(chip.x, chip.y);
+  await espera(150);
+  e = await expandidos();
+  comprobar('al pulsarlo abierto, se cierra y lo anuncia', !(await menuVisible(1)) && e === CERRADOS, e);
+  await raton('mouseMoved', 700, 600);
+  await ev(`document.querySelector('#system-nav .nav-chip').focus()`);
+  await tecla('Tab', 'Tab', 9);
+  await espera(150);
+  e = await expandidos();
+  comprobar('al llegar con el tabulador, el menú se abre y lo anuncia', (await menuVisible(0)) && e === 'true,false,false,false', e);
+  await captura('menu-con-teclado');
+
+  await abrir(TVP, 390, 844, true);
+  await espera(400);
+  r = await pestanas();
+  comprobar('[móvil] todas las pestañas miden al menos 44 px de alto', r.altos.length >= 5 && r.altos.every((x) => x >= 44), r.altos);
+  await captura('movil-pestanas');
+
+  // Sin borradores: el Informe pendiente de elegir se atenúa a propósito y no se puede usar.
+  await ev(`sessionStorage.clear()`);
+  // Tabla que se desplaza de lado: si no recibe el foco, con teclado no se ve entera. Contraste: 4,5
+  // (3 en texto grande). Un fondo con degradado o imagen no se puede medir así: se enseña aparte. Los
+  // signos sueltos (▶, →, –) son adorno y no cuentan.
+  r = await ev(`(async () => {
+    const num = (c) => { const m = (c || '').match(/[\\d.]+/g); return m && /^rgb/.test(c) ? [+m[0], +m[1], +m[2], m[3] === undefined ? 1 : +m[3]] : null; };
+    const sobre = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
+    const lum = (c) => { const [x, y, z] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * x + 0.7152 * y + 0.0722 * z; };
+    const razon = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const fondo = (el) => { const capas = []; for (let p = el; p; p = p.parentElement) { const e = getComputedStyle(p); if (e.backgroundImage !== 'none') return null; const c = num(e.backgroundColor); if (c && c[3] > 0) { capas.push(c); if (c[3] === 1) break; } } return capas.reverse().reduce((b, c) => sobre(c, b), [255, 255, 255, 1]); };
+    const fondoSvg = (t) => { const svg = t.ownerSVGElement; let b = fondo(svg); if (!b) return null; const caja = t.getBBox(), m = t.getCTM();
+      const centro = new DOMPoint(caja.x + caja.width / 2, caja.y + caja.height / 2).matrixTransform(m);
+      for (const f of svg.querySelectorAll('rect, circle, ellipse, path, polygon')) { if (!(f.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING) || f.closest('defs, clipPath, mask')) continue;
+        const e = getComputedStyle(f); if (e.fill === 'none' || !f.isPointInFill(centro.matrixTransform(f.getCTM().inverse()))) continue;
+        const c = num(e.fill); if (!c) return null; c[3] *= +e.fillOpacity * +e.opacity; b = sobre(c, b); } return b; };
+    const bajos = {}, sinTeclado = []; const sinMedir = []; let medidos = 0;
+    const anotar = (donde, texto, r, a, b) => { const k = donde + ' · ' + texto.trim().slice(0, 40) + ' · ' + r.toFixed(2); bajos[k] = (bajos[k] || 0) + 1; };
+    const barrer = (donde) => { const raiz = document.getElementById('content-area');
+      document.getAnimations().forEach((a) => { try { a.finish(); } catch {} });
+      raiz.querySelectorAll('*').forEach((el) => { if (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX) && el.clientWidth && el.tabIndex < 0 && !el.querySelector('a, button, input, select, textarea, [tabindex="0"]')) sinTeclado.push(donde + ' · ' + el.className); });
+      const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) { const el = n.parentElement; if (!/[\\p{L}\\p{N}]/u.test(n.data) || !el.checkVisibility({ visibilityProperty: true }) || el.closest('script, style, title, desc, option, :disabled')) continue;
+        const svg = el.closest('svg'), e = getComputedStyle(el), b = svg ? fondoSvg(el.closest('text')) : fondo(el), a = num(svg ? e.fill : e.color);
+        if (!a || !b) { sinMedir.push(donde + ' · ' + n.data.trim().slice(0, 30)); continue; }
+        for (let p = el; p && p !== raiz; p = p.parentElement) a[3] *= +getComputedStyle(p).opacity;
+        medidos++; const px = parseFloat(e.fontSize), grande = !svg && (px >= 24 || (px >= 18.66 && +e.fontWeight >= 700));
+        const r = razon(sobre(a, b), b); if (r < (grande ? 3 : 4.5)) anotar(donde, n.data, r); } };
+    for (const z of [...new Set(pocusData.map((a) => a.segment))]) { await window.renderSegmentContent(z); document.querySelectorAll('.tab-content').forEach((p) => p.classList.add('active')); await new Promise((r) => setTimeout(r, 30)); barrer(z); }
+    await window.mostrarValoresReferencia({ escribirUrl: false }); await new Promise((r) => setTimeout(r, 200)); barrer('valores');
+    window.resetToWelcome({ escribirUrl: false }); await new Promise((r) => setTimeout(r, 200)); barrer('portada');
+    return { medidos, sinMedir, bajos: Object.entries(bajos).map(([k, n]) => k + (n > 1 ? ' ×' + n : '')), sinTeclado };
+  })()`);
+  if (r.sinMedir.length) console.log('  sin medir (mirar a ojo): ' + [...new Set(r.sinMedir)].join(' | '));
+  comprobar('[móvil] ninguna tabla que se desplaza de lado queda fuera del teclado', r.sinTeclado.length === 0, r.sinTeclado);
+  comprobar(`ningún texto por debajo del contraste mínimo (${r.medidos} medidos, ${r.sinMedir.length} sin medir por su fondo)`, r.medidos > 5000 && r.bajos.length === 0, r.bajos);
 }
 
 async function main() {
@@ -1197,6 +1295,7 @@ async function main() {
 
   if (toca('informes')) await probarInformes({ abrir, ev, base });
   if (toca('buscador')) await probarBuscador({ abrir, ev, base, desbordes });
+  if (toca('accesibilidad')) await probarAccesibilidad({ abrir, ev, base, tecla, raton, clic, centro, menuVisible, captura });
 
   if (toca('zonas')) {
   // ── Franja «N fichas en esta zona» y desbordes por zona (09/12/2026) ──────────────────────

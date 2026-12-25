@@ -535,6 +535,8 @@
       .pocus-saber-mas a {
         color: #4f46e5;
       }
+      /* Subrayado: dentro de la frase del crédito, el color solo no basta para ver que es un enlace. */
+      .pocus-figura-credito a { text-decoration: underline; text-underline-offset: 2px; }
 
       /* ── Técnica guiada (02/12/2026): esquema de sonda, «Paso a paso» y «Cómo interpretar» ──
          La escalera va de normal a patológico con un solo tono que se intensifica: se lee el
@@ -568,7 +570,7 @@
       .pe-hueso-trazo { fill: none; stroke: #cbd5e1; stroke-width: 9; stroke-linecap: round; }
       .pe-escapula { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.5; stroke-linejoin: round; }
       .pe-surco { stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 3 3; }
-      .pe-rotulo { font-size: 12px; fill: #64748b; font-family: inherit; }
+      .pe-rotulo { font-size: 12px; fill: #475569; font-family: inherit; }
       .pe-sonda rect { fill: #4f46e5; stroke: #312e81; stroke-width: 1; }
       .pe-sonda line { stroke: #4f46e5; stroke-width: 1.5; }
       .pe-sonda circle { fill: #fff; stroke: #4f46e5; stroke-width: 2; }
@@ -1291,7 +1293,7 @@
         justify-content: center;
         background: #f3f4f6;
         border-radius: 0.5rem;
-        color: #9ca3af;
+        color: #4b5563;
         gap: 0.5rem;
         font-size: 0.875rem;
       }
@@ -1465,9 +1467,8 @@
         flex-shrink: 0;
       }
       .rp-check-label.done {
-        color: #16a34a;
+        color: #15803d;
         text-decoration: line-through;
-        opacity: 0.7;
       }
 
       /* CONCLUSIÓN  --- textarea pequeño */
@@ -1607,7 +1608,7 @@
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.07em;
-        color: #6366f1;
+        color: #4f46e5;
         background: none;
         border: none;
         cursor: pointer;
@@ -1658,8 +1659,8 @@
       .btn-rp:hover { filter: brightness(1.08); transform: translateY(-1px); }
       .btn-rp:active { transform: translateY(0); }
       .btn-rp-copy  { background: #1e40af; color: #fff; }
-      .btn-rp-wa    { background: #25D366; color: #fff; }
-      .btn-rp-email { background: #6366f1; color: #fff; }
+      .btn-rp-wa    { background: #15803d; color: #fff; }
+      .btn-rp-email { background: #4f46e5; color: #fff; }
       .btn-rp-reset { background: #e2e8f0; color: #475569; }
       .btn-rp:disabled { opacity: 0.45; cursor: not-allowed; filter: none; transform: none; }
       /* Borrador recuperado (revisión Codex 1 y 2, 05/12/2026): el Informe se guarda por ficha en la
@@ -1672,9 +1673,9 @@
       .rp-pendiente [data-rp-bloqueado] { cursor: not-allowed; }
       .rp-pendiente .rp-form-section { opacity: 0.6; }
       .rp-recuperado-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-      .btn-rp-copy.copied { background: #16a34a; }
+      .btn-rp-copy.copied { background: #15803d; }
       .report-copy-feedback {
-        font-size: 0.75rem; color: #16a34a; font-weight: 600;
+        font-size: 0.75rem; color: #15803d; font-weight: 600;
         display: none; align-items: center; gap: 4px; align-self: center;
       }
       .report-copy-feedback.show { display: flex; }
@@ -1691,6 +1692,10 @@
       .tab-bar-scroll {
         flex-wrap: wrap !important;
         overflow-x: visible !important;
+      }
+      /* Con el dedo, 44 px de alto: medían 27 en el móvil (25/12/2026). */
+      @media (pointer: coarse), (max-width: 640px) {
+        .tab-bar-scroll .tab-button { min-height: 44px; }
       }
       @media (max-width: 640px) {
         .tab-bar-scroll {
@@ -2044,7 +2049,7 @@
     </script>
     <!-- Tailwind compilado (v3.4.17), ya no el Play CDN. Va al final del <head>, donde el CDN
          ponía su hoja, para conservar la cascada. Regenerar: node scripts/pocus-tailwind.mjs --escribir -->
-    <link rel="stylesheet" href="assets/css/pocus-tailwind.css?v=678329147a" integrity="sha256-Z4MpFHoImstxSugPIOok2v+cHoFXhRNuxLkiSmxQL3w=" onerror="_pocusHojaFallo()" />
+    <link rel="stylesheet" href="assets/css/pocus-tailwind.css?v=d15246e6a4" integrity="sha256-0VJG5qQ8G+5Xxk/lvSG1+vMZkgxKfF3Er9Loqc9yhMk=" onerror="_pocusHojaFallo()" />
   </head>
   <body>
     <header
@@ -2061,7 +2066,6 @@
             role="button"
             tabindex="0"
             title="Volver al inicio del atlas"
-            aria-label="Volver al inicio del atlas"
             onclick="resetToWelcome()"
             onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); resetToWelcome(); }"
           >
@@ -2129,7 +2133,7 @@
 
           <!-- Cuello - Dropdown -->
           <div class="nav-chip-wrapper">
-            <button class="nav-chip nav-chip-has-dropdown" onclick="toggleNavDropdown(this)">Cuello ▾</button>
+            <button class="nav-chip nav-chip-has-dropdown" aria-expanded="false" onclick="toggleNavDropdown(this)">Cuello ▾</button>
             <div class="nav-chip-dropdown">
               <button onclick="navigateToSegment('neck')">Tiroides / Linfático</button>
               <button onclick="navigateToSegment('neck_lateral')">Cuello Lateral</button>
@@ -2141,7 +2145,7 @@
 
           <!-- Abdominal - Dropdown -->
           <div class="nav-chip-wrapper">
-            <button class="nav-chip nav-chip-has-dropdown" onclick="toggleNavDropdown(this)">Abdominal ▾</button>
+            <button class="nav-chip nav-chip-has-dropdown" aria-expanded="false" onclick="toggleNavDropdown(this)">Abdominal ▾</button>
             <div class="nav-chip-dropdown">
               <button onclick="navigateToSegment('ruq')">Hígado / Vía Biliar</button>
               <button onclick="navigateToSegment('luq')">Bazo</button>
@@ -2154,7 +2158,7 @@
 
           <!-- Urogenital - Dropdown -->
           <div class="nav-chip-wrapper">
-            <button class="nav-chip nav-chip-has-dropdown" onclick="toggleNavDropdown(this)">Urogenital ▾</button>
+            <button class="nav-chip nav-chip-has-dropdown" aria-expanded="false" onclick="toggleNavDropdown(this)">Urogenital ▾</button>
             <div class="nav-chip-dropdown">
               <button onclick="navigateToSegment('suprapubic')">Vejiga / Ginecológico</button>
               <button onclick="navigateToSegment('scrotal')">Testicular</button>
@@ -2166,7 +2170,7 @@
 
           <!-- MSK/Reuma - Dropdown -->
           <div class="nav-chip-wrapper">
-            <button class="nav-chip nav-chip-has-dropdown" onclick="toggleNavDropdown(this)">MSK/Reuma ▾</button>
+            <button class="nav-chip nav-chip-has-dropdown" aria-expanded="false" onclick="toggleNavDropdown(this)">MSK/Reuma ▾</button>
             <div class="nav-chip-dropdown">
               <button onclick="navigateToSegment('shoulder')">Hombro</button>
               <button onclick="navigateToSegment('elbow')">Codo</button>
@@ -2444,8 +2448,9 @@
               </div>
 
               <div class="zoom-controls">
-                <button class="zoom-button" id="zoom-in-btn">
+                <button type="button" class="zoom-button" id="zoom-in-btn" aria-label="Ampliar el maniquí">
                   <svg
+                    aria-hidden="true"
                     class="w-5 h-5"
                     fill="none"
                     stroke="currentColor"
@@ -2459,8 +2464,9 @@
                     />
                   </svg>
                 </button>
-                <button class="zoom-button" id="zoom-out-btn">
+                <button type="button" class="zoom-button" id="zoom-out-btn" aria-label="Reducir el maniquí">
                   <svg
+                    aria-hidden="true"
                     class="w-5 h-5"
                     fill="none"
                     stroke="currentColor"
@@ -2474,8 +2480,9 @@
                     />
                   </svg>
                 </button>
-                <button class="zoom-button" id="reset-zoom-btn">
+                <button type="button" class="zoom-button" id="reset-zoom-btn" aria-label="Volver al tamaño inicial del maniquí">
                   <svg
+                    aria-hidden="true"
                     class="w-5 h-5"
                     fill="none"
                     stroke="currentColor"
@@ -3467,13 +3474,13 @@ CONCLUSIÓN:
     </ul>`,
             findings: `
     <h3 class="text-lg font-bold text-gray-800 mb-3 text-center">Guía Visual para la Evaluación de Adenopatías</h3>
-    <div class="overflow-x-auto border rounded-lg">
+    <div class="overflow-x-auto border rounded-lg" tabindex="0" role="region" aria-label="Tabla comparativa de adenopatías">
         <table class="w-full text-sm text-left">
             <thead class="text-xs text-gray-700 uppercase bg-gray-100">
                 <tr>
                     <th scope="col" class="py-3 px-4 w-1/4">Característica</th>
                     <th scope="col" class="py-3 px-4 text-center text-blue-600">Hallazgos de Benignidad (Reactivos)</th>
-                    <th scope="col" class="py-3 px-4 text-center text-red-600">Hallazgos de Sospecha (Malignos)</th>
+                    <th scope="col" class="py-3 px-4 text-center text-red-700">Hallazgos de Sospecha (Malignos)</th>
                 </tr>
             </thead>
             <tbody>
@@ -3539,11 +3546,11 @@ CONCLUSIÓN:
             <ellipse cx="60" cy="50" rx="12" ry="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
             <path d="M 60 42 L 60 58" stroke="#ef4444" stroke-width="2"/>
             <path d="M 55 50 L 65 50" stroke="#ef4444" stroke-width="1"/>
-            <text x="60" y="85" text-anchor="middle" font-size="11" font-weight="bold" fill="#3b82f6">BENIGNO</text>
+            <text x="60" y="85" text-anchor="middle" font-size="11" font-weight="bold" fill="#1d4ed8">BENIGNO</text>
             <text x="60" y="98" text-anchor="middle" font-size="9" fill="#666">L/C > 2</text>
             <text x="60" y="110" text-anchor="middle" font-size="9" fill="#666">Eje corto < 10 mm</text>
             <text x="60" y="122" text-anchor="middle" font-size="9" fill="#666">Hilio central</text>
-            <text x="60" y="134" text-anchor="middle" font-size="9" fill="#ef4444">Flujo hiliar</text>
+            <text x="60" y="134" text-anchor="middle" font-size="9" fill="#b91c1c">Flujo hiliar</text>
           </svg>
         </div>
         <div class="text-center">
@@ -3559,7 +3566,7 @@ CONCLUSIÓN:
             <text x="60" y="98" text-anchor="middle" font-size="9" fill="#666">L/C < 2</text>
             <text x="60" y="110" text-anchor="middle" font-size="9" fill="#666">Eje corto > 10 mm</text>
             <text x="60" y="122" text-anchor="middle" font-size="9" fill="#666">Hilio ausente</text>
-            <text x="60" y="134" text-anchor="middle" font-size="9" fill="#ef4444">Flujo periférico</text>
+            <text x="60" y="134" text-anchor="middle" font-size="9" fill="#b91c1c">Flujo periférico</text>
           </svg>
         </div>
       </div>
@@ -4048,12 +4055,12 @@ CONCLUSIÓN / RECOMENDACIÓN:
           
           <!-- LADO IZQUIERDO -->
           <!-- Punto 1 - Superior -->
-          <circle cx="90" cy="70" r="10" fill="#3b82f6" stroke="#1e40af" stroke-width="2"/>
+          <circle cx="90" cy="70" r="10" fill="#2563eb" stroke="#1e40af" stroke-width="2"/>
           <text x="90" y="75" text-anchor="middle" font-size="12" fill="white" font-weight="bold">1</text>
           <text x="50" y="70" font-size="10" fill="#1e40af">Superior</text>
           
           <!-- Punto 2 - Inferior -->
-          <circle cx="90" cy="130" r="10" fill="#3b82f6" stroke="#1e40af" stroke-width="2"/>
+          <circle cx="90" cy="130" r="10" fill="#2563eb" stroke="#1e40af" stroke-width="2"/>
           <text x="90" y="135" text-anchor="middle" font-size="12" fill="white" font-weight="bold">2</text>
           <text x="50" y="130" font-size="10" fill="#1e40af">Inferior</text>
           
@@ -4061,30 +4068,30 @@ CONCLUSIÓN / RECOMENDACIÓN:
           <line x1="90" y1="50" x2="90" y2="160" stroke="#3b82f6" stroke-width="1" stroke-dasharray="2,2" opacity="0.5"/>
           
           <!-- Punto 3 - PLAPS -->
-          <circle cx="145" cy="170" r="10" fill="#10b981" stroke="#059669" stroke-width="2"/>
+          <circle cx="145" cy="170" r="10" fill="#047857" stroke="#065f46" stroke-width="2"/>
           <text x="145" y="175" text-anchor="middle" font-size="12" fill="white" font-weight="bold">3</text>
-          <text x="180" y="170" font-size="10" fill="#059669">PLAPS</text>
+          <text x="180" y="170" font-size="10" fill="#047857">PLAPS</text>
           
           <!-- LADO DERECHO -->
           <!-- Punto 1 - Superior -->
-          <circle cx="150" cy="70" r="10" fill="#3b82f6" stroke="#1e40af" stroke-width="2"/>
+          <circle cx="150" cy="70" r="10" fill="#2563eb" stroke="#1e40af" stroke-width="2"/>
           <text x="150" y="75" text-anchor="middle" font-size="12" fill="white" font-weight="bold">1</text>
           
           <!-- Punto 2 - Inferior -->
-          <circle cx="150" cy="130" r="10" fill="#3b82f6" stroke="#1e40af" stroke-width="2"/>
+          <circle cx="150" cy="130" r="10" fill="#2563eb" stroke="#1e40af" stroke-width="2"/>
           <text x="150" y="135" text-anchor="middle" font-size="12" fill="white" font-weight="bold">2</text>
           
           <!-- Línea medioclavicular derecha -->
           <line x1="150" y1="50" x2="150" y2="160" stroke="#3b82f6" stroke-width="1" stroke-dasharray="2,2" opacity="0.5"/>
           
           <!-- Punto 3 - PLAPS derecho -->
-          <circle cx="95" cy="170" r="10" fill="#10b981" stroke="#059669" stroke-width="2"/>
+          <circle cx="95" cy="170" r="10" fill="#047857" stroke="#065f46" stroke-width="2"/>
           <text x="95" y="175" text-anchor="middle" font-size="12" fill="white" font-weight="bold">3</text>
         </svg>
       </div>
       <div class="mt-3 text-xs text-gray-600 text-center">
-        <p><span class="inline-block w-3 h-3 bg-blue-500 rounded-full mr-1"></span> Puntos 1-2: Línea medioclavicular (anterior)</p>
-        <p><span class="inline-block w-3 h-3 bg-green-500 rounded-full mr-1"></span> Punto 3 (PLAPS): Línea axilar posterior</p>
+        <p><span class="inline-block w-3 h-3 bg-blue-600 rounded-full mr-1"></span> Puntos 1-2: Línea medioclavicular (anterior)</p>
+        <p><span class="inline-block w-3 h-3 bg-emerald-700 rounded-full mr-1"></span> Punto 3 (PLAPS): Línea axilar posterior</p>
         <p class="mt-2 font-semibold">Examinar siempre bilateral y comparativo</p>
       </div>
     </div>`,
@@ -4095,7 +4102,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
         <!-- D: Deslizamiento -->
         <div class="bg-white p-3 rounded-lg border border-blue-200">
           <div class="flex items-start">
-            <div class="bg-red-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-3 flex-shrink-0">D</div>
+            <div class="bg-red-600 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-3 flex-shrink-0">D</div>
             <div class="flex-1">
               <h5 class="font-bold text-blue-700">Deslizamiento Pleural (Lung Sliding)</h5>
               <p class="text-xs text-gray-600 mt-1">Movimiento horizontal brillante de la pleura visceral contra la parietal</p>
@@ -4124,7 +4131,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
         <!-- A: A-lines -->
         <div class="bg-white p-3 rounded-lg border border-blue-200">
           <div class="flex items-start">
-            <div class="bg-green-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-3 flex-shrink-0">A</div>
+            <div class="bg-green-700 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-3 flex-shrink-0">A</div>
             <div class="flex-1">
               <h5 class="font-bold text-blue-700">Líneas A</h5>
               <p class="text-xs text-gray-600 mt-1">Líneas horizontales equidistantes (reverberación)</p>
@@ -4148,7 +4155,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
         <!-- B: B-lines -->
         <div class="bg-white p-3 rounded-lg border border-blue-200">
           <div class="flex items-start">
-            <div class="bg-yellow-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-3 flex-shrink-0">B</div>
+            <div class="bg-yellow-700 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-3 flex-shrink-0">B</div>
             <div class="flex-1">
               <h5 class="font-bold text-blue-700">Líneas B</h5>
               <p class="text-xs text-gray-600 mt-1">Artefactos verticales "colas de cometa" que nacen de la pleura</p>
@@ -4173,7 +4180,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
         <!-- C: Consolidación -->
         <div class="bg-white p-3 rounded-lg border border-blue-200">
           <div class="flex items-start">
-            <div class="bg-purple-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-3 flex-shrink-0">C</div>
+            <div class="bg-purple-600 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-3 flex-shrink-0">C</div>
             <div class="flex-1">
               <h5 class="font-bold text-blue-700">Consolidación</h5>
               <p class="text-xs text-gray-600 mt-1">Pulmón con apariencia similar al hígado ("hepatización")</p>
@@ -4519,7 +4526,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
     <div class="mt-4 p-4 bg-green-50 rounded-lg border border-green-200">
       <h4 class="text-base font-bold text-green-700 mb-2">El foco ecogénico que NO proyecta sombra</h4>
       <p class="text-sm text-gray-600 mb-3">Ver un cálculo es lo fácil. Lo que de verdad aparece en consulta y no siempre se sabe leer es el foco que <em>no</em> da sombra. Se resuelve con <strong>dos preguntas y un artefacto</strong>, sin medir nada: ¿se mueve al girar al paciente? ¿proyecta sombra?</p>
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Tabla del foco ecogénico que no proyecta sombra">
         <table class="w-full text-xs sm:text-sm border-collapse">
           <thead>
             <tr class="bg-green-100 text-green-800">
@@ -4574,7 +4581,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
       <h4 class="text-base font-bold text-blue-800 mb-2">Pólipo vesicular: qué hacer con el hallazgo</h4>
       <p class="text-sm text-gray-700 mb-3">Hallazgo frecuente e incidental. Lo que viene después —derivar o seguir, y hasta cuándo— <strong>es competencia de atención primaria</strong>. Se recoge la guía conjunta europea (ESGAR / EAES / EFISDS / ESGE, 2022).</p>
       <p class="text-sm text-gray-700 mb-2"><strong>Factores de riesgo</strong> que cambian la conducta: edad &gt; 60 años · colangitis esclerosante primaria · etnia asiática · <strong>pólipo sésil</strong>, incluido engrosamiento focal de la pared &gt; 4 mm.</p>
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Tabla de conducta ante un pólipo vesicular">
         <table class="w-full text-xs sm:text-sm border-collapse">
           <thead>
             <tr class="bg-blue-100 text-blue-900">
@@ -5069,7 +5076,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
             <path d="M 85 35 Q 95 50 85 65 L 75 60 Q 80 50 75 40 Z" fill="#9ca3af" opacity="0.7"/>
             <circle cx="60" cy="50" r="18" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/>
             <line x1="25" y1="50" x2="95" y2="50" stroke="#dc2626" stroke-width="1" marker-end="url(#arrowhead2)"/>
-            <text x="60" y="35" text-anchor="middle" font-size="9" fill="#dc2626">5,5 cm</text>
+            <text x="60" y="35" text-anchor="middle" font-size="9" fill="#b91c1c">5,5 cm</text>
             <text x="60" y="90" text-anchor="middle" font-size="12" font-weight="bold">AAA</text>
             <text x="60" y="105" text-anchor="middle" font-size="10" fill="#dc2626">≥ 3,0 cm</text>
           </svg>
@@ -5479,7 +5486,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
         
         <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs mt-2">
           <div class="border-l-4 border-orange-400 pl-2">
-            <p class="font-semibold text-orange-600">Cistitis:</p>
+            <p class="font-semibold text-orange-700">Cistitis:</p>
             <ul class="ml-1">
               <li>• Casi nunca se ve: una vejiga normal no la descarta</li>
               <li>• A veces, pared gruesa o contenido con ecos</li>
@@ -5487,7 +5494,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
             </ul>
           </div>
           <div class="border-l-4 border-green-400 pl-2">
-            <p class="font-semibold text-green-600">Coágulos:</p>
+            <p class="font-semibold text-green-700">Coágulos:</p>
             <ul class="ml-1">
               <li>• Masas ecogénicas irregulares</li>
               <li>• Sin sombra acústica</li>
@@ -5659,7 +5666,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
               <div class="mt-3 p-2 bg-white rounded border border-yellow-200">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
                   <div>
-                    <p class="font-semibold text-green-600">Lo que se ve en la hiperplasia benigna:</p>
+                    <p class="font-semibold text-green-700">Lo que se ve en la hiperplasia benigna:</p>
                     <ul class="ml-2">
                       <li>• Próstata grande, de contorno liso</li>
                       <li>• A veces, un lóbulo medio que asoma en la vejiga</li>
@@ -6455,8 +6462,8 @@ findings: `
             <div class="relative w-full max-w-[120px]">
                 <svg viewBox="0 0 150 300" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
                     <path d="M 110 5 C 130 5, 145 25, 145 50 L 140 150 C 140 160, 135 165, 125 170 L 120 230 C 120 260, 100 295, 75 295 S 30 260, 30 230 L 25 170 C 15 165, 10 160, 10 150 L 5 50 C 5 25, 20 5, 40 5 Z" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
-                    <path d="M 75 20 L 75 80 L 80 165 L 75 240" stroke="#3b82f6" stroke-width="4" fill="none" stroke-linecap="round"/>
-                    <path d="M 75 80 L 65 130" stroke="#3b82f6" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <path d="M 75 20 L 75 80 L 80 165 L 75 240" stroke="#2563eb" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <path d="M 75 80 L 65 130" stroke="#2563eb" stroke-width="3" fill="none" stroke-linecap="round"/>
                 </svg>
                 <div class="absolute w-4 h-4 bg-amber-400 rounded-full flex items-center justify-center font-bold text-[10px] text-slate-800 border border-white shadow" style="top: 12%; left: 48%;">1</div>
                 <div class="absolute w-4 h-4 bg-amber-400 rounded-full flex items-center justify-center font-bold text-[10px] text-slate-800 border border-white shadow" style="top: 20%; left: 51%;">2</div>
@@ -6467,11 +6474,11 @@ findings: `
         </div>
 
         <div class="md:col-span-8 space-y-1 text-xs">
-            <div class="flex items-center gap-3 p-2 bg-sky-50 rounded-lg border h-[50px]"><p class="font-semibold text-slate-700 w-2/5"><span class="font-bold text-slate-500 mr-1.5">1.</span>V. Femoral Común</p><div class="flex-grow h-full relative"><div class="w-9 h-9 absolute" style="top: 50%; left: 30%; transform: translateY(-50%); background-color: #3b82f6; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 9px; border: 1px solid #999;">VFC</div><div class="w-8 h-8 absolute" style="top: 50%; left: 60%; transform: translateY(-50%); background-color: #ef4444; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 9px; border: 1px solid #999;">AFC</div></div></div>
-            <div class="flex items-center gap-3 p-2 bg-sky-50 rounded-lg border h-[50px]"><p class="font-semibold text-slate-700 w-2/5"><span class="font-bold text-slate-500 mr-1.5">2.</span>Unión Safeno-Femoral</p><div class="flex-grow flex justify-center items-center h-full"><div class="relative w-24 h-14"><div class="w-9 h-9 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-full text-white font-bold text-[9px]" style="background-color: #3b82f6; border: 1px solid #999;">VFC</div><div class="w-8 h-8 absolute top-0 left-0 flex items-center justify-center rounded-full text-white font-bold text-[9px]" style="background-color: #3b82f6; border: 1px solid #999;">VSM</div><div class="w-8 h-8 absolute top-0 right-0 flex items-center justify-center rounded-full text-white font-bold text-[9px]" style="background-color: #ef4444; border: 1px solid #999;">AFC</div></div></div></div>
-            <div class="flex items-center gap-3 p-2 bg-sky-50 rounded-lg border h-[50px]"><p class="font-semibold text-slate-700 w-2/5"><span class="font-bold text-slate-500 mr-1.5">3.</span>Bifurcación Arterial</p><div class="flex-grow h-full relative"><div class="w-9 h-9 absolute" style="top: 50%; left: 25%; transform: translateY(-50%); background-color: #3b82f6; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 9px; border: 1px solid #999;">VFC</div><div class="absolute" style="left: 60%; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 1px;"><div class="w-7 h-7" style="background-color: #ef4444; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 9px; border: 1px solid #999;">AFS</div><div class="w-7 h-7" style="background-color: #ef4444; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 9px; border: 1px solid #999;">AFP</div></div></div></div>
-            <div class="flex items-center gap-3 p-2 bg-sky-50 rounded-lg border h-[50px]"><p class="font-semibold text-slate-700 w-2/5"><span class="font-bold text-slate-500 mr-1.5">4.</span>Bifurcación Venosa</p><div class="flex-grow h-full relative"><div class="absolute" style="left: 25%; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 1px;"><div class="w-7 h-7" style="background-color: #3b82f6; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 9px; border: 1px solid #999;">V.Fem</div><div class="w-7 h-7" style="background-color: #3b82f6; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 9px; border: 1px solid #999;">VFP</div></div><div class="absolute" style="left: 60%; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 1px;"><div class="w-7 h-7" style="background-color: #ef4444; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 9px; border: 1px solid #999;">AFS</div><div class="w-7 h-7" style="background-color: #ef4444; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 9px; border: 1px solid #999;">AFP</div></div></div></div>
-            <div class="flex items-center gap-3 p-2 bg-sky-50 rounded-lg border h-[50px]"><p class="font-semibold text-slate-700 w-2/5"><span class="font-bold text-slate-500 mr-1.5">5.</span>Hueco Poplíteo</p><div class="flex-grow h-full relative"><div class="w-9 h-9 absolute" style="top: 50%; left: 50%; transform: translate(-50%, -80%); background-color: #3b82f6; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 9px; border: 1px solid #999;">VP</div><div class="w-8 h-8 absolute" style="top: 50%; left: 50%; transform: translate(-50%, 20%); background-color: #ef4444; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 9px; border: 1px solid #999;">AP</div></div></div>
+            <div class="flex items-center gap-3 p-2 bg-sky-50 rounded-lg border h-[50px]"><p class="font-semibold text-slate-700 w-2/5"><span class="font-bold text-slate-600 mr-1.5">1.</span>V. Femoral Común</p><div class="flex-grow h-full relative"><div class="w-9 h-9 absolute" style="top: 50%; left: 30%; transform: translateY(-50%); background-color: #2563eb; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 9px; border: 1px solid #999;">VFC</div><div class="w-8 h-8 absolute" style="top: 50%; left: 60%; transform: translateY(-50%); background-color: #dc2626; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 9px; border: 1px solid #999;">AFC</div></div></div>
+            <div class="flex items-center gap-3 p-2 bg-sky-50 rounded-lg border h-[50px]"><p class="font-semibold text-slate-700 w-2/5"><span class="font-bold text-slate-600 mr-1.5">2.</span>Unión Safeno-Femoral</p><div class="flex-grow flex justify-center items-center h-full"><div class="relative w-24 h-14"><div class="w-9 h-9 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-full text-white font-bold text-[9px]" style="background-color: #2563eb; border: 1px solid #999;">VFC</div><div class="w-8 h-8 absolute top-0 left-0 flex items-center justify-center rounded-full text-white font-bold text-[9px]" style="background-color: #2563eb; border: 1px solid #999;">VSM</div><div class="w-8 h-8 absolute top-0 right-0 flex items-center justify-center rounded-full text-white font-bold text-[9px]" style="background-color: #dc2626; border: 1px solid #999;">AFC</div></div></div></div>
+            <div class="flex items-center gap-3 p-2 bg-sky-50 rounded-lg border h-[50px]"><p class="font-semibold text-slate-700 w-2/5"><span class="font-bold text-slate-600 mr-1.5">3.</span>Bifurcación Arterial</p><div class="flex-grow h-full relative"><div class="w-9 h-9 absolute" style="top: 50%; left: 25%; transform: translateY(-50%); background-color: #2563eb; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 9px; border: 1px solid #999;">VFC</div><div class="absolute" style="left: 60%; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 1px;"><div class="w-7 h-7" style="background-color: #dc2626; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 9px; border: 1px solid #999;">AFS</div><div class="w-7 h-7" style="background-color: #dc2626; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 9px; border: 1px solid #999;">AFP</div></div></div></div>
+            <div class="flex items-center gap-3 p-2 bg-sky-50 rounded-lg border h-[50px]"><p class="font-semibold text-slate-700 w-2/5"><span class="font-bold text-slate-600 mr-1.5">4.</span>Bifurcación Venosa</p><div class="flex-grow h-full relative"><div class="absolute" style="left: 25%; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 1px;"><div class="w-7 h-7" style="background-color: #2563eb; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 9px; border: 1px solid #999;">V.Fem</div><div class="w-7 h-7" style="background-color: #2563eb; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 9px; border: 1px solid #999;">VFP</div></div><div class="absolute" style="left: 60%; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 1px;"><div class="w-7 h-7" style="background-color: #dc2626; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 9px; border: 1px solid #999;">AFS</div><div class="w-7 h-7" style="background-color: #dc2626; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 9px; border: 1px solid #999;">AFP</div></div></div></div>
+            <div class="flex items-center gap-3 p-2 bg-sky-50 rounded-lg border h-[50px]"><p class="font-semibold text-slate-700 w-2/5"><span class="font-bold text-slate-600 mr-1.5">5.</span>Hueco Poplíteo</p><div class="flex-grow h-full relative"><div class="w-9 h-9 absolute" style="top: 50%; left: 50%; transform: translate(-50%, -80%); background-color: #2563eb; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 9px; border: 1px solid #999;">VP</div><div class="w-8 h-8 absolute" style="top: 50%; left: 50%; transform: translate(-50%, 20%); background-color: #dc2626; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 9px; border: 1px solid #999;">AP</div></div></div>
         </div>
     </div>
 
@@ -6483,14 +6490,14 @@ findings: `
         <h5 class="font-bold text-slate-700 mb-2 text-sm">Leyenda de Siglas:</h5>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-1 text-xs text-slate-600">
             <div><span class="font-semibold text-blue-600">VFC:</span> V. Femoral Común</div>
-            <div><span class="font-semibold text-red-600">AFC:</span> A. Femoral Común</div>
+            <div><span class="font-semibold text-red-700">AFC:</span> A. Femoral Común</div>
             <div><span class="font-semibold text-blue-600">VSM:</span> V. Safena Mayor</div>
             <div><span class="font-semibold text-blue-600">V.Fem:</span> V. Femoral</div>
-            <div><span class="font-semibold text-red-600">AFS:</span> A. Femoral Superficial</div>
+            <div><span class="font-semibold text-red-700">AFS:</span> A. Femoral Superficial</div>
             <div><span class="font-semibold text-blue-600">VFP:</span> V. Femoral Profunda</div>
-            <div><span class="font-semibold text-red-600">AFP:</span> A. Femoral Profunda</div>
+            <div><span class="font-semibold text-red-700">AFP:</span> A. Femoral Profunda</div>
             <div><span class="font-semibold text-blue-600">VP:</span> V. Poplítea</div>
-            <div><span class="font-semibold text-red-600">AP:</span> A. Poplítea</div>
+            <div><span class="font-semibold text-red-700">AP:</span> A. Poplítea</div>
         </div>
     </div>
 `,
@@ -8589,7 +8596,7 @@ distingue derrame séptico de no séptico]`,
           <div class="p-2 bg-blue-50 rounded text-center">
             <p class="font-bold">Quiste PEQUEÑO</p>
             <p>Predominantemente anecoico</p>
-            <p class="text-gray-500">(parece un quiste simple)</p>
+            <p class="text-gray-600">(parece un quiste simple)</p>
           </div>
           <div class="p-2 bg-amber-50 rounded text-center">
             <p class="font-bold">Quiste GRANDE</p>
@@ -8713,12 +8720,12 @@ distingue derrame séptico de no séptico]`,
             technique: `<ul>
       <li><strong>Protocolo mínimo recomendado:</strong> Modo B en dos planos con sonda lineal ≥12 MHz + Doppler color + compresión suave para evaluar deformabilidad + documentar: tamaño, localización relativa a dermis/fascia, ecogenicidad, bordes, refuerzo/sombra posterior.</li>
     </ul>`,
-            findings: `<div class="overflow-x-auto border rounded-lg">
+            findings: `<div class="overflow-x-auto border rounded-lg" tabindex="0" role="region" aria-label="Tabla comparativa de lipoma y quiste epidérmico">
       <table class="w-full text-sm text-left">
         <thead class="text-xs text-gray-700 uppercase bg-gray-100">
           <tr>
             <th class="py-3 px-4 w-1/4">Característica</th>
-            <th class="py-3 px-4 text-center text-yellow-700">Lipoma</th>
+            <th class="py-3 px-4 text-center text-yellow-800">Lipoma</th>
             <th class="py-3 px-4 text-center text-blue-700">Quiste Epidérmico</th>
           </tr>
         </thead>
@@ -8736,7 +8743,7 @@ distingue derrame séptico de no séptico]`,
           <tr class="bg-white border-b">
             <td class="py-2 px-4 font-semibold">Conexión dérmica</td>
             <td class="py-2 px-4 text-center text-red-600 font-bold">NO</td>
-            <td class="py-2 px-4 text-center text-green-600 font-bold">SÍ (signo del punctum)</td>
+            <td class="py-2 px-4 text-center text-green-700 font-bold">SÍ (signo del punctum)</td>
           </tr>
           <tr class="bg-gray-50 border-b">
             <td class="py-2 px-4 font-semibold">Refuerzo posterior</td>
@@ -12960,6 +12967,20 @@ CONCLUSIÓN / PLAN:
         firstScript.parentNode.insertBefore(tag, firstScript);
       }
 
+      // Teclado en las pestañas (patrón «tablist»): el tabulador entra en la abierta; las flechas, Inicio
+      // y Fin mueven el foco; Intro o espacio abren. No se abren al pasar: «Vídeo» carga YouTube.
+      document.addEventListener("keydown", function (e) {
+        if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+        const actual = e.target.closest && e.target.closest('[role="tab"]');
+        if (!actual) return;
+        const todas = [...actual.closest('[role="tablist"]').querySelectorAll('[role="tab"]')];
+        const i = todas.indexOf(actual);
+        const destino = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: todas.length - 1 }[e.key];
+        if (destino === undefined) return;
+        e.preventDefault();
+        todas[(destino + todas.length) % todas.length].focus();
+      });
+
       // Función para cambiar pestañas
       window.switchTab = function (cardId, tabName, buttonElement) {
         const card = document.getElementById(cardId);
@@ -12973,10 +12994,12 @@ CONCLUSIÓN / PLAN:
         });
 
         // Actualizar pestañas activas
-        card
-          .querySelectorAll(".tab-button")
-          .forEach((btn) => btn.classList.remove("active"));
-        buttonElement.classList.add("active");
+        card.querySelectorAll(".tab-button").forEach((btn) => {
+          const activa = btn === buttonElement;
+          btn.classList.toggle("active", activa);
+          btn.setAttribute("aria-selected", String(activa));
+          btn.tabIndex = activa ? 0 : -1;
+        });
 
         card
           .querySelectorAll(".tab-content")
@@ -14809,6 +14832,25 @@ CONCLUSIÓN / PLAN:
           if (!wrapper.contains(e.relatedTarget)) wrapper.classList.remove('hover-suprimido');
         });
       });
+
+      /* Anuncia si cada menú está abierto. Se abre por clic (.show), por ratón o por foco (CSS), así
+         que el estado se lee de lo que se ve, no de una de las tres vías. */
+      (function anunciarMenus() {
+        const barra = document.getElementById('system-nav');
+        let pendiente = false;
+        const leer = function() {
+          pendiente = false;
+          barra.querySelectorAll('.nav-chip-wrapper').forEach(function(wrapper) {
+            const abierto = String(getComputedStyle(wrapper.querySelector('.nav-chip-dropdown')).display !== 'none');
+            const chip = wrapper.querySelector('.nav-chip-has-dropdown');
+            if (chip.getAttribute('aria-expanded') !== abierto) chip.setAttribute('aria-expanded', abierto);
+          });
+        };
+        // Tras el evento, cuando :hover y :focus-visible ya valen lo nuevo.
+        const pedir = function() { if (!pendiente) { pendiente = true; setTimeout(leer, 0); } };
+        ['mouseover', 'mouseleave', 'focusin', 'focusout'].forEach(function(tipo) { barra.addEventListener(tipo, pedir); });
+        new MutationObserver(pedir).observe(barra, { subtree: true, attributes: true, attributeFilter: ['class'] });
+      })();
 
       // Cerrar dropdowns al hacer clic fuera
       document.addEventListener('click', function(e) {
@@ -16818,12 +16860,19 @@ CONCLUSIÓN / PLAN:
           card.className = "content-card bg-white rounded-xl shadow-lg mb-6";
           card.id = cardId;
 
+          const pestana = (nombre, etiqueta, colores = "bg-gray-200 text-gray-700") => {
+            const abierta = nombre === "findings";
+            return `<button type="button" role="tab" id="tab-${nombre}-${cardId}" aria-controls="${nombre}-${cardId}" aria-selected="${abierta}" tabindex="${abierta ? 0 : -1}"
+                        class="tab-button ${abierta ? "active " : ""}py-2 px-4 -mb-px ${colores} font-semibold rounded-t-md flex-shrink-0"
+                        onclick="switchTab('${cardId}', '${nombre}', this)">${etiqueta}</button>`;
+          };
+          const panel = (nombre) => `id="${nombre}-${cardId}" role="tabpanel" aria-labelledby="tab-${nombre}-${cardId}"`;
+
           let videoTabButton = "";
           let videoTabContent = "";
 
           if (app.content.videos && app.content.videos.length) {
-            videoTabButton = `<button class="tab-button py-2 px-4 -mb-px bg-gray-200 text-gray-700 font-semibold rounded-t-md flex-shrink-0"
-                        onclick="switchTab('${cardId}', 'video', this)">▶ Vídeo</button>`;
+            videoTabButton = pestana("video", "▶ Vídeo");
 
             const figures = app.content.videos
               .map(
@@ -16844,7 +16893,7 @@ CONCLUSIÓN / PLAN:
               .join("");
 
             videoTabContent = `
-                      <div id="video-${cardId}" class="tab-content" data-videos='${JSON.stringify(
+                      <div ${panel("video")} class="tab-content" data-videos='${JSON.stringify(
               app.content.videos
             ).replace(/"/g, "&quot;")}'>
                         ${figures}
@@ -16887,14 +16936,13 @@ CONCLUSIÓN / PLAN:
           const reportAssistantHtml = buildReportAssistantHtml(app, cardId);
           const hasAutoAssistant = Boolean(reportAssistantHtml);
 
-          const reportTabButton = `<button class="tab-button py-2 px-4 -mb-px bg-indigo-100 text-indigo-700 font-semibold rounded-t-md flex-shrink-0"
-            onclick="switchTab('${cardId}', 'report', this)">📋 Informe</button>`;
+          const reportTabButton = pestana("report", "📋 Informe", "bg-indigo-100 text-indigo-700");
 
           // Restaurar conclusión de sessionStorage al render
           const savedConclusion = sessionStorage.getItem('pocus_conclusion_' + cardId) || '';
 
           const reportTabContent = `
-            <div id="report-${cardId}" class="tab-content">
+            <div ${panel("report")} class="tab-content">
               <div class="report-panel">
 
                 <div class="rp-recuperado" id="rp-recuperado-${cardId}" role="status" hidden>
@@ -16967,7 +17015,7 @@ CONCLUSIÓN / PLAN:
           card.innerHTML = `
                                   <div class="p-5 border-b-2 border-gray-100 flex items-start justify-between gap-3">
                                       <div>
-                                        <h3 class="text-2xl font-extrabold text-gray-800">${app.title}</h3>
+                                        <h3 id="titulo-${cardId}" class="text-2xl font-extrabold text-gray-800">${app.title}</h3>
                                         <p class="text-md font-semibold text-${app.color}-600">${app.system}</p>
                                       </div>
                                       <button type="button" class="card-permalink"
@@ -16975,19 +17023,19 @@ CONCLUSIÓN / PLAN:
                                         onclick="copiarEnlaceFicha('${fichaSlug}', this)">&#128279; Enlace</button>
                                   </div>
                                   <div class="p-5">
-                                      <div class="flex border-b border-gray-200 mb-4 overflow-x-auto gap-1 pb-1 tab-bar-scroll" style="scrollbar-width:none;">
-                                          <button class="tab-button active py-2 px-4 -mb-px bg-gray-200 text-gray-700 font-semibold rounded-t-md flex-shrink-0" onclick="switchTab('${cardId}', 'findings', this)">Hallazgos Clave</button>
-                                          <button class="tab-button py-2 px-4 -mb-px bg-gray-200 text-gray-700 font-semibold rounded-t-md flex-shrink-0" onclick="switchTab('${cardId}', 'technique', this)">Técnica</button>
-                                          <button class="tab-button py-2 px-4 -mb-px bg-gray-200 text-gray-700 font-semibold rounded-t-md flex-shrink-0" onclick="switchTab('${cardId}', 'evidence', this)">Evidencia</button>
-                                          <button class="tab-button py-2 px-4 -mb-px bg-gray-200 text-gray-700 font-semibold rounded-t-md flex-shrink-0" onclick="switchTab('${cardId}', 'pearls', this)">Perlas Clínicas</button>
+                                      <div class="flex border-b border-gray-200 mb-4 overflow-x-auto gap-1 pb-1 tab-bar-scroll" role="tablist" aria-labelledby="titulo-${cardId}" style="scrollbar-width:none;">
+                                          ${pestana("findings", "Hallazgos Clave")}
+                                          ${pestana("technique", "Técnica")}
+                                          ${pestana("evidence", "Evidencia")}
+                                          ${pestana("pearls", "Perlas Clínicas")}
                                           ${videoTabButton}
                                           ${reportTabButton}
                                       </div>
                                       <div>
-                                          <div id="technique-${cardId}" class="tab-content prose prose-sm max-w-none">${construirCuandoNoHtml(app.content.cuandoNo, etiquetaRefCorta)}${construirEsquemaSondaHtml(app.content.esquemaSonda, app.content.pasos)}${app.content.technique}${construirPasosHtml(app.content.pasos)}</div>
-                                          <div id="findings-${cardId}" class="tab-content active prose prose-sm max-w-none">${construirSaltoMediaHtml(app.content.media)}<div class="findings-description">${app.content.findings}</div>${construirEscaleraHtml(app.content.escalera)}${construirMediaHtml(app.content.media)}</div>
-                                          <div id="evidence-${cardId}" class="tab-content prose prose-sm max-w-none"><div class="evidence">${evidenceHtml}</div>${construirEnlacesHtml(app.content.enlaces)}</div>
-                                          <div id="pearls-${cardId}" class="tab-content prose prose-sm max-w-none"><div class="bg-blue-50 border-l-4 border-blue-500 text-blue-800 p-4 rounded-r-lg">${app.content.pearls}</div></div>
+                                          <div ${panel("technique")} class="tab-content prose prose-sm max-w-none">${construirCuandoNoHtml(app.content.cuandoNo, etiquetaRefCorta)}${construirEsquemaSondaHtml(app.content.esquemaSonda, app.content.pasos)}${app.content.technique}${construirPasosHtml(app.content.pasos)}</div>
+                                          <div ${panel("findings")} class="tab-content active prose prose-sm max-w-none">${construirSaltoMediaHtml(app.content.media)}<div class="findings-description">${app.content.findings}</div>${construirEscaleraHtml(app.content.escalera)}${construirMediaHtml(app.content.media)}</div>
+                                          <div ${panel("evidence")} class="tab-content prose prose-sm max-w-none"><div class="evidence">${evidenceHtml}</div>${construirEnlacesHtml(app.content.enlaces)}</div>
+                                          <div ${panel("pearls")} class="tab-content prose prose-sm max-w-none"><div class="bg-blue-50 border-l-4 border-blue-500 text-blue-800 p-4 rounded-r-lg">${app.content.pearls}</div></div>
                                           ${videoTabContent}
                                           ${reportTabContent}
                                       </div>
