@@ -217,8 +217,8 @@ const respuestaJson = (cuerpo) => ({
     await api.analyzeSafety('82921', todos);
 
     // Siete contextos que comparten apartados: 4.6 (embarazo y lactancia), 4.2 y 4.4 (mayor,
-    // hepática y renal), 3/4.2/6.6 (disfagia) y 4.7 (conducción) — más las tres core.
-    check('los apartados repetidos se piden UNA vez', pedidas.size <= 6, `${pedidas.size}: ${[...pedidas].join(' ')}`);
+    // hepática y renal), 4.3 (renal), 3/4.2/6.6 (disfagia) y 4.7 (conducción) — más las tres core.
+    check('los apartados repetidos se piden UNA vez', pedidas.size <= 7, `${pedidas.size}: ${[...pedidas].join(' ')}`);
     check('los contextos no esperan unos por otros', maxSimultaneas >= 4, `máximo simultáneas: ${maxSimultaneas}`);
 }
 

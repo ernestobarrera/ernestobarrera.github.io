@@ -5242,6 +5242,13 @@ body.med-panel-resizing {
 /* PEGAJOSA a propósito: con doce pasajes es lo único que sigue diciendo si lo que lees es 4.2
    o 4.4. Antes eso lo repetía una línea de procedencia bajo cada pasaje, que es la forma cara
    y ruidosa de resolverlo. El fondo debe ser opaco, de ahí el de `.safety-passages`. */
+/* Apartado leído sin pasajes: se dice. Una cabecera vacía se leía como «no hay nada». */
+.safety-passages-vacio {
+    margin: 0.25rem 0 0;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+}
+
 .safety-passages-section-head { position: sticky; top: calc(var(--ficha-pestanas-alto, 0px) - 1px); z-index: 2; background: var(--bg-surface); display: flex; gap: var(--space-sm); justify-content: space-between; align-items: baseline; flex-wrap: wrap; border-bottom: 1px solid var(--border-hover); padding: 0.3rem 0; }
 .safety-passages-section-head strong em { font-style: normal; font-weight: 400; color: var(--text-muted); font-size: 0.78rem; }
 .safety-passages-section-head a { color: var(--primary); white-space: nowrap; }

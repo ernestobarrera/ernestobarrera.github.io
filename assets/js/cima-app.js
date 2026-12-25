@@ -6368,6 +6368,7 @@ class MedCheckApp {
         const sectionNames = {
             '3': 'Forma farmacéutica',
             '4.2': 'Posología y forma de administración',
+            '4.3': 'Contraindicaciones',
             '4.4': 'Advertencias y precauciones especiales',
             '4.6': 'Fertilidad, embarazo y lactancia',
             '4.7': 'Efectos sobre conducción y maquinaria',
@@ -6390,6 +6391,7 @@ class MedCheckApp {
                 return `<section class="safety-passages-section">
                     <div class="safety-passages-section-head"><strong>${esc(section.section)} · ${esc(section.sectionTitle || sectionNames[section.section] || '')}${cuantos ? ` <em>· ${cuantos} ${cuantos === 1 ? 'pasaje' : 'pasajes'}</em>` : ''}</strong>
                     ${url ? `<a href="${esc(url)}" ${this._destinoCima(url)}>Ver sección en CIMA ↗</a>` : ''}</div>
+                    ${cuantos ? '' : `<p class="safety-passages-vacio">${esc(section.message || 'No se localizó una mención literal — revisar el apartado completo')}</p>`}
                     ${ordered(section).map(group => `<div class="safety-passage" id="${id(section.section, group.ordinal)}">
                         ${group.metadataOnly ? '<p>CIMA declara esta subsección, pero no devuelve su texto. Revisar la ficha completa.</p>' : `<div class="safety-passage-original">${this._conEnlaceAlPasaje(group, this._ftUrlSeccion(med, section.section, group.linkPhrase))}</div>`}
                     </div>`).join('')}
@@ -14261,9 +14263,9 @@ ${conFT ? this._capitulo5Html() : ''}
 
     /**
      * DEL ATAJO A «BUSCAR EN ESTA FICHA» (15/12/2026, idea de Ernesto). El atajo lee solo sus
-     * apartados, y lo que importa puede estar en otro: en furosemida, el atajo renal (4.2 y 4.4)
-     * enseña el síndrome hepatorrenal y los prematuros, y la contraindicación («insuficiencia renal
-     * anúrica») está en la 4.3 y la farmacocinética en la 5.2. La línea dice qué apartados se
+     * apartados, y lo que importa puede estar en otro: en furosemida, la farmacocinética renal está en
+     * la 5.2. (La contraindicación, «insuficiencia renal anúrica», está en la 4.3, que el atajo
+     * renal lee desde el 25/12/2026.) La línea dice qué apartados se
      * leyeron y ofrece la palabra corta en toda la ficha, con su familia (renal → riñón, nefro-).
      * Es una búsqueda de palabras: no aparecer no es un veredicto, y el `title` lo dice.
      */
@@ -31598,7 +31600,7 @@ MedCheckApp._ATAJOS_SEGURIDAD = Object.freeze([
     ['lactation', 'person-breastfeeding', 'Lactancia', '4.6'],
     ['elderly', 'user-clock', 'Edad avanzada', '4.2 y 4.4'],
     ['driving', 'car', 'Conducción', '4.7'],
-    ['renal', 'droplet', 'Insuficiencia renal', '4.2 y 4.4'],
+    ['renal', 'droplet', 'Insuficiencia renal', '4.2, 4.3 y 4.4'],
     ['hepatic', 'disease', 'Insuficiencia hepática', '4.2 y 4.4'],
     ['dysphagia', 'glass-water', 'Disfagia o sonda', '3, 4.2 y 6.6'],
 ].map(a => Object.freeze(a)));

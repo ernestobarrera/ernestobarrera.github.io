@@ -729,8 +729,21 @@ console.log('\n— Sin contexto de paciente: atajos sin estado en la pestaña Se
         'los siete atajos son las siete claves de `contextMapping`',
         `api: ${clavesApi.join(', ')} · atajos: ${atajos.map(a => a[0]).join(', ')}`);
     ok(atajos.find(a => a[0] === 'dysphagia')?.[3] === '3, 4.2 y 6.6'
-        && atajos.filter(a => ['elderly', 'renal', 'hepatic'].includes(a[0])).every(a => a[3] === '4.2 y 4.4'),
+        && atajos.filter(a => ['elderly', 'hepatic'].includes(a[0])).every(a => a[3] === '4.2 y 4.4')
+        && atajos.find(a => a[0] === 'renal')?.[3] === '4.2, 4.3 y 4.4',
         'cada atajo nombra los apartados que lee (los de `seccionesDe`)');
+
+    // Un apartado leído sin pasajes lo dice: la cabecera sola se leía como «no hay nada» (25/12/2026).
+    {
+        const pasajes = tarjeta._renderContextPassages({ nregistro: '1', docs: [] }, { context: 'renal', label: 'Insuficiencia renal', sections: [
+            { section: '4.2', message: 'No se localizó una mención literal — revisar el apartado completo', groups: [], displayOrder: [] },
+            { section: '4.3', message: 'Error al cargar — revisar la ficha completa', groups: [], displayOrder: [] },
+            { section: '4.4', message: 'x', groups: [{ ordinal: 0, title: 'T', titleKind: 'sección CIMA', html: '<p>renal</p>' }], displayOrder: [0] },
+        ] }, 'modal');
+        ok((pasajes.match(/safety-passages-vacio/g) || []).length === 2 && /No se localizó una mención literal/.test(pasajes)
+            && /Error al cargar/.test(pasajes) && /4\.3 · Contraindicaciones/.test(pasajes),
+            'un apartado sin pasajes dice si no hubo mención o si no se pudo leer');
+    }
 
     const fila = tarjeta._atajosSeguridadHtml();
     ok((fila.match(/class="safety-atajo"/g) || []).length === 7, 'la pestaña pinta los siete atajos');
@@ -779,9 +792,9 @@ console.log('\n— Sin contexto de paciente: atajos sin estado en la pestaña Se
     await conBoton.a.verAtajoSeguridad('pregnancy');
     ok(/^\s*<p class="safety-atajo-buscar">Aquí se leen solo el apartado 4\.6\.[\s\S]*onclick="app\.buscarDesdeAtajo\('pregnancy'\)"[\s\S]*Buscar «embarazo» en toda la ficha[\s\S]*safety-check-item/.test(conBoton.cont.innerHTML),
         'ENCIMA de los pasajes (debajo no se veía con pasajes largos): qué apartado se leyó y el botón con su palabra');
-    ok(/los apartados 4\.2 y 4\.4\./.test(a._atajoBuscarFichaHtml('renal', '4.2 y 4.4'))
-        && /Buscar «renal» en toda la ficha/.test(a._atajoBuscarFichaHtml('renal', '4.2 y 4.4')),
-        'renal: «los apartados 4.2 y 4.4» y la palabra «renal», no «insuficiencia renal» (deja fuera función renal, anúrica)');
+    ok(/los apartados 4\.2, 4\.3 y 4\.4\./.test(a._atajoBuscarFichaHtml('renal', '4.2, 4.3 y 4.4'))
+        && /Buscar «renal» en toda la ficha/.test(a._atajoBuscarFichaHtml('renal', '4.2, 4.3 y 4.4')),
+        'renal: «los apartados 4.2, 4.3 y 4.4» y la palabra «renal», no «insuficiencia renal» (deja fuera función renal, anúrica)');
     ok(a._atajoBuscarFichaHtml('dysphagia', '3, 4.2 y 6.6') === '' && !buscarFicha.dysphagia,
         'disfagia no lleva botón: no tiene una palabra natural');
     ok(atajos.filter(([c]) => c !== 'dysphagia').every(([c]) => buscarFicha[c]?.termino),
@@ -789,7 +802,7 @@ console.log('\n— Sin contexto de paciente: atajos sin estado en la pestaña Se
     ok(Object.values(buscarFicha).every(b => Clase.bfRaicesDe(b.termino)?.ampliada === true),
         'cada palabra activa su familia en `BF_FAMILIAS`',
         Object.values(buscarFicha).filter(b => !Clase.bfRaicesDe(b.termino)?.ampliada).map(b => b.termino).join(', '));
-    ok(/que no aparezca no significa que la ficha no diga nada/.test(a._atajoBuscarFichaHtml('renal', '4.2 y 4.4')),
+    ok(/que no aparezca no significa que la ficha no diga nada/.test(a._atajoBuscarFichaHtml('renal', '4.2, 4.3 y 4.4')),
         'el title dice que es una búsqueda de palabras, no un veredicto');
     {
         const abiertos = [];

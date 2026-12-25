@@ -132,8 +132,11 @@ for (const expected of fixture.expected) {
     const actual = report.checks.find(item => item.context === expected.context);
     const label = `${expected.reg}/${expected.context}`;
     check(`${label} usa el contrato de navegador`, Array.isArray(actual?.sections) && actual.excerpt === null);
-    check(`${label} cantidad de apartados`, actual?.sections.length === expected.sections.length);
-    check(`${label} orden de apartados`, JSON.stringify(actual?.sections?.map(item => item.section)) ===
+    // La 4.3 del atajo renal es posterior a la auditoría de estas 48 respuestas: no tiene expectativa
+    // congelada y se prueba aparte, abajo. Lo auditado (4.2 y 4.4) tiene que seguir idéntico.
+    const auditados = actual?.sections?.filter(item => !(expected.context === 'renal' && item.section === '4.3'));
+    check(`${label} cantidad de apartados`, auditados?.length === expected.sections.length);
+    check(`${label} orden de apartados`, JSON.stringify(auditados?.map(item => item.section)) ===
         JSON.stringify(expected.sections.map(item => item.section)));
     for (const reference of expected.sections) {
         const section = actual?.sections?.find(item => item.section === reference.section);
@@ -252,6 +255,47 @@ for (const expected of fixture.expected) {
         t3?.status === 'unknown' && /no disponible/i.test(t3?.message), JSON.stringify(t3));
     check('disfagia: con 3 y 6.6 ausentes, el aviso pide revisar la ficha completa',
         /Carga parcial|revisar/i.test(trampas?.message || ''), trampas?.message);
+}
+// ── Atajo renal: la 4.3 (25/12/2026, COLA 29) ─────────────────────────────────────────────────
+// Textos reales de CIMA. La contraindicación renal de estas fichas solo está en la 4.3, y cada una
+// la dice con otras palabras.
+{
+    const p = t => `<p>${t}</p>`;
+    const renal = async (porApartado, ctx = 'renal') => {
+        const a = Object.create(CimaAPI.prototype);
+        a.getDocSeccion = async () => '';
+        a._request = async endpoint => {
+            const s = new URL(endpoint, 'https://fixture.invalid').searchParams.get('seccion');
+            if (porApartado[s] === 'cae') throw new Error('CIMA 500');
+            return [{ seccion: s, titulo: s === '4.3' ? 'Contraindicaciones' : 'T', contenido: porApartado[s] || p('Texto sin relación con el tema.') }];
+        };
+        const r = await a.analyzeSafety('1', { [ctx]: true }, { soloContextos: true });
+        const check43 = r.checks.find(x => x.context === ctx);
+        return { check: check43, s43: check43?.sections?.find(x => x.section === '4.3') };
+    };
+    const { check: orden } = await renal({});
+    check('renal: lee la 4.2, la 4.3 y la 4.4, en el orden de la ficha',
+        orden?.sections?.map(s => s.section).join() === '4.2,4.3,4.4', JSON.stringify(orden?.sections?.map(s => s.section)));
+    for (const [farmaco, frase] of [
+        ['ropinirol', 'Insuficiencia renal grave (aclaramiento de creatinina &lt;30 ml/min) sin hemodiálisis regular.'],
+        ['celecoxib', 'Pacientes con un aclaramiento de creatinina estimado &lt;30 ml/min.'],
+        ['torasemida', 'Anuria con fallo renal.'],
+        ['mesalazina', '- deterioro hepático o renal grave.'],
+    ]) {
+        const { s43 } = await renal({ '4.3': p('Hipersensibilidad al principio activo.') + p(frase) });
+        check(`renal: la 4.3 de ${farmaco} sale como pasaje`, s43?.groups.length === 1, JSON.stringify(s43));
+    }
+    const { s43: adrenal } = await renal({ '4.3': p('Insuficiencia adrenal, insuficiencia hipofisaria y tirotoxicosis no tratadas.') });
+    check('renal: «insuficiencia adrenal» (levotiroxina) no es una mención, y se dice',
+        adrenal?.groups.length === 0 && /No se localizó/.test(adrenal?.message || ''), JSON.stringify(adrenal));
+    const { check: caida, s43: s43caida } = await renal({ '4.3': 'cae', '4.4': p('Vigilar en insuficiencia renal.') });
+    check('renal: si la 4.3 no llega, no pasa por «sin mención»',
+        s43caida?.status === 'unknown' && /Carga parcial/.test(caida?.message || ''), JSON.stringify(caida));
+    const { s43: hep } = await renal({}, 'hepatic');
+    check('el atajo hepático sigue en 4.2 y 4.4 (ampliarlo es otra decisión)', hep === undefined, JSON.stringify(hep));
+    const { check: fuera } = await renal({ '4.4': p('Anuria.') });
+    check('las palabras propias de la 4.3 no cambian lo que se busca en la 4.4',
+        fuera?.sections?.find(s => s.section === '4.4')?.groups.length === 0);
 }
 check('el DOMParser inyectado se ejercitó', parses > 0, `${parses} parseos`);
 console.log(`Menciones FT: ${fixture.expected.length} contextos, ${fixture.sourceCount} respuestas, ${parses} parseos, ${failures} fallos`);

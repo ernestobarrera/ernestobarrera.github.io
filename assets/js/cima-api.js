@@ -3274,7 +3274,7 @@ class CimaAPI {
             const bodyHits = termsIn(bodyNodes.map(n => tidy(text(n))).join(' '), terms);
             return { titleHits, bodyHits };
         };
-        const primary = mapping.keywords;
+        const primary = [...mapping.keywords, ...(mapping.soloEn?.[section] || [])];
         const level = groups.some(g => { const h = hits(g, primary); return h.titleHits.length || h.bodyHits.length; })
             ? 'palabras del contexto' : 'indicios';
         const chosen = level === 'palabras del contexto' ? primary : (mapping.indicios || []);
@@ -3389,7 +3389,15 @@ class CimaAPI {
             },
             renal: {
                 section: '4.4',
+                // La 4.3 entra el 25/12/2026 con el «sí» de Ernesto (COLA 29): en 10 de los 150
+                // principios activos más frecuentes la contraindicación renal solo está ahí
+                // (celecoxib, ropinirol, torasemida…) y el atajo la callaba.
+                sections: ['4.2', '4.3', '4.4'],
                 label: 'Insuficiencia renal',
+                // La 4.3 es corta y habla con otras palabras: «anuria con fallo renal»
+                // (torasemida), «deterioro hepático o renal grave» (mesalazina). El espacio de
+                // « renal» deja fuera «adrenal» y «suprarrenal» (levotiroxina).
+                soloEn: { '4.3': [' renal', 'anuri', 'creatinina', 'filtración glomerular', 'filtrado glomerular'] },
                 keywords: ['insuficiencia renal', 'función renal', 'funcion renal',
                     'nefrotóxi', 'nefrotoxi', 'hemodiálisis', 'hemodialisis', 'diálisis',
                     'dialisis', 'estadio renal', 'ajuste renal', 'deterioro renal',
@@ -3522,7 +3530,7 @@ class CimaAPI {
         // Qué apartados pide cada contexto. Una sola regla, usada por el precalentado de abajo y
         // por el bucle que pinta, para que no puedan decir cosas distintas.
         const seccionesDe = (contextKey, mapping) => mapping.sections
-            || (['elderly', 'hepatic', 'renal'].includes(contextKey) ? ['4.2', '4.4'] : [mapping.section]);
+            || (['elderly', 'hepatic'].includes(contextKey) ? ['4.2', '4.4'] : [mapping.section]);
 
         // PRECALENTADO, 2026-10-05. El bucle de abajo recorre los contextos EN SERIE, así que la
         // sección del segundo contexto no se pedía hasta que había llegado la del primero. Con
