@@ -31601,7 +31601,7 @@ MedCheckApp._ATAJOS_SEGURIDAD = Object.freeze([
     ['elderly', 'user-clock', 'Edad avanzada', '4.2 y 4.4'],
     ['driving', 'car', 'Conducción', '4.7'],
     ['renal', 'droplet', 'Insuficiencia renal', '4.2, 4.3 y 4.4'],
-    ['hepatic', 'disease', 'Insuficiencia hepática', '4.2 y 4.4'],
+    ['hepatic', 'disease', 'Insuficiencia hepática', '4.2, 4.3 y 4.4'],
     ['dysphagia', 'glass-water', 'Disfagia o sonda', '3, 4.2 y 6.6'],
 ].map(a => Object.freeze(a)));
 

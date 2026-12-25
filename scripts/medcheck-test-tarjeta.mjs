@@ -729,8 +729,8 @@ console.log('\n— Sin contexto de paciente: atajos sin estado en la pestaña Se
         'los siete atajos son las siete claves de `contextMapping`',
         `api: ${clavesApi.join(', ')} · atajos: ${atajos.map(a => a[0]).join(', ')}`);
     ok(atajos.find(a => a[0] === 'dysphagia')?.[3] === '3, 4.2 y 6.6'
-        && atajos.filter(a => ['elderly', 'hepatic'].includes(a[0])).every(a => a[3] === '4.2 y 4.4')
-        && atajos.find(a => a[0] === 'renal')?.[3] === '4.2, 4.3 y 4.4',
+        && atajos.find(a => a[0] === 'elderly')?.[3] === '4.2 y 4.4'
+        && atajos.filter(a => ['renal', 'hepatic'].includes(a[0])).every(a => a[3] === '4.2, 4.3 y 4.4'),
         'cada atajo nombra los apartados que lee (los de `seccionesDe`)');
 
     // Un apartado leído sin pasajes lo dice: la cabecera sola se leía como «no hay nada» (25/12/2026).

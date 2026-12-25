@@ -3379,7 +3379,13 @@ class CimaAPI {
             },
             hepatic: {
                 section: '4.4',
+                // La 4.3, por lo mismo que en renal (COLA 58, 25/12/2026): en 13 de los 150
+                // principios activos más frecuentes la contraindicación solo está ahí (metformina,
+                // simvastatina, clopidogrel…). «hepat» cubre también hepatitis y hepatocelular. La
+                // obstrucción biliar (olmesartán) queda fuera: no es insuficiencia hepática.
+                sections: ['4.2', '4.3', '4.4'],
                 label: 'Insuficiencia hepática',
+                soloEn: { '4.3': ['hepat', 'hígado'] },
                 keywords: ['insuficiencia hepática', 'insuficiencia hepatica', 'hepatopatía',
                     'hepatopatia', 'cirrosis', 'hepático', 'hepatico', 'hepática', 'función hepática',
                     'funcion hepatica', 'hepatotóxico', 'hepatotoxico', 'hepatotoxicidad',
@@ -3530,7 +3536,7 @@ class CimaAPI {
         // Qué apartados pide cada contexto. Una sola regla, usada por el precalentado de abajo y
         // por el bucle que pinta, para que no puedan decir cosas distintas.
         const seccionesDe = (contextKey, mapping) => mapping.sections
-            || (['elderly', 'hepatic'].includes(contextKey) ? ['4.2', '4.4'] : [mapping.section]);
+            || (contextKey === 'elderly' ? ['4.2', '4.4'] : [mapping.section]);
 
         // PRECALENTADO, 2026-10-05. El bucle de abajo recorre los contextos EN SERIE, así que la
         // sección del segundo contexto no se pedía hasta que había llegado la del primero. Con
