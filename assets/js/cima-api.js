@@ -4422,6 +4422,16 @@ class CimaAPI {
     // ============================================
 
     /**
+     * Detalle de una presentación (envase). Es el único sitio de CIMA que da el `dcp`: la
+     * descripción clínica de producto («Ramipril 10 mg comprimido»), cuyo `id` es el código que
+     * admite `medicamentos?vmp=`. Comprobado el 25/12/2026 en 207 de 207 medicamentos.
+     * @param {string} cn - Código nacional
+     */
+    async getPresentacion(cn, options = {}) {
+        return this._request(`/presentacion/${encodeURIComponent(cn)}`, options);
+    }
+
+    /**
      * Buscar equivalencias por principio activo
      * @param {Object} params - {practiv1, dosis, forma}
      */

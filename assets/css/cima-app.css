@@ -3947,6 +3947,27 @@ a.badge-seguimiento:focus-visible {
     border-color: var(--primary);
 }
 
+/* Casilla «Solo la misma dosis y forma»: línea propia, encima de los filtros */
+.equiv-misma {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin: 0 0 var(--space-sm);
+    min-height: 28px;
+    font-size: 0.85rem;
+}
+
+label.equiv-misma {
+    cursor: pointer;
+}
+
+.equiv-misma input {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--primary);
+}
+
 /* Insignia de no sustituible bajo el nombre: en columnas estrechas parte en dos líneas */
 .equiv-no-sust {
     margin-top: 0.25rem;

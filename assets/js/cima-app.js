@@ -9751,9 +9751,96 @@ class MedCheckApp {
     }
 
 
+    /**
+     * Qué se le pregunta a CIMA para que la lista de Equivalencias sea la misma se parta de la
+     * marca que se parta (COLA 43, 25/12/2026). Antes solo se preguntaba por la SAL de la marca
+     * de partida: «Clopidogrel Cinfa» daba 14 de 36 y «Clopidogrel Krka», 3.
+     *
+     * Son tres consultas que se unen, porque ninguna basta sola. Medido contra el catálogo entero
+     * de comercializados (427 puntos de partida; incompletas):
+     *   - por el nombre de la sal, como antes ............ 131
+     *   - por el ATC de nivel 5 .......................... 101  (ibuprofeno en gel tiene otro código)
+     *   - las dos, más el nombre del VTM ................... 4
+     * El VTM solo por nombre tampoco sirve: CIMA lo escribe «ácido acetilsalicílico» y el principio
+     * activo «ACETILSALICILICO ACIDO», así que da cero.
+     *
+     * «multicomponente» no es un principio activo, es un cajón de 155 medicamentos distintos
+     * (nutrición parenteral, diálisis…): ahí solo vale la consulta por componentes, sin VTM.
+     */
+    _planEquivalencias(detalle) {
+        const pas = (Array.isArray(detalle?.principiosActivos) ? detalle.principiosActivos : [])
+            .map(pa => pa?.nombre).filter(Boolean);
+        const nombreVtm = String(detalle?.vtm?.nombre || '').trim();
+        const vtm = /^(multicomponente|varios|asociaciones|combinaciones)$/i.test(nombreVtm) ? '' : nombreVtm;
+
+        const consultas = [];
+        if (pas.length) {
+            consultas.push({ comerc: 1, practiv1: pas[0], ...(pas[1] ? { practiv2: pas[1] } : {}), npactiv: pas.length });
+        }
+        if (vtm) {
+            (this._atc5DeDetalle(detalle) || []).forEach(a => consultas.push({ comerc: 1, atc: a.codigo }));
+            const partes = vtm.split(' + ').map(x => x.trim()).filter(Boolean);
+            consultas.push({ comerc: 1, practiv1: partes[0], ...(partes[1] ? { practiv2: partes[1] } : {}) });
+        }
+        return { vtm, consultas };
+    }
+
+    /**
+     * Lanza el plan y une lo que llega: sin repetidos y solo con el mismo principio activo (VTM).
+     * `completa` es falso si una consulta falla o trae menos de lo que CIMA declara: entonces la
+     * vista lo dice, en vez de dar por total lo que es una parte. Si fallan todas, el error sube.
+     */
+    async _buscarEquivalentes(plan, analyticsOptions) {
+        const respuestas = await Promise.allSettled(plan.consultas.map(params =>
+            this.api.searchMedicamentosAll(params, { analyticsOptions, paralelo: true })));
+        const sinDatos = r => r.status === 'rejected' && r.reason?.code === 'NO_CONTENT';
+        const caidas = respuestas.filter(r => r.status === 'rejected' && !sinDatos(r));
+        if (caidas.length && caidas.length === respuestas.length) throw caidas[0].reason;
+
+        const cortadas = respuestas.filter(r => r.status === 'fulfilled'
+            && r.value?.totalDeclarado !== (r.value?.resultados?.length || 0)
+            && (r.value?.resultados?.length || r.value?.totalFilas));
+        const porRegistro = new Map();
+        respuestas.forEach(r => (r.value?.resultados || []).forEach(m => {
+            if (m?.nregistro && !porRegistro.has(m.nregistro)) porRegistro.set(m.nregistro, m);
+        }));
+        return {
+            resultados: this._filtrarAlternativasSuministro([...porRegistro.values()], plan),
+            completa: caidas.length === 0 && cortadas.length === 0,
+        };
+    }
+
+    /**
+     * «Misma dosis y forma», con la agrupación oficial de la AEMPS (`dcp` de la presentación) y no
+     * comparando textos: CIMA escribe la dosis de muchas maneras, y agrupar por el texto solo
+     * coincidía con el grupo oficial en 13 de 56 medicamentos. `null` si no se pudo leer.
+     */
+    async _mismaDosisYForma(detalle, analyticsOptions) {
+        const pres = Array.isArray(detalle?.presentaciones) ? detalle.presentaciones : [];
+        const cn = (pres.find(x => x?.comerc && x.cn) || pres.find(x => x?.cn))?.cn;
+        if (!cn) return null;
+        try {
+            const dcp = (await this.api.getPresentacion(cn, analyticsOptions))?.dcp;
+            if (!dcp?.id || !dcp.nombre) return null;
+            const grupo = await this.api.searchMedicamentosAll({ comerc: 1, vmp: dcp.id }, { analyticsOptions, paralelo: true });
+            const registros = new Set((grupo?.resultados || []).map(m => m.nregistro));
+            if (!registros.size || grupo.totalDeclarado !== grupo.resultados.length) return null;
+            return { nombre: dcp.nombre, registros };
+        } catch (e) {
+            console.warn('Equivalencias: no se pudo leer la dosis y forma oficial', e);
+            return null;
+        }
+    }
+
     async performEquivSearch() {
         const query = document.getElementById('equiv-input').value.trim();
         if (query.length < 2) return;
+
+        // Una búsqueda anterior que llegue tarde no debe pisar a la última.
+        const turno = this._equivTurno = (this._equivTurno || 0) + 1;
+        const vigente = () => turno === this._equivTurno && document.getElementById('equiv-results');
+        // Desde la ficha se parte de ese registro, no del nombre que más se le parezca.
+        const origen = this._equivOrigen?.nombre === query ? this._equivOrigen : null;
 
         const resultsContainer = document.getElementById('equiv-results');
         resultsContainer.innerHTML = '<div class="loading-spinner"></div>';
@@ -9762,7 +9849,10 @@ class MedCheckApp {
             // Primero, buscar el medicamento para obtener su principio activo.
             // Búsqueda compartida (CN/ATC directos + cascada nombre+PA+sinónimos):
             // permite teclear un PA y pulsar Buscar sin pasar por el autocompletado.
-            const searchData = await this._smartFindMeds(query, { track: true });
+            const searchData = origen
+                ? { resultados: [{ nregistro: origen.nregistro, nombre: origen.nombre }] }
+                : await this._smartFindMeds(query, { track: true });
+            if (!vigente()) return;
 
             if (!searchData.resultados || searchData.resultados.length === 0) {
                 resultsContainer.innerHTML = `
@@ -9778,32 +9868,14 @@ class MedCheckApp {
             // Buscar el medicamento que mejor coincida con la búsqueda
             // Usamos el mismo scoring que el buscador principal para no elegir
             // esomeprazol antes que omeprazol cuando la consulta es "omepra".
-            const [bestMatch] = this._sortMedsByQueryRelevance(searchData.resultados, query);
-            const bestScore = this._scoreMedForQuery(bestMatch, query);
-
-            console.log(`🔍 Mejor coincidencia para "${query}": ${bestMatch.nombre} (score: ${bestScore})`);
-
-            const firstMed = bestMatch;
-            // Follow-up: obtener detalles para extraer PA — no registrar en analítica
+            const [firstMed] = this._sortMedsByQueryRelevance(searchData.resultados, query);
+            // Follow-up: detalle para extraer el principio activo — no registrar en analítica
             const noTrack = { headers: { 'X-MC-Autocomplete': '1' } };
             const details = await this.api.getMedicamento(firstMed.nregistro, noTrack);
+            if (!vigente()) return;
 
-            // Extraer todos los principios activos (solo nombres, sin dosis)
-            let principiosActivos = [];
-            const numPrincipiosOriginal = details.principiosActivos?.length || 0;
-
-            if (details.principiosActivos && details.principiosActivos.length > 0) {
-                principiosActivos = details.principiosActivos.map(pa => pa.nombre);
-            } else if (firstMed.pactivos) {
-                // Fallback: extraer de pactivos, pero esto incluye dosis
-                // Intentar limpiar nombres quitando patrones de dosis
-                principiosActivos = firstMed.pactivos.split(',').map(p => {
-                    // Quitar dosis: eliminar patron " XX mg" o " XX,XX %"
-                    return p.trim().replace(/\s+\d+[\d,\.]*\s*(mg|g|ml|%|ui|mcg|µg)[\s\/]*/gi, '').trim();
-                }).filter(p => p);
-            }
-
-            if (principiosActivos.length === 0) {
+            const plan = this._planEquivalencias(details);
+            if (!plan.consultas.length) {
                 resultsContainer.innerHTML = `
                     <div class="empty-state">
                         <i class="fas fa-info-circle"></i>
@@ -9814,76 +9886,59 @@ class MedCheckApp {
                 return;
             }
 
-            // Construir parámetros de búsqueda con los principios activos
-            // Usar npactiv para filtrar por número exacto de principios activos (solución canónica de la API)
-            const searchParams = { comerc: 1 };
+            // «Misma dosis y forma» solo tiene sentido si se parte de un medicamento concreto; quien
+            // escribe «clopidogrel» no ha elegido ninguno, aunque por dentro se parta de uno.
+            const norm = t => String(t || '').replace(/\s+/g, ' ').trim().toLowerCase();
+            const concreto = Boolean(origen) || norm(query) === norm(details?.nombre);
+            const [equiv, misma] = await Promise.all([
+                this._buscarEquivalentes(plan, noTrack),
+                concreto ? this._mismaDosisYForma(details, noTrack) : null,
+            ]);
+            if (!vigente()) return;
 
-            // Añadir todos los principios activos disponibles (la API soporta practiv1 y practiv2)
-            if (principiosActivos[0]) searchParams.practiv1 = principiosActivos[0];
-            if (principiosActivos[1]) searchParams.practiv2 = principiosActivos[1];
-
-            // CLAVE: Usar npactiv para garantizar mismo número de principios activos
-            // Esto filtra directamente en la API, evitando problemas con comas decimales en pactivos
-            if (numPrincipiosOriginal > 0) {
-                searchParams.npactiv = numPrincipiosOriginal;
-            }
-
-            console.log(`🔍 Buscando equivalentes con:`, searchParams);
-
-            // Buscar TODOS los medicamentos con esos principios activos y mismo número de PA
-            // (searchMedicamentosAll pagina de verdad; un fetch suelto con tamanioPagina alto
-            // perdía en silencio genéricos de principios activos muy comercializados —
-            // omeprazol, ibuprofeno… — en cuanto superaban el tope real de CIMA, 200/página).
-            // Petición derivada de la búsqueda inicial — no registrar como búsqueda aparte
-            const equivData = await this.api.searchMedicamentosAll(searchParams, { analyticsOptions: noTrack });
-
-            if (!equivData.resultados || equivData.resultados.length === 0) {
-                const displayPactivos = principiosActivos.join(' + ');
+            const nombrePa = this._principioActivoCombo(details);
+            if (!equiv.resultados.length) {
                 resultsContainer.innerHTML = `
+                    ${this._equivParcialHtml(equiv.completa)}
                     <div class="empty-state">
                         <i class="fas fa-exchange-alt"></i>
                         <h3>Sin equivalencias</h3>
-                        <p>No hay otros medicamentos con ${displayPactivos}</p>
+                        <p>No hay otros medicamentos comercializados con ${this._escapeHtml(nombrePa)}</p>
                     </div>
                 `;
                 return;
             }
 
-            // CIMA filtra `practiv1` por SUBCADENA, así que "omeprazol" arrastra "esomeprazol"
-            // (es-omeprazol). Para monocomponentes, nos quedamos solo con el principio activo
-            // EXACTO comparando la molécula canónica `vtm.nombre` (presente en los resultados de
-            // lista; `pactivos` viene vacío), molécula-con-molécula, nunca por subcadena.
-            const _normPA = (s) => (s || '').toString().toLowerCase()
-                .normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
-            let resultsToShow = equivData.resultados;
-            const targetVtm = _normPA(firstMed.vtm?.nombre);
-            if (numPrincipiosOriginal === 1 && targetVtm) {
-                resultsToShow = resultsToShow.filter(m => {
-                    const v = _normPA(m.vtm?.nombre);
-                    return !v || v === targetVtm; // sin vtm → no descartar; con vtm → debe coincidir exacto
-                });
-            }
-
-            // A.3: Comprobar NTI (Índice Terapéutico Estrecho) — campo nosustituible de CIMA
-            let ntiFlag = false;
-            try {
-                const ntiCheck = await this.api.getMedicamento(firstMed.nregistro, noTrack);
-                if (ntiCheck && ntiCheck.nosustituible && ntiCheck.nosustituible.id === 2) {
-                    ntiFlag = true;
-                    console.log('⚠️ NTI detectado: Estrecho margen terapéutico');
-                }
-            } catch (e) {
-                console.warn('No se pudo verificar NTI:', e);
-            }
-
-            this.renderEquivResults(resultsToShow, principiosActivos.join(' + '), false, numPrincipiosOriginal, ntiFlag);
+            // Categoría 2 de la lista de no sustituibles de CIMA: estrecho margen terapéutico
+            const ntiFlag = details?.nosustituible?.id === 2;
+            this.renderEquivResults(equiv.resultados, nombrePa, {
+                ntiFlag,
+                completa: equiv.completa,
+                misma,
+                soloMisma: Boolean(origen),
+                mismaSinLeer: Boolean(origen) && !misma,
+            });
 
         } catch (error) {
+            if (!vigente()) return;
             this.handleSearchError(resultsContainer, error);
         }
     }
 
-    renderEquivResults(results, principioActivo, isFiltered = false, numPa = 0, ntiFlag = false) {
+    /** Aviso de lista incompleta, dentro del render como en Indicaciones y Suministro. Pura. */
+    _equivParcialHtml(completa) {
+        if (completa !== false) return '';
+        return `
+            <div class="ind-parcial" role="status">
+                <p><i class="fas fa-triangle-exclamation"></i> <strong>Lista incompleta.</strong>
+                Una de las consultas a CIMA no ha llegado entera: pueden faltar medicamentos, y el total de abajo es solo de los recibidos.</p>
+                <button type="button" class="btn btn-sm btn-secondary" onclick="app.performEquivSearch()">
+                    <i class="fas fa-rotate-right"></i> Reintentar
+                </button>
+            </div>`;
+    }
+
+    renderEquivResults(results, principioActivo, { ntiFlag = false, completa = true, misma = null, soloMisma = false, mismaSinLeer = false } = {}) {
         const container = document.getElementById('equiv-results');
 
         if (!results || !Array.isArray(results) || results.length === 0) {
@@ -9901,6 +9956,17 @@ class MedCheckApp {
         this.equivAllResults = results;
         this.equivPrincipioActivo = principioActivo;
         this.equivNtiFlag = ntiFlag;
+        this.equivMisma = misma;
+        const enMisma = misma ? results.filter(m => misma.registros.has(m.nregistro)).length : 0;
+        // 74 de los 5.315 grupos comercializados no dicen dosis («Soluciones para nutrición
+        // parenteral», vacunas): ahí se nombra el grupo, sin prometer que la dosis coincide.
+        const rotuloMisma = /\d/.test(misma?.nombre || '') ? 'Solo la misma dosis y forma' : 'Solo el mismo grupo de la AEMPS';
+        const mismaHtml = enMisma ? `
+            <label class="equiv-misma">
+                <input type="checkbox" id="equiv-filter-misma"${soloMisma ? ' checked' : ''}>
+                <span>${rotuloMisma}: <strong>${this._escapeHtml(misma.nombre)}</strong> (${enMisma} de ${results.length})</span>
+            </label>` : (mismaSinLeer ? `
+            <p class="equiv-misma text-muted">No se ha podido leer en CIMA la dosis y forma de este medicamento: se enseñan todas.</p>` : '');
 
         // Extraer opciones únicas para filtros (con normalización de dosis)
         const dosisMap = new Map(); // normalized → [original values]
@@ -9996,7 +10062,9 @@ class MedCheckApp {
                 </p>
             </div>
             ${ntiBanner}
+            ${this._equivParcialHtml(completa)}
             ${this._avisoDosisParchesHtml(results)}
+            ${mismaHtml}
             ${filtersHtml}
             <div id="equiv-filtered-results"></div>
         `;
@@ -10006,7 +10074,7 @@ class MedCheckApp {
         this.applyEquivFilters();
 
         // Event listeners para filtros
-        ['equiv-filter-dosis', 'equiv-filter-forma', 'equiv-filter-lab', 'equiv-filter-generico', 'equiv-filter-biosimilar'].forEach(id => {
+        ['equiv-filter-misma', 'equiv-filter-dosis', 'equiv-filter-forma', 'equiv-filter-lab', 'equiv-filter-generico', 'equiv-filter-biosimilar'].forEach(id => {
             document.getElementById(id)?.addEventListener('change', () => {
                 this.equivExpanded = false; // un cambio de filtro vuelve a colapsar
                 this.applyEquivFilters();
@@ -10026,6 +10094,9 @@ class MedCheckApp {
 
         let filtered = [...this.equivAllResults];
 
+        if (this.equivMisma && document.getElementById('equiv-filter-misma')?.checked) {
+            filtered = filtered.filter(m => this.equivMisma.registros.has(m.nregistro));
+        }
         if (dosisFilter) {
             // Comparar dosis normalizadas para agrupar "1 G", "1000 mg", etc.
             filtered = filtered.filter(m => this.normalizeDosis(m.dosis) === dosisFilter);
@@ -10141,15 +10212,24 @@ class MedCheckApp {
     }
 
 
-    searchEquivalences(query) {
-        // Navegar a la vista de equivalencias con búsqueda automática
-        document.querySelectorAll('.app-nav [data-view]').forEach(t => t.classList.remove('active'));
-        document.querySelector('.app-nav [data-view="equivalences"]').classList.add('active');
-
-        this.renderEquivalences();
+    /**
+     * @param {string} query - Nombre del medicamento
+     * @param {string|null} nregistro - Desde la ficha: el registro exacto del que se parte
+     */
+    searchEquivalences(query, nregistro = null) {
+        this._equivOrigen = nregistro ? { nombre: String(query).trim(), nregistro: String(nregistro) } : null;
+        // Cambia de vista y cierra la ficha: sin cerrarla, en el móvil tapaba la lista entera y el
+        // botón parecía no hacer nada (visto el 25/12/2026). La vista va antes, para que el cierre
+        // escriba una sola entrada de historial y Atrás devuelva a la ficha.
+        this.loadView('equivalences', false);
+        if (this.modal.classList.contains('hidden')) this.updateURLWithCurrentState();
+        else this.closeModal();
 
         setTimeout(() => {
-            document.getElementById('equiv-input').value = query;
+            const input = document.getElementById('equiv-input');
+            if (!input) return;
+            input.value = query;
+            input.blur(); // se viene a leer la lista: en el móvil, el foco abriría el teclado encima
             this.performEquivSearch();
         }, 100);
     }
@@ -13198,7 +13278,7 @@ class MedCheckApp {
                     ${presentationsHtml}
                     <div class="detail-item">
                         <span class="detail-label">Equivalentes</span>
-                        <button type="button" class="detail-value detail-link" onclick="app.searchEquivalences('${med.nombre.replace(/'/g, "\\'")}')" title="Medicamentos con el mismo principio activo, dosis y forma, según CIMA">
+                        <button type="button" class="detail-value detail-link" onclick="app.searchEquivalences('${med.nombre.replace(/'/g, "\\'")}', '${med.nregistro}')" title="Medicamentos con el mismo principio activo, dosis y forma, según CIMA. Dentro se pueden ver también las demás dosis y formas">
                             <i class="fas fa-exchange-alt"></i> Ver equivalencias
                         </button>
                     </div>
@@ -27507,7 +27587,7 @@ ${conFT ? this._capitulo5Html() : ''}
             },
             equivalences: {
                 label: 'Equivalencias',
-                desc: 'Otros medicamentos con el mismo principio activo, dosis y forma.',
+                desc: 'Otros medicamentos con el mismo principio activo, y cuáles tienen la misma dosis y forma.',
                 icon: 'fa-exchange-alt',
                 view: 'equivalences',
                 steps: [
@@ -27516,7 +27596,7 @@ ${conFT ? this._capitulo5Html() : ''}
                         title: 'Mismo principio activo',
                         icon: 'fa-exchange-alt',
                         body: `
-                            <p>Parte de un medicamento y lista los que comparten <span class="guide-highlight">principio activo, dosis y forma</span> según CIMA. Sirve para ver qué hay disponible ante un desabastecimiento o al buscar un genérico.</p>
+                            <p>Parte de un medicamento y lista todos los comercializados con el mismo <span class="guide-highlight">principio activo</span> según CIMA. Si llegas desde una ficha, o eliges un medicamento concreto, la casilla <span class="guide-key">Solo la misma dosis y forma</span> deja los del mismo grupo de la AEMPS; desde la ficha viene marcada. Sirve para ver qué hay disponible ante un desabastecimiento o al buscar un genérico.</p>
                             <p>Compartir principio activo, dosis y forma no demuestra por sí solo que dos medicamentos sean intercambiables: pueden diferir en vía, dispositivo, excipientes o condiciones de sustitución. La decisión es clínica.</p>
                             <p>Los inhaladores que están en la lista de no sustituibles de la AEMPS llevan la insignia <span class="guide-key">No sustituible · vía inhalatoria</span>, aquí, en la tarjeta de resultados y en la ficha.</p>
                             <p class="guide-case"><strong>Caso</strong>Una presentación que no llega a las farmacias: aquí ves qué otros registros existen con la misma dosis y forma.</p>

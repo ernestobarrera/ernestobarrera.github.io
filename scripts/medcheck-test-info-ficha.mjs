@@ -110,7 +110,7 @@ console.log('\n— Tres bloques, en el orden de lo que se pregunta (mejora 5, 15
     const todas = bloques.flatMap(b => b.etiquetas);
     ok('no se pierde ninguna de las filas de antes', antes.every(e => todas.includes(e)), antes.filter(e => !todas.includes(e)));
     ok('Equivalencias: una sola puerta, ya no en el pie', (html.match(/app\.searchEquivalences\(/g) || []).length === 1 && !/btn-primary[^>]*searchEquivalences/.test(html));
-    ok('el nombre con apóstrofo no rompe el onclick', html.includes("searchEquivalences('ENALAPRIL D\\'PRUEBA 20 MG')"));
+    ok('el nombre con apóstrofo no rompe el onclick', html.includes("searchEquivalences('ENALAPRIL D\\'PRUEBA 20 MG', '"));
     ok('el hueco de la financiación conserva su id (lo hidrata después)', html.includes('id="financing-summary-value"'));
     ok('«Ver seguridad» sigue en el pie', /openModalTab\('safety'\)/.test(html));
 }
