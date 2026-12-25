@@ -137,7 +137,7 @@ ok('`_ftUrlSeccion` recibe el ancla de texto',
 // segundo, se retiró con el contexto global.
 ok('y el renderizador de checks se la pasa',
     (appSrc.match(/_ftUrlSeccion\(med, check\.section, check\.match\)/g) || []).length === 1
-        && /_renderSafetyCheckItem\(med, check, esFoco = false\)/.test(appSrc),
+        && /_renderSafetyCheckItem\(med, check, esFoco = false, bajoTitulo = ''\)/.test(appSrc),
     'un solo sitio: si vuelven a ser dos, que no se quede uno atrás');
 
 console.log('\n— El ancla es un trozo de frase, no la palabra suelta —');

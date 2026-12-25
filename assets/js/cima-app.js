@@ -6378,8 +6378,12 @@ class MedCheckApp {
         const ordered = section => (section.displayOrder || [])
             .map(ordinal => section.groups.find(group => group.ordinal === ordinal))
             .filter(Boolean);
-        const index = check.sections.flatMap(section => ordered(section).map(group =>
-            `<button type="button" class="safety-passages-jump" data-ft-goto="${id(section.section, group.ordinal)}" onclick="app.irAPasaje(this)">${esc(section.section)} · ${esc(group.title)}</button>`)).join('');
+        // Agrupado por apartado, con el número una vez: en una línea por pasaje, los trece de la renal
+        // de enalapril ocupaban 410 px antes del primer texto. Con uno solo no hay a dónde ir: está debajo.
+        const conPasajes = check.sections.filter(section => ordered(section).length);
+        const index = conPasajes.reduce((n, section) => n + ordered(section).length, 0) < 2 ? '' : conPasajes.map(section =>
+            `<div class="safety-passages-jumps-sec"><b>${esc(section.section)}</b><span>${ordered(section).map(group =>
+                `<button type="button" class="safety-passages-jump" data-ft-goto="${id(section.section, group.ordinal)}" onclick="app.irAPasaje(this)" aria-label="${esc(section.section)} · ${esc(group.title)}">${esc(group.title)}</button>`).join('')}</span></div>`).join('');
         return `<div class="safety-passages">
             ${index ? `<nav class="safety-passages-index" aria-label="Pasajes de ${esc(check.label)}"><strong>Ir a un pasaje</strong><div class="safety-passages-jumps">${index}</div></nav>` : ''}
             ${check.sections.map(section => {
@@ -12333,9 +12337,10 @@ class MedCheckApp {
             // Cargar datos del medicamento y análisis de seguridad en paralelo
             // getMedicamento aquí es drill-down de una búsqueda ya registrada — no duplicar
             const noTrack = { headers: { 'X-MC-Autocomplete': '1' } };
-            const [med, safetyReport] = await Promise.all([
+            const [med] = await Promise.all([
                 this.api.getMedicamento(nregistro, noTrack),
-                // Solo las tres secciones clave: los contextos se piden a demanda desde su atajo.
+                // Solo las tres secciones clave (4.4, 4.6 y 4.7), que Seguridad enseña luego desde la
+                // caché. Los contextos se piden a demanda desde su atajo.
                 this.api.analyzeSafety(nregistro, {}).catch(err => {
                     console.error('Error analyzing safety in modal:', err);
                     return { checks: [] }; // Fallback
@@ -12553,7 +12558,7 @@ class MedCheckApp {
                 </div>
 
                 <div id="tab-safety" class="tab-content ${isSafetyActive ? 'active' : ''}">
-                    ${this.renderModalSafetyTab(med, safetyReport)}
+                    ${this.renderModalSafetyTab(med)}
                 </div>
 
                 ${hasAempsAlerts ? `
@@ -14197,12 +14202,11 @@ ${conFT ? this._capitulo5Html() : ''}
         const botones = MedCheckApp._ATAJOS_SEGURIDAD.map(([clave, icono, etiqueta, secciones]) =>
             `<button type="button" class="safety-atajo" data-context="${clave}" aria-pressed="false"
                 title="Pasajes de la ficha técnica sobre ${etiqueta.toLowerCase()} (${secciones === '4.6' || secciones === '4.7' ? 'apartado' : 'apartados'} ${secciones})"
-                onclick="app.verAtajoSeguridad('${clave}')"><i class="fas fa-${icono}" aria-hidden="true"></i> ${etiqueta}<small>${secciones}</small></button>`).join('');
-        return `<div class="safety-atajos" role="group" aria-label="Qué dice la ficha técnica sobre">
-            <span class="safety-atajos-label">Qué dice la ficha sobre:</span>
-            <div class="safety-atajos-botones">${botones}</div>
-        </div>
-        <div id="safety-atajo-resultado" class="safety-atajo-resultado" aria-live="polite"></div>`;
+                onclick="app.verAtajoSeguridad('${clave}')"><i class="fas fa-${icono}" aria-hidden="true"></i><span>${etiqueta} <small>${secciones}</small></span></button>`).join('');
+        return `<div class="safety-atajos seg-grupo" role="group" aria-labelledby="seg-tit-atajos">
+            <p class="seg-grupo-tit" id="seg-tit-atajos">Solo lo que dicen sobre…</p>
+            <div class="seg-opciones">${botones}</div>
+        </div>`;
     }
 
     async verAtajoSeguridad(ctx, { reintento = false } = {}) {
@@ -14212,13 +14216,12 @@ ${conFT ? this._capitulo5Html() : ''}
         if (!med || !cont || !atajo) return;
         const [, , etiqueta, secciones] = atajo;
         const yaAbierto = !reintento && cont.dataset.context === ctx;
-        this.modalBody.querySelectorAll('.safety-atajo').forEach(b =>
-            b.setAttribute('aria-pressed', String(!yaAbierto && b.dataset.context === ctx)));
+        // Pulsarlo otra vez lo cierra y vuelve al apartado que se leía: la zona de lectura no queda vacía.
         if (yaAbierto) {
-            cont.innerHTML = '';
-            delete cont.dataset.context;
+            this._segMostrar(this._segUltimo || '4.3');
             return;
         }
+        this._segMostrar(null, ctx);
         cont.dataset.context = ctx;
         cont.innerHTML = `<div class="safety-atajo-cargando"><div class="loading-spinner"></div> Leyendo ${secciones} de la ficha técnica…</div>`;
 
@@ -14247,18 +14250,13 @@ ${conFT ? this._capitulo5Html() : ''}
             </div>`;
             return;
         }
-        // La línea va ENCIMA de los pasajes, bajo el atajo pulsado: debajo quedaba fuera de la vista
-        // en cuanto el pasaje era largo (furosemida, renal), justo cuando más falta hace.
-        cont.innerHTML = this._atajoBuscarFichaHtml(ctx, secciones) + this._renderSafetyCheckItem(med, check, true);
+        // La línea «Aquí se leen solo…» va bajo el título y ENCIMA de los pasajes: debajo quedaba
+        // fuera de la vista en cuanto el pasaje era largo (furosemida, renal).
+        cont.innerHTML = this._renderSafetyCheckItem(med, check, true, this._atajoBuscarFichaHtml(ctx, secciones));
         const item = cont.querySelector('.safety-check-item');
-        // Solo se desplaza si hace falta. Si el principio del resultado ya se ve (lo normal al abrir
-        // Seguridad: la fila está arriba y el resultado debajo), mover el panel solo condensaba la
-        // cabecera sin motivo (Ernesto, 15/11/2026). Si no se ve, la fila de atajos sube arriba.
-        const panel = this.modal?.querySelector?.('.modal-content');
-        const visible = panel && item && typeof item.getBoundingClientRect === 'function'
-            && item.getBoundingClientRect().top - panel.getBoundingClientRect().top < panel.clientHeight * 0.6;
-        if (visible) item.focus({ preventScroll: true });
-        else this._enfocarCheckSeguridad(item, this.modalBody.querySelector('.safety-atajos'));
+        // Solo se desplaza si hace falta (Ernesto, 15/11/2026): ver `_segPrincipioALaVista`.
+        if (this._segPrincipioALaVista()) item?.focus({ preventScroll: true });
+        else this._enfocarCheckSeguridad(item, this.modalBody.querySelector('.seg'));
     }
 
     /**
@@ -14273,8 +14271,8 @@ ${conFT ? this._capitulo5Html() : ''}
         const b = MedCheckApp._ATAJOS_BUSCAR_FICHA[ctx];
         if (!b) return '';
         const termino = this._escapeHtml(b.termino);
-        const apartados = /^[\d.]+$/.test(secciones) ? `el apartado ${secciones}` : `los apartados ${secciones}`;
-        return `<p class="safety-atajo-buscar">Aquí se leen solo ${apartados}.
+        const apartados = /^[\d.]+$/.test(secciones) ? `se lee solo el apartado ${secciones}` : `se leen solo los apartados ${secciones}`;
+        return `<p class="safety-atajo-buscar">Aquí ${apartados}.
             <button type="button" class="safety-atajo-buscar-btn" onclick="app.buscarDesdeAtajo('${ctx}')"
                 title="Abre «Buscar en esta ficha» con «${termino}» y las palabras de su familia (${this._escapeHtml(b.familia)}) en todos los apartados, la 5.1 y el prospecto. Busca palabras: que no aparezca no significa que la ficha no diga nada que aplicar."><i class="fas fa-search" aria-hidden="true"></i> Buscar «${termino}» en toda la ficha</button></p>`;
     }
@@ -14293,7 +14291,8 @@ ${conFT ? this._capitulo5Html() : ''}
         this.bfAbrir({ termino: b.termino });
     }
 
-    _renderSafetyCheckItem(med, check, esFoco = false) {
+    /** `bajoTitulo`: HTML propio entre el rótulo y los pasajes (la línea del atajo). */
+    _renderSafetyCheckItem(med, check, esFoco = false, bajoTitulo = '') {
         let icon = 'info-circle';
         let colorClass = 'text-info';
         if (check.status === 'danger') { icon = 'ban'; colorClass = 'text-danger'; }
@@ -14307,17 +14306,6 @@ ${conFT ? this._capitulo5Html() : ''}
             ? this._renderContextPassages(med, check, 'modal')
             : check.excerpt
             ? `<div class="safety-evidence">"${check.excerpt}"</div>`
-            : '';
-
-        // UN CAMINO POR APARTADO (mejora 10 de la revisión de claridad, 20/11/2026). Hasta aquí
-        // cada apartado ofrecía «Ver Sección 4.4», «4.4 en CIMA» y un «Ver información completa»
-        // que no era enlace, sin distinguir cuál se lee aquí y cuál sale de MedCheck. Y el
-        // primero abría `openSectionViewer`, que SUSTITUYE la ficha entera sin camino de vuelta.
-        // Ahora: una acción principal que despliega el apartado en esta misma tarjeta
-        // (`leerSeccionSeguridad`) y una secundaria que sale a CIMA, siempre debajo del extracto.
-        const leerAquiBtn = check.section && !check.sections
-            ? `<button type="button" class="btn btn-sm btn-secondary safety-leer-aqui" aria-expanded="false"
-                   onclick="app.leerSeccionSeguridad(this, '${med.nregistro}', '${check.section}')">Leer la ${check.section} aquí</button>`
             : '';
 
         // LA FUENTE ÍNTEGRA, AL LADO. Añadido el 19/09/2026: `getDocSeccion` limpia el HTML y
@@ -14335,9 +14323,7 @@ ${conFT ? this._capitulo5Html() : ''}
             ? `<a class="section-cima-link" href="${urlSeccion}" ${this._destinoCima(urlSeccion)}
                    title="${tituloCima}">Ver sección en CIMA ↗</a>`
             : '';
-        const acciones = leerAquiBtn || verEnCimaBtn
-            ? `<div class="safety-check-acciones">${leerAquiBtn}${verEnCimaBtn}</div>`
-            : '';
+        const acciones = verEnCimaBtn ? `<div class="safety-check-acciones">${verEnCimaBtn}</div>` : '';
 
         // El check del atajo pulsado se marca y `_enfocarCheckSeguridad` lo trae al viewport.
         // `tabindex="-1"` lo hace enfocable por programa sin meterlo en el orden natural de
@@ -14355,61 +14341,11 @@ ${conFT ? this._capitulo5Html() : ''}
                             <span class="badge ${statusMeta.badge} safety-status-badge">${statusMeta.label}</span>
                         </div>
                         ${check.message ? `<div class="safety-check-detail ${colorClass}">${check.message}</div>` : ''}
+                        ${bajoTitulo}
                         ${evidenceHtml}
                         ${acciones}
                     </div>
                 </div>`;
-    }
-
-    /**
-     * «Leer la 4.x aquí»: despliega el apartado entero DENTRO de su tarjeta de Seguridad, en vez
-     * de cambiar la ficha por un visor sin vuelta atrás (`openSectionViewer`). Mientras está
-     * abierto, el extracto se oculta (el texto completo lo contiene); al cerrarlo vuelve.
-     * Se pide una vez por tarjeta. Si CIMA no da el texto, se dice y se manda a CIMA: un fallo
-     * de red nunca se presenta como apartado vacío.
-     */
-    async leerSeccionSeguridad(btn, nregistro, seccion) {
-        const item = btn?.closest?.('.safety-check-item');
-        if (!item) return;
-        const extracto = item.querySelector('.safety-evidence');
-        let caja = item.querySelector('.safety-seccion-completa');
-        const abrir = btn.getAttribute('aria-expanded') !== 'true';
-        const pintar = abierto => {
-            btn.setAttribute('aria-expanded', abierto ? 'true' : 'false');
-            btn.textContent = abierto ? `Ocultar la ${seccion}` : `Leer la ${seccion} aquí`;
-            if (caja) caja.hidden = !abierto;
-            if (extracto) extracto.hidden = abierto && !!caja?.dataset.cargada;
-        };
-        if (caja) {
-            pintar(abrir);
-            // Al cerrar un apartado largo, el botón puede haber quedado muy arriba: se trae a la vista.
-            if (!abrir) btn.scrollIntoView?.({ block: 'nearest' });
-            return;
-        }
-        caja = document.createElement('div');
-        caja.className = 'safety-seccion-completa';
-        caja.innerHTML = `<p class="text-muted text-sm"><span class="loading-spinner-sm"></span> Cargando la sección ${seccion} de la ficha…</p>`;
-        item.querySelector('.safety-check-acciones')?.before(caja);
-        btn.disabled = true;
-        pintar(true);
-        let content = null;
-        try { content = await this.api.getDocSeccion(nregistro, seccion); } catch (_) { content = null; }
-        btn.disabled = false;
-        // La ficha pudo cambiar de medicamento mientras tanto: la tarjeta ya no está en el DOM.
-        if (!item.isConnected) return;
-        if (!content || content.length < 50) {
-            caja.innerHTML = `<p class="text-muted text-sm">No se pudo leer aquí la sección ${seccion}. Eso no significa que esté vacía: ábrela en CIMA.</p>`;
-            pintar(true);
-            return;
-        }
-        caja.innerHTML = `<div class="section-text">${String(content).normalize('NFC')}</div>`;
-        caja.dataset.cargada = '1';
-        this._compactarTextoFT(caja.firstElementChild);
-        // Resaltado por categorías de la 4.4. La 4.6 NO (ver `RESALTADOS_46`: p90 10,2 % coloreado,
-        // por encima de la regla de entrada); la 4.7 es tan corta que se lee entera.
-        const tabla = { '4.4': MedCheckApp.RESALTADOS_44 }[seccion];
-        if (tabla) this._resaltarPestanaSeccion(caja.firstElementChild, tabla);
-        pintar(true);
     }
 
     // =============================================================================================
@@ -14418,16 +14354,15 @@ ${conFT ? this._capitulo5Html() : ''}
     // «Buscar» al final de las pestañas, marca de CONTORNO y Ctrl+F con la ficha abierta.
     //
     // POR QUÉ NO BASTA CTRL+F, MEDIDO EN EL CÓDIGO: 4.1, 4.2, 4.5 y 4.8 se cargan al abrir la ficha
-    // y quedan OCULTAS (el buscador del navegador no ve lo oculto); el texto completo de 4.4, 4.6 y
-    // 4.7 ni siquiera está en la página hasta «Leer la 4.x aquí»; y las secciones sin pestaña (4.3,
-    // 4.9, 6.x…) solo existen en CIMA.
+    // y quedan OCULTAS (el buscador del navegador no ve lo oculto); de Seguridad solo está en la página
+    // el apartado que se lee; y las secciones sin pestaña (5.2, 6.x…) solo existen en CIMA.
     //
     // QUÉ HACE:
     //  - Marca en su sitio lo encontrado en las pestañas de texto de ficha, con contador «n de m»,
-    //    ‹ › que saltan de pestaña en pestaña y un contador en cada pestaña.
-    //  - Seguridad: arriba de sus tarjetas, un bloque con el texto completo de las secciones 4.4,
-    //    4.6 y 4.7 que contienen el término. NO se despliegan las tarjetas: tres de ellas (edad
-    //    avanzada, hepática, renal) ofrecen cada una «Leer la 4.4 aquí» y el texto saldría repetido.
+    //    ‹ › que saltan de pestaña en pestaña y un mapa con cuántas hay en cada apartado.
+    //  - Seguridad: se marca sobre sus propios apartados (4.3, 4.4, 4.6, 4.7 y 4.9), que desde el
+    //    25/12/2026 se leen enteros en la pestaña. Hasta entonces se pintaba encima un bloque aparte
+    //    con el texto completo, y el mismo párrafo podía salir hasta tres veces.
     //  - «Solo párrafos con el término», ACTIVADO POR DEFECTO (petición suya), con dos salvaguardas
     //    porque la frase que cambia el sentido suele estar al lado: se queda el epígrafe de cada
     //    párrafo encontrado, y lo oculto se ve como oculto («⋯ 6 párrafos sin «x»», que se despliega
@@ -14462,14 +14397,11 @@ ${conFT ? this._capitulo5Html() : ''}
     /** Secciones que ya enseñan las pestañas (no se piden ni se listan como «resto»). */
     static get BF_EN_PESTANAS() { return ['4.1', '4.2', '4.5', '4.8']; }
 
-    /** Secciones cuyo texto completo va en el bloque de Seguridad. */
-    static get BF_SEGURIDAD() { return ['4.4', '4.6', '4.7']; }
+    /** Secciones que se leen enteras en Seguridad: cuentan allí, no en «resto de la ficha». */
+    static get BF_SEGURIDAD() { return MedCheckApp.SEG_APARTADOS.map(a => a.sec); }
 
     /** ¿Es la 5.1 o una subsección suya? (la 5.1 se lee en «Índice de la ficha»). */
     static _bfEs51(s) { return s?.seccion === '5.1' || String(s?.seccion || '').startsWith('5.1.'); }
-
-    /** ¿Es la 4.3? Se lee entera en Seguridad (mejora 9): cuenta allí, no en «resto de la ficha». */
-    static _bfEs43(s) { return s?.seccion === '4.3' || String(s?.seccion || '').startsWith('4.3.'); }
 
     /**
      * Texto plegado para comparar sin mayúsculas ni tildes. Devuelve `f` (el texto plegado) y `pos`
@@ -14770,42 +14702,51 @@ ${conFT ? this._capitulo5Html() : ''}
     }
 
     /**
-     * UX de la ficha (COLA 32, 20/12/2026; contraste con Codex en `2026-12-20_ux-ficha/`). Tres
-     * líneas como mucho, y cada número con su alcance escrito:
-     *  1. caja · «1 de 71 en pestañas · Posología» · ↑ ↓ ×
-     *  2. la pista de las varias palabras, a la vista también en móvil (antes iba en la línea de
-     *     atajos, que en táctil se oculta) — y, si la aparición está en una tabla cuya cabecera o
-     *     primera columna no caben en lo que se ve, de qué fila y columna es (`_bfEncuadrar`)
-     *  3. Lo encontrado | Todo · «Resto de la ficha 9 · Prospecto 18» · Palabras relacionadas ·
-     *     y, con teclado, los atajos de esta barra bajo sus botones y «? Atajos» para el resto
-     * Las palabras de la familia y los dos modos van plegados tras «Palabras relacionadas», que dice
-     * el modo en que se busca: el recuento de cada modo se quitó porque contaba en TODA la ficha y
-     * obligaba a sumar para entenderlo (80 = 71 en pestañas + 9 en el resto).
+     * LA BARRA RESPONDE A DOS PREGUNTAS, CADA UNA EN SU SITIO (COLA 59, 25/12/2026):
+     *  1. `.bf-fija`, siempre a la vista: qué busco, dónde aparece y por cuál voy. «Dónde aparece»
+     *     es un mapa: un botón por apartado, en el orden de ↑ ↓, con su número; tras la raya, lo que
+     *     se lista al final (resto de la ficha y prospecto). Es el ÚNICO sitio con recuentos: antes
+     *     estaban repartidos entre las pestañas, el contador y un enlace, y al salir los números las
+     *     pestañas cambiaban de fila.
+     *  2. `.bf-opciones`, que se va con el texto: cómo se busca (familia, varias palabras, Varias
+     *     fichas, atajos). Se eligen una vez; fijas, tapaban un cuarto de la pantalla del móvil.
+     * Sin término no hay nada que situar ni que ajustar: `bf-vacia` lo oculta.
+     *
+     * De COLA 32 se conserva todo: la pista de las varias palabras también en móvil, la fila y la
+     * columna de una tabla cuando no caben (`_bfEncuadrar`), «Palabras relacionadas» plegado y los
+     * atajos a la vista con teclado.
      */
     _bfBarraHtml() {
         return `
-                <div id="bf-barra" class="bf-barra" role="search" hidden>
-                    <label class="bf-campo">
-                        <i class="fas fa-search" aria-hidden="true"></i>
-                        <input type="search" placeholder="Buscar en esta ficha" aria-label="Buscar en esta ficha" aria-describedby="bf-pista" title="Varias palabras a la vez, separadas por | o por O (u OR) en mayúscula: depresión | ansiedad | insomnio. La o minúscula se busca tal cual" autocomplete="off" spellcheck="false" enterkeyhint="search">
-                    </label>
-                    <span class="bf-cont" aria-live="polite"></span>
-                    <button type="button" class="bf-btn bf-ant" aria-label="Aparición anterior" title="Anterior (Mayús+Intro, Mayús+F3)" disabled><i class="fas fa-chevron-up" aria-hidden="true"></i></button>
-                    <button type="button" class="bf-btn bf-sig" aria-label="Aparición siguiente" title="Siguiente (Intro, F3)" disabled><i class="fas fa-chevron-down" aria-hidden="true"></i></button>
-                    <button type="button" class="bf-btn bf-cerrar" aria-label="Cerrar el buscador" title="Cerrar (Esc)"><i class="fas fa-times" aria-hidden="true"></i></button>
-                    <p class="bf-pista" id="bf-pista">Varias a la vez: <b>ansiedad | insomnio</b><span class="bf-pista-o">, o con <b>O</b> mayúscula</span></p>
-                    <p class="bf-ctx" aria-live="polite" hidden></p>
-                    <div class="bf-fila2">
+                <div id="bf-barra" class="bf-barra bf-vacia" role="search" hidden>
+                    <div class="bf-fija">
+                        <label class="bf-campo">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <input type="search" placeholder="Buscar en esta ficha" aria-label="Buscar en esta ficha" aria-describedby="bf-pista" title="Varias palabras a la vez, separadas por | o por O (u OR) en mayúscula: depresión | ansiedad | insomnio. La o minúscula se busca tal cual" autocomplete="off" spellcheck="false" enterkeyhint="search">
+                        </label>
+                        <span class="bf-cont" aria-live="polite"></span>
+                        <span class="bf-pasos">
+                            <button type="button" class="bf-btn bf-ant" aria-label="Aparición anterior" title="Anterior (Mayús+Intro, Mayús+F3)" disabled><i class="fas fa-chevron-up" aria-hidden="true"></i></button>
+                            <button type="button" class="bf-btn bf-sig" aria-label="Aparición siguiente" title="Siguiente (Intro, F3)" disabled><i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+                        </span>
                         <div class="bf-vista" role="radiogroup" aria-label="Qué se ve de cada sección">
                             <button type="button" role="radio" data-vista="encontrado" aria-checked="true" title="Los párrafos con la palabra y su epígrafe; lo demás queda plegado en su sitio">Lo encontrado</button>
                             <button type="button" role="radio" data-vista="todo" aria-checked="false" title="La sección entera, con lo encontrado marcado">Todo</button>
                         </div>
-                        ${/* Detrás de algo de ancho fijo: tras los recuentos, que cambian al cargar, el botón saltaba bajo el ratón */''}<span class="bf-lista"></span>
-                        <span class="bf-fuera-estado"></span>
+                        <button type="button" class="bf-btn bf-cerrar" aria-label="Cerrar el buscador" title="Cerrar (Esc)"><i class="fas fa-times" aria-hidden="true"></i></button>
+                        <div class="bf-donde">
+                            <div class="bf-mapa" role="group" aria-label="Dónde aparece, por apartado"></div>
+                            <span class="bf-fuera-estado"></span>
+                        </div>
+                        <p class="bf-ctx" aria-live="polite" hidden></p>
+                    </div>
+                    <div class="bf-opciones">
                         <button type="button" class="bf-rel-btn" aria-expanded="false" aria-controls="bf-vocab" hidden></button>
+                        ${/* Detrás de algo de ancho fijo: tras los recuentos, que cambian al cargar, el botón saltaba bajo el ratón */''}<span class="bf-lista"></span>
+                        <div class="bf-vocab" id="bf-vocab" hidden></div>
+                        <p class="bf-pista" id="bf-pista">Varias a la vez: <b>ansiedad | insomnio</b><span class="bf-pista-o">, o con <b>O</b> mayúscula</span></p>
                         <p class="bf-atajos"><kbd>Intro</kbd> siguiente · <kbd>Mayús</kbd>+<kbd>Intro</kbd> anterior · <kbd>Esc</kbd> cerrar · <button type="button" class="bf-atajos-todos" onclick="app.showAtajos()" title="Todos los atajos: F3 desde cualquier sitio, ${this._bfTeclaCtrl()}+F con una palabra seleccionada…"><kbd>?</kbd> Atajos</button></p>
                     </div>
-                    <div class="bf-vocab" id="bf-vocab" hidden></div>
                 </div>`;
     }
 
@@ -15138,9 +15079,9 @@ ${conFT ? this._capitulo5Html() : ''}
         for (const { tab } of MedCheckApp.BF_PESTANAS) {
             const div = this.modalBody?.querySelector(`#tab-${tab}`);
             if (!div) continue;
-            // En Seguridad: el bloque del buscador (4.4, 4.6, 4.7) y la 4.3, que se lee ahí desde la mejora 9.
-            const sel = tab === 'safety' ? '.bf-seguridad .section-text, #seg-43-texto' : '.section-text';
-            div.querySelectorAll(sel).forEach(el => out.push({ tab, el }));
+            // En Seguridad, el texto entero de cada apartado (no los pasajes de un atajo, que son una copia).
+            const sel = tab === 'safety' ? '.seg-panel .section-text' : '.section-text';
+            div.querySelectorAll(sel).forEach(el => out.push({ tab, el, sec: el.closest?.('.seg-panel')?.dataset.sec }));
         }
         // La 5.1 vive en «Índice de la ficha» (acordeón que se carga al abrirlo; en Evidencia hasta
         // el 05/12/2026). Si ya está en la página, se busca en su sitio como una pestaña más.
@@ -15149,16 +15090,17 @@ ${conFT ? this._capitulo5Html() : ''}
         return out;
     }
 
-    _bfRotulo(tab) {
-        if (tab === 'docs') return 'Índice de la ficha · 5.1';
+    _bfRotulo(tab, sec = null) {
+        if (tab === 'docs') return 'Farmacodinamia';
+        if (sec) return MedCheckApp.SEG_APARTADOS.find(a => a.sec === sec)?.corto || sec;
         return MedCheckApp.BF_PESTANAS.find(p => p.tab === tab)?.rotulo || '';
     }
 
     /** Pestañas de texto de ficha cuyo contenido aún no ha llegado (no se puede decir «no aparece»). */
     _bfPestanasCargando() {
         return MedCheckApp.BF_PESTANAS.filter(({ tab }) => {
-            if (tab === 'safety') return !this._bf.fuentes?.listo;
             const div = this.modalBody?.querySelector(`#tab-${tab}`);
+            if (tab === 'safety') return [...(div?.querySelectorAll('.seg-panel') || [])].some(p => !p.dataset.estado || p.dataset.estado === 'cargando');
             return div && !div.querySelector('.section-text') && !!div.querySelector('.loading-spinner');
         }).map(p => p.tab);
     }
@@ -15213,7 +15155,6 @@ ${conFT ? this._capitulo5Html() : ''}
         });
         body.querySelectorAll('.bf-plegado, .bf-aviso').forEach(e => e.remove());
         body.querySelectorAll('.bf-oculto').forEach(e => e.classList.remove('bf-oculto'));
-        body.querySelectorAll('.modal-tab[data-bf-n]').forEach(t => t.removeAttribute('data-bf-n'));
         const ctx = body.querySelector('#bf-barra .bf-ctx');
         if (ctx) { ctx.hidden = true; ctx.textContent = ''; }
         this._bf.hits = [];
@@ -15229,7 +15170,7 @@ ${conFT ? this._capitulo5Html() : ''}
         const barra = this.modalBody?.querySelector('#bf-barra');
         if (!st || !barra) return;
         const prev = mantener && st.hits[st.actual]
-            ? { tab: st.hits[st.actual].tab, n: st.hits.filter(h => h.tab === st.hits[st.actual].tab).indexOf(st.hits[st.actual]) }
+            ? { tab: st.hits[st.actual].tab, sec: st.hits[st.actual].sec, n: st.hits.filter(h => h.tab === st.hits[st.actual].tab && h.sec === st.hits[st.actual].sec).indexOf(st.hits[st.actual]) }
             : null;
         const termino = barra.querySelector('.bf-campo input').value.trim();
         if (!mantener) st.desplegados = new WeakSet();
@@ -15239,16 +15180,15 @@ ${conFT ? this._capitulo5Html() : ''}
         st.patron = this._bfPatronActivo(termino);
         const re = st.patron?.re || lit;
         if (!re) {
-            this.modalBody.querySelector('.bf-seguridad')?.remove();
             this._bfPintarVocab();
             this._bfPintarEstado();
             this._bfPintarFuera();
             return;
         }
         if (!st.fuentes) this._bfCargarFuentes(st);
-        this._bfBloqueSeguridad();
-        for (const { tab, el } of this._bfContenedores()) {
-            this._bfEnvolver(el, re, st.patron?.familia ? lit : null).forEach(marks => st.hits.push({ tab, marks }));
+        this._bfPedirSeguridad();
+        for (const { tab, el, sec } of this._bfContenedores()) {
+            this._bfEnvolver(el, re, st.patron?.familia ? lit : null).forEach(marks => st.hits.push({ tab, sec, marks }));
         }
         // La 5.1 descargada pero aún no desplegada en «Índice de la ficha»: cuenta igual, y al llegar
         // a una de sus apariciones con ↑ ↓ se despliega (`_bfIr` → `_bfDesplegar51`).
@@ -15256,22 +15196,8 @@ ${conFT ? this._capitulo5Html() : ''}
         if (s51?.estado === 'listo' && !this.modalBody.querySelector('#tab-docs #ev51-texto')) {
             MedCheckApp.bfCoincidencias(s51.texto, re).forEach((_, n) => st.hits.push({ tab: 'docs', virtual: true, n, marks: [] }));
         }
-        // En el bloque de Seguridad solo se ven las secciones que tienen el término.
-        const bloque = this.modalBody.querySelector('.bf-seguridad');
-        if (bloque) {
-            let alguna = false;
-            bloque.querySelectorAll('.bf-seg-sec').forEach(s => {
-                const tiene = !!s.querySelector('mark.bf-hit');
-                s.hidden = !tiene;
-                alguna = alguna || tiene;
-            });
-            bloque.hidden = !alguna;
-        }
         const porTab = {};
         st.hits.forEach(h => { porTab[h.tab] = (porTab[h.tab] || 0) + 1; });
-        this.modalBody.querySelectorAll('.modal-tab').forEach(t => {
-            if (porTab[t.dataset.tab]) t.dataset.bfN = String(porTab[t.dataset.tab]);
-        });
         this._bfAvisos(porTab);
         this._bfFiltrar();
         this._bfPintarVocab();
@@ -15288,13 +15214,18 @@ ${conFT ? this._capitulo5Html() : ''}
             }
         }
         if (prev) {
-            const mismos = st.hits.filter(h => h.tab === prev.tab);
+            const mismos = st.hits.filter(h => h.tab === prev.tab && h.sec === prev.sec);
             const h = mismos[Math.min(prev.n, mismos.length - 1)];
             this._bfIr(h ? st.hits.indexOf(h) : 0, { desplazar: false });
+            this._bfRecolocar();
             return;
         }
         const abierta = this.modalBody.querySelector('.modal-tab.active')?.dataset.tab;
-        const enAbierta = st.hits.findIndex(h => h.tab === abierta);
+        // En Seguridad, primero el apartado que se está leyendo; si no lo dice, el primero que lo diga.
+        const segAbierto = this.modalBody.querySelector('.seg-panel:not([hidden])')?.dataset.sec;
+        const enSeg = abierta === 'safety' ? st.hits.findIndex(h => h.sec && h.sec === segAbierto) : -1;
+        const enAbierta = enSeg >= 0 ? enSeg : st.hits.findIndex(h => h.tab === abierta);
+        this._bfPintarEstado(); // el mapa ocupa sitio: se pinta antes de encuadrar, no después
         this._bfIr(enAbierta >= 0 ? enAbierta : 0, { suave: false });
     }
 
@@ -15325,12 +15256,37 @@ ${conFT ? this._capitulo5Html() : ''}
             return;
         }
         this._bfActivarPestana(h.tab);
+        // En Seguridad se ve un apartado cada vez: se enseña el de esta aparición.
+        const panelSeg = h.sec && h.marks[0].closest('.seg-panel');
+        if (panelSeg && panelSeg.hidden) this._segMostrar(h.sec);
         // La 5.1 está en un acordeón: si se cerró, se abre para que la marca se vea.
         const det = h.marks[0].closest('details');
         if (det && !det.open) det.open = true;
         h.marks.forEach(m => m.classList.add('bf-actual'));
-        if (desplazar) this._bfEncuadrar(h.marks[0], { suave });
+        if (desplazar) {
+            this._bfEncuadrar(h.marks[0], { suave });
+            // Con animación el destino aún no se conoce: no hay posición que vigilar.
+            st.puesto = suave ? null : this._bfDesplazador(h.marks[0])?.scrollTop ?? null;
+        }
         this._bfPintarEstado();
+    }
+
+    /**
+     * El texto llega por tandas y cada una mueve lo de abajo: la aparición recién encuadrada se iba
+     * de la vista (buscando desde un atajo en enalapril, a 5.274 px en PC y 11.602 en móvil). Se
+     * vuelve a encuadrar solo si no se ve bien (el 30 % de abajo lo tapa el teclado del móvil) y si el
+     * usuario no ha movido el panel desde entonces.
+     */
+    _bfRecolocar() {
+        const st = this._bf;
+        const mk = st?.hits[st.actual]?.marks[0];
+        const desp = mk && this._bfDesplazador(mk);
+        if (!desp || st.puesto == null || Math.abs(desp.scrollTop - st.puesto) > 2) return;
+        const r = mk.getBoundingClientRect();
+        const fija = this.modalBody.querySelector('#bf-barra .bf-fija')?.getBoundingClientRect().bottom || 0;
+        if (r.top >= fija && r.bottom <= desp.getBoundingClientRect().top + desp.clientHeight * 0.7) return;
+        this._bfEncuadrar(mk, { suave: false });
+        st.puesto = desp.scrollTop;
     }
 
     /** Contenedor que desplaza en vertical a `el` (el panel de la ficha), o null. */
@@ -15357,7 +15313,7 @@ ${conFT ? this._capitulo5Html() : ''}
      * que está en el DOM: la cabecera siempre estuvo en el DOM.
      */
     _bfEncuadrar(mk, { suave = true } = {}) {
-        const barra = this.modalBody?.querySelector('#bf-barra');
+        const barra = this.modalBody?.querySelector('#bf-barra .bf-fija'); // lo único pegado de la barra
         const ctx = barra?.querySelector('.bf-ctx');
         if (ctx) { ctx.hidden = true; ctx.textContent = ''; }
         const centrar = () => mk.scrollIntoView?.({ behavior: suave ? 'smooth' : 'auto', block: 'center' });
@@ -15429,18 +15385,23 @@ ${conFT ? this._capitulo5Html() : ''}
         const termino = this._bf.termino;
         const cargando = this._bfPestanasCargando();
         for (const { tab, rotulo } of MedCheckApp.BF_PESTANAS) {
-            if (porTab[tab] || cargando.includes(tab)) continue;
             const div = this.modalBody.querySelector(`#tab-${tab}`);
             if (!div) continue;
-            // Seguridad solo se puede afirmar cuando se ha leído su texto completo.
-            const f = this._bf.fuentes;
-            if (tab === 'safety' && (!f?.listo || f.sinFt)) continue;
-            const p = document.createElement('p');
-            p.className = 'bf-aviso';
-            p.textContent = tab === 'safety'
-                ? `«${termino}» no aparece en el texto completo de las secciones 4.4, 4.6 y 4.7.`
-                : `«${termino}» no aparece en ${rotulo}.`;
-            div.prepend(p);
+            const avisar = (donde, texto) => {
+                const p = document.createElement('p');
+                p.className = 'bf-aviso';
+                p.textContent = texto;
+                donde.prepend(p);
+            };
+            if (tab === 'safety') {
+                // Apartado por apartado, y solo de los que se han podido leer.
+                div.querySelectorAll('.seg-panel[data-estado="listo"]').forEach(panel => {
+                    if (!panel.querySelector('mark.bf-hit')) avisar(panel.querySelector('.seg-cuerpo'), `«${termino}» no aparece en la ${panel.dataset.sec}.`);
+                });
+                continue;
+            }
+            if (porTab[tab] || cargando.includes(tab)) continue;
+            avisar(div, `«${termino}» no aparece en ${rotulo}.`);
         }
     }
 
@@ -15454,13 +15415,56 @@ ${conFT ? this._capitulo5Html() : ''}
         barra.querySelector('.bf-sig').disabled = n === 0;
         barra.querySelectorAll('.bf-vista button').forEach(b => { b.disabled = n === 0; });
         const cont = barra.querySelector('.bf-cont');
+        barra.classList.toggle('bf-vacia', !MedCheckApp.bfPatron(st.termino));
+        this._bfPintarMapa();
         if (!st.termino) { cont.textContent = ''; return; }
         if (!MedCheckApp.bfPatron(st.termino)) { cont.textContent = 'Mín. 2 letras'; return; }
         if (!n) { cont.textContent = this._bfPestanasCargando().length ? 'Buscando…' : 'Ninguna en pestañas'; return; }
-        // Con su alcance escrito (D2 de COLA 32): sin «en pestañas», el 71 se confundía con el total
-        // de la ficha, y el resto de la ficha y el prospecto se cuentan aparte, debajo.
-        const rotulo = this._bfRotulo(st.hits[st.actual]?.tab);
-        cont.textContent = `${st.actual + 1} de ${n} en pestañas${rotulo ? ` · ${rotulo}` : ''}`;
+        // El dónde lo dice el mapa, con el apartado actual señalado. Para el lector de pantalla, que no
+        // lo ve, va escrito con el contador (D2 de COLA 32: el alcance siempre junto al número).
+        const h = st.hits[st.actual];
+        const lector = document.createElement('span');
+        lector.className = 'bf-solo-lector';
+        lector.textContent = ` en pestañas · ${this._bfRotulo(h?.tab, h?.sec)}`;
+        cont.replaceChildren(`${st.actual + 1} de ${n}`, lector);
+    }
+
+    /**
+     * Mapa de resultados: un botón por apartado con apariciones, con su número, en el orden en que
+     * los recorren ↑ ↓. Pulsarlo lleva a la primera. Solo se repinta si cambian los números: al
+     * saltar basta con mover la señal, y así el foco no se pierde del botón recién pulsado.
+     */
+    _bfPintarMapa() {
+        const st = this._bf;
+        const caja = this.modalBody?.querySelector('#bf-barra .bf-mapa');
+        if (!st || !caja) return;
+        const grupos = [];
+        st.hits.forEach((h, i) => {
+            const clave = h.sec || h.tab;
+            let g = grupos.find(x => x.clave === clave);
+            if (!g) grupos.push(g = { clave, rotulo: this._bfRotulo(h.tab, h.sec), ini: i, n: 0 });
+            g.n++;
+        });
+        const firma = JSON.stringify(grupos);
+        if (caja.dataset.firma !== firma) {
+            caja.dataset.firma = firma;
+            caja.replaceChildren(...grupos.map(g => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.dataset.clave = g.clave;
+                b.title = `${g.n === 1 ? 'Ir a la única aparición' : `Ir a la primera de las ${g.n} apariciones`} en ${g.rotulo}${/^\d/.test(g.clave) ? ` (${g.clave})` : g.clave === 'docs' ? ' (5.1)' : ''}`;
+                const num = document.createElement('b');
+                num.textContent = String(g.n);
+                b.append(`${g.rotulo} `, num);
+                b.addEventListener('click', () => this._bfIr(g.ini));
+                return b;
+            }));
+        }
+        const h = st.hits[st.actual];
+        caja.querySelectorAll('button').forEach(b => {
+            if (h && b.dataset.clave === (h.sec || h.tab)) b.setAttribute('aria-current', 'true');
+            else b.removeAttribute('aria-current');
+        });
     }
 
     // ---------- Seguir la búsqueda en Varias fichas (COLA 39, 21/12/2026) ----------
@@ -15902,38 +15906,11 @@ ${conFT ? this._capitulo5Html() : ''}
         if (det.dataset.estado === 'listo') this._bfAlLlegarTexto();
     }
 
-    /** Bloque de Seguridad: texto completo de 4.4, 4.6 y 4.7, encima de las tarjetas (una vez por ficha). */
-    _bfBloqueSeguridad() {
-        const f = this._bf.fuentes;
-        const tab = this.modalBody?.querySelector('#tab-safety');
-        if (!f?.listo || !tab || tab.querySelector('.bf-seguridad')) return;
-        const raices = MedCheckApp.BF_SEGURIDAD;
-        const grupos = raices.map(r => ({ r, secs: f.ft.filter(s => s.seccion === r || s.seccion.startsWith(`${r}.`)) }))
-            .filter(g => g.secs.some(s => s.html));
-        if (!grupos.length) return;
-        const bloque = document.createElement('div');
-        bloque.className = 'bf-seguridad';
-        bloque.hidden = true;
-        const titulo = document.createElement('p');
-        titulo.className = 'bf-seg-titulo';
-        titulo.textContent = 'Lo encontrado en el texto completo de estas secciones. Las tarjetas de siempre siguen debajo.';
-        bloque.appendChild(titulo);
-        for (const g of grupos) {
-            const caja = document.createElement('div');
-            caja.className = 'bf-seg-sec';
-            caja.dataset.sec = g.r;
-            const h = document.createElement('h5');
-            h.textContent = `${g.r} · ${g.secs[0].titulo}`;
-            const texto = document.createElement('div');
-            texto.className = 'section-text';
-            // Mismo HTML de CIMA que pinta «Leer la 4.x aquí» (`leerSeccionSeguridad`).
-            texto.innerHTML = g.secs.map(s => s.html).join('').normalize('NFC');
-            caja.append(h, texto);
-            bloque.appendChild(caja);
-            this._compactarTextoFT(texto);
-            if (g.r === '4.4') this._resaltarPestanaSeccion(texto, MedCheckApp.RESALTADOS_44);
-        }
-        tab.prepend(bloque);
+    /** Para marcar en Seguridad hace falta el texto de sus apartados: se piden los que aún no se han abierto. */
+    _bfPedirSeguridad() {
+        this.modalBody?.querySelectorAll('.seg-panel').forEach(p => {
+            if (!p.dataset.estado) this._cargarApartadoSeguridad(this._bf.med, p.dataset.sec, { secundaria: true });
+        });
     }
 
     /** Resto de la ficha y prospecto: un fragmento por sección, con enlace a CIMA con la frase señalada. */
@@ -15952,12 +15929,13 @@ ${conFT ? this._capitulo5Html() : ''}
             caja.hidden = true;
             return;
         }
-        const seg = MedCheckApp.BF_SEGURIDAD;
+        // Un apartado de Seguridad que no se pudo cargar en su pestaña sí se lista aquí: no se pierde.
+        const seg = MedCheckApp.BF_SEGURIDAD.filter(r => this.modalBody.querySelector(`.seg-panel[data-sec="${r}"]`)?.dataset.estado !== 'error');
         const esSeg = s => seg.some(r => s.seccion === r || s.seccion.startsWith(`${r}.`));
         // La 5.1 no va aquí: cuenta en su pestaña («Índice de la ficha») y se despliega al llegar a ella.
         const grupos = [
             { titulo: 'En el resto de la ficha técnica', sub: 'Secciones que MedCheck no muestra en pestañas. Se abren en CIMA con la frase señalada.',
-              secs: f.ft.filter(s => !esSeg(s) && !MedCheckApp._bfEs51(s) && !MedCheckApp._bfEs43(s)), url: f.urlFt, sin: f.sinFt, clave: 'ft' },
+              secs: f.ft.filter(s => !esSeg(s) && !MedCheckApp._bfEs51(s)), url: f.urlFt, sin: f.sinFt, clave: 'ft' },
             { titulo: 'En el prospecto (texto para el paciente)', sub: 'El texto oficial que se entrega con el medicamento. Se abre en CIMA con la frase señalada.',
               secs: f.p, url: f.urlP, sin: f.sinP, clave: 'p' },
         ];
@@ -15972,6 +15950,7 @@ ${conFT ? this._capitulo5Html() : ''}
             }
             const sec = document.createElement('section');
             sec.className = 'bf-fuera-grupo';
+            sec.dataset.grupo = g.clave;
             const h = document.createElement('h4');
             h.textContent = g.titulo;
             const p = document.createElement('p');
@@ -16008,19 +15987,23 @@ ${conFT ? this._capitulo5Html() : ''}
         }
         caja.hidden = false;
         // El segundo alcance (D2 de COLA 32), con los dos documentos siempre nombrados y su número,
-        // también el cero: «Resto de la ficha 9 · Prospecto 18». Dicho por su nombre: «fuera de las
-        // pestañas» obligaba a bajar para saber qué era. Un documento que no se pudo leer no da cero.
-        const parte = (nombre, n, sin) => (sin ? `${nombre}: no se pudo leer` : `${nombre} ${n}`);
-        const resumen = `${parte('Resto de la ficha', cuenta.ft, f.sinFt)} · ${parte('Prospecto', cuenta.p, f.sinP)}`;
-        if (cuenta.ft + cuenta.p) {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.title = 'Apariciones fuera de las pestañas: en las secciones de la ficha técnica que no tienen pestaña y en el prospecto. Se listan al final';
-            b.textContent = `${resumen} ↓`;
-            b.addEventListener('click', () => caja.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-            estado.appendChild(b);
-        } else {
-            estado.textContent = resumen;
+        // también el cero. Van tras la raya del mapa y con ↓: no se recorren con ↑ ↓, se listan al
+        // final. Un documento que no se pudo leer no da cero.
+        for (const [nombre, clave, sin] of [['Resto de la ficha', 'ft', f.sinFt], ['Prospecto', 'p', f.sinP]]) {
+            const n = cuenta[clave];
+            const el = document.createElement(n ? 'button' : 'span');
+            const num = document.createElement('b');
+            num.textContent = sin ? 'no se pudo leer' : String(n);
+            el.append(`${nombre} `, num);
+            if (n) {
+                el.type = 'button';
+                el.append(' ↓');
+                el.title = clave === 'ft'
+                    ? 'Secciones de la ficha técnica sin pestaña en MedCheck. Se listan al final, con enlace a CIMA'
+                    : 'Texto oficial para el paciente. Se lista al final, con enlace a CIMA';
+                el.addEventListener('click', () => caja.querySelector(`[data-grupo="${clave}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+            }
+            estado.append(el);
         }
         if (f.s51?.estado === 'cargando' || f.s51?.estado === 'pendiente') estado.append(' · mirando la 5.1…');
     }
@@ -16060,109 +16043,232 @@ ${conFT ? this._capitulo5Html() : ''}
         return div;
     }
 
-    renderModalSafetyTab(med, safetyReport) {
+    /**
+     * SEGURIDAD = UN ÍNDICE Y UNA ZONA DE LECTURA (COLA 59, 25/12/2026). A la izquierda se elige, a
+     * la derecha se lee, y solo una cosa cada vez. Es el patrón índice + documento de las fichas de
+     * medicamento y de las guías técnicas; en estrecho, el índice pasa arriba en dos columnas.
+     *
+     * Qué confundía, medido con enalapril: el mismo texto salía hasta en tres sitios de la misma
+     * columna —pasajes del atajo, bloque del buscador y recorte de la tarjeta— y un atajo más una
+     * búsqueda llevaban la pestaña de 1.240 a 5.262 px (de 1.884 a 9.304 en móvil).
+     *
+     * El índice tiene dos grupos porque son dos lecturas distintas, y el título de cada uno lo dice:
+     *  - «Apartados enteros»: la 4.3, 4.4, 4.6, 4.7 y 4.9 completas, en el orden de la ficha.
+     *  - «Solo lo que dicen sobre…»: los atajos, que reúnen los pasajes de varios apartados.
+     *
+     * El texto de 4.4, 4.6 y 4.7 ya se descargaba al abrir la ficha (`analyzeSafety`), pero se
+     * enseñaba recortado a 300 caracteres. Se sigue pidiendo allí, así que aquí sale de la caché.
+     */
+    static get SEG_APARTADOS() {
+        return [
+            { sec: '4.3', titulo: 'Contraindicaciones', corto: 'Contraindicaciones', vacio: 'que no tenga contraindicaciones' },
+            { sec: '4.4', titulo: 'Advertencias y precauciones', corto: 'Advertencias', vacio: 'que no tenga advertencias' },
+            { sec: '4.6', titulo: 'Fertilidad, embarazo y lactancia', corto: 'Embarazo y lactancia', vacio: 'que no haya nada que tener en cuenta en el embarazo o la lactancia' },
+            { sec: '4.7', titulo: 'Conducción y máquinas', corto: 'Conducción', vacio: 'que no afecte a la conducción' },
+            { sec: '4.9', titulo: 'Sobredosis', corto: 'Sobredosis', vacio: 'que no haya información sobre sobredosis' },
+        ];
+    }
+
+    /** «4.3» → «seg-43», el id del panel del apartado (su texto, «seg-43-texto»). */
+    static segId(sec) { return `seg-${String(sec).replace('.', '')}`; }
+
+    renderModalSafetyTab(med) {
         // Seguimiento adicional: regulatorio, va antes que todo lo demás.
         const avisoSA = this._avisoSeguimientoAdicional(med);
-        const atajos = this._atajosSeguridadHtml();
-        const allChecks = safetyReport ? safetyReport.checks : [];
-        // H17: las secciones que CIMA no devuelve ('unknown') se agrupan en una nota
-        // compacta al pie en vez de tarjetas completas — menos ruido, mismo aviso honesto.
-        const checks = allChecks.filter(c => c.status !== 'unknown');
-        const unknownChecks = allChecks.filter(c => c.status === 'unknown');
-        const unknownNote = unknownChecks.length ? `
-    <div class="safety-unknown-note">
-        <i class="fas fa-question-circle"></i>
-        Sin sección recuperable en CIMA para: ${unknownChecks.map(c => `${c.label}${c.section ? ` (${c.section})` : ''}`).join(' · ')} — verificar la ficha técnica completa desde «Índice de la ficha».
-    </div>` : '';
-
-        // Mejora 9 (05/12/2026, opción B del contraste con Codex): las contraindicaciones (4.3) no se
-        // leían en ninguna pestaña. Van aquí, enteras y como primer epígrafe de lectura, después del
-        // aviso regulatorio y de los atajos; las advertencias siguen debajo con su propio rótulo.
-        const cabecera = `${avisoSA}${atajos}${this._contraindicacionesHtml(med)}`;
-        const tituloAdv = `<h4 class="seg-adv-tit" title="Ficha técnica, secciones 4.4, 4.6 y 4.7">Advertencias y precauciones</h4>`;
-        if (allChecks.length === 0) {
-            // Hasta el 15/11/2026 decía «No se detectaron alertas de seguridad» con un check
-            // verde: un veredicto, y además falso cuando la causa es que CIMA no sirvió nada.
-            return `${cabecera}${tituloAdv}
-    <div class="safety-unknown-note">
-        <i class="fas fa-question-circle"></i>
-        No hay texto de las secciones 4.4, 4.6 y 4.7 que mostrar para este medicamento. Eso no significa que la ficha no tenga advertencias: revisar la ficha técnica completa desde «Índice de la ficha».
-    </div>`;
-        }
-
-        if (checks.length === 0) {
-            return `${cabecera}${tituloAdv}<div class="safety-panel">${unknownNote}</div>`;
-        }
-
-        return `${cabecera}${tituloAdv}
-    <div class="safety-panel">
-        ${checks.map(check => this._renderSafetyCheckItem(med, check)).join('')}
-            ${unknownNote}
+        this._segUltimo = '4.3';
+        // La 4.3 empieza abierta y se pide en seguida, como el texto de las otras pestañas.
+        setTimeout(() => this._cargarApartadoSeguridad(med, '4.3'), 100);
+        const apartados = MedCheckApp.SEG_APARTADOS;
+        const botones = apartados.map(({ sec, titulo }) =>
+            `<button type="button" class="seg-apartado" data-sec="${sec}" aria-pressed="${sec === '4.3'}" aria-controls="${MedCheckApp.segId(sec)}"
+                title="Ficha técnica, apartado ${sec} entero" onclick="app.verApartadoSeguridad('${sec}')"><b>${sec}</b><span>${titulo}</span></button>`).join('');
+        const paneles = apartados.map(({ sec, titulo }) => {
+            const id = MedCheckApp.segId(sec);
+            return `<section id="${id}" class="seg-panel" data-sec="${sec}" aria-labelledby="${id}-tit"${sec === '4.3' ? '' : ' hidden'}>
+                <div class="section-header section-header-split">
+                    <h4 id="${id}-tit" title="Ficha técnica, sección ${sec}"><span class="seg-num">${sec}</span> <span class="seg-tit">${titulo}</span></h4>
+                    <span class="section-header-actions seg-acciones"></span>
+                </div>
+                <div class="seg-cuerpo"><div class="loading-spinner"></div></div>
+            </section>`;
+        }).join('');
+        return `${avisoSA}<div class="seg-marco"><div class="seg">
+            <nav class="seg-indice" aria-label="Qué leer en Seguridad">
+                <div class="seg-grupo" role="group" aria-labelledby="seg-tit-apartados">
+                    <p class="seg-grupo-tit" id="seg-tit-apartados">Apartados enteros</p>
+                    <div class="seg-opciones">${botones}</div>
+                </div>
+                ${this._atajosSeguridadHtml()}
+            </nav>
+            <div class="seg-lectura" id="seg-lectura">
+                ${paneles}
+                <div id="safety-atajo-resultado" class="safety-atajo-resultado" aria-live="polite" hidden></div>
             </div>
-    `;
+        </div></div>`;
+    }
+
+    /** Pulsar un apartado del índice: lo enseña entero en la zona de lectura. */
+    verApartadoSeguridad(sec) {
+        this._segMostrar(sec);
+        if (!this._segPrincipioALaVista()) this._segLlevarALaVista(this.modalBody?.querySelector('.seg'));
     }
 
     /**
-     * Contraindicaciones (4.3) en Seguridad, mejora 9 (05/12/2026). Se pinta el hueco con la pestaña
-     * y el texto se pide en seguida, como el de las otras pestañas de la ficha (4.1, 4.2, 4.5, 4.8).
-     * Espejo, no juez: si CIMA no da texto, se dice y se enlaza la ficha; nunca un «sin
-     * contraindicaciones». Lleva además el acceso a Sobredosis (4.9), que es rara y urgente.
+     * Qué ocupa la zona de lectura: un apartado (`sec`) o el resultado de un atajo (`ctx`), nunca los
+     * dos. No desplaza ni registra nada: lo usa también el buscador al saltar entre apariciones.
      */
-    _contraindicacionesHtml(med) {
-        const conFT = (med?.docs || []).some(d => d.tipo === 1);
-        if (!conFT) return '';
-        setTimeout(() => this.loadContraindicaciones(med), 100);
-        const url49 = this._ftUrlSeccion(med, '4.9');
-        const sobredosis = url49
-            ? `<p class="seg-49"><i class="fas fa-first-aid" aria-hidden="true"></i>
-                <a href="${this._escapeHtml(url49)}" ${this._destinoCima(url49)} title="Ficha técnica, sección 4.9, en CIMA">Sobredosis · lo que dice la ficha técnica ↗</a></p>`
-            : '';
-        return `${sobredosis}
-    <section id="seg-43" class="seg-43" aria-labelledby="seg-43-tit">
-        <div class="section-header section-header-split">
-            <h4 id="seg-43-tit" title="Ficha técnica, sección 4.3"><i class="fas fa-ban" aria-hidden="true"></i> Contraindicaciones</h4>
-            <span class="section-header-actions seg-43-acciones"></span>
-        </div>
-        <div class="seg-43-cuerpo"><div class="loading-spinner"></div></div>
-    </section>`;
+    _segMostrar(sec, ctx = null) {
+        const body = this.modalBody;
+        if (!body) return;
+        body.querySelectorAll('.seg-panel').forEach(p => { p.hidden = !!ctx || p.dataset.sec !== sec; });
+        body.querySelectorAll('.seg-apartado').forEach(b => b.setAttribute('aria-pressed', String(!ctx && b.dataset.sec === sec)));
+        body.querySelectorAll('.safety-atajo').forEach(b => b.setAttribute('aria-pressed', String(!!ctx && b.dataset.context === ctx)));
+        const res = body.querySelector('#safety-atajo-resultado');
+        if (res) {
+            res.hidden = !ctx;
+            if (!ctx) { res.innerHTML = ''; delete res.dataset.context; }
+        }
+        if (ctx) return;
+        this._segUltimo = sec;
+        this._cargarApartadoSeguridad(this.currentMed, sec);
     }
 
-    async loadContraindicaciones(med) {
-        const caja = this.modalBody?.querySelector('#seg-43');
-        if (!caja || caja.dataset.estado === 'cargando' || caja.dataset.estado === 'listo') return;
-        const cuerpo = caja.querySelector('.seg-43-cuerpo');
-        const acciones = caja.querySelector('.seg-43-acciones');
+    /**
+     * ¿Se ve el principio de la zona de lectura? Si ya se ve no se mueve el panel: hacerlo condensaba
+     * la cabecera sin motivo (Ernesto, 15/11/2026). «Se ve» es por debajo de lo que queda pegado
+     * (pestañas y barra del buscador) y por encima del 60 % del panel: con el índice pegado al lado se
+     * puede pulsar otro apartado estando muy abajo en un texto largo.
+     */
+    _segPrincipioALaVista() {
+        const panel = this.modal?.querySelector?.('.modal-content');
+        const lectura = this.modalBody?.querySelector?.('#seg-lectura');
+        if (!panel || typeof lectura?.getBoundingClientRect !== 'function') return false;
+        const css = getComputedStyle(panel);
+        const px = v => parseFloat(css.getPropertyValue(v)) || 0;
+        // En móvil, sin buscador, lo que tapa es la barra fina del apartado (`.ficha-apartado`).
+        const tapa = (px('--ficha-pestanas-alto') + px('--bf-alto')) || (this._esMovil?.() ? 56 : 0);
+        const y = lectura.getBoundingClientRect().top - panel.getBoundingClientRect().top;
+        return y >= tapa - 8 && y < panel.clientHeight * 0.6;
+    }
+
+    /** Lleva arriba `el`, bajo lo pegado (el margen lo pone `scroll-margin-top` en el CSS). */
+    _segLlevarALaVista(el) {
+        const sinMovimiento = !!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+        el?.scrollIntoView?.({ block: 'start', behavior: sinMovimiento ? 'auto' : 'smooth' });
+    }
+
+    /**
+     * Texto entero de un apartado en su panel, una vez por ficha. Espejo, no juez: si CIMA no da
+     * texto se dice y se enlaza la ficha; nunca un «sin contraindicaciones».
+     *
+     * `secundaria`: la petición sale de la caché y no cuenta en la analítica. Es así cuando lo pide el
+     * buscador y siempre en 4.4, 4.6 y 4.7, que ya se pidieron (y contaron) al abrir la ficha.
+     */
+    async _cargarApartadoSeguridad(med, sec, { secundaria = false } = {}) {
+        const def = MedCheckApp.SEG_APARTADOS.find(a => a.sec === sec);
+        const id = MedCheckApp.segId(sec);
+        const caja = this.modalBody?.querySelector(`#${id}`);
+        const cuerpo = caja?.querySelector?.('.seg-cuerpo');
+        if (!def || !med || !cuerpo || ['cargando', 'listo', 'vacio'].includes(caja.dataset.estado)) return;
+        const acciones = caja.querySelector('.seg-acciones');
         const panel = this._nregEnPanel;
         const vigente = () => caja.isConnected && this._nregEnPanel === panel;
-        const enlaceCima = this._enlaceSeccionCima(med, '4.3');
+        const enlaceCima = this._enlaceSeccionCima(med, sec);
+        const yaContada = secundaria || ['4.4', '4.6', '4.7'].includes(sec);
         caja.dataset.estado = 'cargando';
+        cuerpo.innerHTML = '<div class="loading-spinner"></div>';
         let html = '';
         let error = null;
-        try { html = await this.api.getDocSeccion(med.nregistro, '4.3'); } catch (e) { error = e; }
+        try { html = await this.api.getDocSeccion(med.nregistro, sec, 1, yaContada ? { headers: { 'X-MC-Autocomplete': '1' } } : {}); } catch (e) { error = e; }
         if (!vigente()) return;
         if (error && error.status !== 204) {
             caja.dataset.estado = 'error';
-            cuerpo.innerHTML = `<p class="seg-43-estado"><i class="fas fa-exclamation-triangle"></i>
-                No se ha podido cargar la 4.3 desde CIMA. Léela en la ficha antes de prescribir.
-                <button type="button" class="btn btn-sm btn-secondary seg-43-reintentar">Reintentar</button> ${enlaceCima}</p>`;
-            cuerpo.querySelector('.seg-43-reintentar')?.addEventListener('click', () => this.loadContraindicaciones(med));
+            cuerpo.innerHTML = `<p class="seg-estado"><i class="fas fa-exclamation-triangle"></i>
+                No se ha podido cargar la ${sec} desde CIMA. Léela en la ficha antes de prescribir.
+                <button type="button" class="btn btn-sm btn-secondary seg-reintentar">Reintentar</button> ${enlaceCima}</p>`;
+            cuerpo.querySelector('.seg-reintentar')?.addEventListener('click', () => this._cargarApartadoSeguridad(med, sec));
+            this._bfAlLlegarTexto();
             return;
         }
         const contenido = String(html || '').normalize('NFC');
-        caja.dataset.estado = 'listo';
         if (error || CimaAPI.textoFT(contenido).trim().length < 20) {
-            cuerpo.innerHTML = `<p class="seg-43-estado"><i class="fas fa-info-circle"></i>
-                CIMA no devuelve texto para la 4.3 de esta ficha. Eso no significa que no tenga contraindicaciones: léela en la ficha completa. ${enlaceCima}</p>`;
+            caja.dataset.estado = 'vacio';
+            cuerpo.innerHTML = `<p class="seg-estado"><i class="fas fa-info-circle"></i>
+                CIMA no devuelve texto para la ${sec} de esta ficha. Eso no significa ${def.vacio}: léela en la ficha completa. ${enlaceCima}</p>`;
+            this._bfAlLlegarTexto();
             return;
         }
+        caja.dataset.estado = 'listo';
         const medNombre = (med?.nombre || '').replace(/'/g, "\\'");
         acciones.innerHTML = `${enlaceCima}
-            <button class="btn btn-sm btn-secondary" onclick="app.copyTabContent('seg-43-texto', '${medNombre}', 'Contraindicaciones', '4.3')" title="Copiar a la historia clínica: lo seleccionado o la sección entera, con su fuente">
+            <button class="btn btn-sm btn-secondary" onclick="app.copyTabContent('${id}-texto', '${medNombre}', '${def.titulo}', '${sec}')" title="Copiar a la historia clínica: lo seleccionado o la sección entera, con su fuente" aria-label="Copiar ${def.titulo} (${sec})">
                 <i class="fas fa-copy"></i>
-            </button>${this._botonCompartir('seg-43-texto', 'Contraindicaciones (4.3)', '4.3')}`;
-        cuerpo.innerHTML = `<div id="seg-43-texto" class="section-text">${contenido}</div>`;
-        this._compactarTextoFT(cuerpo.querySelector('.section-text'));
+            </button>${this._botonCompartir(`${id}-texto`, `${def.titulo} (${sec})`, sec)}`;
+        cuerpo.innerHTML = `<div id="${id}-texto" class="section-text">${contenido}</div>`;
+        const texto = cuerpo.querySelector('.section-text');
+        this._segTituloACabecera(caja, texto);
+        this._compactarTextoFT(texto);
+        // Resaltado por categorías de la 4.4. La 4.6 NO (ver `RESALTADOS_46`: p90 10,2 % coloreado).
+        if (sec === '4.4') this._resaltarPestanaSeccion(texto, MedCheckApp.RESALTADOS_44);
+        this._segEpigrafes(cuerpo, texto);
         this._bfAlLlegarTexto();
+    }
+
+    /**
+     * `getDocSeccion` antepone el título oficial del apartado al texto. En la zona de lectura ese
+     * título ES la cabecera, así que se sube a ella en vez de repetirse una línea más abajo.
+     */
+    _segTituloACabecera(caja, texto) {
+        const primero = texto?.firstElementChild;
+        const destino = caja.querySelector('.seg-tit');
+        if (primero?.tagName !== 'STRONG' || !destino) return;
+        const titulo = primero.textContent.replace(/\s+/g, ' ').trim().replace(/\.$/, '');
+        if (titulo.length < 4 || titulo.length > 120) return;
+        destino.textContent = titulo;
+        if (primero.nextElementSibling?.tagName === 'BR') primero.nextElementSibling.remove();
+        primero.remove();
+    }
+
+    /**
+     * Epígrafes del propio apartado, como índice: la 4.4 puede pasar de diez pantallas. Son los que
+     * pone la ficha (`_bfEsEpigrafe`), en su orden y con su texto; MedCheck no titula nada. Con menos
+     * de cuatro no compensa. Plegado, para que lo primero sea el texto.
+     */
+    _segEpigrafes(cuerpo, texto) {
+        const bloques = this._bfBloques(texto).filter(b => {
+            const t = b.textContent.replace(/\s+/g, ' ').trim();
+            return t.length > 3 && t.length <= 90 && this._bfEsEpigrafe(b);
+        });
+        if (bloques.length < 4) return;
+        const det = document.createElement('details');
+        det.className = 'seg-epigrafes';
+        const sum = document.createElement('summary');
+        sum.textContent = `Ir a un epígrafe de este apartado (${bloques.length})`;
+        const lista = document.createElement('div');
+        lista.className = 'safety-passages-jumps';
+        for (const b of bloques) {
+            b.classList.add('seg-epigrafe');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'safety-passages-jump';
+            btn.textContent = b.textContent.replace(/\s+/g, ' ').trim().replace(/^[•·▪–-]\s*/, '').replace(/[:.]$/, '');
+            btn.addEventListener('click', () => {
+                // Plegado por «Lo encontrado»: quien va a un epígrafe quiere leerlo.
+                if (b.classList.contains('bf-oculto')) {
+                    this._bf.solo = false;
+                    this._bfPintarVista();
+                    this._bfFiltrar();
+                }
+                this._segLlevarALaVista(b);
+                b.classList.remove('is-flash');
+                void b.offsetWidth;
+                b.classList.add('is-flash');
+                setTimeout(() => b.classList.remove('is-flash'), 1600);
+            });
+            lista.append(btn);
+        }
+        det.append(sum, lista);
+        cuerpo.prepend(det);
     }
 
     /**
@@ -16847,7 +16953,7 @@ ${conFT ? this._capitulo5Html() : ''}
      * advertencias y precauciones de principio a fin, y marcar cada «precaución» la colorearía
      * entera. El límite de la frase está corregido respecto a la medición inicial, que arrastraba
      * palabras de más («…si vuelve», «…en pacientes»).
-     * Se ve al pulsar «Leer la 4.4 aquí» en Seguridad (`leerSeccionSeguridad`).
+     * Se ve en Seguridad, al leer la 4.4 (`_cargarApartadoSeguridad`).
      */
     static get RESALTADOS_44() {
         const L = 'a-záéíóúüñ';
@@ -17004,6 +17110,14 @@ ${conFT ? this._capitulo5Html() : ''}
             while (despues && vacio(despues)) despues = despues.nextElementSibling;
             if (antes && despues) despues.classList.add('ft-tras-hueco');
             el.remove();
+        });
+        // Word exporta el hueco entre la viñeta y el texto como un <span> de hasta 26 espacios duros:
+        // la primera línea salía desplazada 100 px y las demás no (25/12/2026). Solo se quita si es
+        // lo primero de la viñeta y no lleva ningún carácter visible.
+        contenedor.querySelectorAll('li').forEach(li => {
+            const sp = li.firstElementChild;
+            if (sp?.tagName === 'SPAN' && !li.firstChild.textContent.trim() && vacio(sp)
+                && !(sp.previousSibling?.textContent || '').trim()) sp.remove();
         });
         contenedor.querySelectorAll('table').forEach(table => {
             if (table.closest('.table-scroll-wrapper')) return;
@@ -22011,6 +22125,7 @@ ${conFT ? this._capitulo5Html() : ''}
         if (inicial) {
             if (movil) this._vigilarPestanasFicha();
             else this._vigilarCabeceraFicha();
+            this._vigilarAltoBuscador();
             return;
         }
         const panel = this.modal.querySelector('.modal-content');
@@ -22065,6 +22180,19 @@ ${conFT ? this._capitulo5Html() : ''}
             }, { root: panel });
             this._obsCabeceraFicha.observe(cabecera);
         }
+    }
+
+    /** `--bf-alto`: lo que tapa la parte pegada del buscador, en PC y en móvil. Cerrado mide 0. */
+    _vigilarAltoBuscador() {
+        this._obsAltoBuscador?.disconnect();
+        const panel = this.modal.querySelector('.modal-content');
+        const fija = this.modalBody.querySelector('#bf-barra .bf-fija');
+        if (!panel || !fija) return;
+        const medir = () => panel.style.setProperty('--bf-alto', `${fija.offsetHeight || 0}px`);
+        medir();
+        if (typeof ResizeObserver === 'undefined') return;
+        this._obsAltoBuscador = new ResizeObserver(medir);
+        this._obsAltoBuscador.observe(fija);
     }
 
     /** Fármaco y apartado que se leen, en la barra fina de la ficha (ver `setupMovil`). */
@@ -26757,9 +26885,9 @@ ${conFT ? this._capitulo5Html() : ''}
                         icon: 'fa-shield-alt',
                         action: { type: 'modalTab', tab: 'safety' },
                         body: `
-                            <p>En <span class="guide-key">Seguridad</span>, cada atajo lleva a lo que la ficha técnica dice sobre embarazo, lactancia, edad avanzada, conducción, insuficiencia renal o hepática, y disfagia o sonda: los pasajes de sus apartados oficiales, con enlace a CIMA.</p>
-                            <p>Se abre uno cada vez y no se queda puesto al pasar a otra ficha. Si no aparece ningún pasaje, eso no significa que la ficha no diga nada: el enlace lleva al apartado completo.</p>
-                            <p>Cada atajo lee solo sus apartados. Debajo, <span class="guide-key">Buscar «renal» en toda la ficha</span> (o la palabra de ese atajo) abre el buscador de la ficha con esa palabra y su familia —riñón, nefro-— en <span class="guide-highlight">todos los apartados</span>, la 5.1 y el prospecto: lo que importa puede estar en otro apartado, como las contraindicaciones de la 4.3.</p>
+                            <p>En <span class="guide-key">Seguridad</span> se elige en el índice y se lee al lado (en el móvil, debajo). Arriba, los <strong>apartados enteros</strong>; en este grupo, cada atajo reúne solo lo que la ficha técnica dice sobre embarazo, lactancia, edad avanzada, conducción, insuficiencia renal o hepática, y disfagia o sonda: los pasajes de sus apartados oficiales, con enlace a CIMA.</p>
+                            <p>Se lee una cosa cada vez y no se queda puesta al pasar a otra ficha. Si no aparece ningún pasaje, eso no significa que la ficha no diga nada: el enlace lleva al apartado completo.</p>
+                            <p>Cada atajo lee solo sus apartados, que van escritos debajo de su nombre. Bajo el título, <span class="guide-key">Buscar «renal» en toda la ficha</span> (o la palabra de ese atajo) abre el buscador de la ficha con esa palabra y su familia —riñón, nefro-— en <span class="guide-highlight">todos los apartados</span>, la 5.1 y el prospecto: lo que importa puede estar en otro apartado, como la farmacocinética de la 5.2.</p>
                             <p class="guide-case"><strong>Caso</strong>Duda sobre un antibiótico en el embarazo: abres su ficha, pulsas «Embarazo» y lees lo que dice su 4.6, sin buscarlo en el PDF.</p>
                         `,
                     },
@@ -26919,8 +27047,8 @@ ${conFT ? this._capitulo5Html() : ''}
                         icon: 'fa-shield-alt',
                         action: { type: 'modalTab', tab: 'safety' },
                         body: `
-                            <p>Seguridad empieza por las <strong>contraindicaciones (4.3)</strong> completas, con un acceso a la 4.9 (sobredosis), y sigue con las secciones 4.4, 4.6 y 4.7 y, con sus atajos, los pasajes que la ficha dedica a embarazo, lactancia, edad avanzada, conducción, insuficiencia renal o hepática, y disfagia o sonda.</p>
-                            <p>El texto es el de la ficha, sin valoración propia. Debajo de cada extracto, <span class="guide-key">Leer la 4.x aquí</span> despliega el apartado entero en su propia tarjeta, y <span class="guide-key">Ver sección en CIMA ↗</span> lo abre en la fuente y señala el pasaje cuando se puede localizar.</p>
+                            <p>Seguridad es un índice y una zona de lectura. Abre por las <strong>contraindicaciones (4.3)</strong>; en el índice están también enteras la 4.4, la 4.6, la 4.7 y la 4.9 (sobredosis) y, en <span class="guide-key">Solo lo que dicen sobre…</span>, los pasajes que la ficha dedica a embarazo, lactancia, edad avanzada, conducción, insuficiencia renal o hepática, y disfagia o sonda.</p>
+                            <p>El texto es el de la ficha, sin valoración propia. En los apartados largos, <span class="guide-key">Ir a un epígrafe de este apartado</span> despliega los títulos que pone la propia ficha y lleva al que elijas. <span class="guide-key">Ver sección en CIMA ↗</span> abre el apartado en la fuente; al lado están copiar y, donde el navegador lo permite, compartir.</p>
                             <p class="guide-case"><strong>Caso</strong>Duda sobre si un hipnótico lleva advertencias para la edad avanzada: pulsas «Edad avanzada» y lees los pasajes de su 4.2 y su 4.4.</p>
                         `,
                     },
@@ -26941,8 +27069,8 @@ ${conFT ? this._capitulo5Html() : ''}
                         icon: 'fa-search',
                         action: { type: 'modalTab', tab: 'interactions' },
                         body: `
-                            <p><span class="guide-key">Buscar</span> (o <span class="guide-key">Ctrl+F</span> con la ficha abierta; con una palabra seleccionada, la busca) encuentra una palabra en <span class="guide-highlight">todas las pestañas a la vez</span>, también en lo que no se ve: el texto completo de 4.4, 4.6 y 4.7, la 5.1 de Índice de la ficha (se despliega al llegar a ella), el resto de la ficha técnica y el prospecto.</p>
-                            <p>Cada pestaña dice cuántas veces aparece; el contador, cuántas hay en las pestañas («3 de 71 en pestañas»), y debajo, cuántas en el resto de la ficha y en el prospecto. Las flechas (o <span class="guide-key">Intro</span> y <span class="guide-key">F3</span>) saltan de una a otra; en una tabla, como la de Reacciones adversas, se ve con la cabecera de su columna (la frecuencia) y si no cabe, la barra la escribe. En <span class="guide-key">Lo encontrado</span> se ven los párrafos con la palabra y su epígrafe, y lo demás queda plegado en su sitio; <span class="guide-key">Todo</span> enseña la sección entera. Al pasar a otra ficha de la lista, sigue buscando lo mismo; <span class="guide-key">Continuar en Varias fichas</span> añade esta a tu lista para seguir en otras. Para buscar <span class="guide-highlight">varias palabras a la vez</span>, sepáralas con <span class="guide-key">|</span> o con <span class="guide-key">O</span> en mayúscula: «ansiedad | insomnio». <span class="guide-key">Palabras relacionadas</span> dice si se busca también la familia de lo escrito (riñón: renal, nefropatía; comidas: alimentos, «con el estómago vacío») y despliega esas palabras para elegir una. Lo que escribes no sale de tu navegador.</p>
+                            <p><span class="guide-key">Buscar</span> (o <span class="guide-key">Ctrl+F</span> con la ficha abierta; con una palabra seleccionada, la busca) encuentra una palabra en <span class="guide-highlight">todas las pestañas a la vez</span>, también en lo que no se ve: los apartados de Seguridad, la 5.1 de Índice de la ficha (se despliega al llegar a ella), el resto de la ficha técnica y el prospecto.</p>
+                            <p>Bajo la caja, un mapa dice <span class="guide-highlight">dónde aparece</span>: un botón por apartado con su número (Posología 8, Advertencias 27…) que lleva a la primera, y el apartado que lees va señalado. Tras la raya, lo que se lista al final: el resto de la ficha y el prospecto. El contador («21 de 62») dice por cuál vas. Las flechas (o <span class="guide-key">Intro</span> y <span class="guide-key">F3</span>) saltan de una a otra; en una tabla, como la de Reacciones adversas, se ve con la cabecera de su columna (la frecuencia) y si no cabe, la barra la escribe. En <span class="guide-key">Lo encontrado</span> se ven los párrafos con la palabra y su epígrafe, y lo demás queda plegado en su sitio; <span class="guide-key">Todo</span> enseña la sección entera. Al pasar a otra ficha de la lista, sigue buscando lo mismo; <span class="guide-key">Continuar en Varias fichas</span> añade esta a tu lista para seguir en otras. Para buscar <span class="guide-highlight">varias palabras a la vez</span>, sepáralas con <span class="guide-key">|</span> o con <span class="guide-key">O</span> en mayúscula: «ansiedad | insomnio». <span class="guide-key">Palabras relacionadas</span> dice si se busca también la familia de lo escrito (riñón: renal, nefropatía; comidas: alimentos, «con el estómago vacío») y despliega esas palabras para elegir una. Lo que escribes no sale de tu navegador.</p>
                             <p>Al <span class="guide-highlight">seleccionar una palabra</span> de la ficha aparece una barra junto a ella: <span class="guide-key">Buscar en MedCheck</span> abre sus medicamentos (Atrás vuelve a la ficha; con Ctrl+clic, en otra pestaña) y <span class="guide-key">En esta ficha</span> la busca aquí.</p>
                             <p class="guide-case"><strong>Caso</strong>¿Qué dice la ficha del potasio? Escribes «potasio» y ves sus párrafos en Posología, Interacciones y Seguridad; en <span class="guide-key">Palabras relacionadas</span>, «hiperpotasemia», que la ficha usa en otros sitios.</p>
                         `,

@@ -303,24 +303,21 @@ console.log("--- acordeón de la 5.1 («Índice de la ficha») ---");
     cierto('se pueden apagar los resaltados para leer el original', /ev51-plano/.test(cargar) && /ev51-activar/.test(cargar));
 }
 
-// --- Opción B de la mejora 9 (05/12/2026): la 4.3 en Seguridad -----------------------------------
-console.log('--- contraindicaciones (4.3) en Seguridad ---');
+// --- Seguridad: los apartados enteros (4.3 desde el 05/12/2026; todos desde el 25/12/2026, COLA 59) ---
+console.log('--- apartados enteros en Seguridad ---');
 {
     const cuerpo = (firma) => { const i = appSrc.indexOf(firma); return i === -1 ? '' : appSrc.slice(i, appSrc.indexOf('\n    }\n', i)); };
-    const seg = cuerpo('    renderModalSafetyTab(med, safetyReport) {');
-    const html43 = cuerpo('    _contraindicacionesHtml(med) {');
-    const cargar43 = cuerpo('    async loadContraindicaciones(med) {');
-    cierto('Seguridad pinta la 4.3 en sus tres salidas, antes de las advertencias',
-        /this\._contraindicacionesHtml\(med\)/.test(seg) && (seg.match(/\$\{cabecera\}\$\{tituloAdv\}/g) || []).length === 3);
-    cierto('el rótulo dice «Contraindicaciones» y el número va en el `title`',
-        /title="Ficha técnica, sección 4\.3"[^>]*>[^<]*<i[^>]*><\/i> Contraindicaciones</.test(html43));
-    cierto('acceso a la 4.9 (sobredosis) en CIMA', /_ftUrlSeccion\(med, '4\.9'\)/.test(html43) && /Sobredosis/.test(html43));
-    cierto('una respuesta tardía no se pinta en otra ficha', /this\._nregEnPanel === panel/.test(cargar43) && /if \(!vigente\(\)\) return;/.test(cargar43));
+    const defs = cuerpo('    static get SEG_APARTADOS() {');
+    const cargar = cuerpo('    async _cargarApartadoSeguridad(med, sec, { secundaria = false } = {}) {');
+    cierto('se leen la 4.3, la 4.4, la 4.6, la 4.7 y la 4.9, en el orden de la ficha',
+        [...defs.matchAll(/sec: '([\d.]+)'/g)].map(m => m[1]).join(' ') === '4.3 4.4 4.6 4.7 4.9');
+    cierto('una respuesta tardía no se pinta en otra ficha', /this\._nregEnPanel === panel/.test(cargar) && /if \(!vigente\(\)\) return;/.test(cargar));
     cierto('error y «sin texto» se dicen, con enlace a CIMA, y nunca «sin contraindicaciones»',
-        /No se ha podido cargar la 4\.3/.test(cargar43) && /no significa que no tenga contraindicaciones/.test(cargar43)
-        && !/(no tiene|sin) contraindicaciones(?! en)/i.test(cargar43.replace(/no significa que no tenga contraindicaciones/, '')));
-    cierto('el buscador de la ficha la cuenta en Seguridad y no en «resto de la ficha»',
-        /'\.bf-seguridad \.section-text, #seg-43-texto'/.test(appSrc) && /!MedCheckApp\._bfEs43\(s\)/.test(appSrc));
+        /No se ha podido cargar la \$\{sec\}/.test(cargar) && /Eso no significa \$\{def\.vacio\}/.test(cargar)
+        && /vacio: 'que no tenga contraindicaciones'/.test(defs) && (defs.match(/vacio: 'que no /g) || []).length === 5
+        && !/(no tiene|sin) (contraindicaciones|advertencias)/i.test(cargar.replace(/^\s*(\/\/|\*).*$/gm, '')));
+    cierto('el buscador de la ficha marca en ellos y no los repite en «resto de la ficha»',
+        /'\.seg-panel \.section-text'/.test(appSrc) && /static get BF_SEGURIDAD\(\) \{ return MedCheckApp\.SEG_APARTADOS\.map/.test(appSrc));
 }
 
 console.log(failures === 0 ? '\nTODO VERDE' : `\n${failures} FALLO(S)`);

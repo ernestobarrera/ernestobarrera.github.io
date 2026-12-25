@@ -5225,11 +5225,8 @@ body.med-panel-resizing {
     border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
-/* Un camino por apartado (mejora 10): leer aquí, o salir a CIMA. Siempre debajo del extracto. */
 .safety-check-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-md); margin-top: var(--space-sm); }
 .safety-check-acciones .section-cima-link { font-size: 0.8rem; color: var(--primary); white-space: nowrap; }
-.safety-seccion-completa { margin-top: var(--space-sm); padding: var(--space-sm) var(--space-md); background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-sm); overflow-wrap: anywhere; }
-.safety-seccion-completa table { display: block; max-width: 100%; overflow-x: auto; }
 
 /* Menciones de la ficha técnica: todos los pasajes abiertos, con tablas conservadas. */
 .safety-passages { margin-top: var(--space-md); min-width: 0; background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-sm); padding: var(--space-sm) var(--space-md) var(--space-md); }
@@ -5501,6 +5498,8 @@ div.section-text th .ft-tras-hueco {
 }
 
 .section-text li {
+    /* CIMA mezcla en la misma lista viñetas por dentro y por fuera: aquí, todas por fuera. */
+    list-style-position: outside !important;
     margin-bottom: var(--space-xs) !important;
     margin-left: 0 !important;
     padding-left: 0 !important;
@@ -7174,69 +7173,282 @@ div.section-text th .ft-tras-hueco {
     color: var(--text-secondary);
 }
 
-/* Atajos de contexto de la pestaña Seguridad (15/11/2026, sustituyen al conmutador de la
-   cabecera). Pulsado en el color de navegación, no en el de aviso: abrir un atajo no avisa de
-   nada, solo lleva a lo que dice la ficha. */
-.safety-atajos {
-    /* El atajo la lleva arriba al pulsarlo: queda bajo las pestañas, no detrás. */
-    scroll-margin-top: calc(var(--ficha-pestanas-alto, 0px) + var(--space-sm));
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem 0.6rem;
-    margin-bottom: 0.75rem;
+/* SEGURIDAD: UN ÍNDICE Y UNA ZONA DE LECTURA (COLA 59, 25/12/2026; ver `renderModalSafetyTab`).
+   El ancho que manda es el del panel, que se puede estirar, no el de la ventana: por eso una consulta
+   de contenedor. Por debajo de 560 px, y en navegadores sin ella, el índice va arriba en dos columnas
+   con todo a la vista; por encima, a la izquierda y pegado, y el texto queda en unos 60-75 caracteres
+   por línea, que es lo que se lee mejor (a todo el ancho del panel pasaba de 85). */
+.seg-marco {
+    container: seg / inline-size;
 }
 
-.safety-atajos-label {
-    font-size: 0.8rem;
+/* Lo que tapa el texto por arriba, en una sola cifra: en PC, las pestañas pegadas más el buscador; en
+   móvil, el buscador o, con él cerrado, la barra fina con el nombre del apartado. */
+#med-modal .modal-content {
+    --ficha-tapa: calc(var(--ficha-pestanas-alto, 0px) + var(--bf-alto, 0px));
+}
+
+@media (max-width: 768px) {
+    #med-modal .modal-content:not(.bf-abierta) {
+        --ficha-tapa: 56px;
+    }
+}
+
+.seg {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
+    align-items: start;
+    /* Al elegir se lleva arriba el conjunto: queda bajo lo pegado, no detrás. */
+    scroll-margin-top: calc(var(--ficha-tapa, 0px) + var(--space-sm));
+}
+
+.seg-indice {
+    display: grid;
+    gap: var(--space-sm);
+    min-width: 0;
+}
+
+.seg-grupo-tit {
+    margin: 0 0 4px;
     color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
 }
 
-.safety-atajos-botones {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
+.seg-opciones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
 }
 
+/* Las dos clases de opción, con la misma caja: una columna para el número o el icono y otra para el
+   nombre, así los nombres quedan alineados. Elegida, en el color de navegación, no en el de aviso:
+   elegir no avisa de nada. */
+.seg-apartado,
 .safety-atajo {
-    display: inline-flex;
+    display: grid;
+    grid-template-columns: 1.6rem minmax(0, 1fr);
     align-items: center;
-    gap: 0.35rem;
-    min-height: 32px;
-    padding: 0.3rem 0.6rem;
-    background: transparent;
+    min-height: 36px;
+    padding: 3px 8px;
     border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
+    background: transparent;
     color: var(--text-secondary);
     font: inherit;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 500;
+    line-height: 1.25;
+    text-align: left;
     cursor: pointer;
-    transition: all var(--transition-fast);
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.seg-apartado b {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.safety-atajo i {
+    font-size: 0.8rem;
 }
 
 .safety-atajo small {
+    display: block;
     color: var(--text-muted);
     font-size: 0.7rem;
+    font-weight: 400;
 }
 
+.seg-apartado:hover,
 .safety-atajo:hover {
     border-color: var(--border-hover);
     background: var(--bg-surface-hover);
+    color: var(--text-primary);
 }
 
+.seg-apartado:focus-visible,
+.safety-atajo:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+}
+
+.seg-apartado[aria-pressed="true"],
 .safety-atajo[aria-pressed="true"] {
-    background: var(--primary-light);
     border-color: var(--primary);
+    background: var(--primary-light);
     color: var(--primary);
+    font-weight: 600;
 }
 
-.safety-atajo-resultado:empty {
+@container seg (min-width: 560px) {
+    .seg {
+        grid-template-columns: 178px minmax(0, 1fr);
+        column-gap: var(--space-lg);
+    }
+
+    .seg-indice {
+        position: sticky;
+        top: calc(var(--ficha-tapa, 0px) + var(--space-sm));
+        max-height: calc(100dvh - var(--ficha-tapa, 0px) - 2 * var(--space-sm));
+        gap: var(--space-md);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+    }
+
+    .seg-opciones {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+
+    .seg-apartado,
+    .safety-atajo {
+        min-height: 32px;
+        border-width: 0 0 0 2px;
+        border-color: var(--border-default);
+        border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+}
+
+/* Zona de lectura: el texto, sin cajas dentro de cajas. */
+.seg-lectura {
+    min-width: 0;
+}
+
+/* Con el panel muy ancho, la línea no crece con él; las tablas sí. */
+.seg-lectura .section-text :is(p, li),
+.seg-lectura .safety-passage-original > :is(p, ul, ol) {
+    max-width: 40rem;
+}
+
+.seg-panel[hidden],
+.safety-atajo-resultado[hidden] {
     display: none;
 }
 
-.safety-atajo-resultado {
-    margin-bottom: 0.75rem;
+.seg-num {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+}
+
+.seg-lectura .section-text {
+    padding: 0;
+    background: none;
+}
+
+.seg-estado {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}
+
+.seg-epigrafes,
+.seg-lectura .safety-passages-index {
+    margin: 0 0 var(--space-md);
+    padding: 6px 10px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+}
+
+.seg-epigrafes summary {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.seg-epigrafes[open] summary {
+    margin-bottom: 6px;
+}
+
+.seg-lectura .safety-passages-jumps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+}
+
+.safety-passages-jumps-sec {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    align-items: baseline;
+    font-size: 0.8rem;
+}
+
+.safety-passages-jumps-sec b {
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.safety-passages-jumps-sec span {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.9rem;
+}
+
+@container seg (min-width: 760px) {
+    .seg-epigrafes .safety-passages-jumps {
+        grid-template-columns: 1fr 1fr;
+        column-gap: var(--space-md);
+    }
+}
+
+.seg-epigrafe {
+    scroll-margin-top: calc(var(--ficha-tapa, 0px) + var(--space-md));
+}
+
+.section-text .seg-epigrafe.is-flash {
+    background: var(--primary-light) !important;
+}
+
+/* Pasajes de un atajo: el índice ya dice cuál se ha elegido, así que sobran el icono, el anillo y las
+   tres cajas anidadas que llevaba como tarjeta. */
+.seg-lectura .safety-check-item {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    scroll-margin-top: calc(var(--ficha-tapa, 0px) + var(--space-lg));
+}
+
+.seg-lectura .safety-check-icon {
+    display: none;
+}
+
+.seg-lectura .safety-check-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px var(--space-sm);
+    min-height: 34px;
+    margin-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--border-default);
+    padding-bottom: var(--space-sm);
+}
+
+.seg-lectura .safety-check-title {
+    margin: 0;
+    color: var(--primary);
+    font-size: 1rem;
+}
+
+.seg-lectura .safety-atajo-buscar {
+    margin: var(--space-sm) 0 var(--space-md);
+}
+
+.seg-lectura .safety-passages {
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.seg-lectura .safety-passages-section-head {
+    top: calc(var(--ficha-tapa, 0px) - 1px);
+}
+
+.seg-lectura .safety-passage {
+    scroll-margin-top: calc(var(--ficha-tapa, 0px) + 3rem);
 }
 
 /* Del atajo a «Buscar en esta ficha» (15/12/2026): dice qué apartados se leyeron y ofrece toda la ficha. */
@@ -7283,12 +7495,6 @@ div.section-text th .ft-tras-hueco {
     height: 18px;
     margin: 0;
     border-width: 2px;
-}
-
-@media (max-width: 768px) {
-    .safety-atajo {
-        min-height: 40px;
-    }
 }
 
 /* H13: el principio activo de Equivalencias es un salto visible al buscador */
@@ -11703,39 +11909,6 @@ code {
     color: var(--primary);
     text-decoration: underline;
     cursor: pointer;
-}
-
-/* Seguridad: contraindicaciones (4.3) como primer epígrafe de lectura, y acceso a la 4.9. */
-.seg-49 {
-    margin: 0.6rem 0 0;
-    font-size: 0.82rem;
-}
-
-.seg-49 > i {
-    margin-right: 0.35rem;
-    color: var(--text-muted);
-}
-
-.seg-49 a {
-    color: var(--primary);
-}
-
-.seg-43 {
-    margin: 0.9rem 0 1.2rem;
-}
-
-.seg-43 h4 i {
-    color: var(--danger);
-    margin-right: 0.3rem;
-}
-
-.seg-43-estado {
-    font-size: 0.85rem;
-    color: var(--text-secondary);
-}
-
-.seg-adv-tit {
-    margin: 0.4rem 0 0.6rem;
 }
 
 .ev51-summary {
@@ -16385,28 +16558,23 @@ a.ipt-item:hover {
     border-color: var(--bf);
 }
 
-/* Contador de apariciones en cada pestaña. Con pseudo-elemento y no con un span: el rótulo de la
-   pestaña se lee como texto en otros sitios (barra fina del apartado en móvil). */
-.modal-tab[data-bf-n]::after {
-    content: attr(data-bf-n);
-    display: inline-block;
-    min-width: 1.35em;
-    margin-left: 4px;
-    padding: 0 5px;
-    border: 1.5px solid var(--bf);
-    border-radius: 999px;
-    color: var(--bf-fuerte);
-    font-size: 0.72rem;
-    line-height: 1.15rem;
-    text-align: center;
-}
-
 /* La barra va pegada bajo las pestañas, que miden --ficha-pestanas-alto (ver _vigilarCabeceraFicha). */
 #med-modal .modal-tabs:has(+ .bf-barra:not([hidden])) {
     margin-bottom: 0;
 }
 
+/* Solo `.bf-fija` va pegada: qué busco, dónde aparece y por cuál voy (ver `_bfBarraHtml`). La barra
+   no hace caja (`contents`) para que lo pegado lo esté a lo largo de toda la ficha. */
 .bf-barra {
+    display: contents;
+}
+
+.bf-barra[hidden] {
+    display: none;
+}
+
+.bf-fija {
+    container: bf / inline-size;
     position: sticky;
     top: var(--ficha-pestanas-alto, 0px);
     z-index: 3;
@@ -16414,14 +16582,89 @@ a.ipt-item:hover {
     flex-wrap: wrap;
     align-items: center;
     gap: 6px 8px;
-    margin-bottom: var(--space-lg);
     padding: var(--space-sm) 0;
     border-bottom: 1px solid var(--border-default);
     background: var(--bg-surface);
 }
 
-.bf-barra[hidden] {
+.bf-pasos {
+    display: inline-flex;
+    gap: 4px;
+}
+
+.bf-opciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin: var(--space-sm) 0 var(--space-lg);
+    font-size: 0.8rem;
+}
+
+/* Sin término escrito no hay nada que situar ni que ajustar. */
+.bf-vacia .bf-vista,
+.bf-vacia .bf-donde,
+.bf-vacia .bf-rel-btn,
+.bf-vacia .bf-lista {
     display: none;
+}
+
+.bf-solo-lector {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Dónde aparece: los apartados que recorren ↑ ↓ y, tras la raya, lo que se lista al final. */
+.bf-donde {
+    flex: 1 0 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    font-size: 0.78rem;
+}
+
+.bf-mapa {
+    display: contents;
+}
+
+.bf-mapa button {
+    padding: 2px 9px;
+    border: 1px solid var(--border-hover);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.bf-mapa button b,
+.bf-fuera-estado b {
+    color: var(--text-primary);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.bf-mapa button:hover {
+    border-color: var(--bf);
+    color: var(--text-primary);
+}
+
+.bf-mapa button[aria-current="true"] {
+    border-color: var(--bf);
+    background: var(--bf-halo);
+    color: var(--text-primary);
+}
+
+.bf-mapa button:focus-visible,
+.bf-fuera-estado button:focus-visible {
+    outline: 2px solid var(--bf);
+    outline-offset: 1px;
 }
 
 .bf-campo {
@@ -16498,8 +16741,7 @@ a.ipt-item:hover {
 
 /* COLA 32 (D3): la pista de las varias palabras, bajo la caja y también en táctil. */
 .bf-pista {
-    flex: 1 0 100%;
-    margin: -2px 0 0;
+    margin: 0;
     color: var(--text-muted);
     font-size: 0.74rem;
     line-height: 1.3;
@@ -16601,13 +16843,22 @@ a.ipt-item:hover {
     background: var(--bf-halo);
 }
 
-.bf-fila2 {
-    flex: 1 0 100%;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 12px;
-    font-size: 0.82rem;
+/* Barra estrecha (móvil, o el panel encogido en PC): primera línea, buscar; segunda, por cuál voy y
+   qué se ve; después, dónde aparece. */
+@container bf (max-width: 540px) {
+    .bf-campo { order: 1; flex-basis: 140px; }
+    .bf-pasos { order: 2; }
+    .bf-cerrar { order: 3; }
+
+    .bf-cont {
+        order: 4;
+        flex: 1 0 calc(100% - 190px);
+        text-align: left;
+    }
+
+    .bf-vista { order: 5; }
+    .bf-donde { order: 6; }
+    .bf-ctx { order: 7; }
 }
 
 /* Paso a Varias fichas con la búsqueda puesta (COLA 39), o cómo se sigue si ya se está en ella. */
@@ -16745,9 +16996,8 @@ a.ipt-item:hover {
     margin-left: 2px;
 }
 
-/* En la línea de abajo, a la derecha: bajo los botones a los que se refieren (D3 de COLA 32). */
 .bf-atajos {
-    margin: 0 0 0 auto;
+    margin: 0;
     color: var(--text-muted);
     font-size: 0.74rem;
 }
@@ -16964,11 +17214,20 @@ a.ipt-item:hover {
 }
 
 .bf-fuera-estado {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 10px;
     color: var(--text-muted);
 }
 
+.bf-mapa:not(:empty) + .bf-fuera-estado:not(:empty) {
+    padding-left: 8px;
+    border-left: 1px solid var(--border-hover);
+}
+
 .bf-fuera-estado button {
-    padding: 0;
+    padding: 2px 0;
     border: 0;
     background: none;
     color: var(--primary);
@@ -16976,6 +17235,10 @@ a.ipt-item:hover {
     text-decoration: underline;
     text-underline-offset: 2px;
     cursor: pointer;
+}
+
+.bf-fuera-estado button b {
+    color: inherit;
 }
 
 /* La marca */
@@ -17079,31 +17342,8 @@ tr.bf-plegado button::after {
     font-size: 0.82rem;
 }
 
-/* Seguridad: texto completo de 4.4, 4.6 y 4.7 encima de las tarjetas */
-.bf-seguridad {
-    margin-bottom: var(--space-lg);
-    padding: var(--space-sm) var(--space-md);
-    border: 1px solid var(--border-default);
-    border-left: 3px solid var(--bf);
-    border-radius: var(--radius-md);
-}
-
-.bf-seguridad[hidden],
-.bf-seg-sec[hidden],
 .bf-fuera[hidden] {
     display: none;
-}
-
-.bf-seg-titulo {
-    margin: 0 0 var(--space-sm);
-    color: var(--text-muted);
-    font-size: 0.82rem;
-}
-
-.bf-seg-sec h5 {
-    margin: var(--space-sm) 0;
-    font-size: 0.9rem;
-    color: var(--text-primary);
 }
 
 /* Fuera de las pestañas: resto de la ficha y prospecto */
@@ -17111,6 +17351,10 @@ tr.bf-plegado button::after {
     margin-top: var(--space-xl);
     padding-top: var(--space-md);
     border-top: 1px solid var(--border-default);
+}
+
+.bf-fuera-grupo {
+    scroll-margin-top: calc(var(--ficha-tapa, 0px) + var(--space-md));
 }
 
 .bf-fuera-grupo + .bf-fuera-grupo {
@@ -17174,36 +17418,32 @@ tr.bf-plegado button::after {
 
 @media (max-width: 768px) {
     /* En móvil las pestañas no se pegan: la barra de búsqueda se pega sola arriba, y mientras está
-       abierta sustituye a la barra fina del apartado (el contador ya dice en qué pestaña se está). */
-    .bf-barra {
+       abierta sustituye a la barra fina del apartado (el mapa ya señala en cuál se está). */
+    .bf-fija {
         top: 0;
         gap: 6px;
+    }
+
+    .bf-opciones {
         margin-bottom: var(--space-md);
     }
 
-    .bf-campo {
-        flex-basis: 140px;
+    /* Todo el mapa a la vista y compacto: una fila deslizante escondería apartados. */
+    .bf-donde {
+        gap: 4px;
+        font-size: 0.72rem;
     }
 
-    /* El contador («14 de 25 · Seguridad») baja a su propia línea: en móvil las pestañas no se ven,
-       así que es lo que dice dónde se está, y junto al campo empujaba la × a otra fila. */
-    .bf-campo { order: 1; }
-    .bf-ant { order: 2; }
-    .bf-sig { order: 3; }
-    .bf-cerrar { order: 4; }
-
-    .bf-cont {
-        order: 5;
-        flex: 1 0 100%;
-        min-width: 0;
-        font-size: 0.78rem;
-        text-align: left;
+    .bf-mapa button {
+        min-height: 24px;
+        padding: 1px 7px;
     }
 
-    .bf-pista,
-    .bf-ctx { order: 6; }
-    .bf-fila2 { order: 7; }
-    .bf-vocab { order: 8; }
+    .bf-mapa:not(:empty) + .bf-fuera-estado:not(:empty) {
+        gap: 2px 8px;
+        padding-left: 2px;
+        border-left: 0;
+    }
 
     .bf-abierta .ficha-apartado {
         display: none;

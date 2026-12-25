@@ -647,32 +647,27 @@ console.log('\n— La señalética de los checks de contexto —');
         'los checks ofrecen además la sección en CIMA, y le pasan la frase que casó');
     // Un solo sitio desde el 15/11/2026: `_renderSafetyCheckItem`, para las secciones clave y
     // para los atajos. El Safety Checker suelto se retiró con el contexto global.
-    ok((app2.match(/\$\{leerAquiBtn\}\$\{verEnCimaBtn\}/g) || []).length === 1,
+    ok((app2.match(/safety-check-acciones">\$\{verEnCimaBtn\}/g) || []).length === 1,
         'en el único sitio donde se pintan los checks (secciones clave y atajos)');
     ok(/id="4\.8"|encodeURIComponent\(seccion\)/.test(app2),
         'el ancla se compone con el identificador de la fuente');
 
-    // Y la lectura dentro de MedCheck se queda: son dos cosas distintas. Desde el 20/11/2026
-    // (mejora 10) se lee en la propia tarjeta, no en un visor que sustituía la ficha.
-    ok(/leerSeccionSeguridad\(btn, nregistro, seccion\)[\s\S]{0,2000}this\.api\.getDocSeccion\(nregistro, seccion\)/.test(app2),
+    // Y la lectura dentro de MedCheck se queda: son dos cosas distintas. Desde el 25/12/2026
+    // (COLA 59) el apartado se lee entero en la zona de lectura de Seguridad, sin botón de por medio.
+    ok(/async _cargarApartadoSeguridad\(med, sec[\s\S]{0,2000}this\.api\.getDocSeccion\(med\.nregistro, sec, 1,/.test(app2),
         'la lectura interna NO se retira');
 }
 
 console.log('\n— Seguridad: un camino por apartado (mejora 10, 20/11/2026) —');
 {
-    // Antes: «Ver Sección 4.4» (visor que sustituía la ficha, sin vuelta), «4.4 en CIMA» y un
-    // «Ver información completa» que no era enlace. Ahora una acción principal y una secundaria,
-    // las dos debajo del extracto, y el mismo rótulo de CIMA que el resto de la ficha.
+    // Lo que queda de aquella mejora: un solo rótulo para salir a CIMA, siempre debajo del extracto,
+    // y nada que sustituya la ficha sin camino de vuelta. Leer dentro lo da el índice (COLA 59).
     const med = { nregistro: '12345', nombre: 'X 20 mg', docs: [{ tipo: 1, secc: true, urlHtml: 'https://cima.aemps.es/cima/dochtml/ft/12345/FT_12345.html' }] };
     const core = { context: null, label: 'Advertencias y precauciones especiales', section: '4.4', status: 'info', message: '', excerpt: 'Hipotensión sintomática…', isCore: true };
     const h = app._renderSafetyCheckItem(med, core);
-    ok(/<button type="button" class="btn btn-sm btn-secondary safety-leer-aqui" aria-expanded="false"/.test(h) && h.includes('>Leer la 4.4 aquí</button>'),
-        'acción principal: «Leer la 4.4 aquí», un botón');
-    ok(h.includes("app.leerSeccionSeguridad(this, '12345', '4.4')") && !h.includes('openSectionViewer'),
-        'que lee en la propia tarjeta, no en el visor que sustituía la ficha');
+    ok(!h.includes('openSectionViewer') && !h.includes('<button'), 'ni visor que sustituya la ficha ni un segundo camino de lectura');
     ok(/<a class="section-cima-link" href="https:\/\/cima[^"]+#4\.4"[^>]*>Ver sección en CIMA ↗<\/a>/.test(h),
-        'secundaria: «Ver sección en CIMA ↗», el mismo rótulo que en las demás pestañas');
-    ok((h.match(/<a |<button /g) || []).length === 2, 'dos acciones y solo dos');
+        '«Ver sección en CIMA ↗», el mismo rótulo que en las demás pestañas');
     const iExtracto = h.indexOf('safety-evidence'), iAcc = h.indexOf('safety-check-acciones'), iCab = h.indexOf('safety-check-header');
     ok(iExtracto > iCab && iAcc > iExtracto, 'siempre en el mismo sitio: debajo del extracto, no en la cabecera');
     ok(!h.includes('Ver información completa') && !h.includes('safety-check-detail'), 'sin mensaje vacío ni «Ver información completa»');
@@ -682,9 +677,9 @@ console.log('\n— Seguridad: un camino por apartado (mejora 10, 20/11/2026) —
     // Con mensaje (contextos sin DOMParser), se sigue pintando.
     const ctx = app._renderSafetyCheckItem(med, { ...core, context: 'renal', status: 'review', message: 'Mencionado en la ficha — revisar la sección oficial' });
     ok(ctx.includes('safety-check-detail') && ctx.includes('Mencionado en la ficha'), 'un mensaje con texto se sigue mostrando');
-    // Sin ficha seccionada no hay enlace a CIMA, pero sí lectura aquí.
+    // Sin ficha seccionada no hay enlace a CIMA.
     const sinFt = app._renderSafetyCheckItem({ nregistro: '9', nombre: 'Y', docs: [] }, core);
-    ok(sinFt.includes('Leer la 4.4 aquí') && !sinFt.includes('section-cima-link'), 'sin ficha seccionada: solo «Leer aquí», nunca un enlace a ninguna parte');
+    ok(!sinFt.includes('section-cima-link'), 'sin ficha seccionada: nunca un enlace a ninguna parte');
     // Las menciones por pasaje (`sections`) tienen su propio enlace por apartado: no se duplican.
     const conPasajes = app._renderSafetyCheckItem(med, { ...core, sections: [] , status: 'review'});
     ok(!conPasajes.includes('safety-check-acciones'), 'con pasajes, sin fila de acciones duplicada');
@@ -750,7 +745,7 @@ console.log('\n— Sin contexto de paciente: atajos sin estado en la pestaña Se
     ok(atajos.every(([clave]) => fila.includes(`onclick="app.verAtajoSeguridad('${clave}')"`)),
         'cada atajo llama con su propia clave');
     ok(!/aria-pressed="true"/.test(fila), 'ninguno empieza pulsado: otra ficha empieza sin atajo abierto');
-    ok(/\$\{avisoSA\}\$\{atajos\}/.test(appSrc), 'la fila va en la pestaña Seguridad, tras el aviso de seguimiento adicional');
+    ok(/return `\$\{avisoSA\}<div class="seg-marco">[\s\S]{0,700}\$\{this\._atajosSeguridadHtml\(\)\}/.test(appSrc), 'los atajos van en el índice de Seguridad, tras el aviso de seguimiento adicional');
 
     // Comportamiento: lo que hace el atajo al pulsarlo.
     const montar = (analyzeSafety) => {
@@ -790,8 +785,9 @@ console.log('\n— Sin contexto de paciente: atajos sin estado en la pestaña Se
     const buscarFicha = Clase._ATAJOS_BUSCAR_FICHA || {};
     const conBoton = montar(async () => ({ checks: [checkEmb] }));
     await conBoton.a.verAtajoSeguridad('pregnancy');
-    ok(/^\s*<p class="safety-atajo-buscar">Aquí se leen solo el apartado 4\.6\.[\s\S]*onclick="app\.buscarDesdeAtajo\('pregnancy'\)"[\s\S]*Buscar «embarazo» en toda la ficha[\s\S]*safety-check-item/.test(conBoton.cont.innerHTML),
-        'ENCIMA de los pasajes (debajo no se veía con pasajes largos): qué apartado se leyó y el botón con su palabra');
+    ok(/safety-check-title">Embarazo[\s\S]*<p class="safety-atajo-buscar">Aquí se lee solo el apartado 4\.6\.[\s\S]*onclick="app\.buscarDesdeAtajo\('pregnancy'\)"[\s\S]*Buscar «embarazo» en toda la ficha/.test(conBoton.cont.innerHTML)
+        && /\$\{bajoTitulo\}\s*\$\{evidenceHtml\}/.test(appSrc),
+        'bajo el título y ENCIMA de los pasajes (debajo no se veía con pasajes largos): qué apartado se leyó y el botón con su palabra');
     ok(/los apartados 4\.2, 4\.3 y 4\.4\./.test(a._atajoBuscarFichaHtml('renal', '4.2, 4.3 y 4.4'))
         && /Buscar «renal» en toda la ficha/.test(a._atajoBuscarFichaHtml('renal', '4.2, 4.3 y 4.4')),
         'renal: «los apartados 4.2, 4.3 y 4.4» y la palabra «renal», no «insuficiencia renal» (deja fuera función renal, anúrica)');
@@ -931,11 +927,11 @@ console.log('\n— El enfoque del contexto en la pestaña de Seguridad —');
         { scrollIntoView: () => { llevado = 'check'; }, focus: () => { foco = 'check'; } },
         { scrollIntoView: () => { llevado = 'fila'; } });
     ok(llevado === 'fila' && foco === 'check', 'con ancla, se lleva la fila de atajos y el foco va al check');
-    ok(/else this\._enfocarCheckSeguridad\(item, this\.modalBody\.querySelector\('\.safety-atajos'\)\)/.test(app3),
-        'y el atajo pasa su fila como ancla');
+    ok(/else this\._enfocarCheckSeguridad\(item, this\.modalBody\.querySelector\('\.seg'\)\)/.test(app3),
+        'y el atajo pasa como ancla el conjunto índice + lectura');
     // Pero solo si hace falta: con el principio del resultado a la vista no se mueve nada (si no,
     // la cabecera se condensaba sin motivo; Ernesto, 15/11/2026).
-    ok(/< panel\.clientHeight \* 0\.6;\s*if \(visible\) item\.focus\(\{ preventScroll: true \}\);/.test(app3),
+    ok(/y >= tapa - 8 && y < panel\.clientHeight \* 0\.6;/.test(app3) && /if \(this\._segPrincipioALaVista\(\)\) item\?\.focus\(\{ preventScroll: true \}\);/.test(app3),
         'con el resultado a la vista, el atajo no desplaza el panel');
 }
 
@@ -955,7 +951,8 @@ console.log('\n— Pestañas de la ficha pegadas arriba en escritorio (15/11/202
     ok(/\.safety-passages-section-head \{ position: sticky; top: calc\(var\(--ficha-pestanas-alto, 0px\) - 1px\);/.test(css4),
         'los rótulos de sección fijos se pegan bajo las pestañas');
     ok(/\.safety-passage \{[^}]*scroll-margin-top: calc\(var\(--ficha-pestanas-alto, 0px\) \+ 3rem\)/.test(css4)
-        && /\.safety-atajos \{[^}]*scroll-margin-top: calc\(var\(--ficha-pestanas-alto, 0px\)/.test(css4),
+        && /\n\.seg \{[^}]*scroll-margin-top: calc\(var\(--ficha-tapa, 0px\)/.test(css4)
+        && /--ficha-tapa: calc\(var\(--ficha-pestanas-alto, 0px\) \+ var\(--bf-alto, 0px\)\)/.test(css4),
         'el salto a un pasaje y el atajo cuentan con lo que tapan las pestañas');
     // La línea del nombre mide lo que se quita de margen: el texto no salta al aparecer.
     ok(/#med-modal \.modal-tabs\.is-stuck \{\s*margin-bottom: 0;/.test(css4)

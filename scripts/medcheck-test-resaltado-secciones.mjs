@@ -97,7 +97,7 @@ bloque('4.5', () => {
         !C.some(c => c.patrones.some(p => /CYP|P-?gp|OATP|BCRP|UGT|citocromo|glicoproteína/i.test(p.source))));
 });
 
-// --- 4.6 y 4.4 (segunda tanda, en «Leer la 4.x aquí» de Seguridad) -------------------------------
+// --- 4.6 y 4.4 (segunda tanda, en los apartados enteros de Seguridad) ------------------------------
 bloque('4.6 y 4.4', () => {
     const C46 = App.RESALTADOS_46;
     const C44 = App.RESALTADOS_44;
@@ -137,8 +137,8 @@ bloque('4.6 y 4.4', () => {
         ok(`4.4 marca «${esperado[0][1].slice(0, 50)}»`, igual(r, esperado), JSON.stringify(r));
     }
     ok('4.4 no marca cada «precaución» (colorearía la sección entera)', una('Se debe tener precaución en pacientes con insuficiencia renal.', C44).length === 0);
-    ok('«Leer la 4.x aquí» resalta la 4.4 y no la 4.6 (p90 10,2 % > 10 %) ni la 4.7',
-        /\{ '4\.4': MedCheckApp\.RESALTADOS_44 \}\[seccion\]/.test(src) && !/'4\.[67]': MedCheckApp\.RESALTADOS/.test(src));
+    ok('Seguridad resalta la 4.4 y no la 4.6 (p90 10,2 % > 10 %) ni la 4.7',
+        /if \(sec === '4\.4'\) this\._resaltarPestanaSeccion\(texto, MedCheckApp\.RESALTADOS_44\)/.test(src) && !/'4\.[67]': MedCheckApp\.RESALTADOS/.test(src));
 });
 
 // --- 4.8 ------------------------------------------------------------------------------------------

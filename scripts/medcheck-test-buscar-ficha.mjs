@@ -151,7 +151,7 @@ ok(A._bfEs51({ seccion: '5.1' }) && A._bfEs51({ seccion: '5.1.2' }) && !A._bfEs5
 
 // ---------- Contratos del código ----------
 const ini = FUENTE.indexOf('BUSCAR EN ESTA FICHA (prioridad 2a');
-const fin = FUENTE.indexOf('renderModalSafetyTab(med, safetyReport) {', ini);
+const fin = FUENTE.indexOf('renderModalSafetyTab(med) {', ini);
 const BLOQUE = ini >= 0 && fin > ini ? FUENTE.slice(ini, fin) : '';
 ok(BLOQUE.length > 5000, 'contrato: se localiza el bloque del buscador');
 ok(!/_trackUi|trackModalTab|\/track\b/.test(BLOQUE), 'contrato: el buscador no llama a la analítica (el término es texto libre del clínico)');
@@ -171,7 +171,8 @@ ok(/class="bf-kbd"/.test(BLOQUE) && /class="bf-atajos"/.test(BLOQUE), 'contrato:
     ok(tactil.length > 0 && !/bf-pista/.test(tactil), 'contrato D3: la pista NO se oculta en táctil (la línea de atajos sí)');
     ok(/aria-describedby="bf-pista"/.test(BLOQUE), 'contrato D3: la caja anuncia la pista a los lectores de pantalla');
     ok(/O \(u OR\) en mayúscula[^"]*o minúscula se busca tal cual/.test(BLOQUE), 'contrato D3: la ayuda de la caja dice que O/OR van en mayúscula y que la o minúscula es texto');
-    ok(/\$\{n\} en pestañas/.test(BLOQUE) && /'Ninguna en pestañas'/.test(BLOQUE), 'contrato D2: el contador dice su alcance («1 de 71 en pestañas»)');
+    // Desde el 25/12/2026 (COLA 59) el dónde lo dice el mapa; el alcance sigue escrito para el lector de pantalla.
+    ok(/lector\.textContent = ` en pestañas · \$\{this\._bfRotulo/.test(BLOQUE) && /'Ninguna en pestañas'/.test(BLOQUE), 'contrato D2: el contador dice su alcance y su apartado, también a quien no ve el mapa');
     ok(/'Resto de la ficha'/.test(BLOQUE) && /'Prospecto'/.test(BLOQUE), 'contrato D2: el segundo alcance nombra los dos documentos, también con cero');
     ok(/class="bf-rel-btn" aria-expanded="false"/.test(BLOQUE) && /'con su familia'/.test(BLOQUE) && /'solo lo escrito'/.test(BLOQUE), 'contrato D2: «Palabras relacionadas» pliega la familia y dice el modo en que se busca');
     ok(/if \(!st\.relAbierto\) return;/.test(BLOQUE), 'contrato D2: plegada, la fila de palabras no se pinta');
