@@ -5266,6 +5266,7 @@ class MedCheckApp {
     /**
      * Aviso PERSISTENTE de lo que la criba 4.1 no pudo leer. Va dentro del render, como el de lista
      * incompleta: un toast se pierde al primer repintado y la marca seguiría sin explicarse.
+     * Nombra los medicamentos (`_criba41NombresHtml`): dispersos en la lista, había que buscarlos.
      * @private
      */
     _criba41AvisoHtml(data) {
@@ -5277,11 +5278,29 @@ class MedCheckApp {
         if (c.porTiempo) motivos.push(`${c.porTiempo} porque se agotó el tiempo de la búsqueda`);
         if (c.porRespuesta) motivos.push(`${c.porRespuesta} porque CIMA devolvió otra cosa en lugar de la 4.1 (otra sección o una página de error)`);
         const n = c.sinVerificar;
+        // Si a todos les falta la ficha, mandar a comprobarlo «en su ficha» era un consejo imposible.
+        const consejo = c.sinTexto === n ? '' : ' y conviene comprobarlo en su ficha';
         return `
             <div class="ind-parcial" role="status">
                 <p><i class="fas fa-triangle-exclamation"></i> <strong>${n} ${n === 1 ? 'medicamento' : 'medicamentos'} sin verificar en ficha técnica.</strong>
-                No se pudo leer su sección 4.1${motivos.length ? ` (${motivos.join('; ')})` : ''}. Se ${n === 1 ? 'muestra' : 'muestran'} para no ocultar ${n === 1 ? 'un medicamento que puede' : 'medicamentos que pueden'} tener esta indicación, con la marca «4.1 sin verificar»: no ${n === 1 ? 'está confirmado' : 'están confirmados'} y conviene comprobarlo en su ficha.</p>
+                No se pudo leer su sección 4.1${motivos.length ? ` (${motivos.join('; ')})` : ''}. Se ${n === 1 ? 'muestra' : 'muestran'} para no ocultar ${n === 1 ? 'un medicamento que puede' : 'medicamentos que pueden'} tener esta indicación, con la marca «4.1 sin verificar»: no ${n === 1 ? 'está confirmado' : 'están confirmados'}${consejo}.</p>
+                ${this._criba41NombresHtml(data)}
             </div>`;
+    }
+
+    /**
+     * Los medicamentos sin verificar, por su nombre y enlazados a su ficha. Salen de la lista ya
+     * cargada: ninguna petición. Con más de cinco van plegados («helicobacter» tiene 75).
+     * @private
+     */
+    _criba41NombresHtml(data) {
+        const meds = (data?.resultados || []).filter(m => m?._sectionUnverified);
+        if (!meds.length) return '';
+        const esc = (t) => this._escapeHtml(String(t ?? ''));
+        const items = meds.map(m => `<li><button type="button" class="btn-link-sugerencia" title="${esc([m.labcomercializador || m.labtitular, `registro ${m.nregistro}`].filter(Boolean).join(' · '))}" onclick="app.openMedDetails('${esc(m.nregistro)}')">${esc(m.nombre)}</button></li>`).join('');
+        const lista = `<ul class="ind-parcial-nombres">${items}</ul>`;
+        return meds.length <= 5 ? lista
+            : `<details class="ind-parcial-detalle"><summary>Ver los ${meds.length} medicamentos</summary>${lista}</details>`;
     }
 
     /** Insignia de la criba 4.1 en la tarjeta: sin verificar, o confirmada con la ficha del original. @private */

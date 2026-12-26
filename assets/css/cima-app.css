@@ -7065,6 +7065,37 @@ div.section-text th .ft-tras-hueco {
     color: var(--warning);
 }
 
+/* Los medicamentos sin verificar, por su nombre: línea propia bajo el texto del aviso. */
+.ind-parcial-nombres,
+.ind-parcial-detalle {
+    flex: 1 1 100%;
+    margin: 0;
+}
+
+.ind-parcial-nombres {
+    padding-left: 1.2rem;
+}
+
+.ind-parcial-nombres li + li {
+    margin-top: 0.3rem;
+}
+
+.ind-parcial-nombres .btn-link-sugerencia {
+    text-align: left;
+    vertical-align: top;
+}
+
+.ind-parcial-detalle summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.ind-parcial-detalle .ind-parcial-nombres {
+    max-height: 14rem;
+    margin-top: 0.4rem;
+    overflow-y: auto;
+}
+
 /* Buscar: la frase no dio nada y la lista es de la búsqueda por palabras (sesión 126).
    Informativa, no de alerta: dice qué se ha buscado de verdad. */
 .busqueda-ampliada {

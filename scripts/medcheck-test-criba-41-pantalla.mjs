@@ -91,6 +91,16 @@ console.log('— 2. Aviso persistente —');
     const varios = app._criba41AvisoHtml(datos([], { candidates: 5, errors: 3, sinTexto: 1, porFallo: 1, porTiempo: 1 }));
     ok('separa los motivos (sin texto, CIMA no respondió, tiempo)', varios.includes('3 medicamentos') && varios.includes('no respondió') && varios.includes('se agotó el tiempo'), varios);
     ok('sin no verificables no hay aviso', app._criba41AvisoHtml(datos([], { candidates: 2, confirmed: 2, errors: 0 })) === '');
+    // Nombra los no verificados y solo esos, enlazados a su ficha y escapados.
+    const sinV = (n, extra = {}) => med(n, { _sectionUnverified: true, _sectionMotivo: 'sin-texto', ...extra });
+    const conNombres = app._criba41AvisoHtml(datos([sinV('5730-2005-01', { nombre: 'MAXITROL <COLIRIO>' }), med('42610', { _sectionFuente: 'propia' })], RESUMEN_CODEX));
+    ok('nombra el no verificado, con enlace a su ficha', conNombres.includes("openMedDetails('5730-2005-01')") && conNombres.includes('MAXITROL &lt;COLIRIO&gt;'), conNombres);
+    ok('no nombra el confirmado', !conNombres.includes('MED 42610'), conNombres);
+    ok('con pocos, a la vista', !conNombres.includes('<details'), conNombres);
+    const muchos = app._criba41AvisoHtml(datos(Array.from({ length: 6 }, (_, i) => sinV(i + 1)), { candidates: 6, errors: 6, sinTexto: 6 }));
+    ok('con más de cinco, plegados y todos', muchos.includes('<details') && muchos.split('<li>').length === 7, muchos);
+    ok('sin ficha que leer, no manda a comprobarlo en su ficha', !conNombres.includes('comprobarlo en su ficha'), conNombres);
+    ok('si alguno falló por red, sí', varios.includes('conviene comprobarlo en su ficha'), varios);
     // En el render, no en un toast: el render completo necesita estado de la app que este sandbox
     // no monta, así que se comprueba sobre el fuente, como el aviso de lista incompleta.
     const disp = MedCheckApp.prototype.displayGroupedIndicationResults.toString();
