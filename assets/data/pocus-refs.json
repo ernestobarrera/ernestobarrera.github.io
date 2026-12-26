@@ -2086,5 +2086,109 @@
     "doi": "10.1002/sono.12342",
     "verified": "2026-12-26",
     "verifiedBy": "crossref-resumen"
+  },
+  "fractura_snelling_2023": {
+    "citation": "Snelling PJ, Jones P, Bade D, et al. Ultrasonography or Radiography for Suspected Pediatric Distal Forearm Fractures. N Engl J Med. 2023;388(22):2049-2057.",
+    "url": "https://doi.org/10.1056/NEJMoa2213883",
+    "doi": "10.1056/NEJMoa2213883",
+    "pmid": "37256975",
+    "verified": "2026-12-26",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "absceso_gaspari_2019": {
+    "citation": "Gaspari RJ, Sanseverino A, Gleeson T. Abscess Incision and Drainage With or Without Ultrasonography: A Randomized Controlled Trial. Ann Emerg Med. 2019;73(1):1-7.",
+    "url": "https://doi.org/10.1016/j.annemergmed.2018.05.014",
+    "doi": "10.1016/j.annemergmed.2018.05.014",
+    "pmid": "30126754",
+    "verified": "2026-12-26",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "neumonia_huang_2026": {
+    "citation": "Huang SM, Li YC, Sun CK, et al. Diagnostic accuracy of lung ultrasound for suspected pneumonia in ambulatory and primary care settings: A systematic review and Bayesian latent class meta-analysis. Aten Primaria. 2026;58(9):103553.",
+    "url": "https://doi.org/10.1016/j.aprim.2026.103553",
+    "doi": "10.1016/j.aprim.2026.103553",
+    "pmid": "42330723",
+    "verified": "2026-12-26",
+    "verifiedBy": "pubmed+pmc"
+  },
+  "neumonia_sari_2026": {
+    "citation": "Sari NK, Ananta ME, Annisa NG, et al. Lung ultrasound versus chest X-ray for detection of pneumonia in older patients: a systematic review and meta-analysis. Eur Geriatr Med. 2026 Nov 16 (en línea).",
+    "url": "https://doi.org/10.1007/s41999-026-01632-6",
+    "doi": "10.1007/s41999-026-01632-6",
+    "pmid": "43040191",
+    "verified": "2026-12-26",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "neumonia_strom_2025": {
+    "citation": "Strøm JJ, Andersen CA, Bach Jensen M, et al. The effect of focused lung ultrasound on antibiotic prescribing in patients with acute lower respiratory tract infections in Danish general practice (PLUS-FLUS): a pragmatic, randomised controlled, post-market trial. EClinicalMedicine. 2025;88:103518.",
+    "url": "https://doi.org/10.1016/j.eclinm.2025.103518",
+    "doi": "10.1016/j.eclinm.2025.103518",
+    "pmid": "41035797",
+    "verified": "2026-12-26",
+    "verifiedBy": "pubmed+pmc"
+  },
+  "neumonia_lhopitallier_2021": {
+    "citation": "Lhopitallier L, Kronenberg A, Meuwly JY, et al. Procalcitonin and lung ultrasonography point-of-care testing to determine antibiotic prescription in patients with lower respiratory tract infection in primary care: pragmatic cluster randomised trial. BMJ. 2021;374:n2132.",
+    "url": "https://doi.org/10.1136/bmj.n2132",
+    "doi": "10.1136/bmj.n2132",
+    "pmid": "34548312",
+    "verified": "2026-12-26",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "hombro_ottenheijm_2016": {
+    "citation": "Ottenheijm RP, Cals JW, Winkens B, et al. Ultrasound imaging to tailor the treatment of acute shoulder pain: a randomised controlled trial in general practice. BMJ Open. 2016;6(11):e011048.",
+    "url": "https://doi.org/10.1136/bmjopen-2016-011048",
+    "doi": "10.1136/bmjopen-2016-011048",
+    "pmid": "27872111",
+    "verified": "2026-12-26",
+    "verifiedBy": "pubmed+pmc"
+  },
+  "hombro_zadro_2021": {
+    "citation": "Zadro J, Rischin A, Johnston RV, et al. Image-guided glucocorticoid injection versus injection without image guidance for shoulder pain. Cochrane Database Syst Rev. 2021;8(8):CD009147.",
+    "url": "https://doi.org/10.1002/14651858.CD009147.pub3",
+    "doi": "10.1002/14651858.CD009147.pub3",
+    "pmid": "34435661",
+    "verified": "2026-12-26",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "stui_lammers_2021": {
+    "citation": "Lammers HA, Teunissen TAM, Akkermans RP, et al. The usefulness of uroflowmetry and ultrasound bladder scanning as diagnostic tools in primary care for new male patients with lower urinary tract symptoms; a cluster randomized controlled trial. Fam Pract. 2021;38(6):705-711.",
+    "url": "https://doi.org/10.1093/fampra/cmab044",
+    "doi": "10.1093/fampra/cmab044",
+    "pmid": "34173640",
+    "verified": "2026-12-26",
+    "verifiedBy": "pubmed-resumen"
+  },
+  "ic_kiss_kovacs_2026": {
+    "citation": "Kiss-Kovács R, Morvai-Illés B, Tóth-Szeles R, et al. Point-of-care ultrasound improves the diagnosis of heart failure in patients with dyspnea in primary care. Front Med (Lausanne). 2026;13:1721066.",
+    "url": "https://doi.org/10.3389/fmed.2026.1721066",
+    "doi": "10.3389/fmed.2026.1721066",
+    "pmid": "41767524",
+    "verified": "2026-12-26",
+    "verifiedBy": "pubmed+pmc"
+  },
+  "ic_chotalia_2026": {
+    "citation": "Chotalia R, Mohee K, Ambrogetti R, et al. Lung ultrasound guided management in chronic heart failure: an updated systematic review and meta-analysis of randomized controlled trials. Eur Heart J Imaging Methods Pract. 2026;4(1):qyag049.",
+    "url": "https://doi.org/10.1093/ehjimp/qyag049",
+    "doi": "10.1093/ehjimp/qyag049",
+    "pmid": "41877689",
+    "verified": "2026-12-26",
+    "verifiedBy": "pubmed+pmc"
+  },
+  "ic_esc_2026": {
+    "citation": "Køber L, Adamo M, Ruwald AC, et al. 2026 ESC Guidelines for the management of heart failure. Eur Heart J. 2026;47(38):5346-5457.",
+    "url": "https://doi.org/10.1093/eurheartj/ehag100",
+    "doi": "10.1093/eurheartj/ehag100",
+    "pmid": "42661420",
+    "verified": "2026-12-26",
+    "verifiedBy": "pubmed+texto-completo"
+  },
+  "ic_leceaga_2026": {
+    "citation": "Leceaga-Gaztambide E, Domingo M, Manresa JM, et al. Pulmonary congestion assessed by lung ultrasound in stable ambulatory patients with heart failure and preserved ejection fraction in primary care. Fam Pract. 2026;43(4):cmag050.",
+    "url": "https://doi.org/10.1093/fampra/cmag050",
+    "doi": "10.1093/fampra/cmag050",
+    "pmid": "42485648",
+    "verified": "2026-12-26",
+    "verifiedBy": "pubmed-resumen"
   }
 }
