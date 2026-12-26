@@ -1,5 +1,5 @@
 {
- "revisado": "2026-12-20",
+ "revisado": "2026-12-26",
  "fichas": 106,
  "familias": {
   "higad": [
@@ -625,6 +625,10 @@
    "comida",
    "comidas",
    "desayuno"
+  ],
+  "semivida": [
+   "semivida",
+   "semividas"
   ]
  }
 }

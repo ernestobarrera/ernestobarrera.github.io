@@ -14401,7 +14401,17 @@ ${conFT ? this._capitulo5Html() : ''}
     static get BF_SEGURIDAD() { return MedCheckApp.SEG_APARTADOS.map(a => a.sec); }
 
     /** ¿Es la 5.1 o una subsección suya? (la 5.1 se lee en «Índice de la ficha»). */
-    static _bfEs51(s) { return s?.seccion === '5.1' || String(s?.seccion || '').startsWith('5.1.'); }
+    static _bfEs51(s) { return MedCheckApp._bfCap5De(s) === '5.1'; }
+
+    /**
+     * Apartado del capítulo 5 al que pertenece una sección ('5.2.4' → '5.2'), o null. Los tres se leen
+     * en «Índice de la ficha» y cuentan allí. Hasta el 26/12/2026 solo contaba la 5.1: «vida media» en
+     * metamizol daba «Ninguna en pestañas» con seis apariciones en la 5.2, que MedCheck ya enseñaba.
+     */
+    static _bfCap5De(s) {
+        const sec = String(s?.seccion || '');
+        return MedCheckApp.FT_CAP5.find(c => sec === c.seccion || sec.startsWith(`${c.seccion}.`))?.seccion || null;
+    }
 
     /**
      * Texto plegado para comparar sin mayúsculas ni tildes. Devuelve `f` (el texto plegado) y `pos`
@@ -14574,6 +14584,10 @@ ${conFT ? this._capitulo5Html() : ''}
             // Las fichas de IBP dicen «antes de las comidas», nunca «en ayunas»: quien escribe «ayunas» las
             // encuentra; al revés no (ver `>raíz` arriba).
             ['=comida', '=alimento', 'estomago vacio', '=desayuno', '=almuerzo', '=cena', '>ayun'],
+            // Lo mismo con dos nombres (26/12): de 106 fichas, 55 solo dicen «semivida» y 20 solo «vida
+            // media». «Duración» queda fuera: sale 480 veces y casi siempre es la del tratamiento; la
+            // duración de la acción (12 veces) no es la semivida.
+            ['semivida', 'vida media', 'vidas medias'],
         ];
     }
 
@@ -14644,7 +14658,7 @@ ${conFT ? this._capitulo5Html() : ''}
         const yaLiteral = w => { lit.lastIndex = 0; return lit.test(MedCheckApp.bfPlegar(w).f); };
         const fuera = w => fam.excluir.some(x => MedCheckApp.bfPlegar(w).f.startsWith(x));
         const extra = MedCheckApp.bfVocabulario(texto, fam.raices).filter(([w]) => !yaLiteral(w) && !fuera(w));
-        const plegado = MedCheckApp.bfPlegar(texto).f;
+        const plegado = MedCheckApp.bfPlegar(texto).f.replace(/ +/g, ' '); // CIMA parte frases con saltos y sangrado
         const frases = fam.frases.filter(fr => plegado.includes(fr));
         if (!extra.length && !frases.length) return null;
         const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -15083,15 +15097,29 @@ ${conFT ? this._capitulo5Html() : ''}
             const sel = tab === 'safety' ? '.seg-panel .section-text' : '.section-text';
             div.querySelectorAll(sel).forEach(el => out.push({ tab, el, sec: el.closest?.('.seg-panel')?.dataset.sec }));
         }
-        // La 5.1 vive en «Índice de la ficha» (acordeón que se carga al abrirlo; en Evidencia hasta
-        // el 05/12/2026). Si ya está en la página, se busca en su sitio como una pestaña más.
-        const ev51 = this.modalBody?.querySelector('#tab-docs #ev51-texto');
-        if (ev51) out.push({ tab: 'docs', el: ev51 });
+        // El capítulo 5 vive en «Índice de la ficha» (acordeones que se cargan al abrirlos). Lo que ya
+        // está en la página se busca en su sitio como una pestaña más.
+        for (const { seccion } of MedCheckApp.FT_CAP5) {
+            const el = this._bfCap5EnPagina(seccion);
+            if (el) out.push({ tab: 'docs', el, sec: seccion });
+        }
         return out;
     }
 
+    /** Texto de un apartado del capítulo 5 ya desplegado en «Índice de la ficha», o null. */
+    _bfCap5EnPagina(seccion) {
+        const c = MedCheckApp.FT_CAP5.find(x => x.seccion === seccion);
+        return (c && this.modalBody?.querySelector(`#tab-docs #${c.id}-texto`)) || null;
+    }
+
+    /** Lo descargado de un apartado del capítulo 5: `{ estado, html, texto }`, o undefined. */
+    _bfFuenteCap5(seccion) {
+        const f = this._bf?.fuentes;
+        return (seccion === '5.1' ? f?.s51 : f?.cap5?.[seccion]) || undefined;
+    }
+
     _bfRotulo(tab, sec = null) {
-        if (tab === 'docs') return 'Farmacodinamia';
+        if (tab === 'docs') return MedCheckApp.FT_CAP5.find(c => c.seccion === sec)?.corto || 'Índice de la ficha';
         if (sec) return MedCheckApp.SEG_APARTADOS.find(a => a.sec === sec)?.corto || sec;
         return MedCheckApp.BF_PESTANAS.find(p => p.tab === tab)?.rotulo || '';
     }
@@ -15190,12 +15218,16 @@ ${conFT ? this._capitulo5Html() : ''}
         for (const { tab, el, sec } of this._bfContenedores()) {
             this._bfEnvolver(el, re, st.patron?.familia ? lit : null).forEach(marks => st.hits.push({ tab, sec, marks }));
         }
-        // La 5.1 descargada pero aún no desplegada en «Índice de la ficha»: cuenta igual, y al llegar
-        // a una de sus apariciones con ↑ ↓ se despliega (`_bfIr` → `_bfDesplegar51`).
-        const s51 = st.fuentes?.s51;
-        if (s51?.estado === 'listo' && !this.modalBody.querySelector('#tab-docs #ev51-texto')) {
-            MedCheckApp.bfCoincidencias(s51.texto, re).forEach((_, n) => st.hits.push({ tab: 'docs', virtual: true, n, marks: [] }));
+        // Un apartado del capítulo 5 descargado pero aún no desplegado en «Índice de la ficha»: cuenta
+        // igual, y al llegar a una de sus apariciones con ↑ ↓ se despliega (`_bfIr` → `_bfDesplegarCap5`).
+        for (const { seccion } of MedCheckApp.FT_CAP5) {
+            const s5 = this._bfFuenteCap5(seccion);
+            if (s5?.estado !== 'listo' || this._bfCap5EnPagina(seccion)) continue;
+            MedCheckApp.bfCoincidencias(s5.texto, re).forEach((_, n) => st.hits.push({ tab: 'docs', sec: seccion, virtual: true, n, marks: [] }));
         }
+        // Desplegados y sin desplegar, en el orden de la ficha: ↑ ↓ no cambia de recorrido al abrir uno.
+        const rango = h => (h.tab === 'docs' ? Number(h.sec.slice(2)) : 0);
+        st.hits.sort((a, b) => rango(a) - rango(b));
         const porTab = {};
         st.hits.forEach(h => { porTab[h.tab] = (porTab[h.tab] || 0) + 1; });
         this._bfAvisos(porTab);
@@ -15203,13 +15235,13 @@ ${conFT ? this._capitulo5Html() : ''}
         this._bfPintarVocab();
         this._bfPintarFuera();
         if (!st.hits.length) { this._bfPintarEstado(); return; }
-        // Se estaba yendo a una aparición de la 5.1 que acaba de desplegarse: se aterriza en ella.
+        // Se estaba yendo a una aparición del capítulo 5 que acaba de desplegarse: se aterriza en ella.
         if (st.irA) {
-            const reales = st.hits.filter(h => h.tab === st.irA.tab && !h.virtual);
+            const reales = st.hits.filter(h => h.tab === st.irA.tab && h.sec === st.irA.sec && !h.virtual);
             if (reales.length) {
                 const h = reales[Math.min(st.irA.n || 0, reales.length - 1)];
                 st.irA = null;
-                this._bfIr(st.hits.indexOf(h));
+                this._bfIr(st.hits.indexOf(h), { suave: false }); // sin animación: hay que saber dónde queda, para `_bfRecolocar`
                 return;
             }
         }
@@ -15239,8 +15271,12 @@ ${conFT ? this._capitulo5Html() : ''}
         btn.classList.add('active');
         div.classList.add('active');
         this._anunciarPestanaActiva();
-        // La 5.1 está en «Índice de la ficha»: al llegar a ella buscando, que el índice no quede vacío.
-        if (tab === 'docs' && this._bf?.med) this.loadIndiceFT(this._bf.med);
+        // El capítulo 5 está en «Índice de la ficha»: al llegar a él buscando, que el índice no quede
+        // vacío. Se pinta encima y llega después: empujaba la aparición fuera de la vista.
+        if (tab === 'docs' && this._bf?.med) {
+            const st = this._bf;
+            this.loadIndiceFT(st.med).then(() => { if (this._bf === st) this._bfRecolocar(); });
+        }
         if (this._esMovil()) this._pintarBarraApartado(btn);
     }
 
@@ -15252,7 +15288,7 @@ ${conFT ? this._capitulo5Html() : ''}
         const h = st.hits[st.actual];
         if (h.virtual) {
             this._bfPintarEstado();
-            this._bfDesplegar51(h.n);
+            this._bfDesplegarCap5(h.sec, h.n);
             return;
         }
         this._bfActivarPestana(h.tab);
@@ -15452,7 +15488,7 @@ ${conFT ? this._capitulo5Html() : ''}
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.dataset.clave = g.clave;
-                b.title = `${g.n === 1 ? 'Ir a la única aparición' : `Ir a la primera de las ${g.n} apariciones`} en ${g.rotulo}${/^\d/.test(g.clave) ? ` (${g.clave})` : g.clave === 'docs' ? ' (5.1)' : ''}`;
+                b.title = `${g.n === 1 ? 'Ir a la única aparición' : `Ir a la primera de las ${g.n} apariciones`} en ${g.rotulo}${/^\d/.test(g.clave) ? ` (${g.clave})` : ''}`;
                 const num = document.createElement('b');
                 num.textContent = String(g.n);
                 b.append(`${g.rotulo} `, num);
@@ -15613,10 +15649,10 @@ ${conFT ? this._capitulo5Html() : ''}
             return t;
         };
         for (const { tab, el } of this._bfContenedores()) if (tab !== 'safety') partes.push(soloFicha(el));
-        // Con la 5.1 ya en la página («Índice de la ficha»), su copia descargada no se cuenta dos veces.
-        const ev51EnPagina = !!this.modalBody?.querySelector('#tab-docs #ev51-texto');
-        (st.fuentes?.ft || []).filter(s => !MedCheckApp._bfEs51(s)).forEach(s => partes.push(s.texto));
-        if (!ev51EnPagina && st.fuentes?.s51?.estado === 'listo') partes.push(st.fuentes.s51.texto);
+        // Un apartado del capítulo 5 ya en la página («Índice de la ficha») no se cuenta dos veces.
+        (st.fuentes?.ft || []).filter(s => { const c = MedCheckApp._bfCap5De(s); return c !== '5.1' && !(c && this._bfCap5EnPagina(c)); })
+            .forEach(s => partes.push(s.texto));
+        if (!this._bfCap5EnPagina('5.1') && st.fuentes?.s51?.estado === 'listo') partes.push(st.fuentes.s51.texto);
         return partes.join(' ');
     }
 
@@ -15802,7 +15838,7 @@ ${conFT ? this._capitulo5Html() : ''}
     async _bfCargarFuentes(st) {
         const med = st.med;
         const sec = { headers: { 'X-MC-Autocomplete': '1' } };
-        const fuentes = { listo: false, ft: [], p: [], fallos: 0, tiene51: false, s51: null, sinFt: false, sinP: false };
+        const fuentes = { listo: false, ft: [], p: [], fallos: 0, tiene51: false, s51: null, cap5: {}, sinFt: false, sinP: false };
         st.fuentes = fuentes;
         const docFt = (med?.docs || []).find(d => d.tipo === 1 && d.secc === true && d.urlHtml);
         const docP = (med?.docs || []).find(d => d.tipo === 2 && d.secc === true && d.urlHtml);
@@ -15833,7 +15869,13 @@ ${conFT ? this._capitulo5Html() : ''}
                     try {
                         const r = await this.api._docSeccionCruda(med.nregistro, s, 1, sec);
                         const datos = typeof r === 'string' ? JSON.parse(r) : r;
-                        fuentes.ft.push(...leerSecciones(Array.isArray(datos) ? datos : [datos]));
+                        const leidas = leerSecciones(Array.isArray(datos) ? datos : [datos]);
+                        fuentes.ft.push(...leidas);
+                        // 5.2 y 5.3 se leen en «Índice de la ficha»: se guarda el HTML para desplegarlas sin pedirlas otra vez.
+                        if (leidas.length && MedCheckApp.FT_CAP5.some(c => c.seccion === s)) {
+                            const html = String(CimaAPI.htmlDeSeccion(r) || '').normalize('NFC');
+                            fuentes.cap5[s] = { estado: 'listo', html, texto: MedCheckApp.bfTextoDeHtml(html) };
+                        }
                     } catch { fuentes.fallos++; }
                 }
             };
@@ -15863,7 +15905,7 @@ ${conFT ? this._capitulo5Html() : ''}
     /**
      * La 5.1 entra en la búsqueda como una pestaña más (petición de Ernesto, 02/12: si no, «es
      * confuso»). Se cuenta en «Índice de la ficha», que es donde vive, y al llegar a ella con ↑ ↓
-     * se despliega su acordeón con este mismo HTML (`_bfDesplegar51`), sin pedirlo otra vez.
+     * se despliega su acordeón con este mismo HTML (`_bfDesplegarCap5`), sin pedirlo otra vez.
      */
     async _bfCargar51() {
         const st = this._bf;
@@ -15885,23 +15927,26 @@ ${conFT ? this._capitulo5Html() : ''}
     }
 
     /**
-     * Lleva a una aparición de la 5.1 que aún no está en la página: abre «Índice de la ficha»,
+     * Lleva a una aparición del capítulo 5 que aún no está en la página: abre «Índice de la ficha»,
      * despliega su acordeón con el HTML ya descargado y, cuando llega, salta a esa aparición.
      * El acordeón se pinta con la ficha, así que existe desde el principio; el reintento queda por
      * si la pestaña se estuviera repintando.
      */
-    _bfDesplegar51(n = 0, intentos = 0) {
+    _bfDesplegarCap5(seccion, n = 0, intentos = 0) {
         const st = this._bf;
-        const html = st?.fuentes?.s51?.html;
+        const html = this._bfFuenteCap5(seccion)?.html;
         if (!st || !html) return;
         this._bfActivarPestana('docs');
-        const det = this.modalBody.querySelector('#tab-docs #ev51');
+        const det = this.modalBody.querySelector(`#tab-docs #${MedCheckApp.FT_CAP5.find(c => c.seccion === seccion).id}`);
         if (!det) {
-            if (intentos < 20) setTimeout(() => { if (this._bf === st) this._bfDesplegar51(n, intentos + 1); }, 150);
+            if (intentos < 20) setTimeout(() => { if (this._bf === st) this._bfDesplegarCap5(seccion, n, intentos + 1); }, 150);
             return;
         }
-        st.irA = { tab: 'docs', n };
-        if (det.dataset.estado !== 'listo' && det.dataset.estado !== 'cargando') this._cargarFT51(st.med, det, html);
+        st.irA = { tab: 'docs', sec: seccion, n };
+        if (det.dataset.estado !== 'listo' && det.dataset.estado !== 'cargando') {
+            if (seccion === '5.1') this._cargarFT51(st.med, det, html);
+            else this._cargarFTSeccion(st.med, det, seccion, html);
+        }
         det.open = true;
         if (det.dataset.estado === 'listo') this._bfAlLlegarTexto();
     }
@@ -15932,10 +15977,10 @@ ${conFT ? this._capitulo5Html() : ''}
         // Un apartado de Seguridad que no se pudo cargar en su pestaña sí se lista aquí: no se pierde.
         const seg = MedCheckApp.BF_SEGURIDAD.filter(r => this.modalBody.querySelector(`.seg-panel[data-sec="${r}"]`)?.dataset.estado !== 'error');
         const esSeg = s => seg.some(r => s.seccion === r || s.seccion.startsWith(`${r}.`));
-        // La 5.1 no va aquí: cuenta en su pestaña («Índice de la ficha») y se despliega al llegar a ella.
+        // El capítulo 5 no va aquí: cuenta en su pestaña («Índice de la ficha») y se despliega al llegar a él.
         const grupos = [
             { titulo: 'En el resto de la ficha técnica', sub: 'Secciones que MedCheck no muestra en pestañas. Se abren en CIMA con la frase señalada.',
-              secs: f.ft.filter(s => !esSeg(s) && !MedCheckApp._bfEs51(s)), url: f.urlFt, sin: f.sinFt, clave: 'ft' },
+              secs: f.ft.filter(s => !esSeg(s) && !MedCheckApp._bfCap5De(s)), url: f.urlFt, sin: f.sinFt, clave: 'ft' },
             { titulo: 'En el prospecto (texto para el paciente)', sub: 'El texto oficial que se entrega con el medicamento. Se abre en CIMA con la frase señalada.',
               secs: f.p, url: f.urlP, sin: f.sinP, clave: 'p' },
         ];
@@ -27069,8 +27114,8 @@ ${conFT ? this._capitulo5Html() : ''}
                         icon: 'fa-search',
                         action: { type: 'modalTab', tab: 'interactions' },
                         body: `
-                            <p><span class="guide-key">Buscar</span> (o <span class="guide-key">Ctrl+F</span> con la ficha abierta; con una palabra seleccionada, la busca) encuentra una palabra en <span class="guide-highlight">todas las pestañas a la vez</span>, también en lo que no se ve: los apartados de Seguridad, la 5.1 de Índice de la ficha (se despliega al llegar a ella), el resto de la ficha técnica y el prospecto.</p>
-                            <p>Bajo la caja, un mapa dice <span class="guide-highlight">dónde aparece</span>: un botón por apartado con su número (Posología 8, Advertencias 27…) que lleva a la primera, y el apartado que lees va señalado. Tras la raya, lo que se lista al final: el resto de la ficha y el prospecto. El contador («21 de 62») dice por cuál vas. Las flechas (o <span class="guide-key">Intro</span> y <span class="guide-key">F3</span>) saltan de una a otra; en una tabla, como la de Reacciones adversas, se ve con la cabecera de su columna (la frecuencia) y si no cabe, la barra la escribe. En <span class="guide-key">Lo encontrado</span> se ven los párrafos con la palabra y su epígrafe, y lo demás queda plegado en su sitio; <span class="guide-key">Todo</span> enseña la sección entera. Al pasar a otra ficha de la lista, sigue buscando lo mismo; <span class="guide-key">Continuar en Varias fichas</span> añade esta a tu lista para seguir en otras. Para buscar <span class="guide-highlight">varias palabras a la vez</span>, sepáralas con <span class="guide-key">|</span> o con <span class="guide-key">O</span> en mayúscula: «ansiedad | insomnio». <span class="guide-key">Palabras relacionadas</span> dice si se busca también la familia de lo escrito (riñón: renal, nefropatía; comidas: alimentos, «con el estómago vacío») y despliega esas palabras para elegir una. Lo que escribes no sale de tu navegador.</p>
+                            <p><span class="guide-key">Buscar</span> (o <span class="guide-key">Ctrl+F</span> con la ficha abierta; con una palabra seleccionada, la busca) encuentra una palabra en <span class="guide-highlight">todas las pestañas a la vez</span>, también en lo que no se ve: los apartados de Seguridad, el capítulo 5 de Índice de la ficha (farmacodinamia, farmacocinética y datos preclínicos: cada uno se despliega al llegar a él), el resto de la ficha técnica y el prospecto.</p>
+                            <p>Bajo la caja, un mapa dice <span class="guide-highlight">dónde aparece</span>: un botón por apartado con su número (Posología 8, Advertencias 27…) que lleva a la primera, y el apartado que lees va señalado. Tras la raya, lo que se lista al final: el resto de la ficha y el prospecto. El contador («21 de 62») dice por cuál vas. Las flechas (o <span class="guide-key">Intro</span> y <span class="guide-key">F3</span>) saltan de una a otra; en una tabla, como la de Reacciones adversas, se ve con la cabecera de su columna (la frecuencia) y si no cabe, la barra la escribe. En <span class="guide-key">Lo encontrado</span> se ven los párrafos con la palabra y su epígrafe, y lo demás queda plegado en su sitio; <span class="guide-key">Todo</span> enseña la sección entera. Al pasar a otra ficha de la lista, sigue buscando lo mismo; <span class="guide-key">Continuar en Varias fichas</span> añade esta a tu lista para seguir en otras. Para buscar <span class="guide-highlight">varias palabras a la vez</span>, sepáralas con <span class="guide-key">|</span> o con <span class="guide-key">O</span> en mayúscula: «ansiedad | insomnio». <span class="guide-key">Palabras relacionadas</span> dice si se busca también la familia de lo escrito (riñón: renal, nefropatía; comidas: alimentos, «con el estómago vacío»; semivida: «vida media») y despliega esas palabras para elegir una. Lo que escribes no sale de tu navegador.</p>
                             <p>Al <span class="guide-highlight">seleccionar una palabra</span> de la ficha aparece una barra junto a ella: <span class="guide-key">Buscar en MedCheck</span> abre sus medicamentos (Atrás vuelve a la ficha; con Ctrl+clic, en otra pestaña) y <span class="guide-key">En esta ficha</span> la busca aquí.</p>
                             <p class="guide-case"><strong>Caso</strong>¿Qué dice la ficha del potasio? Escribes «potasio» y ves sus párrafos en Posología, Interacciones y Seguridad; en <span class="guide-key">Palabras relacionadas</span>, «hiperpotasemia», que la ficha usa en otros sitios.</p>
                         `,
@@ -28900,9 +28945,9 @@ ${conFT ? this._capitulo5Html() : ''}
     /** Capítulo 5 que se lee en MedCheck (mejora 9), en el orden de la ficha. */
     static get FT_CAP5() {
         return [
-            { seccion: '5.1', id: 'ev51' },
-            { seccion: '5.2', id: 'ft52', titulo: 'Propiedades farmacocinéticas', sub: 'Absorción, distribución, metabolismo, eliminación y semivida' },
-            { seccion: '5.3', id: 'ft53', titulo: 'Datos preclínicos sobre seguridad', sub: 'Hallazgos de los estudios no clínicos' },
+            { seccion: '5.1', id: 'ev51', corto: 'Farmacodinamia' },
+            { seccion: '5.2', id: 'ft52', corto: 'Farmacocinética', titulo: 'Propiedades farmacocinéticas', sub: 'Absorción, distribución, metabolismo, eliminación y semivida' },
+            { seccion: '5.3', id: 'ft53', corto: 'Datos preclínicos', titulo: 'Datos preclínicos sobre seguridad', sub: 'Hallazgos de los estudios no clínicos' },
         ];
     }
 
@@ -28945,8 +28990,11 @@ ${conFT ? this._capitulo5Html() : ''}
         });
     }
 
-    /** Texto completo de un apartado, sin resaltados, con su origen, enlace a CIMA y copia. */
-    async _cargarFTSeccion(med, details, seccion) {
+    /**
+     * Texto completo de un apartado, sin resaltados, con su origen, enlace a CIMA y copia.
+     * `precargado`: el HTML que ya bajó «Buscar en esta ficha».
+     */
+    async _cargarFTSeccion(med, details, seccion, precargado = null) {
         const cuerpo = details.querySelector('.ev51-body');
         if (!cuerpo) return;
         const panel = this._nregEnPanel;
@@ -28957,7 +29005,8 @@ ${conFT ? this._capitulo5Html() : ''}
         cuerpo.innerHTML = `<div class="ev51-estado"><i class="fas fa-circle-notch fa-spin"></i> Cargando el apartado ${seccion} de la ficha técnica…</div>`;
         let html = '';
         let error = null;
-        try { html = await this.api.getDocSeccion(med.nregistro, seccion); } catch (e) { error = e; }
+        if (precargado) html = precargado;
+        else { try { html = await this.api.getDocSeccion(med.nregistro, seccion); } catch (e) { error = e; } }
         if (!vigente()) return;
         if (error && error.status !== 204) {
             details.dataset.estado = 'error';
@@ -28987,6 +29036,8 @@ ${conFT ? this._capitulo5Html() : ''}
             </div>
             <div id="${idTexto}" class="section-text">${contenido}</div>`;
         this._compactarTextoFT(cuerpo.querySelector('.section-text'));
+        // Si se está buscando en la ficha, el apartado recién llegado entra en la búsqueda, en su sitio.
+        this._bfAlLlegarTexto();
     }
 
     /** El acordeón de 5.1, cerrado: lo que se pinta con la pestaña. El texto se pide al abrirlo. */

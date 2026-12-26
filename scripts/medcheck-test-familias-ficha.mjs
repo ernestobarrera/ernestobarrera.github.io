@@ -80,6 +80,10 @@ const CASOS = [
     ['comidas', 'Se recomienda administrar los comprimidos con el estómago vacío.', 'estómago vacío'],
     ['comida', 'De 30 a 120 mg por vía oral en una única toma con el desayuno.', 'desayuno'],
     ['ayunas', 'Deben ser ingeridos enteros con algo de agua 1 hora antes de una de las comidas principales.', 'comidas'],
+    // «Semivida» y «vida media» son lo mismo; la ficha usa una u otra (26/12, metamizol y levotiroxina).
+    ['vida media', 'Las semividas de eliminación de 4-MAA y 4-FAA se triplicaron.', 'semividas'],
+    ['semivida', 'La vida media de eliminación de metamizol radiomarcado es de unas 10 horas.', 'vida media'],
+    ['semivida', 'con una vida\r\n      media larga, como amiodarona', 'vida\r\n      media'],
 ];
 for (const [termino, texto, debe] of CASOS) {
     const t = encuentra(A, texto, termino);
@@ -114,6 +118,8 @@ const FALSOS = [
     ['comidas', 'Sobredosis o ingestión accidental. Dolor de estómago. Glucemia en ayunas. Sensación de estómago lleno. Debe comer más.',
         /ingesti|estómago|ayunas|comer/],
     ['alimentos', 'Glucemia en ayunas y estado de ayuno.', /ayun/],
+    ['semivida', 'La duración del tratamiento y la duración de la acción; esperanza de vida, calidad de vida.', /duraci|vida/],
+    ['duración', 'La semivida de eliminación y la vida media.', /vida/],
     ['alimentos', 'Administrar por sonda de alimentación; tracto alimentario.', /alimentaci|alimentari/],
 ];
 for (const [termino, texto, malo] of FALSOS) {

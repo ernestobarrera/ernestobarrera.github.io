@@ -148,6 +148,31 @@ ok(A.bfTerminoDeSeleccion('x'.repeat(61)) === '', 'selección: más de 60 caract
 ok(A.bfTerminoDeSeleccion('k') === '', 'selección: menos de 2 letras no vale');
 ok(A._bfEs51({ seccion: '5.1' }) && A._bfEs51({ seccion: '5.1.2' }) && !A._bfEs51({ seccion: '5.10' }) && !A._bfEs51({ seccion: '5.2' }),
     '5.1: se reconoce la sección y sus subsecciones, no la 5.10 ni la 5.2');
+ok(['5.1.2', '5.2', '5.2.4', '5.3', '5.10', '4.5', '5'].map(seccion => A._bfCap5De({ seccion })).join() === '5.1,5.2,5.2,5.3,,,',
+    'capítulo 5: cada subsección va a su apartado; la 5.10, la 4.5 y el padre «5», a ninguno');
+{
+    // «Vida media» en metamizol (26/12/2026): seis apariciones en la 5.2, que se lee en MedCheck, y el
+    // buscador decía «Ninguna en pestañas». Se busca de verdad, con un DOM mínimo y nada desplegado.
+    const buscar = (Clase, fuentes) => {
+        const app = Object.create(Clase.prototype);
+        const input = { value: 'vida media' };
+        const nada = { querySelector: () => null, querySelectorAll: () => [] };
+        app._bf = { termino: '', hits: [], actual: -1, solo: true, fuentes, desplegados: new WeakSet() };
+        app.modalBody = { querySelector: s => (s === '#bf-barra' ? { querySelector: () => input } : null), querySelectorAll: () => [] };
+        for (const m of ['_bfLimpiar', '_bfPedirSeguridad', '_bfAvisos', '_bfFiltrar', '_bfPintarVocab', '_bfPintarFuera', '_bfPintarEstado', '_bfIr']) app[m] = () => nada;
+        app._bfBuscar();
+        return app;
+    };
+    const listo = texto => ({ estado: 'listo', html: texto, texto });
+    const app = buscar(A, { ft: [{ seccion: '5.2', texto: 'La vida media es de 10 horas. Las semividas se triplicaron.' }],
+        s51: listo('Sin nada.'), cap5: { '5.3': listo('La vida media en ratas.'), '5.2': listo('La vida media es de 10 horas. Las semividas se triplicaron.') } });
+    ok(app._bf.hits.map(h => `${h.tab}${h.sec}`).join() === 'docs5.2,docs5.2,docs5.3',
+        'capítulo 5: lo que sale en la 5.2 y la 5.3 cuenta en pestañas, con su familia y en el orden de la ficha', JSON.stringify(app._bf.hits));
+    ok(app._bfRotulo('docs', '5.1') === 'Farmacodinamia' && app._bfRotulo('docs', '5.2') === 'Farmacocinética' && app._bfRotulo('docs', '5.3') === 'Datos preclínicos',
+        'capítulo 5: el mapa nombra cada apartado');
+}
+ok(/f\.ft\.filter\(s => !esSeg\(s\) && !MedCheckApp\._bfCap5De\(s\)\)/.test(FUENTE), 'capítulo 5: no se lista además como «resto de la ficha»');
+ok(/this\._cargarFTSeccion\(st\.med, det, seccion, html\)/.test(FUENTE), 'capítulo 5: al desplegar la 5.2 o la 5.3 se reutiliza lo ya descargado');
 
 // ---------- Contratos del código ----------
 const ini = FUENTE.indexOf('BUSCAR EN ESTA FICHA (prioridad 2a');

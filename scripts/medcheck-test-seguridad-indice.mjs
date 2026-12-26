@@ -150,7 +150,7 @@ console.log('— Buscador: un solo mapa —');
     const a = Object.create(A.prototype);
     a.modalBody = { querySelector: () => caja };
     const h = (tab, sec) => ({ tab, sec, marks: [] });
-    a._bf = { actual: 3, hits: [h('posology'), h('posology'), h('safety', '4.3'), h('safety', '4.4'), h('safety', '4.4'), h('docs')] };
+    a._bf = { actual: 3, hits: [h('posology'), h('posology'), h('safety', '4.3'), h('safety', '4.4'), h('safety', '4.4'), h('docs', '5.1')] };
     const idas = []; a._bfIr = i => idas.push(i);
     a._bfPintarMapa();
     ok(hijos.map(b => b.texto).join(' | ') === 'Posología 2 | Contraindicaciones 1 | Advertencias 2 | Farmacodinamia 1', 'un botón por apartado con su número, en el orden de ↑ ↓; Seguridad, desglosada', hijos.map(b => b.texto).join(' | '));
