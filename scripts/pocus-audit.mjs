@@ -23,6 +23,7 @@ import fs from 'fs';
 import path from 'path';
 import process from 'process';
 import { construir as construirNucleoPwa } from './pocus-pwa.mjs';
+import { revisarFuentes, revisarSello } from './pocus-fuentes.mjs';
 
 const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const HTML = path.join(RAIZ, 'pocus.html');
@@ -752,10 +753,28 @@ if (nFichasCuandoNo) {
     problemas.push('el índice del buscador ya no indexa `cuandoNo`: la búsqueda no encontraría el recuadro');
 }
 
+/* ── Fuentes (26/12/2026, tanda 7) ─────────────────────────────────────────────────────────
+   Cada cifra lleva su fuente en el párrafo, cada artículo citado está en el registro y en la lista
+   de su ficha, y cada cita se cotejó con PubMed. Reglas y límites: scripts/pocus-fuentes.mjs. */
+const fuentes = revisarFuentes(data, refs);
+problemas.push(...fuentes.problemas);
+{
+  const SELLO = path.join(RAIZ, 'scripts', 'baselines', 'pocus-titulos.json');
+  if (!fs.existsSync(SELLO)) inconcluso(`no encuentro el sello de títulos ${SELLO}: node scripts/pocus-titulos.mjs --escribir`);
+  let sello;
+  try {
+    sello = JSON.parse(fs.readFileSync(SELLO, 'utf8'));
+  } catch (e) {
+    inconcluso(`el sello de títulos no es JSON válido: ${e.message}`);
+  }
+  problemas.push(...revisarSello(refs, sello));
+}
+
 const verificadas = Object.values(refs).filter((r) => r.verified).length;
 
 console.log(`Atlas POCUS — ${data.length} fichas en ${conFicha.size} segmentos`);
 console.log(`Referencias: ${Object.keys(refs).length} (${verificadas} verificadas)`);
+console.log(`Cifras con fuente en su párrafo: ${fuentes.cifras} revisadas · ${fuentes.sinVigilar} en pasos y escaleras, sin vigilar`);
 console.log(`Iconografía: ${nMedia} medio(s) en ${fichasConMedia} ficha(s) · ${nEnlaces} enlace(s) «Para saber más»`);
 console.log(`Técnica guiada: ${nFichasGuiadas} ficha(s) con paso a paso, escalera o esquema de sonda`);
 console.log(`Cuándo no aporta: ${nFichasCuandoNo} ficha(s)`);

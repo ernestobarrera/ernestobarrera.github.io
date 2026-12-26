@@ -416,6 +416,13 @@ async function probarAccesibilidad({ abrir, ev, base, tecla, raton, clic, centro
   if (r.sinMedir.length) console.log('  sin medir (mirar a ojo): ' + [...new Set(r.sinMedir)].join(' | '));
   comprobar('[móvil] ninguna tabla que se desplaza de lado queda fuera del teclado', r.sinTeclado.length === 0, r.sinTeclado);
   comprobar(`ningún texto por debajo del contraste mínimo (${r.medidos} medidos, ${r.sinMedir.length} sin medir por su fondo)`, r.medidos > 5000 && r.bajos.length === 0, r.bajos);
+
+  // Que un enlace parezca un enlace (26/12/2026): 254 de los 341 de las fichas, casi todos «DOI»,
+  // tenían el color del texto y ningún subrayado. axe no lo ve, porque no sabe que ahí debía haber algo.
+  await abrir(base, 1366, 800, false);
+  const mudos = await ev(`(async () => { let n = 0; const malos = []; const sinDestino = []; for (const s of [...new Set(pocusData.map(a => a.segment))]) { await window.renderSegmentContent(s); document.querySelectorAll('.tab-content').forEach(t => t.classList.add('active')); for (const a of document.querySelectorAll('.tab-content p a, .tab-content li a, .tab-content td a')) { n++; if (!getComputedStyle(a).textDecorationLine.includes('underline')) malos.push(s + ': ' + a.textContent.trim().slice(0, 40)); const h = a.getAttribute('href'); if (h.startsWith('#ref-') && !document.querySelector(h)) sinDestino.push(s + ' ' + h); } } return { n, malos: malos.length, ejemplos: malos.slice(0, 5), sinDestino }; })()`);
+  comprobar('todos los enlaces del texto de las fichas van subrayados', mudos.n > 300 && mudos.malos === 0, mudos);
+  comprobar('cada enlace a una fuente llega a su entrada en «Fuentes de Evidencia»', mudos.n > 300 && mudos.sinDestino.length === 0, mudos.sinDestino);
 }
 
 async function main() {

@@ -445,6 +445,15 @@
         cursor: pointer;
       }
 
+      /* Los «DOI» y «PubMed» de las fichas heredaban el color del texto y no se subrayaban: 254 de 341
+         no parecían enlaces (medido el 26/12/2026, tanda 7). */
+      .tab-content a[href^="http"]:not([class]),
+      .tab-content a[href^="#ficha="]:not([class]) {
+        color: #4f46e5;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
       /* Aviso automático cuando una ficha da cifras sin referencia verificada */
       .evidence-unsourced {
         background-color: #fffbeb;
@@ -2605,7 +2614,7 @@
       // `_refsEstado`: "cargando" | "ok" | "error".
       let references = {};
       let _refsEstado = "cargando";
-      const _refsReady = fetch("assets/data/pocus-refs.json?v=44d3fe4cce", { integrity: "sha256-RNP+TM659P+UGnOT4jjKUlPsmADAQiN4A67n6+/2TXc=" })
+      const _refsReady = fetch("assets/data/pocus-refs.json?v=634a98fc65", { integrity: "sha256-Y0qY/GX/oNPdcl539x/sezz/9t7aSR9O+pm7SlwjRJE=" })
         .then((r) => {
           if (!r.ok) throw new Error("HTTP " + r.status);
           return r.json();
@@ -3066,7 +3075,7 @@ CONCLUSIÓN / IMPRESIÓN DIAGNÓSTICA:
     </div>`,
     evidence: `<p>La ecografía es más sensible y específica que la palpación para el nódulo tiroideo, y la guía de la Asociación Europea de Tiroides (Durante et al., 2023) la indica ante cualquier sospecha de nódulo y ante el hallado por casualidad en otra prueba. La misma guía advierte del sobrediagnóstico: más diagnósticos de nódulos y cánceres sin que baje la mortalidad. De ahí que se describan solo los nódulos que cuentan y que la punción dependa del patrón y del tamaño. El sistema TI-RADS del American College of Radiology, el de la tabla de abajo, estandariza esa estratificación por puntos.</p>
       <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <strong>Durante et al. (2023, <em>Eur Thyroid J</em>)</strong>, guía de la ETA: sonda y regiones que explorar, niveles ganglionares, qué nódulos describir y cómo medirlos, signos de sospecha del nódulo y del ganglio, categorías EU-TIRADS con su riesgo y tamaño de punción, y la indicación de punción ante un ganglio sospechoso. <a href="https://doi.org/10.1530/ETJ-23-0067" target="_blank" rel="noopener">DOI</a> · <strong>Moon et al. (2011, <em>Thyroid</em>)</strong>: el signo «más alto que ancho» en uno u otro plano, citado del resumen. <a href="https://doi.org/10.1089/thy.2010.0372" target="_blank" rel="noopener">DOI</a></p>`,
-    pearls: `<div class="pearls-section"><h5>Errores Comunes</h5><p>Confundir vasos sanguíneos con nódulos: el Doppler color muestra el flujo que recorre el vaso. Ojo, un nódulo verdadero también puede tener flujo. En sus partes sólidas, el flujo indica tejido y no detritos ni sangre, pero el Doppler no distingue por sí solo un nódulo benigno de uno maligno (ACR TI-RADS).</p><h5>Impacto Clínico</h5><p>El objetivo en AP es identificar los nódulos que, por su categoría y su tamaño, entran en el umbral de punción del sistema que se use, y derivarlos para una evaluación especializada, evitando estudios innecesarios en los de bajo riesgo. No hay un tamaño único: en ACR TI-RADS, 1 cm en TR5, 1,5 en TR4 y 2,5 en TR3; en la guía europea, más de 10, 15 y 20 mm según el riesgo, con excepciones como los ganglios sospechosos o la extensión extratiroidea. Recuerde que un nódulo espongiforme tiene <1% de riesgo de malignidad independientemente de su tamaño.</p></div>`,
+    pearls: `<div class="pearls-section"><h5>Errores Comunes</h5><p>Confundir vasos sanguíneos con nódulos: el Doppler color muestra el flujo que recorre el vaso. Ojo, un nódulo verdadero también puede tener flujo. En sus partes sólidas, el flujo indica tejido y no detritos ni sangre, pero el Doppler no distingue por sí solo un nódulo benigno de uno maligno (ACR TI-RADS).</p><h5>Impacto Clínico</h5><p>El objetivo en AP es identificar los nódulos que, por su categoría y su tamaño, entran en el umbral de punción del sistema que se use, y derivarlos para una evaluación especializada, evitando estudios innecesarios en los de bajo riesgo. No hay un tamaño único: en ACR TI-RADS, 1 cm en TR5, 1,5 en TR4 y 2,5 en TR3; en la guía europea, más de 10, 15 y 20 mm según el riesgo, con excepciones como los ganglios sospechosos o la extensión extratiroidea. Un nódulo enteramente espongiforme es de categoría benigna en la guía europea (riesgo estimado del 0 %) y no se punciona por su tamaño. <a href="#ref-thyroid_tessler_2017" class="reference-link">Tessler 2017</a> · <a href="#ref-thyroid_durante_2023" class="reference-link">Durante 2023</a></p></div>`,
             // D-6 · Iconografía (tanda 4, 2026-11-26)
             media: [
               {
@@ -3357,7 +3366,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
       <p class="text-xs text-gray-600 mt-3">Elementos del informe de la guía de la Asociación Europea de Tiroides (Durante et al., 2023, tabla 2).</p>
     </div>`,
             evidence: `<p>La guía de la Asociación Europea de Tiroides (Durante et al., 2023) incluye el bocio multinodular dentro de la enfermedad nodular tiroidea, haya o no bocio clínico, y lo estudia con el mismo algoritmo que el nódulo único. En la multinodularidad pide describir todos los nódulos con signos de sospecha, y reserva la TC y la RM para la extensión local o retroesternal del bocio.</p>
-      <p class="mt-3">Una revisión para atención primaria hecha durante la elaboración de una guía alemana de nivel S3 (Schübel et al., 2025) añade el contexto de la consulta. Los riesgos de cáncer de los sistemas TI-RADS salen de centros terciarios, con mucho más cáncer; en atención primaria y secundaria, el mismo signo implica menos riesgo: para «más alto que ancho», unas diez veces menos. De ahí su cautela con la ecografía sin indicación y con el seguimiento indefinido.</p>
+      <p class="mt-3">Una revisión para atención primaria hecha durante la elaboración de una guía alemana de nivel S3 (<a href="#ref-thyroid_schubel_2025" class="reference-link">Schübel et al., 2025</a>) añade el contexto de la consulta. Los riesgos de cáncer de los sistemas TI-RADS salen de centros terciarios, con mucho más cáncer; en atención primaria y secundaria, el mismo signo implica menos riesgo: para «más alto que ancho», unas diez veces menos. De ahí su cautela con la ecografía sin indicación y con el seguimiento indefinido.</p>
       <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <strong>Durante et al. (2023, <em>Eur Thyroid J</em>)</strong>, guía de la ETA: sondas, elementos del informe, qué nódulos describir en la multinodularidad, signos de sospecha del nódulo y del ganglio, definición de crecimiento, TC ante sospecha de extensión retroesternal y gammagrafía con TSH baja. <a href="https://doi.org/10.1530/ETJ-23-0067" target="_blank" rel="noopener">DOI</a> · <strong>Schübel et al. (2025, <em>Dtsch Arztebl Int</em>)</strong>: cuándo no aporta, el «más alto que ancho» que sigue el crecimiento del bocio y el riesgo en atención primaria. <a href="https://doi.org/10.3238/arztebl.m2025.0067" target="_blank" rel="noopener">DOI</a> · <strong>Maravall et al. (2004)</strong> y <strong>Brunn et al. (1981)</strong>: volumen de referencia en población española y fórmula del volumen de cada lóbulo, los mismos de «Valores de referencia».</p>`,
             pearls: `<div class="pearls-section"><h5>Errores Comunes</h5><p>Dar por explorada una glándula cuyo polo inferior no se ha visto, y clasificar solo el nódulo mayor. En un bocio, lo que cambia la conducta suele ser el nódulo con signos de sospecha, que no tiene por qué ser el más grande, y la parte que baja al tórax, a la que la ecografía no llega bien.</p><h5>Impacto Clínico</h5><p>En atención primaria, el valor de la ecografía está en señalar el nódulo que importa, ver si la glándula comprime o baja al tórax y no abrir una cascada de pruebas por un bocio sin síntomas. Si se pide una TC con contraste yodado por sospecha de extensión retroesternal, la guía europea recuerda considerar el riesgo de tirotoxicosis.</p></div>`,
             // Ni The POCUS Atlas ni Commons tienen ecografías de bocio multinodular con licencia
@@ -4352,7 +4361,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
           title: "Colelitiasis y Colecistitis",
           keywords: ["vesícula", "piedras en la vesícula", "cálculos biliares", "litiasis biliar", "cólico biliar", "dolor abdominal", "dolor en hipocondrio derecho", "Murphy", "barro biliar", "pólipo vesicular"],
           refId: "biliary_summers_2010",
-          refIds: ["pocus_pitfalls_blanco_2016", "biliary_teefey_2013"],
+          refIds: ["pocus_pitfalls_blanco_2016", "biliary_teefey_2013", "gb_polyps_szpakowski_2020", "gb_polyps_wennmacker_2018", "gb_polyps_foley_2022", "gb_polyps_kamaya_2022"],
           content: {
             // D-6 · Iconografía (tanda 1, 2026-11-25)
             media: [
@@ -4632,7 +4641,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
       <h4 class="text-base font-bold text-red-700 mb-2">Lo que el POCUS NO decide aquí</h4>
       <p class="text-sm text-gray-700">Todo el algoritmo pivota sobre cortes de 5, 6 y 10 mm y sobre si el pólipo es sésil: <strong>1 mm cambia la conducta</strong>. Eso no se resuelve con una convexa en una exploración a pie de cama. El reparto honesto es: <strong>el POCUS levanta el hallazgo</strong>, la ecografía reglada mide y caracteriza, y <strong>la primaria lleva el calendario</strong> y la decisión de derivar. Anotar «pólipo de 6 mm» a partir de un POCUS de cribado es prestarle al dato una precisión que no tiene.</p>
     </div>`,
-            evidence: `<p><strong>Colecistitis</strong> — Precisión global del ~89%. La combinación de hallazgos tiene una especificidad muy alta.</p>
+            evidence: `<p><strong>Colecistitis, Summers et al. (2010, <em>Ann Emerg Med</em>)</strong> — Prospectivo, 193 pacientes con sospecha explorados por urgenciólogos: S 87 % (IC 95 % 66–97), E 82 % (74–88), valor predictivo positivo 44 % y negativo 97 %. Un resultado negativo la hace improbable; uno positivo no la confirma. <a href="https://doi.org/10.1016/j.annemergmed.2010.01.014" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p class="mt-3"><strong>Wennmacker et al. (2018, <em>Cochrane Database Syst Rev</em>)</strong> — Revisión sistemática. Para <strong>detectar</strong> un pólipo, la ecografía transabdominal rinde <strong>S 0,84 (IC 95% 0,59–0,95) y E 0,96 (0,92–0,98)</strong> (6 estudios, 16.260 participantes). Para <strong>distinguir pólipo verdadero de pseudopólipo</strong> el rendimiento cae a <strong>S 0,68 (0,44–0,85) y E 0,79</strong> (6 estudios, 1.078 participantes). Los propios autores lo traducen a una cifra que conviene tener presente: en 1.000 personas con una prevalencia del 6,4%, esa precisión produce <strong>37 sobrediagnósticos y 7 pólipos no detectados</strong>. Todos los estudios con riesgo de sesgo alto o incierto. <a href="https://doi.org/10.1002/14651858.CD012233.pub2" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p class="mt-3"><strong>Szpakowski y Tucker (2020, <em>JAMA Netw Open</em>)</strong> — Cohorte de 20 años, 35.856 adultos con pólipo vesicular. El cáncer de vesícula apareció en <strong>19 (0,053%)</strong>, prácticamente lo mismo que en quienes no tenían pólipo (<strong>316 de 586.357; 0,054%</strong>). La tasa global fue de 11,3 por 100.000 personas-año, pero <strong>muy dependiente del tamaño: 1,3 (IC 95% 0–4,0) por debajo de 6 mm frente a 128,2 (39,4–217,0) a partir de 10 mm</strong>. Además, a 10 años el <strong>66,2%</strong> de los pólipos menores de 6 mm había crecido ≥ 2 mm: los autores concluyen que ese crecimiento <strong>forma parte de la historia natural</strong> y que los resultados «cuestionan la estrategia de seguir proactivamente los pólipos para detectar cáncer». <a href="https://doi.org/10.1001/jamanetworkopen.2020.5143" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p class="mt-3"><strong>Foley et al. (2022, <em>Eur Radiol</em>)</strong> — Guía conjunta ESGAR / EAES / EFISDS / ESGE, con metodología GRADE. Es la fuente del algoritmo de arriba. Recomienda la <strong>ecografía abdominal como prueba inicial</strong> y no el uso rutinario de otras técnicas de imagen. <a href="https://doi.org/10.1007/s00330-021-08384-w" target="_blank" rel="noopener noreferrer">DOI</a></p>
@@ -4647,9 +4656,9 @@ CONCLUSIÓN / RECOMENDACIÓN:
               <h5>Impacto Clínico</h5>
               <p>El signo de Murphy ecográfico es más específico que el clínico. Un POCUS positivo puede acelerar la consulta quirúrgica y el tratamiento.</p>
               <h5>El pólipo no es una mala noticia por sí mismo</h5>
-              <p>Tener un pólipo vesicular <strong>no aumentó el riesgo absoluto de cáncer de vesícula</strong> frente a no tenerlo en la mayor cohorte publicada (0,053% frente a 0,054%). El riesgo vive en el tamaño, no en la existencia del pólipo. Merece la pena decírselo al paciente con esas palabras: el hallazgo genera más ansiedad que enfermedad.</p>
+              <p>Tener un pólipo vesicular <strong>no aumentó el riesgo absoluto de cáncer de vesícula</strong> frente a no tenerlo en la mayor cohorte publicada (0,053% frente a 0,054%). El riesgo vive en el tamaño, no en la existencia del pólipo. Merece la pena decírselo al paciente con esas palabras: el hallazgo genera más ansiedad que enfermedad. <a href="#ref-gb_polyps_szpakowski_2020" class="reference-link">Szpakowski 2020</a></p>
               <h5>Lo que el POCUS no responde</h5>
-              <p>Ni mide con la precisión que exige el algoritmo, ni distingue pólipo neoplásico de no neoplásico (S 0,68). Su papel aquí es <strong>levantar el hallazgo y encaminarlo</strong>, no cerrarlo.</p>
+              <p>Ni mide con la precisión que exige el algoritmo, ni distingue pólipo neoplásico de no neoplásico (S 0,68). Su papel aquí es <strong>levantar el hallazgo y encaminarlo</strong>, no cerrarlo. <a href="#ref-gb_polyps_wennmacker_2018" class="reference-link">Wennmacker 2018</a></p>
             </div>`,
           },
         },
@@ -4791,7 +4800,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
               ],
             },
             findings: `<strong>Hepatomegalia:</strong> ≥ 15,5 cm sugiere hepatomegalia (lo estaba en el 75 % de los casos contrastados con autopsia); ≤ 13 cm es normal en el 93 %; entre 13 y 15,5 cm, zona dudosa (Gosink 1981). Media poblacional en la línea medioclavicular: 14,0 ± 1,7 cm, y solo el 11,5 % supera los 16 cm (Kratzer 2003). <strong>Esteatosis:</strong> el grado se lee en la escalera de abajo, de normal a grave.`,
-            evidence: `<p>Para la esteatosis <strong>moderada o grave</strong>, la ecografía es fiable: en un metaanálisis de 49 estudios con biopsia (Hernaez et al., 2011), S 84,8 %, E 93,6 %, LR+ 13,3 y LR− 0,16, parecida a la TC y la RM. Para la <strong>leve</strong>, en cambio, la sensibilidad baja al 61-65 % (Ferraioli y Soares Monteiro, 2019). El tamaño en la línea medioclavicular es una medida sencilla, pero depende de la talla, el sexo, el IMC y la propia esteatosis (Kratzer 2003; Patzak 2014).</p>
+            evidence: `<p>Para la esteatosis <strong>moderada o grave</strong>, la ecografía es fiable: en un metaanálisis de 49 estudios con biopsia (<a href="#ref-liver_hernaez_2011" class="reference-link">Hernaez et al., 2011</a>), S 84,8 %, E 93,6 %, LR+ 13,3 y LR− 0,16, parecida a la TC y la RM. Para la <strong>leve</strong>, en cambio, la sensibilidad baja al 61-65 % (<a href="#ref-liver_ferraioli_2019" class="reference-link">Ferraioli y Soares Monteiro, 2019</a>). El tamaño en la línea medioclavicular es una medida sencilla, pero depende de la talla, el sexo, el IMC y la propia esteatosis (Kratzer 2003; Patzak 2014).</p>
               <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <strong>Gosink y Leymaster (1981)</strong> y <strong>Kratzer et al. (2003)</strong>: cifras de tamaño en la línea medioclavicular. · <strong>Patzak et al. (2014, <em>J Clin Ultrasound</em>)</strong>: en 1.789 personas, el 24,3 % pasaba de 16 cm, y la esteatosis y el síndrome metabólico se asociaban a un hígado mayor. <a href="https://doi.org/10.1002/jcu.22151" target="_blank" rel="noopener">DOI</a> · <strong>Ferraioli y Soares Monteiro (2019, <em>World J Gastroenterol</em>)</strong>: gradación de 0 a 3 por el brillo, el contraste hepatorrenal, la pared de la porta, el diafragma y el lóbulo posterior, y las zonas respetadas como signo de esteatosis. <a href="https://doi.org/10.3748/wjg.v25.i40.6053" target="_blank" rel="noopener">DOI</a> · <strong>Hernaez et al. (2011, <em>Hepatology</em>)</strong>: rendimiento y concordancia; el contraste hígado-riñón tuvo una sensibilidad del 98 %, la pared vascular del 81 % y la atenuación del 59 %. <a href="https://doi.org/10.1002/hep.24452" target="_blank" rel="noopener">DOI</a></p>`,
             pearls: `<p>La comparación hepatorrenal es clave. Un hígado normal es isoecoico o ligeramente hiperecogénico respecto al riñón. Un hígado marcadamente más brillante es patológico.</p>`,
           },
@@ -4896,7 +4905,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
               ],
             },
             findings: `El bazo se ve por encima y por detrás del riñón izquierdo. Lo que hay que decidir es si se ha medido de polo a polo y en qué peldaño de la escalera está, teniendo en cuenta la talla y el sexo.`,
-            evidence: `<p>La longitud es la medida que se usa en la práctica para el tamaño del bazo, y la referencia habitual es de 12 cm (Walczyk y Walas, 2013). Pero en una cohorte de 1.230 adultos sanos (Chow et al., 2016), la longitud y el volumen dependían de forma independiente del sexo, la talla y el peso, y el límite de 12 cm lo superaban el 26 % de los varones y el 6 % de las mujeres. Las medidas repetidas fueron estables (diferencia mediana de 0,1 cm).</p>
+            evidence: `<p>La longitud es la medida que se usa en la práctica para el tamaño del bazo, y la referencia habitual es de 12 cm (<a href="#ref-spleen_walczyk_2013" class="reference-link">Walczyk y Walas, 2013</a>). Pero en una cohorte de 1.230 adultos sanos (<a href="#ref-spleen_chow_2016" class="reference-link">Chow et al., 2016</a>), la longitud y el volumen dependían de forma independiente del sexo, la talla y el peso, y el límite de 12 cm lo superaban el 26 % de los varones y el 6 % de las mujeres. Las medidas repetidas fueron estables (diferencia mediana de 0,1 cm).</p>
               <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <strong>Walczyk y Walas (2013, <em>J Ultrason</em>)</strong>, estándares de la Sociedad Polaca de Ecografía: posiciones, espacio intercostal y líneas axilares, respiración tranquila, corte de polo a polo con el hilio, dimensiones normales, esplenomegalia marcada, bazo ectópico, bazo accesorio y vasos del hilio. <a href="https://doi.org/10.15557/JoU.2013.0004" target="_blank" rel="noopener">DOI</a> · <strong>Chow et al. (2016, <em>Radiology</em>)</strong>: influencia de la talla y el sexo, citada del resumen. <a href="https://doi.org/10.1148/radiol.2015150887" target="_blank" rel="noopener">DOI</a></p>`,
             pearls: `<p>Explore con el paciente respirando con tranquilidad: en inspiración profunda, el pulmón tapa el polo superior. Si el bazo no se ve bien, el decúbito lateral derecho con el brazo izquierdo detrás de la cabeza abre los espacios intercostales. El bazo puede ser una ventana acústica difícil de obtener.</p>`,
           },
@@ -5088,7 +5097,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
         <p class="mt-1">Los diámetros del dibujo (2,2 y 5,5 cm) son ejemplos, no valores de referencia.</p>
       </div>
     </div>`,
-            evidence: `<p><strong>Precisión en urgencias.</strong> En adultos con sospecha de aneurisma atendidos en urgencias, la ecografía a pie de cama tuvo una sensibilidad del <strong>99%</strong> y una especificidad del <strong>98%</strong> (revisión sistemática de Rubano 2013: 7 estudios, 655 pacientes, con el aneurisma definido como 3 cm o más). Es la cifra de una población con síntomas; no mide la precisión en el cribado de personas sin síntomas.</p>
+            evidence: `<p><strong>Precisión en urgencias.</strong> En adultos con sospecha de aneurisma atendidos en urgencias, la ecografía a pie de cama tuvo una sensibilidad del <strong>99%</strong> y una especificidad del <strong>98%</strong> (revisión sistemática de <a href="#ref-aaa_rubano_2013" class="reference-link">Rubano 2013</a>: 7 estudios, 655 pacientes, con el aneurisma definido como 3 cm o más). Es la cifra de una población con síntomas; no mide la precisión en el cribado de personas sin síntomas.</p>
               <p><strong>A quién se criba.</strong> La <strong>USPSTF 2019</strong> recomienda una ecografía única en varones de 65 a 75 años que han fumado alguna vez (recomendación B) y ofrecerla de forma selectiva a los que nunca han fumado (C). La <strong>guía canadiense (CTFPHC 2017)</strong> la recomienda en varones de 65 a 80 años (recomendación débil, evidencia de calidad moderada). Cuándo no aporta: recuadro rojo al principio de la pestaña Técnica. <a href="https://doi.org/10.1001/jama.2019.18928" target="_blank" rel="noopener">DOI USPSTF</a> · <a href="https://doi.org/10.1503/cmaj.170118" target="_blank" rel="noopener">DOI CTFPHC</a></p>
               <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <a href="https://www.acep.org/sonoguide/basic/aorta" target="_blank" rel="noopener">Sonoguide de ACEP</a>: inicio en el epigastrio, referencias, bifurcación en L4-L5, medida de pared externa a pared externa, 90 % de aneurismas infrarrenales y trampas. · <strong>Seif et al. (2012, <em>Crit Care Res Pract</em>)</strong>: la rotura suele ir al retroperitoneo, difícil de ver con ecografía; en el paciente inestable con aneurisma hay que asumir la rotura. <a href="https://doi.org/10.1155/2012/503254" target="_blank" rel="noopener">DOI</a></p>`,
             pearls: `<div class="pearls-section"><h5>Errores Comunes</h5><p>Confundir la VCI con la aorta. La aorta tiene paredes más gruesas e hiperecogénicas, es pulsátil y no se comprime. La VCI tiene paredes finas, varía con la respiración y se comprime.</p><h5>Impacto Clínico</h5><p>El gas intestinal es el enemigo. Use compresión graduada para desplazarlo. Si la aorta no se ve bien, coloque al paciente en decúbito lateral izquierdo.</p></div>`,
@@ -5303,9 +5312,9 @@ CONCLUSIÓN / RECOMENDACIÓN:
         </div>
       </div>
     </div>`,
-            evidence: `<p>El POCUS de apendicitis realizado por urgenciólogos tiene un rendimiento <strong>moderado</strong> y depende de lograr visualizar el apéndice. En una serie multicéntrica de urgencias (Becker et al., 2022): S 85 %, E 63 %, <strong>LR+ 2,29</strong>, LR− 0,24 — insuficiente como prueba definitiva. Un estudio positivo con el apéndice claramente visualizado (estructura tubular no compresible &gt; 6 mm) apoya el diagnóstico; un POCUS negativo o no concluyente <strong>no descarta</strong> y obliga a completar el estudio.</p>
+            evidence: `<p>El POCUS de apendicitis realizado por urgenciólogos tiene un rendimiento <strong>moderado</strong> y depende de lograr visualizar el apéndice. En una serie multicéntrica de urgencias (<a href="#ref-appendicitis_becker_2022" class="reference-link">Becker et al., 2022</a>): S 85 %, E 63 %, <strong>LR+ 2,29</strong>, LR− 0,24 — insuficiente como prueba definitiva. Un estudio positivo con el apéndice claramente visualizado (estructura tubular no compresible &gt; 6 mm) apoya el diagnóstico; un POCUS negativo o no concluyente <strong>no descarta</strong> y obliga a completar el estudio.</p>
               <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <a href="https://www.acep.org/sonoguide/advanced/appendicitis" target="_blank" rel="noopener">Sonoguide de ACEP</a>: psoas y vasos ilíacos como referencias, compresión graduada, diámetro transverso mayor de 6 mm comprimiendo, signos secundarios, íleon terminal y ganglios mesentéricos como imitadores, y «no visto no es normal». · <strong>Lee et al. (2005, <em>AJR</em>)</strong>: en 877 sujetos, la compresión manual posterior, la sonda convexa, la compresión ascendente y el decúbito lateral izquierdo oblicuo elevaron la visualización del apéndice al 98-99 %. <a href="https://doi.org/10.2214/ajr.184.1.01840091" target="_blank" rel="noopener">DOI</a> · <strong>Chan et al. (2011, <em>Ultrasound Q</em>)</strong>: pérdida de la submucosa sin flujo en la gangrena; líquido loculado, grasa prominente y pérdida circunferencial de la submucosa como signos de perforación. <a href="https://doi.org/10.1097/RUQ.0b013e31821b6eea" target="_blank" rel="noopener">DOI</a> · <strong>Xu et al. (2017, <em>J Ultrasound Med</em>)</strong>: en 119 apendicitis confirmadas, la pérdida de la submucosa fue el único indicador independiente de apendicitis complicada (S 100 %, E 92 %). <a href="https://doi.org/10.7863/ultra.16.03109" target="_blank" rel="noopener">DOI</a></p>`,
-            pearls: `<div class="pearls-section"><h5>Errores Comunes</h5><p>Confundir un asa intestinal o un vaso con el apéndice. El apéndice es de extremo ciego y no tiene peristaltismo. La clave es la no compresibilidad.</p><h5>Impacto Clínico</h5><p>Un POCUS positivo apoya el diagnóstico, no lo confirma (E 63 % en la serie de Becker); uno negativo o no concluyente requiere más estudios o valoración clínica.</p></div>`,
+            pearls: `<div class="pearls-section"><h5>Errores Comunes</h5><p>Confundir un asa intestinal o un vaso con el apéndice. El apéndice es de extremo ciego y no tiene peristaltismo. La clave es la no compresibilidad.</p><h5>Impacto Clínico</h5><p>Un POCUS positivo apoya el diagnóstico, no lo confirma (E 63 % en la serie de Becker); uno negativo o no concluyente requiere más estudios o valoración clínica. <a href="#ref-appendicitis_becker_2022" class="reference-link">Becker 2022</a></p></div>`,
           },
         },
         {
@@ -5351,11 +5360,11 @@ CONCLUSIÓN / RECOMENDACIÓN:
         <p class="text-xs font-semibold text-red-800 text-center">Signos de alarma: Absceso pericolónico, aire libre, líquido libre difuso → Derivación urgente / TC</p>
       </div>
     </div>`,
-            evidence: `<p>En el metaanálisis del POCUS hecho por urgenciólogos y otros clínicos no radiólogos (Çelik et al., 2025; 6 estudios, 1.420 pacientes), la ecografía tuvo una <strong>sensibilidad del 94 %</strong> y una <strong>especificidad del 86 %</strong> para la diverticulitis aguda. Para la <strong>diverticulitis complicada</strong> la sensibilidad cae al <strong>58 %</strong> (especificidad 98 %): un POCUS sin complicaciones no las descarta, y si se sospechan, los autores recomiendan confirmar con TC.</p>
+            evidence: `<p>En el metaanálisis del POCUS hecho por urgenciólogos y otros clínicos no radiólogos (<a href="#ref-diverticulitis_celik_2025" class="reference-link">Çelik et al., 2025</a>; 6 estudios, 1.420 pacientes), la ecografía tuvo una <strong>sensibilidad del 94 %</strong> y una <strong>especificidad del 86 %</strong> para la diverticulitis aguda. Para la <strong>diverticulitis complicada</strong> la sensibilidad cae al <strong>58 %</strong> (especificidad 98 %): un POCUS sin complicaciones no las descarta, y si se sospechan, los autores recomiendan confirmar con TC.</p>
               <p class="mt-3">La guía de la WSES (2020) sugiere la <strong>TC con contraste como prueba de primera elección</strong> y la ecografía en la valoración inicial cuando la hace un explorador experto, con TC si la ecografía es negativa o no concluyente (abordaje escalonado; recomendación débil, 2B).</p>
-              <p class="mt-3"><strong>En atención primaria no hay estudios.</strong> En la revisión que buscó pruebas factibles en primaria (Vijfschagt et al., 2024), los 17 estudios eran hospitalarios. La ecografía fue la prueba más exacta (S 92 %, E 94 %), y una PCR por encima de 10 mg/l, la más sensible de las analíticas, con valor sobre todo para descartar.</p>
+              <p class="mt-3"><strong>En atención primaria no hay estudios.</strong> En la revisión que buscó pruebas factibles en primaria (<a href="#ref-diverticulitis_vijfschagt_2024" class="reference-link">Vijfschagt et al., 2024</a>), los 17 estudios eran hospitalarios. La ecografía fue la prueba más exacta (S 92 %, E 94 %), y una PCR por encima de 10 mg/l, la más sensible de las analíticas, con valor sobre todo para descartar.</p>
               <p class="mt-3"><strong>Fuentes.</strong> <strong>Çelik et al. (2025, <em>BMC Emerg Med</em>)</strong>, texto completo. <a href="https://doi.org/10.1186/s12873-025-01431-5" target="_blank" rel="noopener">DOI</a> · <strong>Sartelli et al. (2020, <em>World J Emerg Surg</em>)</strong>, guía WSES, texto completo. <a href="https://doi.org/10.1186/s13017-020-00313-4" target="_blank" rel="noopener">DOI</a> · <strong>Vijfschagt et al. (2024, <em>Fam Pract</em>)</strong>, texto completo. <a href="https://doi.org/10.1093/fampra/cmad118" target="_blank" rel="noopener">DOI</a> · Clasificación de Hansen y Stock: <strong>Klarenbeek et al. (2012, <em>Int J Colorectal Dis</em>)</strong>, revisión, texto completo. <a href="https://doi.org/10.1007/s00384-011-1314-5" target="_blank" rel="noopener">DOI</a> · <strong>Kreis et al. (2012, <em>Dig Dis</em>)</strong>, resumen. <a href="https://doi.org/10.1159/000335726" target="_blank" rel="noopener">DOI</a></p>`,
-            pearls: `<div class="pearls-section"><h5>Errores Comunes</h5><p>El gas intestinal puede dificultar la exploración. Utilice compresión gradual para desplazarlo. Un colon sigmoide largo y móvil puede estar en la FID o la pelvis; siga el dolor del paciente, no la anatomía teórica.</p><h5>Impacto Clínico</h5><p>Un POCUS compatible con diverticulitis no complicada apoya el diagnóstico, pero <strong>no descarta las complicaciones</strong>: su sensibilidad para ellas ronda el 58 %. Si se sospechan, TC.</p><h5>Clasificación de Hansen y Stock</h5><p>Es una clasificación clínica alemana, no ecográfica; en la práctica el estadio se asigna con TC. Estadio 0: diverticulosis. I: diverticulitis aguda no complicada. II: diverticulitis aguda complicada (IIa: flemón, peridiverticulitis; IIb: absceso, perforación cubierta; IIc: perforación libre). III: diverticulitis crónica recurrente.</p></div>`,
+            pearls: `<div class="pearls-section"><h5>Errores Comunes</h5><p>El gas intestinal puede dificultar la exploración. Utilice compresión gradual para desplazarlo. Un colon sigmoide largo y móvil puede estar en la FID o la pelvis; siga el dolor del paciente, no la anatomía teórica.</p><h5>Impacto Clínico</h5><p>Un POCUS compatible con diverticulitis no complicada apoya el diagnóstico, pero <strong>no descarta las complicaciones</strong>: su sensibilidad para ellas ronda el 58 %. Si se sospechan, TC. <a href="#ref-diverticulitis_celik_2025" class="reference-link">Çelik 2025</a></p><h5>Clasificación de Hansen y Stock</h5><p>Es una clasificación clínica alemana, no ecográfica; en la práctica el estadio se asigna con TC. Estadio 0: diverticulosis. I: diverticulitis aguda no complicada. II: diverticulitis aguda complicada (IIa: flemón, peridiverticulitis; IIb: absceso, perforación cubierta; IIc: perforación libre). III: diverticulitis crónica recurrente.</p></div>`,
             // D-6 · Iconografía (tanda 4, 2026-11-26)
             media: [
               {
@@ -5691,7 +5700,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
               <h5>El volumen no interpreta el PSA</h5>
               <p>Una próstata grande no explica por sí sola un PSA alto. En dos consultas de medicina de familia, el volumen suprapúbico salió de media mayor que el transrectal, y eso puede hacer parecer normal un PSA que no lo es. La decisión sobre el PSA sigue su propio camino.</p>
               <h5>Errores Comunes</h5>
-              <p>Medir la protrusión con la vejiga muy llena: sale menor de lo que es. Comparar dos volúmenes de días distintos como si la diferencia fuera real: con dos aparatos y en dos días, 1 de cada 5 pacientes varió más de un 30 %.</p>
+              <p>Medir la protrusión con la vejiga muy llena: sale menor de lo que es. Comparar dos volúmenes de días distintos como si la diferencia fuera real: con dos aparatos y en dos días, 1 de cada 5 pacientes varió más de un 30 %. <a href="#ref-prostata_huang_2004" class="reference-link">Huang Foen Chung 2004</a></p>
               <h5>Impacto Clínico</h5>
               <p>En AP orienta sobre el tamaño, muestra si la próstata asoma en la vejiga y permite medir el residuo postmiccional en la misma exploración.</p>
             </div>`,
@@ -5905,11 +5914,11 @@ CONCLUSIÓN / RECOMENDACIÓN:
             },
             findings: `El primer signo es un <strong>saco gestacional intrauterino</strong>, una colección de líquido anecoica rodeada por un anillo ecogénico. Lo que hay que decidir es si el embarazo intrauterino está confirmado, y eso lo dice la escalera de abajo.`,
             evidence: `<p>En la consulta, la ecografía responde a una sola pregunta: si hay un embarazo intrauterino confirmado. Para la Sonoguide de ACEP, la prueba definitiva es un saco con vesícula vitelina en dos planos dentro del endometrio; cualquier definición anterior, como el doble anillo decidual o el saco vacío, no basta. Sin esa confirmación, la ecografía no descarta un ectópico.</p>
-              <p class="mt-3">En el metaanálisis del POCUS hecho por urgenciólogos en el primer trimestre sintomático (Çelik y Hamdioğlu, 2026; 7 estudios, 1.716 pacientes), la sensibilidad para identificar el embarazo intrauterino fue del <strong>86 %</strong> y la especificidad del <strong>98 %</strong>. Ver un embarazo intrauterino es muy fiable; no verlo no dice dónde está. Si el POCUS es negativo o indeterminado, los autores piden seguimiento: β-hCG seriada, nueva ecografía o reevaluación clínica.</p>
-              <p class="mt-3"><strong>El pseudosaco es menos frecuente de lo que se enseña.</strong> En una cohorte de 1.236 embarazos de localización desconocida (Lee et al., 2022), solo el 4,9 % de los ectópicos tenía una colección líquida intrauterina, frente al 46 % de los intrauterinos, y el tamaño de la colección no distinguía un saco de un pseudosaco. Lo que decide sigue siendo la vesícula vitelina dentro del saco.</p>
+              <p class="mt-3">En el metaanálisis del POCUS hecho por urgenciólogos en el primer trimestre sintomático (<a href="#ref-iup_celik_2026" class="reference-link">Çelik y Hamdioğlu, 2026</a>; 7 estudios, 1.716 pacientes), la sensibilidad para identificar el embarazo intrauterino fue del <strong>86 %</strong> y la especificidad del <strong>98 %</strong>. Ver un embarazo intrauterino es muy fiable; no verlo no dice dónde está. Si el POCUS es negativo o indeterminado, los autores piden seguimiento: β-hCG seriada, nueva ecografía o reevaluación clínica.</p>
+              <p class="mt-3"><strong>El pseudosaco es menos frecuente de lo que se enseña.</strong> En una cohorte de 1.236 embarazos de localización desconocida (<a href="#ref-pseudosac_lee_2022" class="reference-link">Lee et al., 2022</a>), solo el 4,9 % de los ectópicos tenía una colección líquida intrauterina, frente al 46 % de los intrauterinos, y el tamaño de la colección no distinguía un saco de un pseudosaco. Lo que decide sigue siendo la vesícula vitelina dentro del saco.</p>
               <p class="mt-3"><strong>Fuentes.</strong> <strong>Çelik y Hamdioğlu (2026, <em>Intern Emerg Med</em>)</strong>, citado del resumen. <a href="https://doi.org/10.1007/s11739-025-04255-0" target="_blank" rel="noopener">DOI</a> · <strong>Lee et al. (2022, <em>Am J Obstet Gynecol</em>)</strong>, citado del resumen. <a href="https://doi.org/10.1016/j.ajog.2021.10.033" target="_blank" rel="noopener">DOI</a></p>
               <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <a href="https://www.acep.org/sonoguide/basic/early-pregnancy" target="_blank" rel="noopener">Sonoguide de ACEP, embarazo precoz</a>: vejiga llena, sonda y orientación del marcador, cortes transversal y sagital, criterio de embarazo intrauterino definitivo, manto de miometrio de 5 mm, pseudosaco (10-20 % de los ectópicos), líquido libre e indicación quirúrgica, modo M para el latido y no Doppler pulsado, frecuencia del heterotópico y poca fiabilidad de la β-hCG.</p>`,
-            pearls: `<div class="pearls-section"><h5>Clave Diferencial</h5><p>Un pseudosaco (líquido en la cavidad endometrial) puede simular un saco temprano en un embarazo ectópico, aunque es poco frecuente: 4,9 % de los ectópicos en la cohorte de Lee (2022). <strong>La forma y el tamaño del saco no bastan para distinguirlos</strong>; lo que confirma el embarazo intrauterino es ver la vesícula vitelina dentro del saco, en dos planos.</p><h5>Impacto Clínico</h5><p>El objetivo principal es responder a la pregunta: ¿hay un embarazo intrauterino? Si no se encuentra, la sospecha de ectópico aumenta significativamente.</p></div>`,
+            pearls: `<div class="pearls-section"><h5>Clave Diferencial</h5><p>Un pseudosaco (líquido en la cavidad endometrial) puede simular un saco temprano en un embarazo ectópico, aunque es poco frecuente: 4,9 % de los ectópicos en la cohorte de <a href="#ref-pseudosac_lee_2022" class="reference-link">Lee (2022)</a>. <strong>La forma y el tamaño del saco no bastan para distinguirlos</strong>; lo que confirma el embarazo intrauterino es ver la vesícula vitelina dentro del saco, en dos planos.</p><h5>Impacto Clínico</h5><p>El objetivo principal es responder a la pregunta: ¿hay un embarazo intrauterino? Si no se encuentra, la sospecha de ectópico aumenta significativamente.</p></div>`,
           },
         },
         {
@@ -6200,7 +6209,7 @@ CONCLUSIÓN / RECOMENDACIÓN:
             },
             findings: `Lo que hay que decidir es si el flujo y el cordón son normales, comparados con el lado sano, y en qué peldaño de la escalera está. Un flujo presente no basta para descartar la torsión.`,
             evidence: `<p>Ni el Doppler color ni ningún signo aislado bastan. Un panel europeo de radiólogos y urólogos (ESUR-SPIWG y ESUI, Bertolotto et al., 2023) señala que la sensibilidad del Doppler para la torsión varía mucho entre estudios, en parte por falta de un método común, y que <strong>un testículo sin flujo no es suficiente para probar la torsión</strong>. Pide estudiar el cordón, el testículo y las estructuras de alrededor, en escala de grises, color y espectral, y con un explorador de competencia acreditada de segundo grado. En la torsión parcial o intermitente, el flujo puede estar conservado.</p>
-              <p class="mt-3">El <strong>signo del remolino</strong>, en un metaanálisis de 723 participantes (McDowall et al., 2018): S 0,73 y E 0,99; sin los recién nacidos, S 0,92 con E 0,99. Cuando se ve bien, es un signo muy fiable de torsión.</p>
+              <p class="mt-3">El <strong>signo del remolino</strong>, en un metaanálisis de 723 participantes (<a href="#ref-testicular_mcdowall_2018" class="reference-link">McDowall et al., 2018</a>): S 0,73 y E 0,99; sin los recién nacidos, S 0,92 con E 0,99. Cuando se ve bien, es un signo muy fiable de torsión.</p>
               <p class="mt-3"><strong>Aplicado a la consulta (inferencia):</strong> el POCUS sirve para orientar y no debe retrasar la derivación. Ante la sospecha clínica, urología decide aunque la ecografía no sea concluyente, y esa es también la indicación de Bandarkar.</p>
               <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <a href="https://www.acep.org/sonoguide/advanced/testicular" target="_blank" rel="noopener">Sonoguide de ACEP</a>: posición, lado sano primero, ajustes del Doppler para flujo lento, espectral arterial y venoso, mediastino como referencia, hallazgos de torsión y orquiepididimitis, y las trampas de prepúberes, detorsión y mediastino oblicuo. · <a href="https://www.pocus101.com/testicular-ultrasound-made-easy-step-by-step-guide/" target="_blank" rel="noopener">POCUS 101</a>: vista de los dos testículos en la parte inferior del escroto, la onda venosa como la primera que se pierde y el recorrido del cordón. · <strong>Bandarkar y Blask (2018, <em>Pediatr Radiol</em>)</strong>: protocolo de exploración (clip de 3 s sin manipular, cortes por testículo, seguimiento del cordón hasta el conducto inguinal) y signos de torsión con flujo conservado: remolino, cordón sobrante, situación horizontal u oblicua, testículo globuloso, complejo epidídimo-cordón, signo del halo y heterogeneidad del testículo. <a href="https://doi.org/10.1007/s00247-018-4093-0" target="_blank" rel="noopener">DOI</a> · <strong>McDowall et al. (2018, <em>Emerg Radiol</em>)</strong>: rendimiento del remolino. <a href="https://doi.org/10.1007/s10140-018-1579-x" target="_blank" rel="noopener">DOI</a> · <strong>Bertolotto et al. (2023, <em>Minerva Urol Nephrol</em>)</strong>: recomendaciones del panel europeo, citadas del resumen. <a href="https://doi.org/10.23736/S2724-6051.23.04925-X" target="_blank" rel="noopener">DOI</a></p>`,
             pearls: `<div class="pearls-section"><h5>Errores Comunes</h5><p>Una ganancia de Doppler demasiado baja puede simular ausencia de flujo. Optimice los ajustes en el testículo sano primero. El flujo periférico en la pared escrotal puede estar aumentado y no debe confundirse con flujo intratesticular.</p><h5>Impacto Clínico</h5><p>Es una emergencia quirúrgica. Un diagnóstico rápido con POCUS es crucial para salvar el testículo.</p></div>`,
@@ -6799,7 +6808,7 @@ CONCLUSIÓN / IMPRESIÓN DIAGNÓSTICA:
           title: "Celulitis vs. Absceso",
           keywords: ["piel roja", "enrojecimiento", "celulitis", "absceso", "flemón", "forúnculo", "colección", "pus", "infección de piel", "empedrado", "fluctuación"],
           refId: "soft_tissue_knaysi_2020",
-          refIds: ["soft_tissue_chen_2016", "soft_tissue_weaver_2023", "soft_tissue_spinnato_2022", "nsti_castleberg_2014"],
+          refIds: ["soft_tissue_chen_2016", "soft_tissue_weaver_2023", "soft_tissue_spinnato_2022", "nsti_castleberg_2014", "abscess_subramaniam_2016"],
           content: {
             // D-6 · Iconografía (tanda 1, 2026-11-25)
             media: [
@@ -6946,7 +6955,8 @@ CONCLUSIÓN / IMPRESIÓN DIAGNÓSTICA:
               ],
             },
             findings: `Lo que hay que decidir es en qué peldaño está el tejido: si hay una colección que drenar y si hay signos que obligan a derivar sin esperar. Una colección solo existe si se ve en los dos planos y se comporta como líquido al comprimir.`,
-            evidence: `<p>El POCUS tiene una alta precisión para esta distinción (Sensibilidad ~96%, Especificidad ~87%), cambiando el manejo clínico (antibióticos vs. incisión y drenaje) en un número significativo de casos.</p>
+            evidence: `<p><strong>Absceso o celulitis, Subramaniam et al. (2016, <em>Acad Emerg Med</em>)</strong> — Revisión sistemática con metaanálisis, 6 estudios y 800 pacientes de urgencias. Para el absceso: S 97 % (IC 95 % 94–98), E 83 % (75–88), LR+ 5,5 y LR− 0,04. <a href="https://doi.org/10.1111/acem.13049" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Cambio de manejo, Knaysi et al. (2021, <em>J Emerg Med</em>)</strong> — 62 adultos: la ecografía cambió la decisión en el 16 %, casi siempre para añadir un drenaje o una aspiración. <a href="https://doi.org/10.1016/j.jemermed.2020.07.028" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <strong>Chen et al. (2016, <em>J Intensive Care</em>)</strong>, revisión de POCUS de partes blandas: el empedrado solo indica tejido inflamado y no es específico de celulitis; lo que más aporta la ecografía es el absceso oculto; signo de compresión; Doppler para distinguir un pseudoaneurisma; comparación con el lado sano. <a href="https://doi.org/10.1186/s40560-016-0173-0" target="_blank" rel="noopener">DOI</a> · <strong>Weaver et al. (2023, <em>J Ultrason</em>)</strong>: flemón, aspecto del absceso con remolino al comprimir, gel abundante y signos de fascitis. <a href="https://doi.org/10.15557/jou.2023.0034" target="_blank" rel="noopener">DOI</a> · <strong>Spinnato et al. (2022, <em>Microorganisms</em>)</strong>: edema de la insuficiencia cardíaca o renal como diagnóstico diferencial; el gas, con sombra sucia, impide valorar lo profundo. <a href="https://doi.org/10.3390/microorganisms10122329" target="_blank" rel="noopener">DOI</a> · <strong>Castleberg et al. (2014, <em>West J Emerg Med</em>)</strong>: propuesta del examen STAFF a partir de un caso clínico. <a href="https://doi.org/10.5811/westjem.2013.8.18303" target="_blank" rel="noopener">DOI</a></p>`,
             pearls: `<div class="pearls-section"><h5>Impacto Clínico</h5><p>Aplicar una ligera presión con la sonda sobre un absceso puede provocar el movimiento arremolinado de los detritos ("signo del remolino"), confirmando su naturaleza líquida.</p></div>`,
           },
@@ -6958,6 +6968,7 @@ CONCLUSIÓN / IMPRESIÓN DIAGNÓSTICA:
           title: "Drenaje Ecoguiado de Absceso",
           keywords: ["drenaje", "absceso", "incisión y drenaje", "pus", "punción", "aspiración", "procedimiento ecoguiado", "aguja", "forúnculo"],
           refId: "abscess_drainage_gaspari_2018",
+          refIds: ["abscess_subramaniam_2016"],
           content: {
             // D-6 · Iconografía (tanda 4, 2026-11-26)
             media: [
@@ -7046,7 +7057,7 @@ CONCLUSIÓN / IMPRESIÓN DIAGNÓSTICA:
             </div>`,
             evidence: `<p><strong>Gaspari y Sanseverino (2018, <em>J Ultrasound Med</em>)</strong> — Revisión retrospectiva multicéntrica en 4 servicios de urgencias, 377 niños con sospecha de absceso cutáneo; 239 fueron sometidos a incisión y drenaje, 90 con ecografía y 149 sin ella. <strong>Fracaso clínico 4,4% con ecografía frente a 15,6% sin ella (p &lt; 0,005)</strong>. <a href="https://doi.org/10.1002/jum.14318" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>Qué NO demuestra ese estudio, y conviene decirlo:</strong> es <strong>retrospectivo</strong>, en <strong>población pediátrica</strong> y en <strong>urgencias hospitalarias</strong>. Muestra asociación, no causalidad, y la decisión de usar ecografía no fue aleatorizada, así que los dos grupos pueden diferir en cosas no medidas. Es un argumento sólido para usar la sonda, no una estimación transferible sin más a la consulta de un adulto en atención primaria.</p>
-              <p>Sobre el paso previo —decidir si hay absceso que drenar— la evidencia es más firme y está desarrollada en la ficha <strong>Celulitis vs. Absceso</strong>, con sensibilidad en torno al 96% y especificidad del 87% para esa distinción, que cambia el manejo en una proporción relevante de casos.</p>
+              <p>Sobre el paso previo —decidir si hay absceso que drenar— la evidencia es más firme y está desarrollada en la ficha <strong>Celulitis vs. Absceso</strong>, con una sensibilidad del 97 % y una especificidad del 83 % para esa distinción (<a href="#ref-abscess_subramaniam_2016" class="reference-link">Subramaniam et al., 2016</a>).</p>
               <p><strong>Certeza: Alta</strong> para decidir si hay colección drenable · <strong>Moderada</strong> para el beneficio de guiar el drenaje · <strong>Baja</strong> para extrapolar la magnitud del efecto a adultos en atención primaria</p>`,
             pearls: `<div class="pearls-section">
               <h5>El Doppler antes que el bisturí</h5>
@@ -7164,6 +7175,7 @@ CONCLUSIÓN / PLAN:
           title: "Derrame Articular de Rodilla",
           keywords: ["rodilla hinchada", "rodilla inflamada", "dolor de rodilla", "derrame", "líquido en la rodilla", "artrocentesis", "punción articular", "artritis de rodilla", "receso suprarrotuliano"],
           refId: "knee_effusion_liu_2024",
+          refIds: ["knee_effusion_draghi_2015", "knee_effusion_kane_2003"],
           content: {
             // D-6 · Iconografía (tanda 3, 2026-11-26)
             media: [
@@ -7959,7 +7971,7 @@ distingue derrame séptico de no séptico]`,
               ],
             },
             findings: `Se visualiza una <strong>colección de líquido anecoica o hipoecoica bien definida</strong>. Lo que hay que decidir es si está entre el semimembranoso y el gemelo medial, si tiene cuello y en qué peldaño de la escalera está.`,
-            evidence: `<p>Líquido anecoico o hipoecoico entre los tendones del semimembranoso y del gemelo medial, comunicado con el quiste, identificó el quiste de Baker con una exactitud del 100 % frente a la RM en 36 rodillas (Ward et al., 2001). El límite es la especificidad frente a otras colecciones, como el quiste de menisco o los tumores mixoides, que la RM distingue mejor (Frush y Noyes, 2015). Es frecuente en la artrosis de rodilla (27-37 %) (Guo et al., 2026).</p>
+            evidence: `<p>Líquido anecoico o hipoecoico entre los tendones del semimembranoso y del gemelo medial, comunicado con el quiste, identificó el quiste de Baker con una exactitud del 100 % frente a la RM en 36 rodillas (<a href="#ref-baker_ward_2001" class="reference-link">Ward et al., 2001</a>). El límite es la especificidad frente a otras colecciones, como el quiste de menisco o los tumores mixoides, que la RM distingue mejor (Frush y Noyes, 2015). Es frecuente en la artrosis de rodilla (27-37 %) (Guo et al., 2026).</p>
               <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <strong>Guo et al. (2026, <em>J Med Ultrasound</em>)</strong>, guía de ecografía de rodilla: prono con la rodilla extendida, corte transversal posteromedial, bolsa colapsada en la normalidad, quiste simple, complicado y roto, y el Doppler para descartar lesiones vasculares. <a href="https://doi.org/10.4103/jmu.JMU-D-26-00013" target="_blank" rel="noopener">DOI</a> · <strong>Ward et al. (2001, <em>AJR</em>)</strong>: criterio diagnóstico y los dos errores de la serie. <a href="https://doi.org/10.2214/ajr.176.2.1760373" target="_blank" rel="noopener">DOI</a> · <strong>Frush y Noyes (2015, <em>Sports Health</em>)</strong>: espectro de imagen, diferencial (aneurisma poplíteo, quiste de menisco, tumores), compresión venosa y síndrome compartimental tras anticoagular un quiste roto. <a href="https://doi.org/10.1177/1941738113520130" target="_blank" rel="noopener">DOI</a> · <strong>Tejero et al. (2018, <em>Emergencias</em>)</strong>: serie de siete quistes rotos anticoagulados como TVP.</p>`,
             pearls: `<div class="pearls-section"><h5>Clave Diferencial</h5><p>Siempre use Doppler color para asegurarse de que la estructura quística no es un vaso sanguíneo antes de considerar cualquier aspiración.</p></div>`,
           },
@@ -8176,7 +8188,7 @@ distingue derrame séptico de no séptico]`,
               ],
             },
             findings: `Lo que hay que decidir es qué lesiones hay y si el doble contorno resiste el cambio de ángulo. Los hallazgos son muy específicos:<br>1) <strong>Signo del Doble Contorno:</strong> Es el más característico. Se observa una línea hiperecoica sobre la superficie del cartílago hialino, paralela a la cortical ósea.<br>2) <strong>Tofos:</strong> Agregados hiperecoicos heterogéneos, a menudo rodeados de un pequeño halo anecoico.<br>3) <strong>Agregados (Tormenta de nieve):</strong> Con la compresión, pequeños agregados hiperecoicos en el líquido sinovial pueden arremolinarse.`,
-            evidence: `<p>La ecografía forma parte de los criterios de clasificación de gota ACR/EULAR 2015 (Neogi et al., 2015): el doble contorno en una articulación que ha dado síntomas puntúa como imagen de depósito de urato. Explorar solo dos sitios, la rodilla y la 1.ª MTF, rindió como seis: S 87,2 %, E 84 % y LR+ 5,5 (Bhadu et al., 2018). Las lesiones OMERACT se concentran en la 1.ª MTF, y el doble contorno y el tofo disminuyen con el tratamiento hipouricemiante desde los 3 meses (Christiansen et al., 2020).</p>
+            evidence: `<p>La ecografía forma parte de los criterios de clasificación de gota ACR/EULAR 2015 (<a href="#ref-gout_neogi_2015" class="reference-link">Neogi et al., 2015</a>): el doble contorno en una articulación que ha dado síntomas puntúa como imagen de depósito de urato. Explorar solo dos sitios, la rodilla y la 1.ª MTF, rindió como seis: S 87,2 %, E 84 % y LR+ 5,5 (<a href="#ref-gout_bhadu_2018" class="reference-link">Bhadu et al., 2018</a>). Las lesiones OMERACT se concentran en la 1.ª MTF, y el doble contorno y el tofo disminuyen con el tratamiento hipouricemiante desde los 3 meses (Christiansen et al., 2020).</p>
               <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <strong>Neogi et al. (2015, <em>Ann Rheum Dis</em>)</strong>: definición del doble contorno y del artefacto que desaparece al angular. <a href="https://doi.org/10.1136/annrheumdis-2015-208237" target="_blank" rel="noopener">DOI</a> · <strong>Christiansen et al. (2020, <em>RMD Open</em>)</strong>: las cuatro lesiones OMERACT, su localización, los cortes dorsal y medial de la 1.ª MTF y su evolución con tratamiento. <a href="https://doi.org/10.1136/rmdopen-2019-001144" target="_blank" rel="noopener">DOI</a> · <strong>Bhadu et al. (2018, <em>Int J Rheum Dis</em>)</strong>: dos sitios frente a seis y los falsos positivos en controles, citado del resumen. <a href="https://doi.org/10.1111/1756-185X.13235" target="_blank" rel="noopener">DOI</a> · <strong>Guo et al. (2026, <em>J Med Ultrasound</em>)</strong>: el cartílago del fémur en axial con la rodilla en flexión máxima. <a href="https://doi.org/10.4103/jmu.JMU-D-26-00013" target="_blank" rel="noopener">DOI</a></p>`,
             pearls: `<div class="pearls-section"><h5>Clave Diferencial</h5><p>El signo del doble contorno es independiente del ángulo de insonación, a diferencia del artefacto normal de la interfase del cartílago.</p></div>`,
             // D-6 · Iconografía (tanda 4, 2026-11-26)
@@ -8299,7 +8311,7 @@ distingue derrame séptico de no séptico]`,
               ],
             },
             findings: `Lo que hay que decidir es en qué lados hay hallazgos y si se cumple la combinación de la escalera. Los hallazgos típicos son periarticulares y a menudo bilaterales:<br>1) <strong>Bursitis Subacromial-subdeltoidea (SAD):</strong> Distensión de la bursa con contenido hipoecoico, no compresible y que puede presentar señal Doppler.<br>2) <strong>Tenosinovitis Bicipital:</strong> Engrosamiento y líquido en la vaina del tendón de la porción larga del bíceps.<br>3) <strong>Sinovitis Glenohumeral y de Cadera:</strong> Menos frecuente pero posible.`,
-            evidence: `<p>La ecografía es un criterio opcional de la clasificación EULAR/ACR 2012 (Dasgupta et al., 2012): suma un punto si hay hallazgos en los dos hombros, o en un hombro y una cadera, siempre que se cumplan los criterios obligatorios (50 años o más, dolor bilateral de hombros y PCR o VSG elevadas). Con la ecografía, una puntuación de 5 o más separó la PMR de los demás pacientes con S 66 % y E 81 %. La ecografía no distinguió la PMR de la AR, pero sí de la patología de hombro no inflamatoria y de las personas sin patología de hombro.</p>
+            evidence: `<p>La ecografía es un criterio opcional de la clasificación EULAR/ACR 2012 (<a href="#ref-pmr_dasgupta_2012" class="reference-link">Dasgupta et al., 2012</a>): suma un punto si hay hallazgos en los dos hombros, o en un hombro y una cadera, siempre que se cumplan los criterios obligatorios (50 años o más, dolor bilateral de hombros y PCR o VSG elevadas). Con la ecografía, una puntuación de 5 o más separó la PMR de los demás pacientes con S 66 % y E 81 %. La ecografía no distinguió la PMR de la AR, pero sí de la patología de hombro no inflamatoria y de las personas sin patología de hombro.</p>
               <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <strong>Dasgupta et al. (2012, <em>Ann Rheum Dis</em>)</strong>: el criterio ecográfico, las estructuras que cuentan, la frecuencia de los hallazgos en PMR, AR, patología de hombro y personas sin patología, y el rendimiento de la clasificación. <a href="https://doi.org/10.1136/annrheumdis-2011-200329" target="_blank" rel="noopener">DOI</a> · <strong>Zubler et al. (2011)</strong>, ya en la ficha de derrame glenohumeral: receso posterior en rotación externa y vaina del bíceps. · <strong>Eliason et al. (2021)</strong>, ya en la ficha de bursitis: bursa engrosada en el 74 % de los hombros asintomáticos. · <a href="https://www.acep.org/sonoguide/advanced/pediatric-hip" target="_blank" rel="noopener">Sonoguide de ACEP, cadera pediátrica</a>: la colocación de la sonda en la cadera anterior y sus dos trampas. Se usa solo para la técnica; sus cifras de derrame son pediátricas y no se aplican aquí.</p>`,
             pearls: `<div class="pearls-section"><h5>Clave Diferencial con AR</h5><p>La ecografía no separa la PMR de la AR: los hallazgos bilaterales de hombro son igual de frecuentes en las dos. Para diferenciarlas cuentan la clínica (sinovitis periférica, otras articulaciones dolorosas) y la serología (FR y anti-CCP).</p></div>`,
           },
@@ -8401,7 +8413,7 @@ distingue derrame séptico de no séptico]`,
               ],
             },
             findings: `Lo que hay que decidir es si hay halo en los dos planos, si resiste la compresión y en qué arterias. Los signos clave son:<br>1) <strong>Signo del Halo:</strong> Engrosamiento de la pared arterial, homogéneo e hipoecoico, alrededor de la luz del vaso. Es el hallazgo más importante.<br>2) <strong>Signo de la Compresión:</strong> Una arteria inflamada no se colapsa con la presión de la sonda.`,
-            evidence: `<p>Desde la actualización de 2023, EULAR recomienda la ecografía como <strong>primera prueba de imagen</strong> en toda sospecha de ACG, con las arterias axilares dentro de la exploración estándar (Dejaco et al., 2024). En la revisión sistemática que la sostiene (Bosch et al., 2023), con el diagnóstico clínico como referencia y solo estudios de bajo riesgo de sesgo, la ecografía tuvo S 88 % y E 96 %; explorar también las arterias extracraneales aumentó la sensibilidad sin perder especificidad.</p>
+            evidence: `<p>Desde la actualización de 2023, EULAR recomienda la ecografía como <strong>primera prueba de imagen</strong> en toda sospecha de ACG, con las arterias axilares dentro de la exploración estándar (<a href="#ref-gca_dejaco_2023" class="reference-link">Dejaco et al., 2024</a>). En la revisión sistemática que la sostiene (<a href="#ref-gca_bosch_2023" class="reference-link">Bosch et al., 2023</a>), con el diagnóstico clínico como referencia y solo estudios de bajo riesgo de sesgo, la ecografía tuvo S 88 % y E 96 %; explorar también las arterias extracraneales aumentó la sensibilidad sin perder especificidad.</p>
               <p class="mt-3"><strong>Fuentes de la conducta</strong> (Perlas Clínicas). <strong>Mackie et al. (2020, <em>Rheumatology</em>)</strong>, guía de la British Society for Rheumatology: urgencia, corticoides junto a la derivación sin esperar a las pruebas, dosis, pérdida de visión, pruebas de confirmación y momento de la ecografía. <a href="https://doi.org/10.1093/rheumatology/kez672" target="_blank" rel="noopener">DOI</a> · <strong>Mukhtyar et al. (2026, <em>Ann Rheum Dis</em>)</strong>, recomendaciones EULAR 2025 de manejo de la polimialgia y la vasculitis de grandes vasos: derivación en 24 horas, corticoides sin demora con sospecha alta y dosis, citadas del resumen. <a href="https://doi.org/10.1016/j.ard.2026.06.009" target="_blank" rel="noopener">DOI</a></p>
               <p class="mt-3"><strong>Fuentes de la técnica guiada</strong> (paso a paso, escalera y trampas). <strong>Chrysidis et al. (2018, <em>RMD Open</em>)</strong>, grupo OMERACT: definiciones de arteria normal, arteriosclerosis, halo y signo de la compresión. <a href="https://doi.org/10.1136/rmdopen-2017-000598" target="_blank" rel="noopener">DOI</a> · <strong>Schäfer et al. (2017, <em>Rheumatology</em>)</strong>: frecuencias de sonda y puntos de corte del grosor íntima-media por arteria, citado del resumen. <a href="https://doi.org/10.1093/rheumatology/kex143" target="_blank" rel="noopener">DOI</a> · <strong>Dejaco et al. (2024, <em>Ann Rheum Dis</em>)</strong>, recomendaciones EULAR 2023, citadas del resumen. <a href="https://doi.org/10.1136/ard-2023-224543" target="_blank" rel="noopener">DOI</a> · <strong>Bosch et al. (2023, <em>RMD Open</em>)</strong>: rendimiento, las axilares y el efecto de los corticoides sobre el grosor de la pared. <a href="https://doi.org/10.1136/rmdopen-2023-003379" target="_blank" rel="noopener">DOI</a></p>`,
             pearls: `<div class="pearls-section"><h5>La ecografía no retrasa el tratamiento</h5><p>La ACG es una urgencia médica. Con sospecha alta, <strong>los corticoides a dosis altas se empiezan a la vez que se deriva con urgencia</strong>, sin esperar a la ecografía ni a otras pruebas. EULAR 2025 pide la valoración por el especialista en menos de 24 horas; la guía británica (BSR), idealmente el mismo día laborable. Las dos sitúan la dosis inicial en 40-60 mg/día de prednisona o equivalente.</p><p><strong>Pérdida de visión, aguda o intermitente:</strong> es una emergencia y va al hospital. La BSR contempla en ese caso metilprednisolona intravenosa y, si no se puede poner enseguida, no retrasar la vía oral.</p><h5>Qué hacer con el resultado</h5><p><strong>Halo en los dos planos que no desaparece al comprimir:</strong> apoya el diagnóstico. Se deriva con el informe, sin suspender el tratamiento.</p><p><strong>Exploración normal:</strong> con probabilidad clínica baja, ayuda a descartar la ACG, que es el uso que le da la BSR. <strong>Con sospecha alta no basta para descartarla</strong>: se deriva igualmente y el especialista decide si confirmar con otras pruebas. La BSR acepta como prueba de confirmación la ecografía de temporales y axilares, la biopsia de la arteria temporal o ambas.</p><h5>Ventana Terapéutica</h5><p>Los corticoides reducen el engrosamiento de la pared: ya a la semana es menor que el primer día, y en las temporales se normaliza antes que en las axilares. Por eso conviene explorar pronto, <strong>pero nunca a costa de retrasar el tratamiento</strong>: la BSR considera factible hacer la ecografía en la primera semana desde el inicio de los corticoides.</p></div>`,
@@ -8468,6 +8480,7 @@ distingue derrame séptico de no séptico]`,
           title: "Lipoma",
           keywords: ["bulto", "bulto blando", "bulto bajo la piel", "masa subcutánea", "tumor graso"],
           refId: "soft_tissue_hung_2020",
+          refIds: ["lipoma_yeoh_2019", "lipoma_lee_2014"],
           content: {
             // D-6 · Iconografía (tanda 4, 2026-11-26)
             media: [
@@ -8544,7 +8557,7 @@ distingue derrame séptico de no séptico]`,
         </svg>
       </div>
     </div>`,
-            evidence: `<p><strong>Hung et al. (2020, <em>Skeletal Radiol</em>)</strong> — Serie prospectiva de 823 masas superficiales de todo tipo, exploradas por radiólogos musculoesqueléticos expertos; 219 con histología. Frente a la histología, la ecografía acertó el tipo concreto de tumor en el <strong>81,2 %</strong> contando hasta tres diagnósticos diferenciales, y en el <strong>95,5 %</strong> cuando el radiólogo estaba «plenamente seguro» (el 71 % de las masas). Para distinguir benigno de maligno: S 93,3 %, E 97,9 %, VPP 45,2 % y <strong>VPN 99,9 %</strong>. Son cifras del conjunto de masas y de operadores expertos, no una precisión específica del lipoma.</p>
+            evidence: `<p><strong>Hung et al. (2020, <em>Skeletal Radiol</em>)</strong> — Serie prospectiva de 823 masas superficiales de todo tipo, exploradas por radiólogos musculoesqueléticos expertos; 219 con histología. Frente a la histología, la ecografía acertó el tipo concreto de tumor en el <strong>81,2 %</strong> contando hasta tres diagnósticos diferenciales, y en el <strong>95,5 %</strong> cuando el radiólogo estaba «plenamente seguro» (el 71 % de las masas). Para distinguir benigno de maligno: S 93,3 %, E 97,9 %, VPP 45,2 % y <strong>VPN 99,9 %</strong>. Son cifras del conjunto de masas y de operadores expertos, no una precisión específica del lipoma. <a href="#ref-soft_tissue_hung_2020" class="reference-link">Hung 2020</a></p>
               <p><strong>Elastografía</strong> — Dos series pequeñas y con técnicas distintas: mediana de 9,2 kPa en tumores lipomatosos frente a 5,8 en gangliones y 23,7 en quistes epidermoides (Yeoh 2019, onda de corte, 48 masas; <a href="https://doi.org/10.14366/usg.17059" target="_blank" rel="noopener noreferrer">DOI</a>) e índice de deformación de 0,83 en 19 lipomas (Lee 2014; <a href="https://doi.org/10.1007/s10396-014-0528-x" target="_blank" rel="noopener noreferrer">DOI</a>). Sirven para describir; no hay un umbral validado.</p>`,
             pearls: `<div class="pearls-section">
       <h5>Variantes a Conocer</h5>
@@ -8552,7 +8565,7 @@ distingue derrame séptico de no séptico]`,
       <h5>Errores Comunes</h5>
       <p>La interfase sutil del lipoma con la grasa adyacente puede hacer que se "pierda" ecográficamente. Compare siempre la ecogenicidad con el tejido circundante y busque las estrías internas.</p>
       <h5>Impacto Clínico</h5>
-      <p>Un lipoma superficial con patrón típico, reconocido con seguridad, hace muy improbable la malignidad. La cifra de referencia es de todo tipo de masas superficiales, no del lipoma: en la serie de Hung, con radiólogos expertos, el VPN de la ecografía para malignidad fue del 99,9 % en el conjunto de las 823 masas. No es una conclusión automática: si la masa no cumple el patrón, es profunda o intramuscular, crece o duele, la ecografía queda indeterminada y se aplican las señales de alarma de la ficha «Red Flags».</p>
+      <p>Un lipoma superficial con patrón típico, reconocido con seguridad, hace muy improbable la malignidad. La cifra de referencia es de todo tipo de masas superficiales, no del lipoma: en la serie de Hung, con radiólogos expertos, el VPN de la ecografía para malignidad fue del 99,9 % en el conjunto de las 823 masas. No es una conclusión automática: si la masa no cumple el patrón, es profunda o intramuscular, crece o duele, la ecografía queda indeterminada y se aplican las señales de alarma de la ficha «Red Flags». <a href="#ref-soft_tissue_hung_2020" class="reference-link">Hung 2020</a></p>
     </div>`,
           },
         },
@@ -8563,7 +8576,7 @@ distingue derrame séptico de no séptico]`,
           title: "Quiste Epidérmico de Inclusión",
           keywords: ["bulto", "quiste sebáceo", "quiste epidérmico", "quiste de inclusión", "bulto bajo la piel", "poro central", "punctum", "masa subcutánea"],
           refId: "soft_tissue_kato_2025",
-          refIds: ["soft_tissue_hoang_2019"],
+          refIds: ["soft_tissue_hoang_2019", "soft_tissue_ahn_2023", "lipoma_yeoh_2019"],
           content: {
             videos: [
               {
@@ -8586,7 +8599,7 @@ distingue derrame séptico de no séptico]`,
         <ul class="text-xs mt-1 space-y-1">
           <li>• <strong>Signo del punctum:</strong> Tracto hiperecogénico que conecta la lesión con la superficie cutánea (poro) — prácticamente diagnóstico</li>
           <li>• <strong>Conexión dérmica:</strong> La lesión se origina en la dermis profunda / TCS superficial, a diferencia del lipoma que es exclusivamente subcutáneo</li>
-          <li>• <strong>Refuerzo acústico posterior:</strong> Presente en >80% de los casos, refleja el contenido parcialmente líquido de queratina</li>
+          <li>• <strong>Refuerzo acústico posterior:</strong> Es lo habitual: 96 % en una serie que cita <a href="#ref-soft_tissue_hoang_2019" class="reference-link">Hoang et al. (2019)</a>. En otra, de cabeza y cuello, fue escaso o faltaba</li>
         </ul>
       </div>
 
@@ -8616,7 +8629,7 @@ distingue derrame séptico de no séptico]`,
         </ul>
       </div>
     </div>`,
-            evidence: `<p>Kato et al. (2025) demostraron en 55 quistes confirmados histológicamente que el <strong>tamaño es el factor determinante principal</strong> de la ecogenicidad interna. Ahn et al. (2022) describieron el "signo del submarino" como más frecuente en quistes del tronco. La rigidez en elastografía (23,7 kPa) es significativamente mayor que la del lipoma (9,2 kPa; p=0,049). El quiste epidermoide puede contener calcificaciones (Hoang et al., 2019).</p>`,
+            evidence: `<p><a href="#ref-soft_tissue_kato_2025" class="reference-link">Kato et al. (2025)</a> demostraron en 55 quistes confirmados histológicamente que el <strong>tamaño es el factor determinante principal</strong> de la ecogenicidad interna. <a href="#ref-soft_tissue_ahn_2023" class="reference-link">Ahn et al. (2023)</a> describieron el "signo del submarino" como más frecuente en quistes del tronco. La rigidez en elastografía (23,7 kPa) es significativamente mayor que la del lipoma (9,2 kPa; p=0,049; <a href="#ref-lipoma_yeoh_2019" class="reference-link">Yeoh et al., 2019</a>). El quiste epidermoide puede contener calcificaciones (<a href="#ref-soft_tissue_hoang_2019" class="reference-link">Hoang et al., 2019</a>).</p>`,
             pearls: `<div class="pearls-section">
       <h5>Quiste Roto: La Trampa Diagnóstica</h5>
       <p>Un quiste epidérmico roto puede perder todas sus características típicas: márgenes irregulares, ecogenicidad heterogénea, vascularización periférica. Puede mimetizar malignidad o absceso. La historia clínica (masa preexistente que cambió) es clave.</p>
@@ -8634,11 +8647,11 @@ distingue derrame séptico de no séptico]`,
           title: "Red Flags: Cuándo Derivar una Masa Subcutánea",
           keywords: ["bulto", "masa", "masa subcutánea", "tumor de partes blandas", "sarcoma", "cuándo derivar", "señales de alarma", "banderas rojas"],
           refId: "soft_tissue_hung_2020",
-          refIds: ["soft_tissue_wang_2024"],
+          refIds: ["soft_tissue_wang_2024", "soft_tissue_demarchi_2020", "soft_tissue_ooi_2025"],
           content: {
             technique: `<ul>
-      <li><strong>Principio fundamental:</strong> La ecografía tiene un <strong>VPN del 99,9%</strong> para malignidad en masas superficiales (Hung et al., 2020), en manos de radiólogos musculoesqueléticos expertos. Si la lesión cumple con seguridad un patrón benigno reconocido, la malignidad es muy improbable; la cifra no se traslada sin más a otros operadores.</li>
-      <li><strong>Pero:</strong> El 44,4% de los sarcomas subcutáneos miden ≤5 cm (De Marchi et al., 2020). <strong>"Lo pequeño NO garantiza benigno."</strong></li>
+      <li><strong>Principio fundamental:</strong> La ecografía tiene un <strong>VPN del 99,9%</strong> para malignidad en masas superficiales (<a href="#ref-soft_tissue_hung_2020" class="reference-link">Hung et al., 2020</a>), en manos de radiólogos musculoesqueléticos expertos. Si la lesión cumple con seguridad un patrón benigno reconocido, la malignidad es muy improbable; la cifra no se traslada sin más a otros operadores.</li>
+      <li><strong>Pero:</strong> En una serie de masas superficiales, el 44,4 % de las malignas medía 5 cm o menos (<a href="#ref-soft_tissue_demarchi_2020" class="reference-link">De Marchi et al., 2020</a>). <strong>"Lo pequeño NO garantiza benigno."</strong></li>
     </ul>`,
             findings: `<div class="p-4 bg-red-50 rounded-lg border-2 border-red-300">
       <h4 class="text-lg font-bold text-red-800 mb-4 text-center">Nemotecnia "MACHO" — Señales de Alarma</h4>
@@ -8690,10 +8703,10 @@ distingue derrame séptico de no séptico]`,
         <p class="text-xs text-gray-600 mt-1">Ante la duda, derivar siempre. El coste de una derivación innecesaria es insignificante comparado con un sarcoma no diagnosticado.</p>
       </div>
     </div>`,
-            evidence: `<p>En masas superficiales de todo tipo exploradas por radiólogos musculoesqueléticos expertos, la ecografía distinguió benigno de maligno con S 93,3 %, E 97,9 % y VPN 99,9 % (Hung et al., 2020). En lesiones de la piel, no masas subcutáneas, Wang et al. (2024) alcanzaron un AUC de 0,946 (S 92,5 %, E 86,9 %) combinando ecografía de alta frecuencia y datos clínicos en 1.422 lesiones. La elastografía NO diferencia fiablemente lipoma de liposarcoma de bajo grado (Ooi et al., 2025; AUROC 0,57).</p>`,
+            evidence: `<p>En masas superficiales de todo tipo exploradas por radiólogos musculoesqueléticos expertos, la ecografía distinguió benigno de maligno con S 93,3 %, E 97,9 % y VPN 99,9 % (<a href="#ref-soft_tissue_hung_2020" class="reference-link">Hung et al., 2020</a>). En lesiones de la piel, no masas subcutáneas, <a href="#ref-soft_tissue_wang_2024" class="reference-link">Wang et al. (2024)</a> alcanzaron un AUC de 0,946 (S 92,5 %, E 86,9 %) combinando ecografía de alta frecuencia y datos clínicos en 1.422 lesiones. La elastografía NO diferencia fiablemente lipoma de liposarcoma de bajo grado (<a href="#ref-soft_tissue_ooi_2025" class="reference-link">Ooi et al., 2025</a>; AUROC 0,57).</p>`,
             pearls: `<div class="pearls-section">
       <h5>Regla de Oro</h5>
-      <p>Cuando estaban plenamente seguros (el 71 % de las masas), los radiólogos expertos de la serie de Hung acertaron el tipo de masa frente a la histología en el 95,5 %; sin esa seguridad, solo en el 41-61 %. Si NO reconoces el patrón con seguridad, la ecografía no te da el diagnóstico. Ante la duda, la actitud correcta es SIEMPRE derivar.</p>
+      <p>Cuando estaban plenamente seguros (el 71 % de las masas), los radiólogos expertos de la serie de Hung acertaron el tipo de masa frente a la histología en el 95,5 %; sin esa seguridad, solo en el 41-61 %. Si NO reconoces el patrón con seguridad, la ecografía no te da el diagnóstico. Ante la duda, la actitud correcta es SIEMPRE derivar. <a href="#ref-soft_tissue_hung_2020" class="reference-link">Hung 2020</a></p>
       <h5>Lipoma vs. Liposarcoma</h5>
       <p>La diferenciación es el mayor desafío. Sospecha de liposarcoma: masa lipomatosa >5 cm, septos gruesos o nodulares, zonas sólidas no grasas, flujo Doppler interno. La elastografía NO ayuda en esta diferenciación específica.</p>
       <h5>Secuencia de Aprendizaje Recomendada</h5>
@@ -8708,7 +8721,7 @@ distingue derrame séptico de no séptico]`,
           title: "Diagnóstico Diferencial: Lipoma vs Quiste Epidérmico",
           keywords: ["bulto", "bulto bajo la piel", "masa subcutánea", "lipoma", "quiste sebáceo", "quiste epidérmico"],
           refId: "soft_tissue_guillin_2024",
-          refIds: ["soft_tissue_baloji_2020", "soft_tissue_wong_2026", "soft_tissue_hoang_2019"],
+          refIds: ["soft_tissue_baloji_2020", "soft_tissue_wong_2026", "soft_tissue_hoang_2019", "soft_tissue_wang_2024", "soft_tissue_hung_2020", "soft_tissue_he_2019", "lipoma_yeoh_2019"],
           content: {
             videos: [
               {
@@ -8748,7 +8761,7 @@ distingue derrame séptico de no séptico]`,
           <tr class="bg-gray-50 border-b">
             <td class="py-2 px-4 font-semibold">Refuerzo posterior</td>
             <td class="py-2 px-4 text-center">Ausente</td>
-            <td class="py-2 px-4 text-center"><strong>Presente (>80%)</strong></td>
+            <td class="py-2 px-4 text-center"><strong>Habitual</strong> (96 % en una serie) <a href="#ref-soft_tissue_hoang_2019" class="reference-link">Hoang 2019</a></td>
           </tr>
           <tr class="bg-white border-b">
             <td class="py-2 px-4 font-semibold">Compresibilidad</td>
@@ -8775,7 +8788,7 @@ distingue derrame séptico de no séptico]`,
     </div>
 
     <div class="mt-4 p-3 bg-indigo-50 rounded-lg border border-indigo-200">
-      <h5 class="text-sm font-bold text-indigo-700 mb-2 text-center">Gradiente de Rigidez Elastográfica (Yeoh et al., 2018)</h5>
+      <h5 class="text-sm font-bold text-indigo-700 mb-2 text-center">Gradiente de Rigidez Elastográfica (<a href="#ref-lipoma_yeoh_2019" class="reference-link">Yeoh et al., 2019</a>)</h5>
       <div class="flex items-center justify-center gap-2">
         <div class="text-center">
           <div class="bg-blue-200 text-blue-800 rounded-lg px-3 py-2 text-xs font-bold">Ganglión<br>5,8 kPa</div>
@@ -8793,12 +8806,12 @@ distingue derrame séptico de no séptico]`,
         </div>
       </div>
     </div>`,
-            evidence: `<p>En lesiones de la piel, la ecografía de alta frecuencia con información clínica alcanza un AUC de 0,946 para diferenciar benignas de malignas (Wang et al., 2024). Al combinar modo B, Doppler y elastografía en 65 lesiones superficiales, el lipoma se reconoció con S 88,9 % y E 94,7 %, y el quiste epidermoide con S 80,0 % y E 98,2 % (Baloji et al., 2020); la serie tenía pocos quistes, unos diez, y su estimación es imprecisa. Cuando el radiólogo experto estaba plenamente seguro, acertó el tipo de masa frente a la histología en el 95,5 % (Hung et al., 2020). Sobre las calcificaciones, dos revisiones: en el lipoma no son un hallazgo típico y obligan a pensar en un tumor lipomatoso atípico (Wong et al., 2026); el quiste epidermoide sí puede contenerlas (Hoang et al., 2019).</p>`,
+            evidence: `<p>En lesiones de la piel, la ecografía de alta frecuencia con información clínica alcanza un AUC de 0,946 para diferenciar benignas de malignas (<a href="#ref-soft_tissue_wang_2024" class="reference-link">Wang et al., 2024</a>). Al combinar modo B, Doppler y elastografía en 65 lesiones superficiales, el lipoma se reconoció con S 88,9 % y E 94,7 %, y el quiste epidermoide con S 80,0 % y E 98,2 % (<a href="#ref-soft_tissue_baloji_2020" class="reference-link">Baloji et al., 2020</a>); la serie tenía pocos quistes, unos diez, y su estimación es imprecisa. Cuando el radiólogo experto estaba plenamente seguro, acertó el tipo de masa frente a la histología en el 95,5 % (<a href="#ref-soft_tissue_hung_2020" class="reference-link">Hung et al., 2020</a>). Sobre las calcificaciones, dos revisiones: en el lipoma no son un hallazgo típico y obligan a pensar en un tumor lipomatoso atípico (<a href="#ref-soft_tissue_wong_2026" class="reference-link">Wong et al., 2026</a>); el quiste epidermoide sí puede contenerlas (<a href="#ref-soft_tissue_hoang_2019" class="reference-link">Hoang et al., 2019</a>).</p>`,
             pearls: `<div class="pearls-section">
       <h5>Resumen para la Consulta</h5>
       <p><strong>Lipoma =</strong> grasa organizada (isoecogénico, estriado, compresible, avascular, no toca dermis).<br><strong>Quiste epidérmico =</strong> queratina encapsulada conectada a dermis (variable, refuerzo posterior, avascular intacto, signo del punctum).<br><strong>Lo que no encaje =</strong> merece atención adicional (ver ficha de Red Flags).</p>
       <h5>Otras Entidades a Recordar</h5>
-      <p><strong>Quiste triclilémico:</strong> en cuero cabelludo, con calcificaciones internas (65%), heterogéneo, avascular.<br><strong>Pilomatricoma:</strong> en niños, cabeza/cuello, calcificaciones + vascularización interna.<br><strong>Esteatocistoma:</strong> homogéneo, sin refuerzo posterior, márgenes nítidos.</p>
+      <p><strong>Quiste triclilémico:</strong> en cuero cabelludo, con calcificaciones internas en el 65 % de una serie de 54 (<a href="#ref-soft_tissue_he_2019" class="reference-link">He et al., 2019</a>), heterogéneo, avascular.<br><strong>Pilomatricoma:</strong> en niños, cabeza/cuello, calcificaciones + vascularización interna.<br><strong>Esteatocistoma:</strong> homogéneo, sin refuerzo posterior, márgenes nítidos.</p>
     </div>`,
           },
         },
@@ -8812,7 +8825,7 @@ distingue derrame séptico de no séptico]`,
           color: "orange",
           title: "Fascitis Plantar",
           keywords: ["dolor de talón", "talalgia", "dolor en la planta del pie", "fascia plantar", "espolón calcáneo", "dolor al levantarse"],
-          refIds: ["fascitis_rogers_2022", "fascitis_ramu_2022", "fascitis_costello_2024", "fascitis_mcmillan_2013", "fascitis_walther_2004"],
+          refIds: ["fascitis_rogers_2022", "fascitis_ramu_2022", "fascitis_costello_2024", "fascitis_mcmillan_2013", "fascitis_walther_2004", "fascitis_nafees_2023"],
           content: {
             technique: `<ul>
               <li><strong>Posición:</strong> Prono, con el pie en reposo unos minutos si se va a hacer elastografía. El grosor no cambia con la carga reciente.</li>
@@ -8820,14 +8833,14 @@ distingue derrame séptico de no séptico]`,
               <li><strong>Plano longitudinal</strong> sobre la inserción calcánea medial, tobillo en dorsiflexión neutra.</li>
               <li><strong>Medir:</strong> Grosor máximo de la fascia en la inserción + documentar textura (normal: hiperecoica, fibrilar).</li>
               <li><strong>Doppler potencia:</strong> Anotar si hay señal en la fascia. Lo habitual en la fascitis es que falte o sea muy leve.</li>
-              <li><strong>IMC > 30:</strong> Usar asimetría entre pies (≥ 1 mm) en lugar del valor absoluto como criterio diagnóstico.</li>
+              <li><strong>IMC alto o trabajo con cargas:</strong> la fascia puede ser más gruesa sin fascitis. Comparar con el otro pie y mirar la textura, no solo el grosor.</li>
             </ul>`,
             findings: `<ul>
               <li><strong>Umbral diagnóstico principal:</strong> Grosor fascia plantar ≥ <strong>4 mm</strong> en inserción calcánea medial.</li>
               <li><strong>Textura ecográfica (alta especificidad):</strong>
                 <ul>
-                  <li>Hipoecogenicidad <em>focal</em> (lesión anecogénica) → OR 24,92 para dolor crónico de talón (Rogers 2022)</li>
-                  <li>Hipoecogenicidad <em>difusa</em> → OR 7,89</li>
+                  <li>Hipoecogenicidad <em>focal</em> (lesión anecogénica) → OR 24,92 para dolor crónico de talón (<a href="#ref-fascitis_rogers_2022" class="reference-link">Rogers 2022</a>)</li>
+                  <li>Hipoecogenicidad <em>difusa</em> → OR 7,89 <a href="#ref-fascitis_rogers_2022" class="reference-link">Rogers 2023</a></li>
                   <li>Señal en Doppler potencia: apoya el diagnóstico, pero falta en la mayoría de los casos y algún talón sin dolor también la tiene</li>
                 </ul>
               </li>
@@ -8838,11 +8851,11 @@ distingue derrame séptico de no séptico]`,
               <p><strong>Doppler, otros dos estudios.</strong> Había señal en 8 de 30 personas con fascitis y en 2 de 30 sin ella, casi siempre muy leve (McMillan 2013) <a href="https://doi.org/10.2519/jospt.2013.4810" target="_blank" rel="noopener noreferrer">DOI</a>. En otra serie fue moderada o intensa en 8 de 20 talones con dolor y en 1 de 20 del lado sano, y se asoció a menos de 6 meses de evolución y a más dolor (Walther 2004) <a href="https://doi.org/10.1016/j.ultrasmedbio.2004.01.006" target="_blank" rel="noopener noreferrer">DOI</a>. Ninguno comprueba que la señal mida inflamación.</p>
               <p><strong>Ramu et al. (2022)</strong> — Grosor B-mode: S 70%, E 67%. Elastografía SWE: S 97%, E 100%. <a href="https://doi.org/10.1007/s40477-022-00694-z" target="_blank">DOI</a></p>
               <p><strong>Reposo previo, Costello et al. (2024, <em>Sensors</em>)</strong>: 29 personas sanas, medidas tras 5 minutos de reposo. Andar 5 minutos subió un 14 % la velocidad de la elastografía y no cambió el grosor. No se sabe cuánto reposo hace falta. <a href="https://doi.org/10.3390/s24144552" target="_blank" rel="noopener noreferrer">DOI</a></p>
-              <p><strong>Nafees et al. (2022)</strong> — IMC elevado y carga física aumentan el grosor fisiológicamente; en obesos usar asimetría ≥ 1 mm. <a href="https://doi.org/10.1002/sono.12342" target="_blank">DOI</a></p>
+              <p><strong>Nafees et al. (2023, <em>Sonography</em>)</strong> — 154 personas: la fascia era más gruesa con un IMC alto y en quienes cargan peso. Los autores lo interpretan como una adaptación fisiológica; no dan otro corte para ellos. <a href="https://doi.org/10.1002/sono.12342" target="_blank">DOI</a></p>
               <p><strong>Certeza diagnóstica: Moderada</strong> · Certeza guía procedimientos: Moderada</p>`,
             pearls: `<div class="pearls-section">
               <h5>Perlas Clínicas</h5>
-              <p>Un grosor ≥ 4 mm aislado tiene sensibilidad moderada (70%): <strong>la textura ecográfica es el hallazgo que discrimina</strong>. En pacientes con IMC alto, el grosor puede ser ≥ 4 mm por adaptación fisiológica; la asimetría entre pies es más útil.</p>
+              <p>Un grosor ≥ 4 mm aislado tiene sensibilidad moderada (70%): <strong>la textura ecográfica es el hallazgo que discrimina</strong>. Con un IMC alto, el grosor puede aumentar por adaptación fisiológica: comparar con el otro pie ayuda a interpretarlo. <a href="#ref-fascitis_ramu_2022" class="reference-link">Ramu 2023</a> · <a href="#ref-fascitis_nafees_2023" class="reference-link">Nafees 2023</a></p>
               <h5>Errores Comunes</h5>
               <p>Medir con el pie en flexión plantar (acorta la fascia y sobreestima el grosor). No documentar la textura ecográfica. Hacer la elastografía nada más llegar andando el paciente.</p>
               <h5>Impacto Clínico</h5>
@@ -8957,12 +8970,13 @@ CONCLUSIÓN:`,
           color: "violet",
           title: "Síndrome del Túnel Carpiano",
           keywords: ["hormigueo en la mano", "hormigueo en los dedos", "parestesias", "mano dormida", "manos dormidas por la noche", "nervio mediano", "STC", "acroparestesias"],
+          refIds: ["stc_walker_2013", "stc_granata_2011", "stc_asghar_2022", "stc_luo_2024", "stc_roomizadeh_2019"],
           content: {
             technique: `<ul>
               <li><strong>Sonda:</strong> Lineal ≥ 12 MHz.</li>
               <li><strong>Plano transversal</strong> sobre el pliegue distal de la muñeca (entrada del túnel carpiano — <em>inlet</em>).</li>
               <li><strong>Medir:</strong> Área de sección transversal (AST) del nervio mediano trazando el <em>perímetro interno</em> (excluyendo el epineuro hiperecogénico).</li>
-              <li><strong>Antes de medir:</strong> Identificar si el nervio mediano es bífido (5–16% de la población). Si lo es, sumar las áreas de ambas ramas.</li>
+              <li><strong>Antes de medir:</strong> Identificar si el nervio mediano es bífido (entre el 9 y el 15 % de las muñecas). Si lo es, sumar las áreas de ambas ramas. <a href="#ref-stc_walker_2013" class="reference-link">Walker 2013</a> · <a href="#ref-stc_granata_2011" class="reference-link">Granata 2011</a></li>
               <li><strong>No medir</strong> con el puño cerrado (aumenta la AST artificialmente).</li>
             </ul>`,
             findings: `<ul>
@@ -8975,17 +8989,18 @@ CONCLUSIÓN:`,
                   <li>Grave: 16,8 mm²</li>
                 </ul>
               </li>
-              <li><strong>Nervio bífido:</strong> OR 1,50 para STC; aumenta la AST media en 1,5 mm². Identificar antes de medir para evitar falsos positivos.</li>
+              <li><strong>Nervio bífido:</strong> su AST media es 1,5 mm² mayor en muñecas sanas: identificarlo antes de medir evita falsos positivos. Un metaanálisis lo asocia al STC (OR 1,50); otros dos estudios no. <a href="#ref-stc_asghar_2022" class="reference-link">Asghar 2022</a> · <a href="#ref-stc_walker_2013" class="reference-link">Walker 2013</a> · <a href="#ref-stc_granata_2011" class="reference-link">Granata 2011</a></li>
             </ul>`,
             evidence: `<p><strong>Luo et al. (2024, <em>J Formos Med Assoc</em>)</strong> — MA diagnóstico, 25 estudios: S 88%, E 84% agrupadas; en población no asiática, S 91%, E 82%, y en asiática, S 84%, E 86%. Aparte, la curva resumen dio como corte óptimo 11,5 mm² en población no asiática (AUC 0,94) y 10,5 mm² en asiática (AUC 0,92). La AST media también difería entre los dos grupos (14,77 y 12,93 mm²; p = 0,042). <a href="https://doi.org/10.1016/j.jfma.2024.06.026" target="_blank">DOI</a></p>
               <p><strong>Roomizadeh et al. (2019, <em>Am J Phys Med Rehab</em>)</strong> — MA, 16 estudios, 2.292 muñecas: AST media según la gravedad electrodiagnóstica (leve 11,64; moderado 13,74; grave 16,80 mm²). <a href="https://doi.org/10.1097/PHM.0000000000001104" target="_blank">DOI</a></p>
-              <p><strong>Asghar et al. (2022, <em>Clin Anat</em>)</strong> — MA variante bífida: OR 1,50 para STC; +1,5 mm² en AST media. <a href="https://doi.org/10.1002/ca.23900" target="_blank">DOI</a></p>
+              <p><strong>Asghar et al. (2022, <em>Clin Anat</em>)</strong> — MA variante bífida: OR 1,50 para STC (IC 95 % 1,17–1,93); en muñecas sanas, +1,5 mm² en AST media. <a href="https://doi.org/10.1002/ca.23900" target="_blank">DOI</a></p>
+              <p><strong>Frecuencia del nervio bífido:</strong> 8,6 % de 1.026 muñecas de trabajadores manuales (Walker 2013) <a href="https://doi.org/10.1002/mus.23797" target="_blank" rel="noopener noreferrer">DOI</a> y 15,4 % de 104 muñecas de personas sin síntomas (Granata 2011) <a href="https://doi.org/10.1007/s10072-011-0582-8" target="_blank" rel="noopener noreferrer">DOI</a>. Ninguno de los dos encontró asociación con el STC.</p>
               <p><strong>Certeza: Alta</strong> (validez del método) · <strong>Moderada</strong> (umbral en población española)</p>`,
             pearls: `<div class="pearls-section">
               <h5>Perla Clave — Umbral Étnico</h5>
               <p>El corte de 10,5 mm² sale de población asiática; en la no asiática fue <strong>11,5 mm²</strong>. En una misma población, un corte más bajo da más positivos, también más <strong>falsos positivos</strong>. El metaanálisis no valida ninguno de los dos en España.</p>
               <h5>Nervio Bífido</h5>
-              <p>Presente en el 5–16% de la población. Hay que identificarlo antes de medir: si no se reconoce y se mide solo una rama, se obtiene un valor falsamente bajo → falso negativo.</p>
+              <p>Lo tiene entre el 9 y el 15 % de las muñecas. Hay que identificarlo antes de medir: si no se reconoce y se mide solo una rama, se obtiene un valor falsamente bajo → falso negativo. <a href="#ref-stc_walker_2013" class="reference-link">Walker 2013</a> · <a href="#ref-stc_granata_2011" class="reference-link">Granata 2011</a></p>
               <h5>Impacto Clínico</h5>
               <p>Cuanto mayor es la AST, más grave es de media el síndrome en el EMG. Pero son medias de grupo: la AST aislada no fija la gravedad de un paciente ni sustituye al EMG cuando hace falta.</p>
             </div>`,
@@ -9416,7 +9431,7 @@ CONCLUSIÓN:`,
             technique: `<ul>
               <li><strong>Sonda:</strong> Lineal ≥ 15 MHz si disponible.</li>
               <li><strong>Plano transversal</strong> sobre la estiloides radial.</li>
-              <li><strong>Identificar APL y EPB</strong> (tendones del 1.er compartimento extensor) y buscar un <strong>tabique interpuesto</strong> (lo tenía el 62 % de los pacientes operados). Una cresta en el hueso, con doble surco, lo delata.</li>
+              <li><strong>Identificar APL y EPB</strong> (tendones del 1.er compartimento extensor) y buscar un <strong>tabique interpuesto</strong> (lo tenía el 62 % de los pacientes operados). Una cresta en el hueso, con doble surco, lo delata. <a href="#ref-dequervain_lee_2017" class="reference-link">Lee 2017</a></li>
               <li><strong>Si hay tabique:</strong> Anotar si es completo o incompleto y qué tendones están alterados. Entre los pacientes de Jung, todos con tabique completo, el EPB estaba alterado siempre y el APL en 1 de cada 3, nunca solo.</li>
             </ul>`,
             findings: `<ul>
@@ -9493,7 +9508,7 @@ CONCLUSIÓN:`,
           color: "blue",
           title: "Hidronefrosis / Cólico Renal",
           keywords: ["cólico renal", "cólico nefrítico", "dolor lumbar", "dolor en el costado", "dolor en fosa renal", "piedras en el riñón", "litiasis renal", "cálculo renal", "hematuria", "obstrucción urinaria", "riñón", "dolor abdominal"],
-          refIds: ["pocus_manual_061_andalucia_2025"],
+          refIds: ["pocus_manual_061_andalucia_2025", "hidronefrosis_pathan_2018", "hidronefrosis_sibley_2020", "hidronefrosis_popat_2024", "hidronefrosis_albalushi_2022", "hidronefrosis_acr_2024"],
           content: {
             // P-10, fila 6: el recuadro «cuándo no aporta» se RETIRÓ el 05/12/2026 tras la revisión de
             // Codex: la tabla de variantes de la ACR califica la ecografía renal-vesical con Doppler como
@@ -9509,8 +9524,8 @@ CONCLUSIÓN:`,
             findings: `<ul>
               <li><strong>Sin hidronefrosis:</strong> seno renal ecogénico, sin pelvis ni cálices dilatados.</li>
               <li><strong>Con hidronefrosis:</strong> pelvis renal anecoica y dilatada. El grado se lee por la morfología, sin medidas (Pathan 2018): <strong>leve</strong>, seno renal separado y cálices dilatados con las papilas conservadas; <strong>moderada</strong>, cálices romos o redondeados, o papilas borradas, con la corteza de grosor conservado; <strong>grave</strong>, cálices «en globo» y corteza adelgazada (ver las imágenes de la pestaña). Los cortes en centímetros que circulan no tienen una fuente que los respalde.</li>
-              <li><strong>Leer moderada o grave confirma más de lo que descarta:</strong> en Pathan, frente a la TC, de los casos que la TC daba como ninguna o leve, los médicos de urgencias también los leían así en el 94,6 % (E); de los que la TC daba como moderada o grave, solo reconocían el 34,2 % (S). Con esos valores, leer moderada o grave en POCUS pesa a favor (LR+ 6,33), pero no leerla apenas descarta (LR− 0,69). Para detectar cualquier hidronefrosis, frente al consenso de dos radiólogos sobre los mismos clips: S 85,7 %, E 65,9 %.</li>
-              <li><strong>POCUS positivo</strong> (hidronefrosis presente): en adultos de 16 a 65 años con sospecha de cólico renal, se asoció a más complicaciones a 30 días: 11,8 % (22 de 185) frente a 3,8 % (6 de 159) con POCUS negativo o indeterminado; RR 3,13, IC 95 % 1,30–7,53. El desenlace sumaba intervención urológica, sepsis, ingreso o muerte (Sibley 2020). Es una asociación, no la precisión de la prueba: un dato más para decidir, junto con la evolución clínica, si hace falta imagen reglada o valoración urológica; por sí solo no decide.</li>
+              <li><strong>Leer moderada o grave confirma más de lo que descarta:</strong> en Pathan, frente a la TC, de los casos que la TC daba como ninguna o leve, los médicos de urgencias también los leían así en el 94,6 % (E); de los que la TC daba como moderada o grave, solo reconocían el 34,2 % (S). Con esos valores, leer moderada o grave en POCUS pesa a favor (LR+ 6,33), pero no leerla apenas descarta (LR− 0,69). Para detectar cualquier hidronefrosis, frente al consenso de dos radiólogos sobre los mismos clips: S 85,7 %, E 65,9 %. <a href="#ref-hidronefrosis_pathan_2018" class="reference-link">Pathan 2018</a></li>
+              <li><strong>POCUS positivo</strong> (hidronefrosis presente): en adultos de 16 a 65 años con sospecha de cólico renal, se asoció a más complicaciones a 30 días: 11,8 % (22 de 185) frente a 3,8 % (6 de 159) con POCUS negativo o indeterminado; RR 3,13, IC 95 % 1,30–7,53. El desenlace sumaba intervención urológica, sepsis, ingreso o muerte (<a href="#ref-hidronefrosis_sibley_2020" class="reference-link">Sibley 2020</a>). Es una asociación, no la precisión de la prueba: un dato más para decidir, junto con la evolución clínica, si hace falta imagen reglada o valoración urológica; por sí solo no decide.</li>
               <li><strong>POCUS negativo</strong> no excluye obstrucción si la clínica es muy sugestiva (sensibilidad moderada).</li>
               <li><strong>Lo que la imita o la esconde:</strong> una vejiga muy llena puede dilatar los dos sistemas colectores, y el embarazo avanzado también los dilata. Los quistes junto a la pelvis renal se distinguen porque son redondos y no comunican con los cálices, y los vasos del hilio, porque el Doppler color los llena. La deshidratación puede ocultar una dilatación (manual del 061 de Andalucía, 2025, p. 122).</li>
               <li><strong>Fuera de lo estudiado:</strong> Sibley excluyó fiebre o sospecha de infección urinaria, inestabilidad, embarazo, trasplante y riñón único. En esas situaciones, estas cifras no se aplican.</li>
@@ -9524,7 +9539,7 @@ CONCLUSIÓN:`,
               <p><strong>Certeza: Moderada</strong> (precisión para detectar hidronefrosis: varios estudios coherentes) · <strong>Baja</strong> (magnitud de la asociación con complicaciones a 30 días y su traslado a AP: la estimación citada sale de una sola cohorte, como desenlace secundario, con 28 eventos, 69 pérdidas e intervalo amplio)</p>`,
             pearls: `<div class="pearls-section">
               <h5>Uso Asimétrico del Resultado</h5>
-              <p><strong>POCUS positivo:</strong> Se asocia a más complicaciones a 30 días (RR 3,13 frente a POCUS negativo o indeterminado, en una cohorte), pero la especificidad para detectar la hidronefrosis es moderada (72–74 %): suma, no decide. <strong>POCUS negativo:</strong> No descarta obstrucción con la misma seguridad si la clínica es muy sugestiva.</p>
+              <p><strong>POCUS positivo:</strong> Se asocia a más complicaciones a 30 días (RR 3,13 frente a POCUS negativo o indeterminado, en una cohorte), pero la especificidad para detectar la hidronefrosis va del 55 al 74 % según el estudio: suma, no decide. <strong>POCUS negativo:</strong> No descarta obstrucción con la misma seguridad si la clínica es muy sugestiva. <a href="#ref-hidronefrosis_sibley_2020" class="reference-link">Sibley 2020</a> · <a href="#ref-hidronefrosis_popat_2024" class="reference-link">Popat 2024</a> · <a href="#ref-hidronefrosis_albalushi_2022" class="reference-link">Al-Balushi 2022</a></p>
               <h5>No Sustituye al TC</h5>
               <p>El POCUS no reemplaza al TC sin contraste para decisiones quirúrgicas. Su papel es aportar un dato rápido, sin radiación, para decidir junto con la evolución si hace falta imagen reglada o valoración urológica (Sibley 2020).</p>
               <h5>Contexto de AP</h5>
@@ -9679,6 +9694,7 @@ CONCLUSIÓN:`,
           title: "Quiste Renal Simple",
           keywords: ["quiste renal", "quiste en el riñón", "Bosniak", "incidentaloma", "riñón", "masa renal"],
           refId: "renal_cyst_silverman_2019",
+          refIds: ["renal_cyst_herts_2018", "renal_cyst_terada_2002", "renal_cyst_destefani_2017"],
           content: {
             technique: `<ul>
               <li><strong>Sonda:</strong> Convexa 3,5–5 MHz.</li>
@@ -9824,7 +9840,7 @@ CONCLUSIÓN:`,
           color: "red",
           title: "eFAST Simplificado",
           keywords: ["FAST", "traumatismo", "trauma", "líquido libre", "hemoperitoneo", "neumotórax", "hemotórax", "accidente", "contusión abdominal", "derrame pericárdico"],
-          refIds: ["pocus_manual_061_andalucia_2025"],
+          refIds: ["pocus_manual_061_andalucia_2025", "efast_netherton_2019", "hidronefrosis_popat_2024"],
           content: {
             technique: `<ul>
               <li><strong>Sonda convexa 3,5–5 MHz</strong> para ventanas abdominales y pericárdica.</li>
@@ -9842,21 +9858,21 @@ CONCLUSIÓN:`,
             </ul>`,
             findings: `<ul>
               <li><strong>Líquido libre:</strong> Imagen anecogénica en espacios declives (Morrison, esplenorrenal, Douglas). → <em>Cualquier líquido libre + inestabilidad hemodinámica = actuación urgente inmediata.</em></li>
-              <li><strong>Derrame pericárdico:</strong> Imagen anecogénica rodeando el corazón. S 91%, E 94%.</li>
-              <li><strong>Neumotórax:</strong> Ausencia del signo de deslizamiento pleural + líneas B ausentes. S 69%, E 99%. El deslizamiento abolido no lo confirma por sí solo: también falta si ese pulmón no ventila o sobre una bulla (manual del 061 de Andalucía, 2025, p. 35-36).</li>
-              <li><strong>Líquido libre intraabdominal:</strong> S 74%, E 98% en conjunto (S 76%, E 98% en adultos normotensos; S 74%, E 95% en hipotensos). La especificidad alta hace que el eFAST confirme mejor que descarta.</li>
+              <li><strong>Derrame pericárdico:</strong> Imagen anecogénica rodeando el corazón. S 91%, E 94%. <a href="#ref-efast_netherton_2019" class="reference-link">Netherton 2019</a></li>
+              <li><strong>Neumotórax:</strong> Ausencia del signo de deslizamiento pleural + líneas B ausentes. S 69%, E 99%. El deslizamiento abolido no lo confirma por sí solo: también falta si ese pulmón no ventila o sobre una bulla (manual del 061 de Andalucía, 2025, p. 35-36). <a href="#ref-efast_netherton_2019" class="reference-link">Netherton 2019</a></li>
+              <li><strong>Líquido libre intraabdominal:</strong> S 74%, E 98% en conjunto (S 76%, E 98% en adultos normotensos; S 74%, E 95% en hipotensos). La especificidad alta hace que el eFAST confirme mejor que descarta. <a href="#ref-efast_netherton_2019" class="reference-link">Netherton 2019</a></li>
               <li><strong>Un eFAST negativo</strong> <em>no descarta</em> neumotórax, derrame pericárdico ni líquido libre intraabdominal en un traumatismo (Netherton 2019). En el abdomen, al principio puede no haberse acumulado aún sangre suficiente: si el paciente empeora, se repite (manual del 061 de Andalucía, 2025, p. 198 y 205).</li>
               <li><strong>Falsos positivos:</strong> un estómago lleno en la ventana esplenorrenal; ascitis o derrame pleural que ya existían; y, en la pelvis del varón, las vesículas seminales, detrás y debajo de la vejiga, que son tubulares, simétricas y con pared, mientras que el líquido libre no tiene pared y rara vez es simétrico. En la mujer en edad fértil puede haber una pequeña cantidad de líquido en el Douglas (manual del 061 de Andalucía, 2025, p. 198 y 203).</li>
             </ul>`,
             evidence: `<p><strong>Netherton et al. (2019, <em>CJEM</em>)</strong> — MA, 75 estudios, 24.350 pacientes: Neumotórax S 69%, E 99%; Derrame pericárdico S 91%, E 94%; Líquido libre intraabdominal S 74%, E 98%. Los autores lo consideran útil para confirmar; sus resultados no apoyan usarlo para descartar. <a href="https://doi.org/10.1017/cem.2019.381" target="_blank">DOI</a></p>
               <p><strong>Popat et al. (2024)</strong> — MA, 81 estudios sobre otros usos del POCUS en urgencias (apendicitis, colecistitis, derrame pleural, TVP…). No da una estimación propia del eFAST. <a href="https://doi.org/10.7759/cureus.52371" target="_blank">DOI</a></p>
               <p class="mt-3"><strong>Manual práctico de ecografía clínica en emergencias prehospitalarias (CES 061 de Andalucía, 2025)</strong> — manual docente en español, de acceso libre (CC BY-NC-SA 4.0). De él se toman la repetición del eFAST cuando el paciente empeora y los falsos positivos de las ventanas esplenorrenal y pélvica (p. 198, 203 y 205). Es una fuente secundaria: las cifras de esta ficha salen de los estudios citados. <a href="https://doi.org/10.5281/zenodo.17151581" target="_blank" rel="noopener">DOI</a></p>
-              <p><strong>Certeza:</strong> la especificidad agrupada es alta (94–99%), pero describe el conjunto de los estudios, no la certeza de un hallazgo concreto. Un resultado negativo no basta para descartar.</p>`,
+              <p><strong>Certeza:</strong> la especificidad agrupada es alta (94–99%), pero describe el conjunto de los estudios, no la certeza de un hallazgo concreto. Un resultado negativo no basta para descartar. <a href="#ref-efast_netherton_2019" class="reference-link">Netherton 2019</a></p>`,
             pearls: `<div class="pearls-section">
               <h5>Resultado Asimétrico</h5>
               <p><strong>eFAST positivo en cualquier ventana + inestabilidad hemodinámica = actuación urgente sin demora.</strong> El eFAST confirma mejor que descarta: su especificidad es alta y su sensibilidad, limitada.</p>
               <h5>El Pericardio Tampoco es una Excepción</h5>
-              <p>La sensibilidad para el derrame pericárdico es la más alta de las tres (91%), pero deja escapar cerca de 1 de cada 10. Una ventana pericárdica negativa no lo descarta si la sospecha se mantiene.</p>
+              <p>La sensibilidad para el derrame pericárdico es la más alta de las tres (91%), pero deja escapar cerca de 1 de cada 10. Una ventana pericárdica negativa no lo descarta si la sospecha se mantiene. <a href="#ref-efast_netherton_2019" class="reference-link">Netherton 2019</a></p>
               <h5>Aplicación en AP</h5>
               <p>En centros de salud con urgencias propias o guardias rurales. La formación básica (3–4 ventanas) es alcanzable con pocas horas de entrenamiento supervisado.</p>
             </div>`,
@@ -10027,7 +10043,7 @@ CONCLUSIÓN:`,
           color: "sky",
           title: "Neumonía / Consolidación Pulmonar",
           keywords: ["neumonía", "tos", "fiebre", "fiebre y tos", "infección respiratoria", "consolidación", "broncograma", "crepitantes", "derrame pleural"],
-          refIds: ["pocus_manual_061_andalucia_2025", "pleura_yang_1992", "neumonia_lichtenstein_2009"],
+          refIds: ["pocus_manual_061_andalucia_2025", "pleura_yang_1992", "neumonia_lichtenstein_2009", "neumonia_gentilotti_2021", "neumonia_shi_2024", "neumonia_blazic_2023"],
           content: {
             // P-10, fila 4 (04/12/2026): cuándo no aporta en el niño. Matriz en
             // documentos/externos/pocus-trazabilidad-p10.md.
@@ -10061,15 +10077,15 @@ CONCLUSIÓN:`,
               <p><strong>Shi et al. (2024, <em>Pediatric Pulmonology</em>)</strong> — MA, 30 estudios, 4.546 niños: S 94%, E 86%, AUC 0,97. Supera a la Rx en sensibilidad, sin radiación ionizante. <a href="https://doi.org/10.1002/ppul.27221" target="_blank">DOI</a></p>
               <p><strong>ACR Appropriateness Criteria (2020, <em>J Am Coll Radiol</em>)</strong> — en el niño inmunocompetente con neumonía adquirida en la comunidad no complicada, el diagnóstico es clínico y la imagen no tiene papel. La imagen se reserva para las complicaciones: la radiografía para buscarlas y la ecografía o la TC para confirmarlas. La precisión de Shi 2024 responde a cómo de bien ve la ecografía, no a cuándo hay que pedirla. <a href="https://doi.org/10.1016/j.jacr.2020.01.033" target="_blank">DOI</a></p>
               <p><strong>Lichtenstein et al. (2009, <em>Chest</em>)</strong> — Prospectivo, UCI: 52 neumonías y 16 atelectasias, todas con consolidación y broncograma aéreo en la ecografía y con ventilación mecánica. El broncograma era dinámico en 32 de las 52 neumonías y en 1 de las 16 atelectasias (S 61 %, E 94 %). <a href="https://doi.org/10.1378/chest.08-2281" target="_blank" rel="noopener">DOI</a></p>
-              <p><strong>Blazic et al. (2023, <em>ERJ Open Research</em>)</strong> — POCUS pulmonar aplicable en AP, urgencias, planta y UCI con dispositivos portátiles. Los patrones de COVID son los mismos que en otras neumonías virales — aprendizaje transferible. <a href="https://doi.org/10.1183/23120541.00196-2022" target="_blank">DOI</a></p>
+              <p><strong>Blazic et al. (2023, <em>ERJ Open Research</em>)</strong> — Revisión: la ecografía pulmonar se puede usar en AP, urgencias, planta y UCI, también con equipos portátiles. Los hallazgos de la COVID-19 se parecen a los de otras neumonías víricas, así que no distinguen la causa. <a href="https://doi.org/10.1183/23120541.00196-2022" target="_blank">DOI</a></p>
               <p class="mt-3"><strong>Yang et al. (1992, <em>AJR</em>)</strong> — Prospectivo, 320 derrames pleurales (224 exudados y 96 trasudados) con la naturaleza confirmada por el estudio del líquido, la biopsia o la evolución: todos los trasudados eran anecoicos, pero un derrame anecoico podía ser cualquiera de los dos; los patrones con tabiques, complejos o ecogénicos homogéneos fueron siempre exudados. <a href="https://doi.org/10.2214/ajr.159.1.1609716" target="_blank" rel="noopener">DOI</a></p>
               <p class="mt-3"><strong>Manual práctico de ecografía clínica en emergencias prehospitalarias (CES 061 de Andalucía, 2025)</strong> — manual docente en español, de acceso libre (CC BY-NC-SA 4.0). De él se toman el límite de la exploración (solo se ve la consolidación que llega a la pleura), el signo del plancton y la imagen del derrame tabicado (p. 37, 41 y 45-47). Es una fuente secundaria: las cifras de esta ficha salen de los estudios citados. <a href="https://doi.org/10.5281/zenodo.17151581" target="_blank" rel="noopener">DOI</a></p>
               <p><strong>Certeza: Alta</strong> (múltiples MA concordantes para diagnóstico de consolidación neumónica)</p>`,
             pearls: `<div class="pearls-section">
               <h5>Supera a la Rx en Sensibilidad</h5>
-              <p>POCUS S 90%, E 90% para neumonía bacteriana — superior a la Rx convencional en sensibilidad en el contexto de urgencias. En niños: S 94% sin radiación ionizante.</p>
+              <p>POCUS S 90%, E 90% para neumonía bacteriana — superior a la Rx convencional en sensibilidad en el contexto de urgencias. En niños: S 94% sin radiación ionizante. <a href="#ref-neumonia_gentilotti_2021" class="reference-link">Gentilotti 2022</a> · <a href="#ref-neumonia_shi_2024" class="reference-link">Shi 2024</a></p>
               <h5>Broncograma dinámico: ayuda si está, no si falta</h5>
-              <p>El broncograma aéreo <em>dinámico</em> (que se mueve con la respiración) apoya neumonía frente a atelectasia (E 94 %). Que sea estático no descarta la neumonía: el signo faltaba en 20 de 52 (S 61 %). Los datos son de pacientes de UCI con ventilación mecánica.</p>
+              <p>El broncograma aéreo <em>dinámico</em> (que se mueve con la respiración) apoya neumonía frente a atelectasia (E 94 %). Que sea estático no descarta la neumonía: el signo faltaba en 20 de 52 (S 61 %). Los datos son de pacientes de UCI con ventilación mecánica. <a href="#ref-neumonia_lichtenstein_2009" class="reference-link">Lichtenstein 2009</a></p>
               <h5>COVID y Otras Neumonías Virales</h5>
               <p>Los patrones ecográficos del COVID (líneas B confluentes, consolidaciones subpleurales, anomalías pleurales) son los mismos que en otras neumonías virales — el aprendizaje es transferible entre patógenos.</p>
             </div>`,
@@ -10242,6 +10258,7 @@ CONCLUSIÓN:`,
           color: "green",
           title: "Hernia Inguinal",
           keywords: ["hernia", "bulto en la ingle", "ingle", "dolor inguinal", "Valsalva"],
+          refIds: ["hernia_ohkura_2022", "hernia_ioffe_2020"],
           content: {
             technique: `<ul>
               <li><strong>Sonda:</strong> Lineal ≥ 7,5 MHz.</li>
@@ -10259,15 +10276,15 @@ CONCLUSIÓN:`,
               <li><strong>Hernia reductible:</strong> Contenido herniario que aparece con Valsalva y regresa en reposo.</li>
               <li><strong>Hernia irreductible (incarcerada):</strong> Ausencia de reducibilidad en tiempo real.</li>
               <li><strong>Sospecha de estrangulación:</strong> hernia irreductible y dolorosa → urgencia quirúrgica. La falta de flujo Doppler en el contenido la refuerza; ver flujo no la descarta.</li>
-              <li><strong>Contenido herniario en niños</strong> (Ohkura 2022, 524 hernias con ecografía antes de operar): en menores de 12 meses, intestino en el 91% de los varones y <em>ovario en el 89,5% de las niñas</em>, con riesgo de torsión ovárica. Desde los 2 años lo más frecuente es el epiplón (78,6% en niños, 88% en niñas).</li>
-              <li><strong>Hernia deportiva:</strong> Aumento del diámetro del canal inguinal — criterio principal (S 89%, E 50%).</li>
+              <li><strong>Contenido herniario en niños</strong> (<a href="#ref-hernia_ohkura_2022" class="reference-link">Ohkura 2022</a>, 524 hernias con ecografía antes de operar): en menores de 12 meses, intestino en el 91% de los varones y <em>ovario en el 89,5% de las niñas</em>, con riesgo de torsión ovárica. Desde los 2 años lo más frecuente es el epiplón (78,6% en niños, 88% en niñas).</li>
+              <li><strong>Hernia deportiva:</strong> Aumento del diámetro del canal inguinal — criterio principal (S 89%, E 50%). <a href="#ref-hernia_ioffe_2020" class="reference-link">Ioffe 2020</a></li>
             </ul>`,
             evidence: `<p><strong>Ohkura et al. (2022, <em>Pediatrics International</em>)</strong> — Serie, 524 hernias pediátricas: contenido ovárico en el 89,5% de niñas &lt; 12 meses, con 2 casos de torsión ovárica en el saco. <a href="https://doi.org/10.1111/ped.15193" target="_blank">DOI</a></p>
-              <p><strong>Ioffe et al. (2020)</strong> — 50 futbolistas: para hernia deportiva, ecografía S 89%, E 50%; RM S 92%, E 79%. Los autores aconsejan combinarlas; esas cifras son de cada prueba por separado. PMID 32731711</p>
+              <p><strong>Ioffe et al. (2020)</strong> — 50 futbolistas: para hernia deportiva, ecografía S 89%, E 50%; RM S 92%, E 79%. Los autores aconsejan combinarlas; esas cifras son de cada prueba por separado. <a href="https://pubmed.ncbi.nlm.nih.gov/32731711/" target="_blank" rel="noopener noreferrer">PubMed</a></p>
               <p><strong>Certeza: Moderada</strong> (diagnóstico directa/indirecta, reductible). La serie pediátrica describe el contenido de las hernias; no mide la exactitud del Doppler</p>`,
             pearls: `<div class="pearls-section">
               <h5>Urgencia Pediátrica</h5>
-              <p>En una serie de hernias estudiadas con ecografía antes de operar, el contenido era el <strong>ovario en el 89,5% de las niñas de menos de 12 meses</strong>. Un ovario irreductible puede torsionarse dentro del saco: urgencia quirúrgica. La falta de flujo Doppler refuerza la sospecha; ver flujo no la descarta.</p>
+              <p>En una serie de hernias estudiadas con ecografía antes de operar, el contenido era el <strong>ovario en el 89,5% de las niñas de menos de 12 meses</strong>. Un ovario irreductible puede torsionarse dentro del saco: urgencia quirúrgica. La falta de flujo Doppler refuerza la sospecha; ver flujo no la descarta. <a href="#ref-hernia_ohkura_2022" class="reference-link">Ohkura 2022</a></p>
               <h5>Hernia Irreductible</h5>
               <p>Una hernia que no se reduce al relajar y duele hace sospechar estrangulación → derivación urgente sin demora, con o sin flujo en el Doppler.</p>
             </div>`,
@@ -10437,7 +10454,7 @@ CONCLUSIÓN:`,
               <p><strong>Certeza:</strong> sin graduar. Estos estudios describen con qué frecuencia aparece; ninguno compara la ecografía con una prueba de referencia.</p>`,
             pearls: `<div class="pearls-section">
               <h5>La Bursitis Bilateral es la Regla</h5>
-              <p>El 73% de las bursitis en hombro sintomático son bilaterales. <strong>Siempre comparar con el lado asintomático.</strong> También la tenía el 74 % de los hombros sin dolor, así que verla no explica por sí sola el dolor.</p>
+              <p>El 73% de las bursitis en hombro sintomático son bilaterales. <strong>Siempre comparar con el lado asintomático.</strong> También la tenía el 74 % de los hombros sin dolor, así que verla no explica por sí sola el dolor. <a href="#ref-bursitis_eliason_2021" class="reference-link">Eliason 2022</a></p>
               <h5>Una bursa fina no es siempre normal, ni una gruesa enferma</h5>
               <p>Los 2 mm que se dan como límite no separan: en Tsai, la media del hombro con dolor no llegaba. Y en hombres sin dolor, la bursa engrosada es lo más frecuente.</p>
             </div>`,
@@ -10531,7 +10548,7 @@ CONCLUSIÓN:`,
               <li><strong>Señal Doppler en la polea.</strong> En un estudio pequeño la tenían 9 de cada 10 dedos en gatillo y ninguno sano (Guerini 2008).</li>
               <li><strong>Tendón flexor engrosado,</strong> a veces como un nódulo hipoecoico, o con el borde borroso.</li>
               <li><strong>Líquido en la vaina</strong> del tendón.</li>
-              <li><strong>Una polea de grosor normal no lo descarta:</strong> en 50 dedos en gatillo solo se vio engrosada en el 44 % (Kim 2010).</li>
+              <li><strong>Una polea de grosor normal no lo descarta:</strong> en 50 dedos en gatillo solo se vio engrosada en el 44 % (<a href="#ref-gatillo_kim_2010" class="reference-link">Kim 2010</a>).</li>
             </ul>`,
             evidence: `<p><strong>Polea y Doppler, Guerini et al. (2008, <em>J Ultrasound Med</em>)</strong>: 33 dedos en gatillo y 20 personas sin él. La polea midió de media 1,8 mm (de 1,1 a 2,9) frente a 0,5 mm (de 0,4 a 0,6). Había señal Doppler en el 91 % de los enfermos y en ninguno de los sanos. <a href="https://doi.org/10.7863/jum.2008.27.10.1407" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>Un corte propuesto, Spirig et al. (2016, <em>Ultrasound Med Biol</em>)</strong>: 0,62 mm, con sensibilidad y especificidad del 85 %. Sale de 15 poleas enfermas y 21 voluntarios sanos. <a href="https://doi.org/10.1016/j.ultrasmedbio.2016.02.017" target="_blank" rel="noopener noreferrer">DOI</a></p>
@@ -10620,6 +10637,7 @@ CONCLUSIÓN:`,
           title: "Enfermedad de Dupuytren (Fibromatosis Palmar)",
           refId: "dupuytren_morris_2019",
           keywords: ["Dupuytren", "contractura de Dupuytren", "fibromatosis palmar", "nódulo palmar", "cuerda palmar", "aponeurosis palmar", "fascia palmar", "dedo en flexión", "dedos encogidos", "no puede estirar los dedos"],
+          refIds: ["dupuytren_molenkamp_2019", "dupuytren_molenkamp_2022", "dupuytren_vanstraalen_2023", "dupuytren_creteur_2010", "dupuytren_guerini_2015", "dupuytren_sakellariou_2015", "dupuytren_trojian_2007"],
           content: {
             technique: `<ul>
               <li><strong>Sonda:</strong> Lineal de la frecuencia más alta disponible (idealmente ≥ 15 MHz). La lesión es muy superficial —unos 2,5 mm de grosor medio—, así que conviene <strong>gel abundante y casi sin apoyo</strong>, o una almohadilla de gel si el relieve de la palma impide el contacto.</li>
@@ -10635,7 +10653,7 @@ CONCLUSIÓN:`,
               <li><strong>No se comprime</strong> con la sonda y casi nunca tiene señal Doppler.</li>
               <li><strong>Cuerda:</strong> banda hipoecoica lineal, en continuidad con el nódulo, adherida a la cara profunda de la dermis y paralela al tendón flexor, sin formar parte de él.</li>
               <li><strong>Ecogenicidad:</strong> los nódulos más hipoecoicos contienen más miofibroblastos y son más duros, y en una cohorte progresaron más. Los nódulos antiguos tienden a ser iso o hiperecoicos. Es un <strong>marcador en investigación</strong>: se describe en el informe, pero no sirve para decidir.</li>
-              <li><strong>Rasgos atípicos</strong> (entre el 2 % y el 7 % de las lesiones cada uno en la serie de Morris): señal Doppler, calcificación, compresibilidad, centro sobre la articulación metacarpofalángica o la falange, o posición lateral al tendón en vez de superficial. No excluyen el diagnóstico, pero obligan a repasar el diferencial.</li>
+              <li><strong>Rasgos atípicos</strong> (entre el 2 % y el 7 % de las lesiones cada uno en la serie de Morris): señal Doppler, calcificación, compresibilidad, centro sobre la articulación metacarpofalángica o la falange, o posición lateral al tendón en vez de superficial. No excluyen el diagnóstico, pero obligan a repasar el diferencial. <a href="#ref-dupuytren_morris_2019" class="reference-link">Morris 2019</a></li>
             </ul>
             <div class="mt-4 p-4 bg-teal-50 rounded-lg border border-teal-200">
               <h4 class="text-base font-bold text-teal-700 mb-2">Diagnóstico diferencial de un nódulo palmar</h4>
@@ -10647,7 +10665,7 @@ CONCLUSIÓN:`,
               </ul>
             </div>`,
             evidence: `<p><strong>Morris et al. (2019, <em>J Ultrasound Med</em>)</strong> — Serie retrospectiva de 36 pacientes y 55 lesiones con diagnóstico quirúrgico o clínico: <strong>hipoecoicas el 98 %, no compresibles el 95 % y directamente superficiales al tendón flexor el 93 %</strong>, con el centro en el metacarpiano distal en el 89 %. Por radios: 4.º 36 %, 3.º 29 %, 5.º 20 %. Rasgos atípicos: Doppler 6 %, compresibilidad 5 %, calcificación 2 %. <a href="https://doi.org/10.1002/jum.14699" target="_blank" rel="noopener noreferrer">DOI</a></p>
-              <p><strong>Molenkamp et al. (2019, <em>BMC Musculoskelet Disord</em>)</strong> — Revisión sistemática de 23 estudios de ecografía y resonancia: diagnóstico, extensión, actividad, guía de procedimientos y seguimiento. La calidad de la evidencia es baja (niveles 3 a 5 de Oxford CEBM). Según los autores, el mayor valor de la imagen está en medir la actividad y seguir la enfermedad en fase precoz. <a href="https://doi.org/10.1186/s12891-019-2606-0" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Molenkamp et al. (2019, <em>BMC Musculoskelet Disord</em>)</strong> — Revisión sistemática de 23 estudios de ecografía y resonancia: diagnóstico, extensión, actividad, guía de procedimientos y seguimiento. La calidad de la evidencia es baja (niveles 3 a 5 de Oxford CEBM). Según los autores, el mayor valor de la imagen está en medir la actividad y seguir el tratamiento en la fase precoz. <a href="https://doi.org/10.1186/s12891-019-2606-0" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>Molenkamp et al. (2022, <em>J Hand Surg Eur</em>)</strong> — En 38 nódulos con histología, a menor ecogenicidad, más miofibroblastos; en otros 97, a menor ecogenicidad, más dureza medida con tonómetro. <a href="https://doi.org/10.1177/17531934211050214" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>van Straalen et al. (2023, <em>J Plast Reconstr Aesthet Surg</em>)</strong> — Cohorte prospectiva de 151 participantes: los nódulos más oscuros se asociaron a más progresión del déficit de extensión y a cirugía más temprana. Los autores lo proponen como <strong>posible biomarcador pronóstico</strong>, todavía sin validar. <a href="https://doi.org/10.1016/j.bjps.2023.09.009" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>Créteur et al. (2010, <em>J Radiol</em>)</strong> — Considera prácticamente patognomónicas las bandas hipoecoicas adheridas al borde del tendón flexor y a la cara profunda de la dermis. Describe los nódulos precoces como hipoecoicos e <strong>hipervascularizados</strong>, algo que choca con el 6 % con Doppler de la serie de Morris, y advierte de que la cuerda puede englobar la arteria digital. <a href="https://doi.org/10.1016/s0221-0363(10)70098-6" target="_blank" rel="noopener noreferrer">DOI</a></p>
@@ -10788,6 +10806,7 @@ Derivar a cirugía de la mano si la contractura MCF es ≥ 30° o hay cualquier 
           color: "purple",
           title: "Varicocele",
           keywords: ["bolsa de gusanos", "dolor escrotal", "venas escrotales", "escroto", "infertilidad", "plexo pampiniforme", "Valsalva"],
+          refIds: ["varicocele_freeman_2020", "varicocele_misra_2025"],
           content: {
             technique: `<ul>
               <li><strong>Sonda:</strong> Lineal ≥ 7,5 MHz.</li>
@@ -10919,7 +10938,7 @@ CONCLUSIÓN:`,
           color: "slate",
           title: "Quiste de Baker / Diagnóstico Diferencial TVP",
           keywords: ["pierna hinchada", "dolor de pantorrilla", "quiste poplíteo", "rotura de quiste de Baker", "hueco poplíteo", "trombosis venosa"],
-          refIds: ["baker_ward_2001", "baker_tejero_2019"],
+          refIds: ["baker_ward_2001", "baker_tejero_2019", "baker_gao_2024", "baker_langsfeld_1997"],
           content: {
             technique: `<ul>
               <li><strong>Sonda:</strong> Lineal sobre la fosa poplítea.</li>
@@ -11128,7 +11147,7 @@ CONCLUSIÓN:`,
               <strong>El IMT difuso no se usa para decidir.</strong> La guía ESC 2021 de prevención cardiovascular no recomienda el uso sistemático del IMT para afinar la estimación del riesgo: le falta estandarización y no mejora la predicción de eventos, tampoco en el riesgo intermedio. Lo que puede cambiar una decisión es la <strong>placa</strong>.
             </div>
             <ul>
-              <li><strong>Placa carotídea</strong> (definición ESC 2021): engrosamiento focal de la pared al menos un 50 % mayor que la pared vecina, o una zona focal con IMT ≥ 1,5 mm que protruye hacia la luz.</li>
+              <li><strong>Placa carotídea</strong> (definición ESC 2021): engrosamiento focal de la pared al menos un 50 % mayor que la pared vecina, o una zona focal con IMT ≥ 1,5 mm que protruye hacia la luz. <a href="#ref-cvd_prevention_esc_2021" class="reference-link">Visseren 2021</a></li>
               <li><strong>Cuándo cuenta la placa:</strong> la ESC 2021 la admite como modificador del riesgo en pacientes de <em>riesgo intermedio</em>, cerca del umbral de tratamiento, <strong>cuando no se puede medir el calcio coronario</strong>, que es la prueba de imagen preferida para reclasificar.</li>
               <li><strong>IMT difuso sin placa:</strong> un valor ≥ 0,9 mm (umbral clásico) describe engrosamiento, pero no reclasifica el riesgo ni justifica por sí solo iniciar estatinas.</li>
             </ul>`,
@@ -11194,6 +11213,7 @@ CONCLUSIÓN:`,
           color: "stone",
           title: "Musculatura Paravertebral / Multífidus",
           keywords: ["lumbalgia", "dolor lumbar", "dolor de espalda", "multífido", "paravertebrales", "atrofia muscular", "infiltración grasa"],
+          refIds: ["multifidus_lariviere_2021", "multifidus_zhu_2023"],
           content: {
             technique: `<ul>
               <li><strong>Sonda:</strong> Lineal ≥ 7,5 MHz.</li>
@@ -11201,22 +11221,22 @@ CONCLUSIÓN:`,
               <li><strong>El multífidus</strong> se identifica como la masa muscular hipoecoica más medial, adyacente a las apófisis espinosas.</li>
               <li><strong>Medir el área de sección transversal (AST)</strong> del multífidus lumbar en plano transversal.</li>
               <li><strong>Ecogenicidad del músculo:</strong> Aumento de ecogenicidad (aspecto brillante, heterogéneo) sugiere infiltración grasa o fibrosis.</li>
-              <li><strong>Uso recomendado:</strong> Principalmente como herramienta de <em>monitorización en rehabilitación</em> de lumbalgia crónica, no como test diagnóstico individual.</li>
+              <li><strong>Para qué sirve:</strong> comparar grupos, sobre todo en investigación. No es una prueba diagnóstica ni sirve para seguir a un paciente concreto.</li>
             </ul>`,
             findings: `<ul>
               <li><strong>Músculo sano:</strong> Hipoecoico, homogéneo, con arquitectura fibrilar preservada.</li>
               <li><strong>Infiltración grasa/fibrosis:</strong> Ecogenicidad aumentada (aspecto brillante, heterogéneo).</li>
-              <li><strong>Limitación crítica (Larivière 2021):</strong> La fiabilidad de las medidas individuales es <em>insuficiente para aplicación clínica individual</em> — el error estándar de medida es demasiado grande. La fiabilidad es excelente a nivel grupal (investigación), pero no a nivel del paciente concreto.</li>
+              <li><strong>Limitación crítica (Larivière 2021):</strong> La fiabilidad de estas medidas <em>no basta para usarlas en un paciente concreto</em>. Sí sirven para comparar grupos en investigación.</li>
               <li><strong>No existen estándares de normalidad poblacional robustos</strong> en AP para este músculo.</li>
             </ul>`,
-            evidence: `<p><strong>Larivière et al. (2021, <em>J Bodywork &amp; Movement Therapies</em>)</strong> — Test-retest RUSI, 34 pacientes con lumbalgia no aguda: fiabilidad excelente a nivel de grupo (útil en investigación), <strong>insuficiente para aplicación clínica individual</strong> (error estándar de medida demasiado grande para ser accionable). <a href="https://doi.org/10.1016/j.jbmt.2021.03.017" target="_blank">DOI</a></p>
+            evidence: `<p><strong>Larivière et al. (2021, <em>J Bodywork &amp; Movement Therapies</em>)</strong> — 34 personas con lumbalgia no aguda y 30 sanas, medidas dos veces con 8 semanas de diferencia. La fiabilidad relativa fue excelente en la mitad de las medidas. Los autores ven útil la técnica para grupos, pero <strong>no apoyan usarla en un paciente concreto</strong>. <a href="https://doi.org/10.1016/j.jbmt.2021.03.017" target="_blank">DOI</a></p>
               <p><strong>Zhu et al. (2023, <em>World Neurosurgery</em>)</strong> — Cohorte retrospectiva, 404 pacientes: atrofia grasa del multífidus OR 4,49 para empeoramiento dolor post-discectomía (medida por RMN, no ecografía). <a href="https://doi.org/10.1016/j.wneu.2023.07.142" target="_blank">DOI</a></p>
-              <p><strong>Certeza: Baja</strong> (aplicación clínica individual) · <strong>Moderada</strong> (herramienta de investigación/monitorización grupal)</p>`,
+              <p><strong>Certeza: Baja</strong> (aplicación clínica individual) · <strong>Moderada</strong> (comparación de grupos en investigación)</p>`,
             pearls: `<div class="pearls-section">
               <h5>Fiabilidad Individual Insuficiente</h5>
-              <p>La ecografía del multífidus tiene buena fiabilidad a nivel grupal en investigación, pero el error estándar de medida hace que <strong>no sea suficientemente precisa para decisiones clínicas individuales</strong>. No usar como test diagnóstico individual en AP.</p>
+              <p>La ecografía del multífidus sirve para comparar grupos en investigación, pero <strong>no es suficientemente precisa para decisiones clínicas individuales</strong>. No usar como test diagnóstico individual en AP.</p>
               <h5>Uso Recomendado</h5>
-              <p>Monitorización de la progresión en programas de rehabilitación de lumbalgia crónica como herramienta motivacional/objetiva, no como test diagnóstico. Sin estándares de normalidad robustos en población general.</p>
+              <p>Comparar grupos en investigación. En un paciente en rehabilitación, la diferencia entre dos medidas puede deberse al error de la propia medida: no sirve para saber si mejora. Sin estándares de normalidad robustos en población general.</p>
             </div>`,
             videos: [
               {
@@ -11227,7 +11247,7 @@ CONCLUSIÓN:`,
               },
             ],
             reportChecklist: [
-              'Uso como herramienta de monitorización rehabilitadora, no diagnóstica',
+              'Uso para comparar grupos, no para diagnosticar ni seguir a un paciente',
               'Sonda lineal ≥ 7,5 MHz, plano transversal L4–L5',
               'Multífidus identificado (masa hipoecoica más medial)',
               'AST medida bilateralmente',
@@ -11237,14 +11257,14 @@ CONCLUSIÓN:`,
             reportTemplate: `POCUS MUSCULATURA PARAVERTEBRAL — MULTÍFIDUS L4-L5
 Fecha: ${new Date().toLocaleDateString('es-ES')}    Explorador: ____________________
 
-TÉCNICA: Sonda lineal ≥ 7,5 MHz. Plano transversal L4–L5. Uso: monitorización rehabilitación.
+TÉCNICA: Sonda lineal ≥ 7,5 MHz. Plano transversal L4–L5.
 
 HALLAZGOS:
 AST multífidus derecho: ____ cm²    AST multífidus izquierdo: ____ cm²
 Ecogenicidad: Normal / Aumentada (infiltración grasa)
 Asimetría derecha-izquierda: ____
 
-NOTA: Fiabilidad individual insuficiente para diagnóstico — uso en monitorización grupal/rehabilitación.
+NOTA: La fiabilidad de la medida no basta para diagnosticar ni para seguir a un paciente concreto.
 
 CONCLUSIÓN:`,
           },
@@ -11269,8 +11289,8 @@ CONCLUSIÓN:`,
             findings: `<ul>
               <li><strong>Nódulo hipoecogénico fusiforme</strong> en el espacio intermetatarsal.</li>
               <li><strong>Se desplaza al comprimir</strong> los metatarsianos (signo de Mulder ecográfico).</li>
-              <li><strong>Verlo no basta, y el tamaño no lo aclara:</strong> de 48 personas sin dolor en el antepié, más de la mitad tenía un engrosamiento de más de 5 mm (Symeonidis 2012), y el 71 % de los neuromas operados de otra serie medía 5 mm o menos (Lee 2007).</li>
-              <li><strong>Localización típica:</strong> 3.er espacio intermetatarsal (62 % de los nódulos) y 2.º espacio (36 %).</li>
+              <li><strong>Verlo no basta, y el tamaño no lo aclara:</strong> de 48 personas sin dolor en el antepié, más de la mitad tenía un engrosamiento de más de 5 mm (<a href="#ref-morton_symeonidis_2012" class="reference-link">Symeonidis 2012</a>), y el 71 % de los neuromas operados de otra serie medía 5 mm o menos (<a href="#ref-morton_lee_2007" class="reference-link">Lee 2007</a>).</li>
+              <li><strong>Localización típica:</strong> 3.er espacio intermetatarsal (62 % de los nódulos) y 2.º espacio (36 %). <a href="#ref-morton_jaklin_2026" class="reference-link">Jaklin 2026</a></li>
               <li><strong>Diagnóstico diferencial:</strong> La bursitis intermetatarsal puede verse igual que un neuroma, y pueden coincidir. La bolsa normal también se ve hipoecoica, pero no abulta.</li>
               <li><strong>Limitación:</strong> El resultado depende de la técnica y la experiencia de quien explora.</li>
             </ul>`,
@@ -11375,7 +11395,7 @@ CONCLUSIÓN:`,
               <p><strong>Papel en AP, Sisó-Almirall et al. (2021, <em>Clin Exp Rheumatol</em>)</strong>: la ecografía parotídea «puede suponer un avance importante» en el enfoque diagnóstico desde la primaria. <a href="https://doi.org/10.55563/clinexprheumatol/pal3z7" target="_blank" rel="noopener noreferrer">DOI</a></p>`,
             pearls: `<div class="pearls-section">
               <h5>Sequedad de boca y ojos: qué aporta aquí la ecografía</h5>
-              <p>Una glándula claramente alterada refuerza la sospecha de Sjögren. En una consulta especializada, si la peor glándula no llegaba al grado 2 y los anti-SSA eran negativos, el Sjögren era poco probable (valor predictivo negativo del 92 %). No sustituye a los anticuerpos ni a la histología.</p>
+              <p>Una glándula claramente alterada refuerza la sospecha de Sjögren. En una consulta especializada, si la peor glándula no llegaba al grado 2 y los anti-SSA eran negativos, el Sjögren era poco probable (valor predictivo negativo del 92 %). No sustituye a los anticuerpos ni a la histología. <a href="#ref-sjogren_altabaa_2021" class="reference-link">Al Tabaa 2021</a></p>
               <h5>Submandibular sin cálculo visible</h5>
               <p>Si la glándula se hincha al comer y no se ve el cálculo, buscar un conducto dilatado. En la submandibular, una ecografía negativa deja escapar cálculos con más frecuencia.</p>
               <h5>Primera Imagen en Patología Aguda</h5>
@@ -11500,6 +11520,7 @@ CONCLUSIÓN:`,
           title: "Ganglión (Quiste Sinovial) de Muñeca y Mano",
           refId: "ganglion_wang_2007",
           keywords: ["ganglión", "ganglion", "quiste sinovial", "quiste de muñeca", "bulto en la muñeca", "quiste de la vaina tendinosa", "ganglión oculto", "bulto en la mano", "bulto en el dorso de la muñeca"],
+          refIds: ["ganglion_dias_2007", "ganglion_head_2015"],
           content: {
             // D-6 · Iconografía (tanda 4, 2026-11-26)
             media: [
@@ -11561,12 +11582,12 @@ CONCLUSIÓN:`,
               </ul>
             </div>`,
             evidence: `<p><strong>Wang et al. (2007, <em>J Ultrasound Med</em>)</strong> — 20 gangliones de muñeca confirmados por cirugía o aspiración: 10 anecoicos, 7 hipoecoicos y 3 mixtos; tabiques en 8, refuerzo posterior en 15, lobulados 12 y <strong>ninguno con flujo Doppler</strong>. Diez de los 15 volares estaban entre el flexor radial del carpo y la arteria radial. Los de 10 mm o menos solían ser hipoecoicos y sin refuerzo. <a href="https://doi.org/10.7863/jum.2007.26.10.1323" target="_blank" rel="noopener noreferrer">DOI</a></p>
-              <p><strong>Dias et al. (2007, <em>J Hand Surg Eur</em>)</strong> — Cohorte prospectiva, 236 pacientes con ganglión dorsal seguidos una media de 70 meses: <strong>el 58 % de los no tratados (23 de 55) desapareció solo</strong>. Recidivó el 58 % tras aspiración y el 39 % tras extirpación. Ni la extirpación ni la aspiración dieron un beneficio significativo a largo plazo frente a no tratar, aunque la satisfacción fue mayor tras la cirugía. <a href="https://doi.org/10.1016/j.jhse.2007.05.007" target="_blank" rel="noopener noreferrer">DOI</a></p>
+              <p><strong>Dias et al. (2007, <em>J Hand Surg Eur</em>)</strong> — Cohorte prospectiva, 236 pacientes con ganglión dorsal seguidos una media de 70 meses: <strong>sin tratar desaparecieron 23 de 55</strong>, el 42 %; el resumen del artículo da un 58 %, que no cuadra con ese recuento. Recidivó el 58 % tras aspiración y el 39 % tras extirpación. Ni la extirpación ni la aspiración dieron un beneficio significativo a largo plazo frente a no tratar, aunque la satisfacción fue mayor tras la cirugía. <a href="https://doi.org/10.1016/j.jhse.2007.05.007" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>Head et al. (2015, <em>J Hand Surg Am</em>)</strong> — Revisión sistemática y metaanálisis, 35 estudios y 2.239 gangliones: recidiva media del <strong>59 % tras aspiración</strong>, 21 % tras extirpación abierta y 6 % tras extirpación artroscópica; complicaciones del 3 %, 14 % y 4 %. En los estudios de cohortes, la aspiración no redujo la recidiva frente a solo tranquilizar. <a href="https://doi.org/10.1016/j.jhsa.2014.12.014" target="_blank" rel="noopener noreferrer">DOI</a></p>
               <p><strong>Certeza: Baja</strong> para el patrón ecográfico (una serie descriptiva pequeña) · <strong>Moderada</strong> para que la aspiración recidiva más que la cirugía (ensayos de calidad moderada) · <strong>Baja</strong> para la historia natural (una cohorte).</p>`,
             pearls: `<div class="pearls-section">
               <h5>Tranquilizar también es tratar</h5>
-              <p>Más de la mitad de los gangliones dorsales no tratados desaparecen solos. El valor del POCUS en consulta es confirmar que el bulto es un ganglión y no otra cosa; con eso, la conducta más frecuente es explicar y vigilar.</p>
+              <p>Cerca de la mitad de los gangliones dorsales no tratados desaparecen solos. El valor del POCUS en consulta es confirmar que el bulto es un ganglión y no otra cosa; con eso, la conducta más frecuente es explicar y vigilar.</p>
               <h5>Antes de pinchar, Doppler</h5>
               <p>En la cara volar la arteria radial pasa pegada al quiste. Si se decide aspirar por los síntomas, la ecografía permite ver la aguja dentro del quiste y evitar la arteria. Hay que avisar al paciente de que la aspiración recidiva en más de la mitad de los casos: alivia, pero no suele curar.</p>
               <h5>No parece un quiste, y lo es</h5>
@@ -11657,6 +11678,7 @@ la aspiración alivia pero recidiva en más de la mitad]`,
           title: "Cuerpo Extraño en Partes Blandas: Localización y Extracción",
           refId: "foreign_body_davis_2015",
           keywords: ["cuerpo extraño", "astilla", "espina", "pincho", "cristal", "vidrio", "madera", "clavo", "extracción de cuerpo extraño"],
+          refIds: ["foreign_body_bradley_2012", "foreign_body_rooks_2020"],
           content: {
             // D-6 · Iconografía (tanda 3, 2026-11-26)
             media: [
@@ -11748,7 +11770,7 @@ la aspiración alivia pero recidiva en más de la mitad]`,
               <p><strong>Certeza: Baja</strong> para la detección (heterogeneidad alta) · <strong>Baja</strong> para la extracción (series de centros con experiencia, sin comparación).</p>`,
             pearls: `<div class="pearls-section">
               <h5>Positivo es fiable; negativo no descarta</h5>
-              <p>Con una sensibilidad del 72 %, una ecografía sin hallazgos no cierra el caso. Una herida que no cura, un dolor muy localizado o una infección que vuelve obligan a reexplorar o a derivar.</p>
+              <p>Con una sensibilidad del 72 %, una ecografía sin hallazgos no cierra el caso. Una herida que no cura, un dolor muy localizado o una infección que vuelve obligan a reexplorar o a derivar. <a href="#ref-foreign_body_davis_2015" class="reference-link">Davis 2015</a></p>
               <h5>La madera es la razón de ser de esta ficha</h5>
               <p>Una astilla o una espina no salen en la radiografía y la ecografía sí las ve. Con un metal, la radiografía suele bastar para localizarlo.</p>
               <h5>No explorar a ciegas la herida</h5>
@@ -11839,6 +11861,7 @@ CONCLUSIÓN / PLAN:
           title: "Fracturas: Detección Ecográfica (Costal y de Extremidades)",
           refId: "fracture_forearm_douma_2016",
           keywords: ["fractura", "fractura costal", "costilla", "radio distal", "muñeca infantil", "fractura en rodete", "torus", "cortical ósea", "traumatismo", "hueso", "golpe", "caída", "dolor costal", "dolor torácico tras un golpe", "rotura de hueso"],
+          refIds: ["fracture_rib_gilbertson_2022", "fracture_rib_battle_2019", "fracture_limb_champagne_2019"],
           content: {
             // D-6 · Iconografía (tanda 3, 2026-11-26)
             media: [
@@ -12048,6 +12071,7 @@ articulación o reducción]`,
           title: "Vena Cava Inferior (VCI): Diámetro y Colapsabilidad",
           refId: "ivc_rudski_2010",
           keywords: ["vena cava inferior", "VCI", "cava", "presión de aurícula derecha", "presión venosa central", "volemia", "congestión", "insuficiencia cardíaca", "deshidratación", "índice de colapso", "disnea", "edemas", "hipovolemia", "fluidos"],
+          refIds: ["ivc_cardozo_2023", "ivc_zhang_2014"],
           content: {
             // D-6 · Iconografía (tanda 2, 2026-11-26)
             media: [
@@ -12142,8 +12166,8 @@ articulación o reducción]`,
               <li><strong>No confundirla con la aorta:</strong> la aorta está a la izquierda de la línea media, tiene pared gruesa, late y no cambia con la respiración, y de ella salen el tronco celíaco y la mesentérica. La VCI está a la derecha, tiene pared fina, recibe las suprahepáticas y varía con la respiración.</li>
             </ul>`,
             findings: `<ul>
-              <li><strong>VCI ≤ 21 mm que colapsa más del 50 % con el «sniff»:</strong> presión de aurícula derecha normal, unos 3 mmHg (0–5).</li>
-              <li><strong>VCI > 21 mm que colapsa menos del 50 %:</strong> presión alta, unos 15 mmHg (10–20).</li>
+              <li><strong>VCI ≤ 21 mm que colapsa más del 50 % con el «sniff»:</strong> presión de aurícula derecha normal, unos 3 mmHg (0–5). <a href="#ref-ivc_rudski_2010" class="reference-link">Rudski 2010</a></li>
+              <li><strong>VCI > 21 mm que colapsa menos del 50 %:</strong> presión alta, unos 15 mmHg (10–20). <a href="#ref-ivc_rudski_2010" class="reference-link">Rudski 2010</a></li>
               <li><strong>Combinaciones intermedias:</strong> unos 8 mmHg (5–10).</li>
               <li><strong>VCI pletórica</strong> (dilatada y casi sin colapso) en un paciente con disnea o edemas: apoya la congestión venosa sistémica (insuficiencia cardíaca, taponamiento, tromboembolia pulmonar, valvulopatía tricuspídea). Se interpreta junto con el corazón (FoCUS) y el pulmón (líneas B, derrame).</li>
               <li><strong>VCI fina que colapsa del todo:</strong> encaja con presión baja (deshidratación, hipovolemia), pero <strong>no predice por sí sola</strong> si el paciente mejorará con líquidos.</li>
@@ -12287,7 +12311,7 @@ CONCLUSIÓN:
               <h5>El receso que se hincha avisa</h5>
               <p>Al infiltrar, una distensión marcada del receso indica que la punta está en la grasa prefemoral. Lo correcto es una distensión mínima, con el líquido que se escapa hacia la femororrotuliana.</p>
               <h5>Anticoagulado: no contraindica, salvo riesgo hemorrágico alto</h5>
-              <p>Para la EULAR, tomar antitrombóticos o tener un trastorno de la coagulación no contraindica el procedimiento, <strong>salvo que el riesgo de sangrado sea alto</strong>. En siete estudios observacionales el sangrado fue del 0 al 2 %, y en 1.050 procedimientos con anticoagulantes orales directos no hubo ninguno (serie retrospectiva). Si hay que suspender o no el anticoagulante no lo decide esta ficha. Lo que sí cambia el plan es una prótesis, una infección en la piel del punto de entrada o la sospecha de artritis séptica.</p>
+              <p>Para la EULAR, tomar antitrombóticos o tener un trastorno de la coagulación no contraindica el procedimiento, <strong>salvo que el riesgo de sangrado sea alto</strong>. En siete estudios observacionales el sangrado fue del 0 al 2 %, y en 1.050 procedimientos con anticoagulantes orales directos no hubo ninguno (serie retrospectiva). Si hay que suspender o no el anticoagulante no lo decide esta ficha. Lo que sí cambia el plan es una prótesis, una infección en la piel del punto de entrada o la sospecha de artritis séptica. <a href="#ref-iat_eular_uson_2021" class="reference-link">Uson 2021</a> · <a href="#ref-arthrocentesis_doac_yui_2017" class="reference-link">Yui 2017</a></p>
               <h5>Precisión no es lo mismo que resultado</h5>
               <p>La ecografía coloca mejor la aguja. Que eso alivie más al paciente está menos claro: un ensayo dice que sí y la revisión de EULAR, que el resultado es similar. Conviene decirlo así.</p>
             </div>`,
@@ -12566,7 +12590,7 @@ CONCLUSIÓN / PLAN:
             <p class="text-xs text-gray-600 mt-2">La paracentesis evacuadora tiene su propio protocolo de volumen y de reposición, recogido en las guías de ascitis. Esta ficha cubre la parte ecográfica.</p>`,
             findings: `<ul>
               <li><strong>Ascitis:</strong> líquido anecoico libre en las zonas declives, entre las asas, que flotan en él.</li>
-              <li><strong>Líquido insuficiente:</strong> si no hay una bolsa que se pueda puncionar con seguridad, no se pincha. En el ensayo de Nazeer, 14 de los 56 pacientes del grupo ecográfico (25 %) no llegaron a puncionarse porque no había ascitis o era escasa.</li>
+              <li><strong>Líquido insuficiente:</strong> si no hay una bolsa que se pueda puncionar con seguridad, no se pincha. En el ensayo de Nazeer, 14 de los 56 pacientes del grupo ecográfico (25 %) no llegaron a puncionarse porque no había ascitis o era escasa. <a href="#ref-paracentesis_nazeer_2005" class="reference-link">Nazeer 2005</a></li>
               <li><strong>Lo que cambia el punto:</strong> asas pegadas a la pared, vejiga llena, hígado o bazo grandes, una hernia o una masa quística. En el mismo ensayo, la ecografía encontró una gran masa quística en la fosa ilíaca izquierda y una hernia ventral.</li>
               <li><strong>Vaso en el trayecto:</strong> señal Doppler en la pared, en la línea de la aguja. Obliga a buscar otro punto.</li>
             </ul>
