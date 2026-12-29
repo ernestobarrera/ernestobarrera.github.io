@@ -1034,6 +1034,8 @@ async function main() {
     await abrir(`${base}?ficha=${f.slug}`, 1366, 800, false);
     const t = `document.querySelector('.content-card[data-ficha="${f.slug}"]')`;
     for (let i = 0; i < 25 && !(await ev(`!!${t}`).catch(() => false)); i++) await espera(200);
+    // La ficha se pinta antes de que lleguen las referencias: sin esperarlas, sus enlaces salen «rotos».
+    for (let i = 0; i < 50 && (await ev('_refsEstado').catch(() => 'cargando')) === 'cargando'; i++) await espera(200);
     const r = await ev(`(() => { const c = ${t}; if (!c) return null;
       const tec = c.querySelector('[id^="technique-"]');
       const caja = tec && tec.firstElementChild;
