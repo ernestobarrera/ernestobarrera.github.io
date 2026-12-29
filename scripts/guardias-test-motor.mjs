@@ -578,68 +578,70 @@ prueba("evaluar un calendario generado devuelve exactamente lo mismo", () => {
   }
 });
 
-// Diciembre de 2026 del caso real que motivó la v2.3, con nombres sustituidos por letras.
-const casoReal = M.normalizarEstado({
+// Equipo INVENTADO, generado al azar (no sale de ningún centro). Reproduce el fallo que motivó la
+// v2.3: el reparto anterior dejaba a un médico muy por debajo de su objetivo.
+// En este fichero no entran nunca datos reales, tampoco con los nombres cambiados: unas fechas de
+// ausencia bastan para que alguien se reconozca.
+const casoDesigual = M.normalizarEstado({
   medicos: [
-    ["A", "MAÑANA"], ["B", "MIXTO"], ["C", "MAÑANA"], ["D", "MIXTO"], ["E", "MAÑANA"],
-    ["F", "MAÑANA"], ["G", "MIXTO"], ["H", "MIXTO"], ["I", "MIXTO"], ["J", "MIXTO"],
+    ["A", "MAÑANA"], ["B", "MIXTO"], ["C", "MAÑANA"], ["D", "MIXTO"], ["E", "MAÑANA"], ["F", "TARDE"],
+    ["G", "MIXTO"], ["H", "MIXTO"], ["I", "MIXTO"], ["J", "MIXTO"], ["K", "MAÑANA"],
   ].map(([nombre, turno]) => ({ nombre, turno, activo: true })),
-  reducciones: [{ medico: "J", porcentaje: 87, diasExcluidos: "" }],
-  festivos: ["2026-12-07", "2026-12-08", "2026-12-24", "2026-12-25", "2026-12-31"],
+  reducciones: [{ medico: "H", porcentaje: 75, diasExcluidos: "" }],
+  festivos: ["2026-09-08"],
   ausencias: [
-    ["A", "2026-12-09", "2026-12-11"], ["A", "2026-12-17", "2026-12-18"], ["C", "2026-12-01", "2026-12-02"], ["C", "2026-12-09", "2026-12-09"],
-    ["C", "2026-12-23", "2026-12-30"], ["E", "2026-12-01", "2026-12-11"], ["F", "2026-12-02", "2026-12-03"], ["F", "2026-12-23", "2026-12-30"],
-    ["G", "2026-12-04", "2026-12-09"], ["D", "2026-12-28", "2026-12-30"], ["I", "2026-12-28", "2026-12-30"], ["J", "2026-12-28", "2026-12-30"],
+    ["A", "2026-09-09", "2026-09-11"], ["H", "2026-09-01", "2026-09-03"], ["K", "2026-09-16", "2026-09-16"], ["F", "2026-09-21", "2026-09-25"],
+    ["D", "2026-09-15", "2026-09-15"], ["C", "2026-09-14", "2026-09-18"], ["A", "2026-09-25", "2026-09-30"],
   ].map(([medico, inicio, fin]) => ({ medico, inicio, fin })),
   planificacionesTurnos: [
-    ["B", "MAÑANA", "MAÑANA", "TARDE", "TARDE", "MAÑANA"], ["G", "TARDE", "MAÑANA", "TARDE", "TARDE", "MAÑANA"],
-    ["H", "MAÑANA", "TARDE", "MAÑANA", "MAÑANA", "TARDE"], ["I", "TARDE", "TARDE", "MAÑANA", "MAÑANA", "TARDE"],
-    ["J", "MAÑANA", "MAÑANA", "TARDE", "MAÑANA", "TARDE"], ["D", "TARDE", "TARDE", "MAÑANA", "MAÑANA", "TARDE"],
+    ["B", "MAÑANA", "TARDE", "MAÑANA", "MAÑANA", "MAÑANA"], ["D", "TARDE", "MAÑANA", "MAÑANA", "MAÑANA", "TARDE"],
+    ["G", "MAÑANA", "MAÑANA", "TARDE", "MAÑANA", "TARDE"], ["H", "MAÑANA", "TARDE", "MAÑANA", "MAÑANA", "TARDE"],
+    ["I", "MAÑANA", "MAÑANA", "TARDE", "TARDE", "MAÑANA"], ["J", "MAÑANA", "MAÑANA", "TARDE", "MAÑANA", "MAÑANA"],
   ].map(([medico, L, Ma, X, J, V]) => ({ medico, L, M: Ma, X, J, V })),
 });
-const real = M.generarCalendario(casoReal, 2026, 12);
+const reparto = M.generarCalendario(casoDesigual, 2026, 9);
 const equipo12 = cfgBase({ medicos: "ABCDEFGHIJKL".split("").map((n, i) => ({ nombre: n, turno: i < 6 ? "MAÑANA" : "TARDE", activo: true })) });
-prueba("caso real: el motor v2.2 dejaba a C en 3 con objetivo 5,6 (desviación 2,6)", () => {
-  const v = V22.generarCalendario(casoReal, 2026, 12);
-  igual(v.resumen.asignaciones.C, 3, "C con el motor anterior");
-  cerca(M.evaluarEquidad(v).peor.desviacion, -2.58, 0.01, "peor desviación anterior");
+prueba("caso desigual: el motor v2.2 dejaba a C en 4 con objetivo 6,57 (desviación 2,57)", () => {
+  const v = V22.generarCalendario(casoDesigual, 2026, 9);
+  igual(v.resumen.asignaciones.C, 4, "C con el motor anterior");
+  cerca(M.evaluarEquidad(v).peor.desviacion, -2.57, 0.01, "peor desviación anterior");
 });
-prueba("caso real: con el óptimo todos quedan a menos de 0,6 de su objetivo y nadie hace 3 en una semana", () => {
-  const eq = M.evaluarEquidad(real);
-  cierto(Math.abs(eq.peor.desviacion) <= 0.61, `peor ${JSON.stringify(eq.peor)}`);
+prueba("caso desigual: con el óptimo todos quedan a menos de 0,7 de su objetivo y nadie hace 3 en una semana", () => {
+  const eq = M.evaluarEquidad(reparto);
+  cierto(Math.abs(eq.peor.desviacion) <= 0.64, `peor ${JSON.stringify(eq.peor)}`);
   igual([eq.minimo, eq.maximo], [5, 9], "de 5 a 9 guardias");
-  igual(real.totales.descubiertos, 2, "las 2 tardes sin nadie disponible siguen sin cubrir");
-  igual(real.incidencias, [], "incidencias");
+  igual(reparto.totales.descubiertos, 2, "las 2 tardes sin nadie disponible siguen sin cubrir");
+  igual(reparto.incidencias, [], "incidencias");
 });
-prueba("caso real: los puestos sin cubrir son tardes con un solo médico disponible", () => {
-  const vacios = real.dias.filter((d) => d.esLaborable && nombresDelDia(d).includes(M.SIN_ASIGNAR)).map((d) => d.fecha);
-  igual(vacios, ["2026-12-28", "2026-12-29"], "fechas");
-  vacios.forEach((f) => cierto(real.dias.find((d) => d.fecha === f).urgencias_tarde === M.SIN_ASIGNAR, "queda vacía la urgencia, no el aviso"));
+prueba("caso desigual: los puestos sin cubrir son tardes con un solo médico disponible", () => {
+  const vacios = reparto.dias.filter((d) => d.esLaborable && nombresDelDia(d).includes(M.SIN_ASIGNAR)).map((d) => d.fecha);
+  igual(vacios, ["2026-09-21", "2026-09-24"], "fechas");
+  vacios.forEach((f) => cierto(reparto.dias.find((d) => d.fecha === f).urgencias_tarde === M.SIN_ASIGNAR, "queda vacía la urgencia, no el aviso"));
 });
 
 prueba("una edición a mano se recalcula en cascada y se marca la incidencia", () => {
-  const dias = JSON.parse(JSON.stringify(real.dias));
-  const dia = dias.find((d) => d.fecha === "2026-12-14");
+  const dias = JSON.parse(JSON.stringify(reparto.dias));
+  const dia = dias.find((d) => d.fecha === "2026-09-14");
   const quitado = dia.avisos_manana;
-  dia.avisos_manana = "E"; // E es de mañana y está disponible el 14
-  const ev = M.evaluarCalendario(casoReal, 2026, 12, dias);
-  igual(ev.resumen.asignaciones.E, real.resumen.asignaciones.E + 1, "E suma una");
-  igual(ev.resumen.asignaciones[quitado], real.resumen.asignaciones[quitado] - 1, "el sustituido resta una");
-  igual(ev.resumen.objetivos, real.resumen.objetivos, "los objetivos no dependen del calendario");
-  const fuera = JSON.parse(JSON.stringify(real.dias));
-  fuera.find((d) => d.fecha === "2026-12-14").avisos_tarde = "A"; // A es de mañana
-  fuera.find((d) => d.fecha === "2026-12-09").avisos_manana = "A"; // A está ausente el 9
-  fuera.find((d) => d.fecha === "2026-12-15").urgencias_tarde = "ZETA"; // no existe
-  const tipos = M.evaluarCalendario(casoReal, 2026, 12, fuera).incidencias.map((i) => `${i.fecha}:${i.medico}:${i.tipo}`);
-  cierto(tipos.includes("2026-12-14:A:otra-franja"), `otra franja: ${tipos}`);
-  cierto(tipos.includes("2026-12-09:A:ausencia"), `ausencia: ${tipos}`);
-  cierto(tipos.includes("2026-12-15:ZETA:desconocido"), `desconocido: ${tipos}`);
+  dia.avisos_manana = "K"; // K es de mañana y está disponible el 14
+  const ev = M.evaluarCalendario(casoDesigual, 2026, 9, dias);
+  igual(ev.resumen.asignaciones.K, reparto.resumen.asignaciones.K + 1, "K suma una");
+  igual(ev.resumen.asignaciones[quitado], reparto.resumen.asignaciones[quitado] - 1, "el sustituido resta una");
+  igual(ev.resumen.objetivos, reparto.resumen.objetivos, "los objetivos no dependen del calendario");
+  const fuera = JSON.parse(JSON.stringify(reparto.dias));
+  fuera.find((d) => d.fecha === "2026-09-14").avisos_tarde = "A"; // A es de mañana
+  fuera.find((d) => d.fecha === "2026-09-09").avisos_manana = "A"; // A está ausente el 9
+  fuera.find((d) => d.fecha === "2026-09-15").urgencias_tarde = "ZETA"; // no existe
+  const tipos = M.evaluarCalendario(casoDesigual, 2026, 9, fuera).incidencias.map((i) => `${i.fecha}:${i.medico}:${i.tipo}`);
+  cierto(tipos.includes("2026-09-14:A:otra-franja"), `otra franja: ${tipos}`);
+  cierto(tipos.includes("2026-09-09:A:ausencia"), `ausencia: ${tipos}`);
+  cierto(tipos.includes("2026-09-15:ZETA:desconocido"), `desconocido: ${tipos}`);
 });
 prueba("se detectan dos puestos el mismo día y la 3.ª guardia de la semana", () => {
-  const dias = JSON.parse(JSON.stringify(real.dias));
-  const d14 = dias.find((d) => d.fecha === "2026-12-14");
+  const dias = JSON.parse(JSON.stringify(reparto.dias));
+  const d14 = dias.find((d) => d.fecha === "2026-09-14");
   d14.urgencias_manana = d14.avisos_manana;
-  const tipos = M.evaluarCalendario(casoReal, 2026, 12, dias).incidencias.map((i) => i.tipo);
+  const tipos = M.evaluarCalendario(casoDesigual, 2026, 9, dias).incidencias.map((i) => i.tipo);
   cierto(tipos.includes("doble"), `doble: ${tipos}`);
   const r = M.generarCalendario(equipo12, 2026, 11);
   igual(r.incidencias, [], "con 6 por franja el reparto respeta el tope");
@@ -655,19 +657,19 @@ prueba("se detectan dos puestos el mismo día y la 3.ª guardia de la semana", (
 });
 prueba("reajustar el resto respeta las celdas fijadas y sigue siendo lo mejor posible con ellas", () => {
   const fijas = [
-    { fecha: "2026-12-01", puesto: "avisos_manana", medico: "B" },
-    { fecha: "2026-12-02", puesto: "avisos_tarde", medico: "J" },
-    { fecha: "2026-12-03", puesto: "urgencias_tarde", medico: M.SIN_ASIGNAR },
+    { fecha: "2026-09-01", puesto: "avisos_manana", medico: "E" },
+    { fecha: "2026-09-02", puesto: "avisos_tarde", medico: "J" },
+    { fecha: "2026-09-03", puesto: "urgencias_tarde", medico: M.SIN_ASIGNAR },
   ];
-  const r = M.generarCalendario(casoReal, 2026, 12, { fijas });
+  const r = M.generarCalendario(casoDesigual, 2026, 9, { fijas });
   fijas.forEach((f) => igual(r.dias.find((d) => d.fecha === f.fecha)[f.puesto], f.medico, `fijada ${f.fecha}`));
   const eq = M.evaluarEquidad(r);
   cierto(Math.abs(eq.peor.desviacion) < 1.5, `sigue equilibrado: ${JSON.stringify(eq.peor)}`);
-  igual(r.totales.cubiertos, real.totales.cubiertos - 1, "solo falta el puesto que se dejó vacío a propósito");
+  igual(r.totales.cubiertos, reparto.totales.cubiertos - 1, "solo falta el puesto que se dejó vacío a propósito");
 });
 prueba("fijar todo el calendario devuelve el mismo calendario", () => {
-  const fijas = real.dias.filter((d) => d.esLaborable).flatMap((d) => M.PUESTOS.map((p) => ({ fecha: d.fecha, puesto: p.clave, medico: d[p.clave] })));
-  igual(M.generarCalendario(casoReal, 2026, 12, { fijas }).dias, real.dias, "calendario");
+  const fijas = reparto.dias.filter((d) => d.esLaborable).flatMap((d) => M.PUESTOS.map((p) => ({ fecha: d.fecha, puesto: p.clave, medico: d[p.clave] })));
+  igual(M.generarCalendario(casoDesigual, 2026, 9, { fijas }).dias, reparto.dias, "calendario");
 });
 prueba("el tope semanal cuenta las guardias del mes anterior en la semana compartida", () => {
   // Del 30/11 (lunes) al 4/12 es la misma semana ISO: si A y B ya hicieron 2 el 30/11, no repiten esa semana.
@@ -679,26 +681,26 @@ prueba("el tope semanal cuenta las guardias del mes anterior en la semana compar
   cierto(!filas(M.generarCalendario(cfg, 2026, 12)).filter((d) => d.fecha <= "2026-12-04").every((d) => !nombresDelDia(d).includes("A")), "sin previas A sí entra");
 });
 prueba("las sugerencias pasan guardias de quien va por encima a quien va por debajo, sin crear incidencias", () => {
-  const dias = JSON.parse(JSON.stringify(real.dias));
-  // Se desequilibra a propósito: B hace las mañanas de C.
-  dias.filter((d) => d.esLaborable && ["2026-12-15", "2026-12-21"].includes(d.fecha)).forEach((d) => {
+  const dias = JSON.parse(JSON.stringify(reparto.dias));
+  // Se desequilibra a propósito: H hace dos mañanas de C.
+  dias.filter((d) => d.esLaborable && ["2026-09-10", "2026-09-28"].includes(d.fecha)).forEach((d) => {
     M.PUESTOS.forEach((p) => d[p.clave] === "C" && (d[p.clave] = "H"));
   });
-  const ev = M.evaluarCalendario(casoReal, 2026, 12, dias);
-  const sugerencias = M.sugerirReajustes(casoReal, ev);
+  const ev = M.evaluarCalendario(casoDesigual, 2026, 9, dias);
+  const sugerencias = M.sugerirReajustes(casoDesigual, ev);
   cierto(sugerencias.length > 0, "no sugiere nada");
   const s = sugerencias.find((x) => !x.cubre);
   cierto(s && ev.resumen.asignaciones[s.de] - ev.resumen.objetivos[s.de] > ev.resumen.asignaciones[s.a] - ev.resumen.objetivos[s.a] + 1, "va de más a menos");
   dias.find((d) => d.fecha === s.fecha)[s.puesto] = s.a;
-  const tras = M.evaluarCalendario(casoReal, 2026, 12, dias);
+  const tras = M.evaluarCalendario(casoDesigual, 2026, 9, dias);
   cierto(M.evaluarEquidad(tras).sumaCuadrados < M.evaluarEquidad(ev).sumaCuadrados, "la sugerencia mejora");
   igual(tras.incidencias.length, ev.incidencias.length, "no añade incidencias");
 });
 prueba("un hueco cubrible se sugiere cubrir el primero", () => {
-  const dias = JSON.parse(JSON.stringify(real.dias));
-  dias.find((d) => d.fecha === "2026-12-14").urgencias_tarde = M.SIN_ASIGNAR;
-  const s = M.sugerirReajustes(casoReal, M.evaluarCalendario(casoReal, 2026, 12, dias));
-  cierto(s[0] && s[0].cubre && s[0].fecha === "2026-12-14" && s[0].puesto === "urgencias_tarde", JSON.stringify(s[0]));
+  const dias = JSON.parse(JSON.stringify(reparto.dias));
+  dias.find((d) => d.fecha === "2026-09-14").urgencias_tarde = M.SIN_ASIGNAR;
+  const s = M.sugerirReajustes(casoDesigual, M.evaluarCalendario(casoDesigual, 2026, 9, dias));
+  cierto(s[0] && s[0].cubre && s[0].fecha === "2026-09-14" && s[0].puesto === "urgencias_tarde", JSON.stringify(s[0]));
 });
 prueba("avisos y urgencias: cada médico queda a una de la paridad como mucho, salvo puestos únicos", () => {
   const r = M.generarCalendario(cfgBase(), 2026, 11);
