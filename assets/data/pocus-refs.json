@@ -2103,6 +2103,14 @@
     "verified": "2026-12-26",
     "verifiedBy": "pubmed-resumen"
   },
+  "absceso_surdhar_2019": {
+    "citation": "Surdhar I, Finlayson A, Jelic T. Does point-of-care ultrasonography (POCUS) reduce clinical failure rates in patients undergoing incision and drainage for an uncomplicated abscess? CJEM. 2019;21(4):552-553.",
+    "url": "https://doi.org/10.1017/cem.2019.32",
+    "doi": "10.1017/cem.2019.32",
+    "pmid": "31333147",
+    "verified": "2026-12-29",
+    "verifiedBy": "pubmed+web-editorial"
+  },
   "neumonia_huang_2026": {
     "citation": "Huang SM, Li YC, Sun CK, et al. Diagnostic accuracy of lung ultrasound for suspected pneumonia in ambulatory and primary care settings: A systematic review and Bayesian latent class meta-analysis. Aten Primaria. 2026;58(9):103553.",
     "url": "https://doi.org/10.1016/j.aprim.2026.103553",
