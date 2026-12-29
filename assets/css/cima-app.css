@@ -7112,6 +7112,18 @@ div.section-text th .ft-tras-hueco {
     margin: 0;
 }
 
+.busqueda-ampliada .busqueda-oferta-botones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: 0.4rem;
+}
+
+#search-oferta:empty {
+    display: none;
+}
+
+.busqueda-oferta .fa-stethoscope,
 .busqueda-ampliada .fa-circle-info,
 .busqueda-sugerencias .fa-spell-check {
     color: var(--info);

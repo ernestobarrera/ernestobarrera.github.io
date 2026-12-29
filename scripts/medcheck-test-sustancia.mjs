@@ -367,8 +367,12 @@ console.log('\n=== Expansiones de principio activo ===\n');
 // nueve entradas no aportaban ni una presentación. Quien vuelva a añadirlas debería medirlo
 // antes; el centinela 8 (glargina) es el guardián en vivo.
 const syn = app._paSynonyms;
+// «AAS» (COLA 44, 29/12/2026) es el mismo problema de vocabulario: CIMA no conoce la abreviatura
+// en ningún campo (0 por nombre y 0 por principio activo). Va aparte porque no es un ion.
+check('«AAS» se expande a acetilsalicílico', syn.aas, 'acetilsalicilico');
+
 check('conserva los iones, que sí aportan cobertura',
-    Object.keys(syn).sort(),
+    Object.keys(syn).filter(k => k !== 'aas').sort(),
     ['calcico', 'ferrico', 'ferroso', 'magnesico', 'magnésico', 'potasico', 'sodico'].sort());
 
 check('ninguna clave de insulina: practiv1 ya las encuentra sola',
@@ -376,7 +380,7 @@ check('ninguna clave de insulina: practiv1 ya las encuentra sola',
     []);
 
 check('toda expansión apunta al ion, que es como CIMA lo escribe',
-    [...new Set(Object.values(syn))].sort(),
+    [...new Set(Object.entries(syn).filter(([k]) => k !== 'aas').map(([, v]) => v))].sort(),
     ['calcio', 'hierro', 'magnesio', 'potasio', 'sodio']);
 
 console.log('\n=== Invariante: lo ofrecido es lo que sale ===\n');

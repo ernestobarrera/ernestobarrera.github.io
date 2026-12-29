@@ -327,6 +327,42 @@ class CimaAPI {
     // ============================================
 
     /**
+     * Lee si lo tecleado en Buscar es un código escrito de otra forma (COLA 44). Pura.
+     *
+     * El código nacional de la caja lleva 7 cifras: las 6 que usa CIMA y un dígito de control, que
+     * es el del EAN-13 de `847000` + esas 6. Se aceptan «C.N. 764529», «764529.0», el código de
+     * barras (13 o 14 cifras) y el texto del bidimensional (`01` + 14 cifras + lote y caducidad).
+     *
+     * `control` dice si ese dígito cuadra; NO decide: hay envases oficiales que no cumplen la regla
+     * (5 de 17.850 en un fichero de la AEMPS de octubre de 2026), así que se busca y se avisa.
+     * Siete cifras sueltas no se leen aquí: pueden ser un número de registro (ver `cnDeSieteCifras`).
+     *
+     * @returns {{tipo: 'cn', codigo: string, control: (boolean|null)}|{tipo: 'atc', codigo: string}|null}
+     */
+    static leerCodigo(query) {
+        const q = String(query ?? '').trim();
+        const cn = (codigo, digito) => ({ tipo: 'cn', codigo, control: digito === undefined ? null : CimaAPI.digitoControlCN(codigo) === Number(digito) });
+        let m = q.match(/^c\.?\s?n\.?\s*:?\s*(\d{6})(?:\s?[.\-]?\s?(\d))?$/i) || q.match(/^(\d{6})\s?[.\-]\s?(\d)$/)
+            || q.match(/^0?847000(\d{6})(\d)$/) || q.match(/^(?:01|\(01\))0847000(\d{6})(\d)/);
+        if (m) return cn(m[1], m[2]);
+        // Grupo ATC completo en alguno de sus niveles (C09, C09A, C09AA, C09AA02).
+        m = q.match(/^[a-dghjlmnprsv]\d{2}(?:[a-z](?:[a-z](?:\d{2})?)?)?$/i);
+        return m ? { tipo: 'atc', codigo: q.toUpperCase() } : null;
+    }
+
+    /** Dígito de control de un código nacional de 6 cifras: el del EAN-13 de `847000` + CN. */
+    static digitoControlCN(cn) {
+        const suma = [...`847000${cn}`].reduce((s, d, i) => s + Number(d) * (i % 2 ? 3 : 1), 0);
+        return (10 - (suma % 10)) % 10;
+    }
+
+    /** Las 6 primeras de 7 cifras sueltas si la última es su dígito de control; si no, null. */
+    static cnDeSieteCifras(query) {
+        const m = String(query ?? '').trim().match(/^(\d{6})(\d)$/);
+        return m && CimaAPI.digitoControlCN(m[1]) === Number(m[2]) ? m[1] : null;
+    }
+
+    /**
      * Búsqueda de medicamentos con múltiples criterios
      * @param {Object} params - Parámetros de búsqueda
      */

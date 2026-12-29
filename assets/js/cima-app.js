@@ -1890,9 +1890,9 @@ class MedCheckApp {
      *   límite es de privacidad en un PC compartido y aquí no se toca.
      * - **Qué admite el buscador**, como ejemplos pulsables: principio activo, nombre comercial y
      *   código nacional. Son FORMAS de consulta, no sugerencias: nada de «más buscados».
-     *   Descartados por no funcionar (comprobado el 14/12): «enalapril 20», porque CIMA busca el
-     *   texto entero y devuelve cero, y un código ATC, porque Buscar no pasa por
-     *   `CimaAPI.smartSearch` (la única que lo reconoce) y «C09AA02» da «Sin resultados».
+     *   Descartado por no funcionar (comprobado el 14/12): «enalapril 20», porque CIMA busca el
+     *   texto entero y devuelve cero. El ATC funciona desde la COLA 44 (29/12), pero no se pone de
+     *   ejemplo: la fila ya ocupa el ancho del móvil.
      *
      * Sin fecha de los datos: cada índice se descarga cuando se usa, y pintarla aquí obligaría a
      * bajar cientos de KB al entrar. La fecha va con cada dato, en la ficha.
@@ -2238,6 +2238,13 @@ class MedCheckApp {
         // resultados (84 KB con `force-cache` contra una búsqueda que cruza la red). Si llegara
         // tarde, la casilla aparece en el siguiente repintado; nunca filtra sin dato.
         this._loadFinancingIndex();
+        // Solo pinta la última búsqueda lanzada: una anterior que llegue tarde, con datos, con
+        // cero o con error, no toca la pantalla (el texto no basta: puede ser el mismo con otro ámbito).
+        const turno = this._turnoBusqueda = (this._turnoBusqueda || 0) + 1;
+        const vigente = () => this._turnoBusqueda === turno;
+        // En paralelo con CIMA: casi siempre está lista antes que la respuesta. Nunca la retrasa
+        // más de `OFERTA_PLAZO_MS` ni la hace fallar.
+        const ofertaIndicacion = elegida ? null : this._ofertaIndicacion(query).catch(() => null);
 
         const resultsContainer = document.getElementById('search-results');
         resultsContainer.innerHTML = '<div class="loading-spinner"></div>';
@@ -2273,11 +2280,16 @@ class MedCheckApp {
                 this._pendingSourceReset = false;
             }
 
+            const ofertaLeida = await ofertaIndicacion;
+            if (!vigente()) return;
             if (!rawData.resultados || rawData.resultados.length === 0) {
                 this.lastSearchResults = null;
                 this._casillasBuscador(true);
-                resultsContainer.innerHTML = this._htmlSinResultados(query, primera?.ampliada);
-                if (!elegida && !/^\d+$/.test(query)) this._pintarSugerenciasErrata(query, primera?.ampliada, filters);
+                const oferta = ofertaLeida;
+                resultsContainer.innerHTML = this._htmlSinResultados(query, primera?.ampliada, { oferta, leido: rawData.interpretada });
+                if (elegida || /^\d+$/.test(query) || rawData.interpretada) return;
+                if (!oferta) this._pintarOfertaGrupo(query);
+                this._pintarSugerenciasErrata(query, primera?.ampliada, filters);
                 return;
             }
 
@@ -2285,8 +2297,10 @@ class MedCheckApp {
             // cliente (tipo de producto, receta, forma, lab, dosis, vía, PA) lo aplica
             // `displaySearchResults` desde el núcleo único, que es también quien
             // recalcula los contadores de forma disyuntiva en cada repintado.
+            const oferta = this._ofertaConLista(ofertaLeida, query, rawData);
             this.lastSearchResults = {
                 ...rawData,
+                ofertaIndicacion: oferta,
                 resultados: [...rawData.resultados],
                 totalFilas: rawData.totalFilas,
                 searchType: searchType
@@ -2319,6 +2333,7 @@ class MedCheckApp {
             }
 
         } catch (error) {
+            if (!vigente()) return;
             this._marcarEstadoApi(false);
             this._casillasBuscador(true);
             this.handleSearchError(resultsContainer, error);
@@ -2338,14 +2353,141 @@ class MedCheckApp {
 
     /**
      * Despacho único de la consulta del buscador: un número va primero por identificador (CN o
-     * nº de registro, ver `CimaAPI.searchByNumber`) y, si no es ninguno, sigue por texto como
-     * cualquier otra consulta. Lo usan la búsqueda y su reintento sin «Comercializado», para que
+     * nº de registro, ver `CimaAPI.searchByNumber`), un código escrito como en la caja o un ATC
+     * por el suyo (`CimaAPI.leerCodigo`) y, si no es ninguno, sigue por texto como cualquier otra
+     * consulta. Lo usan la búsqueda y su reintento sin «Comercializado», para que
      * las dos pregunten lo mismo.
      */
     async _buscarConsulta(query, filters = {}, { trackPrimary = true } = {}) {
         const noTrack = { headers: { 'X-MC-Autocomplete': '1' } };
-        const porNumero = await this.api.searchByNumber(query, filters, trackPrimary ? {} : noTrack);
+        const opciones = trackPrimary ? {} : noTrack;
+        const codigo = CimaAPI.leerCodigo(query);
+        if (codigo?.tipo === 'cn') {
+            return { ...await this._porCodigoNacional(codigo.codigo, filters, opciones), interpretada: codigo };
+        }
+        if (codigo?.tipo === 'atc') {
+            // `searchByATC` y no `atc=` a secas: CIMA casa por trozo («B12» daba 60, ninguno de un
+            // grupo B12). Si el grupo no existe, sigue como texto: puede ser parte de un nombre.
+            const r = await this.api.searchByATC(codigo.codigo, { comercializados: !!filters.comerc, noTrack: !trackPrimary });
+            const sinVerificar = r.sinVerificar?.length || 0;
+            // Ninguno comprobado porque CIMA no respondió: no es «no hay» (como en `_performSmartSearch`).
+            if (!r.resultados.length && sinVerificar) {
+                const err = new Error('Búsqueda sin leer del todo');
+                err.code = 'BUSQUEDA_SIN_LEER';
+                err.consulta = { consultas: sinVerificar + 1, fallidas: sinVerificar };
+                throw err;
+            }
+            if (r.resultados.length) {
+                return {
+                    resultados: r.resultados,
+                    totalFilas: r.resultados.length,
+                    interpretada: codigo,
+                    ...(sinVerificar ? { incompleta: { consultas: sinVerificar + 1, fallidas: sinVerificar } } : {}),
+                };
+            }
+        }
+        const porNumero = await this.api.searchByNumber(query, filters, opciones);
+        if (porNumero && !porNumero.resultados?.length) {
+            const cn = CimaAPI.cnDeSieteCifras(query);
+            // Antes de recortar: que esas siete cifras no sean un registro que solo esconde
+            // «Comercializado». Si lo son, el reintento sin ese filtro ya lo enseña.
+            const esRegistro = cn && filters.comerc
+                && (await this.api.searchByNumber(query, {}, noTrack))?.resultados?.length;
+            if (cn && !esRegistro) return { ...await this._porCodigoNacional(cn, filters, noTrack), interpretada: { tipo: 'cn', codigo: cn, control: true } };
+        }
         return porNumero || this._performSmartSearch(query, filters, { trackPrimary });
+    }
+
+    /**
+     * Solo por código nacional: cuando lo escrito dice que lo es, un registro con esas mismas
+     * cifras sería otro medicamento (`searchByNumber` une los dos a propósito).
+     */
+    async _porCodigoNacional(cn, filters, opciones) {
+        try {
+            return await this.api.searchMedicamentos({ cn, ...filters }, opciones);
+        } catch (error) {
+            if (error?.code === 'NO_CONTENT') return { resultados: [], totalFilas: 0 };
+            throw error;
+        }
+    }
+
+    /** Franja que dice cómo se ha leído un código (COLA 44). Va DENTRO del render, como las demás. */
+    _franjaCodigoLeido(leido) {
+        if (!leido) return '';
+        const cod = `<strong>${this._escapeHtml(leido.codigo)}</strong>`;
+        const texto = leido.tipo === 'atc'
+            ? `${cod} es un código ATC: se muestran los medicamentos de ese grupo.`
+            : `Se ha buscado el código nacional ${cod}.${leido.control === false ? ' La última cifra que has escrito no le corresponde: compruébalo en la caja.' : ''}`;
+        return `
+            <div class="busqueda-ampliada" role="status">
+                <p><i class="fas fa-circle-info"></i> ${texto}</p>
+            </div>`;
+    }
+
+    // ── De Buscar a Indicaciones (COLA 44) ───────────────────────────────────────────────────
+    // Medido el 29/12/2026: de 75 consultas clínicas corrientes, 65 daban cero en Buscar y en 57
+    // de ellas Indicaciones conocía el término. Otras daban una lista ajena: «tos» casa con
+    // «recubierTOS» (2.064). La pantalla OFRECE ir; nunca salta sola ni cambia la lista.
+
+    /** Lo que se espera, como mucho, a los ficheros de la oferta: la búsqueda no depende de ella. */
+    static OFERTA_PLAZO_MS = 1500;
+
+    /**
+     * Términos de Indicaciones que corresponden a lo escrito en Buscar, o `null`.
+     * `exacta`: lo escrito ES el término o uno de sus sinónimos. Un principio activo no ofrece nada
+     * (170 de los 1.501 del diccionario casan con la ontología: «omeprazol» es sinónimo de IBP).
+     * @returns {Promise<{exacta: boolean, terminos: string[]}|null>}
+     */
+    async _ofertaIndicacion(query) {
+        const norm = (s) => String(s).toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/-/g, ' ');
+        const q = norm(query);
+        if (q.length < 2 || !/[a-z]/.test(q) || CimaAPI.leerCodigo(query)) return null;
+        const cargar = (async () => {
+            await Promise.all([this.api._loadClinicalOntology(), window.innDict?.load?.()]);
+            return true;
+        })();
+        const plazo = new Promise(r => setTimeout(r, MedCheckApp.OFERTA_PLAZO_MS, false));
+        if (!await Promise.race([cargar, plazo])) return null;
+        const inn = window.innDict;
+        if (inn?.map?.[inn.norm(query)]) return null;
+        const casan = this.api.findClinicalDictionaryMatches(q, { suggest: true });
+        const exactas = casan.filter(m => [m.term, ...(m.synonyms || [])].some(s => norm(s) === q));
+        const elegidas = exactas.length ? exactas : casan.filter(m => m.score >= 70);
+        return elegidas.length ? { exacta: exactas.length > 0, terminos: elegidas.slice(0, 3).map(m => m.term) } : null;
+    }
+
+    /**
+     * Con lista delante, la oferta solo procede si lo escrito es exactamente un término y ningún
+     * medicamento se llama así («Ozempic» es sinónimo de GLP-1), o si la frase entera no dio nada
+     * y se muestra la búsqueda por palabras. Pura.
+     */
+    _ofertaConLista(oferta, query, data) {
+        if (!oferta) return null;
+        if (data.ampliada?.sinUsar?.length) return oferta;
+        if (!oferta.exacta) return null;
+        const q = MedCheckApp.normBusqueda(query);
+        const seLlamaAsi = data.resultados.some(m => {
+            const n = MedCheckApp.normBusqueda(m.nombre);
+            return n.startsWith(q) && !/[a-z0-9]/.test(n.charAt(q.length));
+        });
+        return seLlamaAsi ? null : oferta;
+    }
+
+    _botonesIndicacion(terminos, clase) {
+        const e = (s) => this._escapeHtml(s);
+        return terminos.map(t => `<button type="button" class="btn btn-sm ${clase}" onclick="app.irAIndicacion(${e(JSON.stringify(t))})">Ver «${e(t)}» en Indicaciones</button>`).join(' ');
+    }
+
+    _franjaOfertaIndicacion(oferta, query) {
+        if (!oferta) return '';
+        const texto = oferta.exacta
+            ? `<strong>«${this._escapeHtml(query)}» también está en Indicaciones.</strong> Aquí se buscan esas letras en el nombre y en el principio activo.`
+            : '<strong>¿Buscabas una indicación?</strong>';
+        return `
+            <div class="busqueda-ampliada busqueda-oferta" role="status">
+                <p><i class="fas fa-stethoscope"></i> ${texto}</p>
+                <p class="busqueda-oferta-botones">${this._botonesIndicacion(oferta.terminos, 'btn-secondary')}</p>
+            </div>`;
     }
 
     /**
@@ -2396,6 +2538,8 @@ class MedCheckApp {
             'calcico': 'calcio',
             'magnésico': 'magnesio',
             'magnesico': 'magnesio',
+            // Abreviatura de receta: CIMA no la conoce en ningún campo (COLA 44).
+            'aas': 'acetilsalicilico',
         };
     }
 
@@ -2668,8 +2812,11 @@ class MedCheckApp {
             </div>`;
     }
 
-    /** Estado vacío de Buscar: «Sin resultados» y, si la frase tenía varios principios activos, por qué. */
-    _htmlSinResultados(query, amp) {
+    /**
+     * Estado vacío de Buscar: «Sin resultados» y, si la frase tenía varios principios activos, por
+     * qué. Con `oferta` (COLA 44), dice que Indicaciones sí conoce el término y lleva allí.
+     */
+    _htmlSinResultados(query, amp, { oferta = null, leido = null } = {}) {
         const e = (s) => this._escapeHtml(s);
         let porque = '';
         if (amp?.pa.length >= 2) {
@@ -2677,15 +2824,37 @@ class MedCheckApp {
             const botones = amp.porSeparado.map(p => `<button type="button" class="btn btn-sm btn-secondary" onclick="app.buscarTerminoSugerido(${e(JSON.stringify(p.termino))})">Buscar solo ${e(p.termino)} (${p.total.toLocaleString('es-ES')})</button>`).join(' ');
             porque = `<p>Ningún medicamento contiene a la vez ${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]}.</p><p class="busqueda-por-separado">${botones}</p>`;
         }
-        return `
-            <div class="empty-state">
-                <i class="fas fa-search-minus"></i>
+        const mensaje = oferta ? `
+                <h3>Ningún medicamento se llama «${e(query)}»</h3>
+                <p>Lo tienes en Indicaciones, que busca por enfermedad o grupo de fármacos.</p>
+            ` : `
                 <h3>Sin resultados</h3>
                 <p>No se encontraron medicamentos para "${this._escapeHtml(query)}"</p>
+            `;
+        return `
+            ${this._franjaCodigoLeido(leido)}
+            <div class="empty-state">
+                <i class="fas ${oferta ? 'fa-stethoscope' : 'fa-search-minus'}"></i>
+                ${mensaje}
+                <div class="busqueda-por-separado" id="search-oferta">${oferta ? this._botonesIndicacion(oferta.terminos, 'btn-primary') : ''}</div>
                 ${porque}
                 <div class="busqueda-sugerencias" id="search-sugerencias"></div>
             </div>
         `;
+    }
+
+    /**
+     * Con cero y sin término en el diccionario clínico, mira los nombres de los grupos ATC, que es
+     * lo segundo que consulta Indicaciones («antihistamínicos», «diuréticos»). Es una lista de CIMA
+     * que puede tardar: llega después y solo si la búsqueda sigue siendo la misma.
+     */
+    async _pintarOfertaGrupo(query) {
+        if (query.length < 4 || window.innDict?.map?.[window.innDict.norm(query)]) return;
+        let grupos = [];
+        try { grupos = await this.api.searchATCByName(query); } catch (_) { return; }
+        const destino = document.getElementById('search-oferta');
+        if (!grupos.length || !destino || this.lastSearchQuery !== query) return;
+        destino.innerHTML = `<p>En Indicaciones es un grupo de fármacos.</p>${this._botonesIndicacion([query], 'btn-primary')}`;
     }
 
     /** Lanza en Buscar un término propuesto por la propia pantalla (sugerencia o «Buscar solo…»). */
@@ -3374,6 +3543,8 @@ class MedCheckApp {
         this._casillasBuscador(false);
         resultsContainer.innerHTML = `
             ${franjaIncompleta}
+            ${this._franjaCodigoLeido(data.interpretada)}
+            ${this._franjaOfertaIndicacion(data.ofertaIndicacion, this.lastSearchQuery)}
             ${franjaRecortada}
             ${this._franjaBusquedaAmpliada(data.ampliada)}
             ${this._cuerpoListaHtml(lista, data, {
@@ -5150,19 +5321,17 @@ class MedCheckApp {
             }
 
             if (data.noMatch) {
-                // No dictionary match found
+                const similares = this.getSimilarTermsSuggestions(query);
                 resultsContainer.innerHTML = `
                     <div class="empty-state">
                         <i class="fas fa-lightbulb" style="color: var(--warning);"></i>
                         <h3>Término no reconocido</h3>
                         <p>No encontramos "${this._escapeHtml(query)}" en nuestro diccionario.</p>
                         <p class="text-xs text-secondary mt-sm">Prueba con sinónimos o explora las categorías arriba.</p>
-                        <div class="mt-md">
+                        ${similares ? `<div class="mt-md">
                             <p class="text-muted">Términos similares que sí reconocemos:</p>
-                            <div class="indication-chips mt-sm">
-                                ${this.getSimilarTermsSuggestions(query)}
-                            </div>
-                        </div>
+                            <div class="indication-chips mt-sm">${similares}</div>
+                        </div>` : ''}
                     </div>
                 `;
                 return;
@@ -5468,12 +5637,35 @@ class MedCheckApp {
         return data;
     }
 
+    /**
+     * Términos de Indicaciones que comparten palabra con lo escrito, o que están a una errata.
+     * Hasta el 29/12/2026 se enseñaban siempre las ocho primeras claves del fichero (hipertensión,
+     * insuficiencia cardiaca…) como «similares», se escribiera lo que se escribiera. Sin nada
+     * parecido, lista vacía: quien llama no pinta el bloque.
+     */
+    _terminosParecidos(query, max = 6) {
+        const norm = MedCheckApp.normBusqueda;
+        const vacias = new Set(['para', 'como', 'tipo', 'enfermedad', 'sindrome', 'trastorno', 'tratamiento', 'infeccion', 'dolor', 'aguda', 'agudo', 'cronica', 'cronico']);
+        const palabras = norm(query).split(/[^a-z0-9]+/).filter(w => w.length >= 4);
+        const utiles = palabras.filter(w => !vacias.has(w));
+        const vocab = new Set(Object.entries(CimaAPI.INDICATION_DICTIONARY || {})
+            .flatMap(([k, v]) => [k, ...(v.synonyms || [])]).flatMap(s => norm(s).split(/[^a-z]+/)).filter(w => w.length >= 5));
+        const puntos = new Map();
+        for (const w of (utiles.length ? utiles : palabras)) {
+            let casan = this.api.findClinicalDictionaryMatches(w, { suggest: true }).filter(m => m.score >= 70);
+            if (!casan.length) {
+                casan = MedCheckApp.candidatosErrata(w, vocab)
+                    .flatMap(c => this.api.findClinicalDictionaryMatches(c, { suggest: true }).filter(m => m.score >= 70));
+            }
+            for (const m of casan) puntos.set(m.term, (puntos.get(m.term) || 0) + m.score);
+        }
+        return [...puntos].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es')).slice(0, max).map(([t]) => t);
+    }
+
     getSimilarTermsSuggestions(query) {
-        // Get some terms from dictionary that might be helpful
-        const allTerms = Object.keys(CimaAPI.INDICATION_DICTIONARY || {});
-        const suggestions = allTerms.slice(0, 8);
-        return suggestions.map(term =>
-            `<button class="indication-chip" onclick="document.getElementById('indication-input').value='${term}'; app.performIndicationSearch();">${term}</button>`
+        const e = (s) => this._escapeHtml(s);
+        return this._terminosParecidos(query).map(term =>
+            `<button type="button" class="indication-chip" onclick="app.irAIndicacion(${e(JSON.stringify(term))})">${e(term)}</button>`
         ).join('');
     }
 
@@ -27229,7 +27421,8 @@ ${conFT ? this._capitulo5Html() : ''}
                         body: `
                             <p>Escribe parte de un nombre comercial o principio activo. Las sugerencias ayudan a elegir; revisa el término y confirma la búsqueda.</p>
                             <p>Seleccionar una sustancia acota los resultados a ese principio activo: evita confundir, por ejemplo, omeprazol con esomeprazol por compartir parte del nombre.</p>
-                            <p>También puedes pegar un <strong>código nacional</strong> o <strong>número de registro CIMA</strong>, como 67605. Si un número tiene forma de ambos identificadores, se consultan los dos y se reúnen los resultados.</p>
+                            <p>También puedes pegar un <strong>código nacional</strong> o <strong>número de registro CIMA</strong>, como 67605. Si un número tiene forma de ambos identificadores, se consultan los dos y se reúnen los resultados. Valen también el código tal como viene en la caja (C.N. 654179.1), el código de barras y un código ATC, como C09AA02.</p>
+                            <p>Si escribes una enfermedad o un grupo de fármacos, Buscar no lo encuentra entre los nombres, pero te ofrece un botón para verlo en <strong>Indicaciones</strong>.</p>
                             <p>La <span class="guide-key">×</span> borra la consulta. El logo MedCheck vuelve a Buscar limpio desde cualquier vista.</p>
                         `,
                     },

@@ -175,7 +175,8 @@ const POR_CN = { nregistro: '70000', nombre: 'MEDICAMENTO CON ESE CN' };
         setTimeout, clearTimeout, setInterval, clearInterval,
         Date, Math, JSON, Promise, Map, Set, RegExp, URL, URLSearchParams,
         navigator: { onLine: true }, location: { search: '', href: '' },
-        CimaAPI: { ATC_CATEGORIES: [] },
+        // Leer códigos con otra forma (caja, ATC) tiene su banco: medcheck-test-callejones.mjs.
+        CimaAPI: { ATC_CATEGORIES: [], leerCodigo: () => null, cnDeSieteCifras: () => null },
     };
     sandbox.globalThis = sandbox;
     vm.createContext(sandbox);
