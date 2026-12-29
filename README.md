@@ -5,16 +5,26 @@ búsqueda bibliográfica y apoyo a la toma de decisiones.
 
 ## Licencia y condiciones de uso
 
-Salvo indicación expresa en archivos concretos, el contenido de este repositorio puede
-consultarse libremente. La reutilización debe respetar la autoría y el contexto original.
+El contenido de este repositorio puede consultarse libremente. Su licencia general es
+Creative Commons Atribución-NoComercial-CompartirIgual 4.0 (ver `LICENSE`), salvo lo indicado
+a continuación.
 
 ### Archivos con uso restringido
 
 Los siguientes archivos tienen condiciones específicas y **no se autoriza su reutilización
 ni redistribución sin permiso expreso del autor**:
 
-- `medcheck.html`
+- **MedCheck** (todos los derechos reservados): `medcheck.html`, `analytics.html`, `sw.js`,
+  `manifest.json`, `assets/js/cima-*.js`, `assets/js/inn-dict.js`, `assets/css/cima-app.css`,
+  `assets/icons/medcheck-*`, `assets/data/` en lo que es de elaboración propia,
+  `docs/medcheck/` y los `scripts/` de MedCheck (`medcheck-*`, `etl-*` y sus auxiliares)
+- **Atlas POCUS** (todos los derechos reservados): `pocus.html`, `pocus-sw.js`,
+  `pocus-manifest.json`, `assets/css/pocus-tailwind.css`, `assets/icons/pocus-*`,
+  `assets/data/pocus-refs.json` y `scripts/pocus-*`
 - `buscar-pubmed.html`
+
+Las imágenes y los clips del atlas, los datos oficiales y cualquier otro material de terceros
+conservan su propia licencia, indicada junto a cada uno.
 
 Estos archivos se publican únicamente para su uso funcional en las versiones desplegadas
 por el autor, con fines de validación. La publicación en este repositorio no implica autorización para:
