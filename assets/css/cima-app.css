@@ -7166,7 +7166,7 @@ div.section-text th .ft-tras-hueco {
 
 /* El aviso de «no se pudo abrir la ficha» es lo único del panel: deja sitio a la X de cerrar. */
 #modal-body > .ind-parcial {
-    margin-top: 2.75rem;
+    margin-top: 3.5rem;
 }
 
 .orden-grupos {
