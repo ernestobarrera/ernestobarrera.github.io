@@ -109,7 +109,16 @@ for (const movil of [true, false]) {
     const aviso = async (texto) => { await page.fill('#searchTerm', texto); await page.waitForTimeout(800); return page.innerText('#avisoIdioma'); };
     let t = await aviso('dolor lumbar tratamiento');
     comprobar('I1', /Parece español \(«dolor», «tratamiento»\)/.test(t), `avisa con las palabras que lo delatan (${t.slice(0, 60)}…)`);
-    comprobar('I2', /^https:\/\/decsfinder\.bvsalud\.org\//.test(await page.getAttribute('#avisoIdioma a', 'href')), 'enlaza al buscador de descriptores');
+    await page.evaluate(() => {
+      window.envio = null;
+      document.addEventListener('submit', (e) => { e.preventDefault(); window.envio = [e.target.action, e.target.target, new URLSearchParams(new FormData(e.target)).toString()]; }, { once: true });
+    });
+    await page.fill('#searchTerm', '"dolor lumbar"[tiab] AND tratamiento AND ancianos'); // Mismo aviso, texto distinto
+    await page.click('#avisoIdioma button');
+    const envio = await page.evaluate(() => window.envio);
+    comprobar('I2', envio?.join() === 'https://decsfinder.bvsalud.org/,_blank,inputText=dolor+lumbar%2C+tratamiento%2C+ancianos&inputLang=es&outLang=en&lang=es',
+      `manda a DeCS lo que hay escrito al pulsar, sin sintaxis (${envio})`);
+    await page.fill('#searchTerm', 'dolor lumbar tratamiento');
     comprobar('I3', await page.evaluate(() => document.getElementById('finalQuery').textContent) === 'dolor lumbar tratamiento', 'no toca la consulta');
     t = await aviso('low back pain treatment');
     comprobar('I4', t === '' && !(await page.isVisible('#avisoIdioma')), 'se retira al escribir en inglés');

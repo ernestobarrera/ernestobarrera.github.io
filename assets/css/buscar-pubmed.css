@@ -935,9 +935,19 @@ body {
   display: none;
 }
 
-.aviso-idioma a {
+.aviso-idioma form {
+  display: inline;
+}
+
+.aviso-idioma button {
+  padding: 0;
+  background: none;
+  border: none;
   color: #ffd700;
+  font: inherit;
+  text-align: left;
   text-decoration: underline;
+  cursor: pointer;
 }
 
 .ejemplos {

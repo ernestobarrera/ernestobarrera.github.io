@@ -82,5 +82,20 @@
     return nexos.size >= 2 && !soloDeLa ? [...nexos] : [];
   }
 
+  /** Lo escrito sin notas, etiquetas de campo, operadores ni signos: lo que entiende un buscador de descriptores. */
+  function textoSinSintaxis(texto) {
+    return texto
+      .split("\n")
+      .filter((linea) => !linea.trim().startsWith("#"))
+      .join(" ")
+      .replace(/\[[^\]]*\]/g, " ")
+      .replace(/\b(?:AND|OR|NOT)\b/g, ",")
+      .replace(/["()*]/g, " ")
+      .replace(/\s+/g, " ")
+      .replace(/ ,/g, ",")
+      .trim();
+  }
+
   global.palabrasEnEspanol = palabrasEnEspanol;
+  global.textoSinSintaxis = textoSinSintaxis;
 })(typeof window === "undefined" ? globalThis : window);

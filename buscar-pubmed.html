@@ -37,7 +37,7 @@ filtros estructurados para profesionales sanitarios
   <link rel="stylesheet" href="/assets/css/footer.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/introjs.min.css" />
-  <link rel="stylesheet" href="/assets/css/buscar-pubmed.css?v=20261230-1" />
+  <link rel="stylesheet" href="/assets/css/buscar-pubmed.css?v=20261230-2" />
   <link rel="stylesheet" href="/assets/css/analisis-buscar-pubmed.css?v=20261028-2" />
 
   <!-- libreria tooltip con metadatos del filtro -->
@@ -80,7 +80,7 @@ filtros estructurados para profesionales sanitarios
         <textarea id="searchTerm" class="search-textarea" aria-label="Términos de búsqueda, en inglés"
           placeholder="En inglés, por ejemplo: acute otitis media" rows="1"></textarea>
 
-        <p class="aviso-idioma" id="avisoIdioma" role="status"></p>
+        <div class="aviso-idioma" id="avisoIdioma" role="status"></div>
 
         <div class="barra-busqueda">
           <div id="persistentSearchCountContainer" class="search-count-display-container" tabindex="-1">
@@ -2254,12 +2254,27 @@ filtros estructurados para profesionales sanitarios
         aviso.dataset.palabras = clave;
         aviso.textContent = "";
         if (!clave) return;
-        const enlace = document.createElement("a");
-        enlace.href = "https://decsfinder.bvsalud.org/dmfs?lang=es";
-        enlace.target = "_blank";
-        enlace.rel = "noopener";
-        enlace.textContent = "Buscar los términos en inglés en DeCS/MeSH Finder";
-        aviso.append(`Parece español («${clave}»). PubMed busca en inglés y así te perderás la mayoría de los artículos. `, enlace);
+        aviso.append(
+          `Parece español («${clave}»). PubMed busca en inglés y así te perderás la mayoría de los artículos. `,
+          formularioDeCS(),
+          ". Se abre en otra pestaña y envía allí lo que has escrito. Fíjate en los primeros: los últimos suelen sobrar."
+        );
+      }
+
+      // DeCS Finder (BIREME, OPS) no tiene API pública ni dirección que lleve el texto. Este es el mismo
+      // envío que hace el formulario de su portada, decsfinderia.bvsalud.org/es/. Probado a mano el
+      // 30/12/2026: responde 403 a los navegadores automáticos, así que ninguna prueba vigila que siga igual.
+      function formularioDeCS() {
+        const form = document.createElement("form");
+        Object.assign(form, { method: "post", action: "https://decsfinder.bvsalud.org/", target: "_blank" });
+        form.rel = "noopener";
+        const campos = { inputText: "", inputLang: "es", outLang: "en", lang: "es" };
+        for (const [name, value] of Object.entries(campos)) {
+          form.append(Object.assign(document.createElement("input"), { type: "hidden", name, value }));
+        }
+        form.append(Object.assign(document.createElement("button"), { type: "submit", textContent: "Ver los términos en inglés en DeCS Finder" }));
+        form.addEventListener("submit", () => { form.elements.inputText.value = window.textoSinSintaxis(searchTerm.value); });
+        return form;
       }
 
       // 16. Menú «Más» de las pantallas estrechas
@@ -3095,7 +3110,7 @@ filtros estructurados para profesionales sanitarios
     
 <script src="/assets/js/buscar-pubmed.js"></script>
  -->
-  <script src="/assets/js/idioma-buscar-pubmed.js?v=20261230-1"></script>
+  <script src="/assets/js/idioma-buscar-pubmed.js?v=20261230-2"></script>
   <script src="/assets/js/api-key-manager.js"></script>
   <script defer src="/assets/js/counters-buscar-pubmed.js"></script>
   <script defer src="/assets/js/atlas-buscar-pubmed.js?v=20261028-2"></script>

@@ -41,6 +41,9 @@ for (const t of INGLES) comprobar(detectar(t).length === 0, `avisa y es inglés:
 for (const t of A_PROPOSITO) comprobar(detectar(t).length === 0, `avisa y es español a propósito: ${t} → ${detectar(t)}`);
 comprobar(detectar('dolor[tiab] AND García[au]').join() === 'dolor', 'la etiqueta de autor solo protege a su término');
 
+comprobar(globalThis.textoSinSintaxis('# nota\n("dolor lumbar"[tiab] OR lumbalgia*) AND ancianos') === 'dolor lumbar, lumbalgia, ancianos',
+  'a DeCS va solo el texto, sin sintaxis de PubMed');
+
 if (process.argv.includes('--corpus')) {
   const pedir = async (servicio, datos) => {
     const r = await fetch(`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/${servicio}.fcgi`,
