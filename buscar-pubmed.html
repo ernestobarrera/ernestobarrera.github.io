@@ -37,7 +37,7 @@ filtros estructurados para profesionales sanitarios
   <link rel="stylesheet" href="/assets/css/footer.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/introjs.min.css" />
-  <link rel="stylesheet" href="/assets/css/buscar-pubmed.css" />
+  <link rel="stylesheet" href="/assets/css/buscar-pubmed.css?v=20261230-1" />
   <link rel="stylesheet" href="/assets/css/analisis-buscar-pubmed.css?v=20261028-2" />
 
   <!-- libreria tooltip con metadatos del filtro -->
@@ -50,29 +50,19 @@ filtros estructurados para profesionales sanitarios
   <include src="header.html"></include>
   <main class="main-container">
     <section class="hero-section">
-      <h1 class="main-title">
-        <i class="fas fa-search"></i>
-        <span>Asistente para buscar en PubMed con Filtros Estructurados</span>
-        <span style="
-              margin-left: 30px;
-              cursor: pointer;
-              color: white;
-              font-size: 0.8rem;
-              background: rgba(255, 255, 255, 0.15);
-              padding: 4px 8px;
-              border-radius: 4px;
-            " id="startTutorialBtn">
-          <i class="fas fa-graduation-cap"></i>
+      <div class="titulo-y-guia">
+        <h1 class="main-title">
+          <i class="fas fa-search" aria-hidden="true"></i>
+          <span>Asistente para buscar en PubMed con Filtros Estructurados</span>
+        </h1>
+        <button type="button" id="startTutorialBtn" class="boton-guia">
+          <i class="fas fa-graduation-cap" aria-hidden="true"></i>
           Ver Guía Interactiva
-        </span>
-      </h1>
+        </button>
+      </div>
       <p class="intro-text">
-        Optimiza tus búsquedas bibliográficas combinando filtros
-        metodológicos, clínicos y de ámbito predefinidos. Esta herramienta
-        construye automáticamente búsquedas avanzadas utilizando términos MeSH
-        y operadores booleanos para obtener resultados más precisos y
-        reproducibles. Selecciona los filtros que necesites y deja que la
-        herramienta construya la estrategia de búsqueda óptima.
+        Escribe tu tema en inglés, elige filtros y abre la búsqueda en PubMed. Antes de
+        lanzarla verás la consulta completa y cuántos artículos recupera.
       </p>
       <div class="kofi-hero-banner">
         <span class="kofi-hero-text">
@@ -87,45 +77,62 @@ filtros estructurados para profesionales sanitarios
 
     <div class="search-container">
       <div class="search-box">
-        <textarea id="searchTerm" class="search-textarea" placeholder="Introduce términos de búsqueda..."
-          data-intro="Aquí escribes tus términos de búsqueda. También puedes pulsar Enter para iniciar la búsqueda."
-          data-step="2" rows="1"></textarea>
+        <textarea id="searchTerm" class="search-textarea" aria-label="Términos de búsqueda, en inglés"
+          placeholder="En inglés, por ejemplo: acute otitis media" rows="1"></textarea>
 
-        <div id="persistentSearchCountContainer" class="search-count-display-container" style="display: none">
-          <span id="persistentSearchCountText"></span>
-        </div>
-        <div class="search-header-icons">
-          <div class="main-icons" id="mainIconsContainer">
-            <button id="btn_guardar" title="Guardar búsqueda">
-              <i class="fas fa-save"></i>
+        <p class="aviso-idioma" id="avisoIdioma" role="status"></p>
+
+        <div class="barra-busqueda">
+          <div id="persistentSearchCountContainer" class="search-count-display-container" tabindex="-1">
+            <span id="persistentSearchCountText"></span>
+          </div>
+          <div class="search-header-icons">
+            <button type="button" id="btn_guardar" title="Guardar búsqueda">
+              <i class="fas fa-save" aria-hidden="true"></i>
+              <span class="accion-texto">Guardar</span>
             </button>
-            <button id="btn_recuperar" title="Recuperar búsqueda">
-              <i class="fas fa-folder-open"></i>
+            <button type="button" id="btn_mas" aria-expanded="false" aria-controls="mainIconsContainer">
+              <span class="accion-texto">Más</span>
+              <i class="fas fa-chevron-down" aria-hidden="true"></i>
             </button>
-            <button id="btn_borrar" title="Borrar búsqueda">
-              <i class="fas fa-trash-alt"></i>
-            </button>
-            <button id="btn_exportar" title="Exportar búsquedas">
-              <i class="fas fa-download"></i>
-            </button>
-            <button id="btn_importar" title="Importar búsquedas">
-              <i class="fas fa-upload"></i>
+            <!-- En pantallas anchas, iconos en línea; en estrechas, menú de «Más» con el texto de data-texto -->
+            <div class="main-icons" id="mainIconsContainer">
+              <button id="btn_recuperar" title="Recuperar búsqueda" data-texto="Recuperar búsqueda">
+                <i class="fas fa-folder-open"></i>
+              </button>
+              <button id="btn_borrar" title="Borrar búsqueda" data-texto="Borrar búsqueda guardada">
+                <i class="fas fa-trash-alt"></i>
+              </button>
+              <button id="btn_exportar" title="Exportar búsquedas" data-texto="Exportar búsquedas">
+                <i class="fas fa-download"></i>
+              </button>
+              <button id="btn_importar" title="Importar búsquedas" data-texto="Importar búsquedas">
+                <i class="fas fa-upload"></i>
+              </button>
+              <button id="toggleCountersBtn" title="Cargando contadores..." data-texto="Contadores en los filtros" disabled
+                style="cursor: default; color: #888">
+                <i class="fas fa-spinner fa-spin"></i>
+              </button>
+              <button id="btn_chatgpt" title="Asistente ChatGPT" data-texto="Asistente ChatGPT" class="chatgpt-button">
+                <i class="fas fa-robot"></i>
+              </button>
+            </div>
+            <button id="btn_trending" type="button" class="trending-toggle" aria-pressed="false"
+              aria-label="Trending · PubMed: limitar a artículos con un aumento reciente de visitas">
+              <i class="fa-solid fa-arrow-trend-up"></i>
             </button>
           </div>
-          <button id="btn_trending" type="button" class="trending-toggle" aria-pressed="false"
-            aria-label="Trending · PubMed: limitar a artículos con un aumento reciente de visitas">
-            <i class="fa-solid fa-arrow-trend-up"></i>
-          </button>
-          <button id="toggleCountersBtn" title="Cargando contadores..." disabled style="cursor: default; color: #888">
-            <i class="fas fa-spinner fa-spin"></i>
-          </button>
-          <button id="btn_chatgpt" title="Asistente ChatGPT" class="chatgpt-button">
-            <i class="fas fa-robot"></i>
-          </button>
         </div>
 
-        <div class="filters-section" data-intro="Estos son los filtros que puedes seleccionar antes de buscar."
-          data-step="1">
+        <!-- Solo con la búsqueda vacía: no pisan nada de lo que haya escrito el usuario -->
+        <div class="ejemplos" id="ejemplos">
+          <span class="ejemplos-titulo">Prueba un ejemplo:</span>
+          <button type="button" data-ejemplo="guias">¿Qué dicen las guías recientes sobre la otitis media aguda?</button>
+          <button type="button" data-ejemplo="eficacia">¿Alivia la duloxetina el dolor de la artrosis?</button>
+          <button type="button" data-ejemplo="deprescripcion">¿Cómo retirar el omeprazol en Atención Primaria?</button>
+        </div>
+
+        <div class="filters-section">
           <div class="filter-category methodological">
             <div class="category-header">
               <h3 class="category-title">
@@ -432,8 +439,7 @@ filtros estructurados para profesionales sanitarios
             </label>
           </div>
 
-          <button id="searchButton" class="search-button" data-intro="Haz clic aquí para lanzar la búsqueda en PubMed."
-            data-step="3">
+          <button id="searchButton" class="search-button">
             <i class="fas fa-search"></i>
             <span>Buscar en PubMed</span>
           </button>
@@ -941,17 +947,25 @@ filtros estructurados para profesionales sanitarios
       <div class="info-section">
         <h2 class="info-title">
           <i class="fas fa-info-circle"></i>
-          Sobre las Búsquedas
+          Cómo funciona
         </h2>
-        <p class="info-text">
-          Los filtros se combinan automáticamente usando operadores booleanos:
-          <strong>OR</strong> entre filtros de la misma categoría y
-          <strong>AND</strong> entre diferentes categorías (por defecto). Esto
-          permite construir búsquedas precisas que encuentran exactamente lo
-          que necesitas.
-          <br />
-          <span style="font-size: 0.8rem; color: grey"><b>CQ:</b> Clinical Queries PubMed</span>
-        </p>
+        <ul class="info-text info-lista">
+          <li><strong>Escribir:</strong> Enter lanza la búsqueda y Mayús+Enter salta de línea. Las líneas que
+            empiezan por <code>#</code> son notas tuyas y no se buscan. Para afinar, consulta los descriptores en
+            <a href="https://www.ncbi.nlm.nih.gov/mesh" target="_blank" rel="noopener">MeSH Database</a>.</li>
+          <li><strong>Combinar filtros:</strong> dentro de una categoría se suman (<strong>OR</strong>: más resultados),
+            salvo que cambies su operador a <strong>AND</strong>. Entre categorías distintas se cruzan
+            (<strong>AND</strong>: menos resultados).</li>
+          <li><strong>S y E:</strong> la versión sensible recupera más artículos, con más ruido; la específica, menos y
+            más ajustados. <strong>CQ</strong> son los filtros de Clinical Queries de PubMed.</li>
+          <li><strong>Orden:</strong> «Por fecha» pone primero lo más reciente; «Best match», lo que PubMed considera más relevante.</li>
+          <li><strong>Contadores en los filtros</strong> (icono del ojo): cuántos artículos quedarían con cada filtro.</li>
+          <li><strong>Guardar:</strong> las búsquedas se quedan solo en este navegador y se pierden si borras sus
+            datos. Con Exportar e Importar haces una copia o las llevas a otro dispositivo.</li>
+          <li><strong>Análisis de resultados:</strong> qué tipos de estudio hay, qué deja fuera cada filtro y cómo
+            evoluciona el tema. Describe el conjunto; no valora la calidad de los artículos.</li>
+          <li><strong>Asistente ChatGPT:</strong> se abre en otra pestaña y ayuda a proponer términos.</li>
+        </ul>
       </div>
     </div>
   </main>
@@ -1074,37 +1088,7 @@ filtros estructurados para profesionales sanitarios
 
           const estado = búsquedas[nombre];
 
-          // Restaurar valores básicos
-          searchTerm.value = estado.termino || "";
-          autoResizeTextarea.call(searchTerm);
-          dateRange.value = estado.fecha || "";
-          sortMode.value = estado.orden || "date";
-          setTrending(estado.trending === true); // Las guardadas antes de Trending no tienen el campo
-
-          // Restaurar operadores. Las guardadas sin operadores usan OR, el valor de partida: si no,
-          // heredarían el que hubiera puesto en pantalla.
-          document.querySelectorAll(".category-operator").forEach((select) => {
-            select.value = estado.operadores?.[select.dataset.category] === "AND" ? "AND" : "OR";
-          });
-          leerOperadores();
-
-          // Restaurar filtros
-          const { filtros, ajustes } = filtrosRecuperables(estado.filtros || []);
-          activeFilters.clear();
-          filtros.forEach((filtro) => activeFilters.add(filtro));
-          pintarFiltros();
-
-          updateFilterCounterDisplay(); // Actualizar el contador de filtros
-          mostrarQueryFinal();
-
-          // Llamar al trigger externo si existe nuevo cambio estaba antes de updateFilterCounterDisplay
-
-          // ---> ¡AÑADIR ESTA LÍNEA! <---
-          // Disparar la actualización de los contadores con el estado recuperado
-          if (typeof window.triggerPubMedCounterUpdate === "function") {
-            window.triggerPubMedCounterUpdate();
-          }
-          // ---> FIN DE LÍNEA A AÑADIR <---
+          const ajustes = aplicarBusqueda(estado);
           if (ajustes.length) {
             mostrarToast(`Búsqueda "${nombre}" recuperada con cambios. ${ajustes.join(" ")}`, "aviso", 12000);
           } else {
@@ -1604,7 +1588,8 @@ filtros estructurados para profesionales sanitarios
       }
 
       // 4. Inicialización de tooltips
-      cargarFiltros().then(() => {
+      const filtrosCargados = cargarFiltros();
+      filtrosCargados.then(() => {
         console.log("Filtros cargados, inicializando tooltips...");
 
         pintarLimitesDeFecha();
@@ -1868,6 +1853,34 @@ filtros estructurados para profesionales sanitarios
           btn.classList.toggle("active", !!radio);
           if (radio) radio.checked = true;
         });
+      }
+
+      // Pone en pantalla una búsqueda completa, guardada o de ejemplo. Devuelve lo que hubo que ajustar.
+      function aplicarBusqueda(estado) {
+        searchTerm.value = estado.termino || "";
+        autoResizeTextarea.call(searchTerm);
+        dateRange.value = estado.fecha || "";
+        sortMode.value = estado.orden || "date";
+        setTrending(estado.trending === true); // Las guardadas antes de Trending no tienen el campo
+
+        // Las guardadas sin operadores usan OR, el valor de partida: si no, heredarían el que hubiera
+        // puesto en pantalla.
+        document.querySelectorAll(".category-operator").forEach((select) => {
+          select.value = estado.operadores?.[select.dataset.category] === "AND" ? "AND" : "OR";
+        });
+        leerOperadores();
+
+        const { filtros, ajustes } = filtrosRecuperables(estado.filtros || []);
+        activeFilters.clear();
+        filtros.forEach((filtro) => activeFilters.add(filtro));
+        pintarFiltros();
+
+        updateFilterCounterDisplay();
+        mostrarQueryFinal();
+        if (typeof window.triggerPubMedCounterUpdate === "function") {
+          window.triggerPubMedCounterUpdate();
+        }
+        return ajustes;
       }
 
       // De una lista guardada, los filtros que la pantalla puede representar. Lo que se ajusta se dice.
@@ -2205,142 +2218,115 @@ filtros estructurados para profesionales sanitarios
 
         mostrarQueryFinal();
       });
-      // 14. Tutorial
+      // 14. Ejemplos: a la vista solo mientras no haya nada que perder
+      const EJEMPLOS = {
+        guias: { termino: "acute otitis media", filtros: ["gpc"], fecha: "1825" },
+        eficacia: { termino: "duloxetine osteoarthritis", filtros: ["metaanalysis"] },
+        deprescripcion: { termino: "proton pump inhibitors", filtros: ["deprescription", "primary_especifico"] },
+      };
+      const ejemplos = document.getElementById("ejemplos");
+      document.addEventListener("consulta-cambiada", function (e) {
+        ejemplos.hidden = e.detail.consulta !== "" || activeFilters.size > 0;
+      });
+      ejemplos.addEventListener("click", async function (e) {
+        const boton = e.target.closest("[data-ejemplo]");
+        if (!boton || boton.getAttribute("aria-busy") === "true") return;
+        boton.setAttribute("aria-busy", "true");
+        await filtrosCargados; // Con red lenta tardan segundos, y sin ellos el ejemplo saldría sin filtrar
+        boton.removeAttribute("aria-busy");
+        if (ejemplos.hidden) return; // Mientras tanto ha empezado su propia búsqueda
+        aplicarBusqueda(EJEMPLOS[boton.dataset.ejemplo]);
+        document.getElementById("persistentSearchCountContainer").focus({ preventScroll: true });
+        mostrarToast("Ejemplo cargado. Cambia lo que quieras y pulsa «Buscar en PubMed».", undefined, 6000);
+      });
+
+      // 15. Aviso de idioma. Espera a que se deje de escribir: a media palabra saltaría sin motivo.
+      let esperaIdioma;
+      document.addEventListener("consulta-cambiada", function () {
+        clearTimeout(esperaIdioma);
+        esperaIdioma = setTimeout(avisarIdioma, 600);
+      });
+      function avisarIdioma() {
+        const aviso = document.getElementById("avisoIdioma");
+        const palabras = window.palabrasEnEspanol?.(searchTerm.value) ?? [];
+        const clave = palabras.slice(0, 3).join("», «");
+        if (aviso.dataset.palabras === clave) return; // Sin cambios, el lector de pantalla no lo repite
+        aviso.dataset.palabras = clave;
+        aviso.textContent = "";
+        if (!clave) return;
+        const enlace = document.createElement("a");
+        enlace.href = "https://decsfinder.bvsalud.org/dmfs?lang=es";
+        enlace.target = "_blank";
+        enlace.rel = "noopener";
+        enlace.textContent = "Buscar los términos en inglés en DeCS/MeSH Finder";
+        aviso.append(`Parece español («${clave}»). PubMed busca en inglés y así te perderás la mayoría de los artículos. `, enlace);
+      }
+
+      // 16. Menú «Más» de las pantallas estrechas
+      const btnMas = document.getElementById("btn_mas");
+      const menuMas = document.getElementById("mainIconsContainer");
+      function abrirMenuMas(abierto) {
+        btnMas.setAttribute("aria-expanded", String(abierto));
+        menuMas.classList.toggle("abierto", abierto);
+      }
+      btnMas.addEventListener("click", () => abrirMenuMas(btnMas.getAttribute("aria-expanded") !== "true"));
+      document.addEventListener("click", function (e) {
+        if (!btnMas.contains(e.target)) abrirMenuMas(false);
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key !== "Escape" || btnMas.getAttribute("aria-expanded") !== "true") return;
+        abrirMenuMas(false);
+        btnMas.focus();
+      });
+
+      // 17. Guía. Solo se abre desde su botón; el detalle que no cabe aquí está en «Cómo funciona».
       function iniciarTutorial() {
-        var intro = introJs();
-        intro.setOptions({
-          steps: [
-            {
-              element: document.querySelector("#searchTerm"),
-              intro:
-                'Escribe tus términos de búsqueda. Al pulsar Enter se iniciará la búsqueda, mientras que Shift+Enter insertará un salto de línea para que puedas estructurar tu consulta de forma clara. Cualquier bloque de texto iniciado con ‘#’ se omite en la búsqueda, permitiéndote documentar tu estrategia sin alterar el resultado. Para mayor precisión, usa descriptores MeSH que puedes consultar en <a href="https://www.ncbi.nlm.nih.gov/mesh" target="_blank" style="color: #0e04c8; text-decoration: underline;">MeSH Database</a>. <br><br><strong>Importante:</strong> Al escribir, justo debajo de este cuadro, aparecerá automáticamente un <strong>contador con el número total de resultados</strong> para tu consulta (incluyendo filtros y fecha)',
-              position: "top",
-            },
-
-            {
-              element: document.querySelector(".filters-section"),
-              intro:
-                "Aquí encontrarás tres categorías de filtros: Metodología, Enfoque Clínico y Ámbito/Población. Cada categoría tiene su propio operador booleano para combinar los filtros dentro de ella.",
-              position: "right",
-            },
-            {
-              element: document.querySelector("#infoModeToggle"),
-              intro:
-                "Activa este botón para ver información detallada sobre cada filtro al pasar el cursor sobre ellos. Incluye la fuente del filtro y sus características específicas.",
-              position: "bottom",
-            },
-            {
-              element: document.querySelector(".operator-selector"),
-              intro:
-                "Cada categoría tiene su propio operador booleano: OR amplía resultados (más sensible), AND los restringe (más específico). Puedes combinar diferentes operadores en diferentes categorías.",
-              position: "left",
-            },
-            {
-              element: document.querySelector(".versions-toggle"),
-              intro:
-                "Algunos filtros tienen versiones Sensible (S) o Específica (E). Sensible encuentra más resultados pero menos precisos, Específica encuentra menos pero más relevantes.",
-              position: "left",
-            },
-
-            {
-              element: document.querySelector("#dateRange"),
-              intro:
-                "Filtra resultados por fecha: 7 días (muy reciente), 30 días (último mes), 6 meses, 1 año o 5 años.",
-              position: "top",
-            },
-            {
-              element: document.querySelector("#sortMode"),
-              intro:
-                "'Por fecha' muestra los más recientes primero, 'Best match' ordena por relevancia según el algoritmo de PubMed.",
-              position: "bottom",
-            },
-            {
-              element: document.querySelector("#searchButton"),
-              intro:
-                "Lanza la búsqueda en PubMed con todos los filtros seleccionados. Se abrirá en una nueva pestaña.",
-              position: "left",
-            },
-            {
-              element: document.querySelector("#toggleAnalisisButton"),
-              intro:
-                "Abre el <strong>atlas de resultados</strong>: compara diez rutas por volumen o conservación y sigue el recorrido de tus filtros. En <strong>Evolución</strong> puedes distinguir publicación de creación del registro en PubMed. En <strong>Cruces</strong>, dos lentes muestran lo compartido y lo exclusivo sin cambiar tu búsqueda. <strong>Documentar</strong> permite copiar la estrategia y descargar el registro de consultas. Cada cifra abre su conjunto en PubMed; los cálculos adicionales anuncian su coste y no evalúan calidad clínica.",
-              position: "bottom",
-              scrollTo: "tooltip",
-            },
-            {
-              element: document.querySelector("#finalQuery"),
-              intro:
-                "Aquí verás la estrategia de búsqueda completa que combina tus términos con los filtros seleccionados usando los operadores booleanos específicos de cada categoría.",
-              position: "top",
-            },
-            {
-              element: document.querySelector("#mainIconsContainer"),
-              intro:
-                "Las búsquedas se almacenan localmente en este navegador, por lo que se perderán si borras la caché o utilizas otro dispositivo. Para evitarlo, utiliza los botones de exportar e importar y crea una copia de seguridad que puedas restaurar cuando lo necesites. Se recomienda guardar esta copia en un servicio en la nube o en otro sistema de almacenamiento que permita la sincronización entre navegadores en distintos dispositivos, incluido el smartphone.",
-              position: "bottom",
-            },
-            {
-              element: document.querySelector("#toggleCountersBtn"),
-              intro:
-                "Este botón <i class='fas fa-eye-slash'></i> (ojo tachado) o <i class='fas fa-eye'></i> (ojo visible) te permite <strong>mostrar u ocultar los contadores de resultados individuales</strong> que aparecen en cada botón de filtro. Cuando están visibles, estos pequeños números te indican cuántos artículos recupera cada filtro específico (combinado con tu término de búsqueda principal y el filtro de fecha). ¡Muy útil para refinar tu estrategia!",
-              position: "bottom", // O 'left'/'right' dependiendo de su posición final en #mainIconsContainer
-            },
-            {
-              element: document.querySelector("#btn_trending"),
-              intro:
-                "<strong>Trending · PubMed</strong> <i class='fa-solid fa-arrow-trend-up'></i>: añade <code>trending[sb]</code> con AND a tu búsqueda para quedarte con los artículos que están recibiendo más visitas en PubMed estos días. Es una señal de atención, no de calidad: úsalo para explorar novedades, no para decidir qué es relevante.",
-              position: "bottom",
-            },
-            {
-              element: document.querySelector("#btn_chatgpt"),
-              intro:
-                "Con este botón se abre el asistente de ChatGPT en una nueva pestaña para sugerir términos y ayudarte a crear o refinar búsquedas avanzadas en PubMed. Ten presente que cualquier bloque de texto iniciado con ‘#’ (usado por ChatGPT para anotar descriptores o comentarios) se omite en la búsqueda, permitiéndote documentar tu estrategia sin alterar el resultado.",
-              position: "bottom",
-            },
-
-            {
-              element: document.querySelector(".search-tips"),
-              intro:
-                "Encuentra consejos útiles para mejorar tus búsquedas, como el uso de operadores booleanos y términos MeSH. Haz clic en el encabezado para expandir y ver todos los tips.",
-              position: "top",
-            },
-          ],
-          overlayOpacity: 0.9,
-          highlightClass: "myHighlight",
-          disableInteraction: true,
-          skipLabel: "Saltar",
-          nextLabel: "Siguiente",
-          prevLabel: "Anterior",
-          doneLabel: "Hecho",
-          showStepNumbers: false,
-          scrollToElement: true,
-          scrollPadding: 1,
-        });
-
-        intro.oncomplete(function () {
-          localStorage.setItem("tutorial_visto_v3", "true");
-        });
-
-        intro.onexit(function () {
-          localStorage.setItem("tutorial_visto_v3", "true");
-        });
-
-        intro.start();
+        if (typeof introJs !== "function") {
+          mostrarToast("No se ha podido cargar la guía. Tienes lo esencial en «Cómo funciona», al final de la página.");
+          return;
+        }
+        introJs()
+          .setOptions({
+            steps: [
+              {
+                element: document.querySelector("#searchTerm"),
+                intro:
+                  "Escribe tu tema <strong>en inglés</strong>. Justo debajo verás cuántos artículos recupera, ya con los filtros aplicados.",
+                position: "bottom",
+              },
+              {
+                element: document.querySelector(".filter-category.methodological"),
+                intro:
+                  "Elige filtros. Dentro de una categoría se suman; entre categorías distintas se cruzan. Donde veas <strong>S</strong> y <strong>E</strong>: S recupera más, E ajusta más.",
+                position: "right",
+              },
+              {
+                element: document.querySelector("#searchButton"),
+                intro:
+                  "Abre la búsqueda en PubMed, en otra pestaña. Al lado puedes limitar la fecha y cambiar el orden.",
+                position: "top",
+              },
+              {
+                element: document.querySelector("#finalQuery"),
+                intro:
+                  "Aquí queda la consulta completa, tal como llega a PubMed. Puedes copiarla para documentar tu búsqueda.",
+                position: "top",
+              },
+            ],
+            overlayOpacity: 0.9,
+            highlightClass: "myHighlight",
+            disableInteraction: true,
+            skipLabel: "Saltar",
+            nextLabel: "Siguiente",
+            prevLabel: "Anterior",
+            doneLabel: "Hecho",
+            showStepNumbers: false,
+            scrollToElement: true,
+            scrollPadding: 1,
+          })
+          .start();
       }
-
-      var tutorialVisto = localStorage.getItem("tutorial_visto_v3");
-      if (!tutorialVisto) {
-        // Pequeño retraso para dar tiempo a que counters-buscar-pubmed.js inicialice el botón #toggleCountersBtn
-        setTimeout(iniciarTutorial, 500); // 500ms suele ser suficiente
-      }
-
-      var startTutorialBtn = document.getElementById("startTutorialBtn");
-      if (startTutorialBtn) {
-        startTutorialBtn.addEventListener("click", function () {
-          // Pequeño retraso también aquí por si acaso
-          setTimeout(iniciarTutorial, 100);
-        });
-      }
+      document.getElementById("startTutorialBtn").addEventListener("click", iniciarTutorial);
       // Llamada inicial para establecer el estado correcto del contador al cargar la página
       updateFilterCounterDisplay();
       // Llamada inicial para mostrar la query (por si hubiera valores prellenados o restaurados)
@@ -2636,13 +2622,10 @@ filtros estructurados para profesionales sanitarios
         const btnApiConfig = document.createElement("button");
         btnApiConfig.id = "btnApiConfig";
         btnApiConfig.innerHTML =
-          '<i class="fas fa-key" style="font-size: 1.3em;"></i>';
+          '<i class="fas fa-key"></i>';
         btnApiConfig.title = "Configurar API Key NCBI";
 
-        // --- LA ÚNICA LÍNEA QUE NECESITAS CAMBIAR ---
-        // Este estilo en línea contiene todo: reseteo, color, espaciado y la alineación correcta para Flexbox.
-        btnApiConfig.style.cssText =
-          "background: transparent; border: none; color: inherit; cursor: pointer; padding: 8px; font-size: inherit; line-height: 1; align-self: center; position: relative; border-radius: 8px;";
+        btnApiConfig.dataset.texto = "Clave de NCBI";
 
         // Verificar si hay API key guardada
         if (window.ApiKeyManager.hasApiKey()) {
@@ -3112,6 +3095,7 @@ filtros estructurados para profesionales sanitarios
     
 <script src="/assets/js/buscar-pubmed.js"></script>
  -->
+  <script src="/assets/js/idioma-buscar-pubmed.js?v=20261230-1"></script>
   <script src="/assets/js/api-key-manager.js"></script>
   <script defer src="/assets/js/counters-buscar-pubmed.js"></script>
   <script defer src="/assets/js/atlas-buscar-pubmed.js?v=20261028-2"></script>

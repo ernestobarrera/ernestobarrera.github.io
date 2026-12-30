@@ -801,12 +801,216 @@ body {
   margin-left: 0.5rem;
 }
 
-.search-header-icons {
-  position: absolute;
-  top: 10px;
-  right: 10px;
+/* Barra bajo la caja: recuento a la izquierda y acciones a la derecha. Antes los iconos iban encima del
+   texto que se escribía y en el móvil lo tapaban. */
+.barra-busqueda {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-top: 0.4rem;
+}
+
+.barra-busqueda .search-count-display-container:focus {
+  outline: none;
+}
+
+.search-header-icons {
+  position: relative;
+  display: flex;
+  align-items: center;
   gap: 0.5rem;
+  margin-left: auto;
+}
+
+.main-icons {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.search-header-icons .accion-texto {
+  font-size: 0.95rem;
+}
+
+#btn_guardar,
+#btn_mas {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+#btn_mas {
+  display: none;
+}
+
+.search-header-icons #btnApiConfig {
+  position: relative;
+  color: inherit;
+  font-size: 1.3rem;
+}
+
+.search-header-icons button:focus-visible,
+.ejemplos button:focus-visible,
+.boton-guia:focus-visible {
+  outline: 2px solid var(--accent-color, #ffd700);
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  #btn_mas {
+    display: inline-flex;
+  }
+
+  #btn_mas i {
+    font-size: 0.8rem;
+  }
+
+  .search-header-icons {
+    gap: 0.9rem;
+  }
+
+  .search-header-icons > button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .main-icons {
+    display: none;
+  }
+
+  .main-icons.abierto {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    min-width: 260px;
+    padding: 0.25rem;
+    background: var(--primary-bg, #1c1e26);
+    border: 1px solid rgba(255, 215, 0, 0.4);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+
+  .main-icons.abierto button {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    font-size: 1.1rem;
+    text-align: left;
+  }
+
+  .main-icons.abierto button i {
+    width: 1.5rem;
+    text-align: center;
+  }
+
+  /* Con CSS y no con un elemento: el módulo de contadores reescribe el contenido de su botón */
+  .main-icons.abierto button::after {
+    content: attr(data-texto);
+    color: var(--text-primary, #fff);
+    font-size: 0.95rem;
+  }
+}
+
+.aviso-idioma {
+  margin: 0.4rem 0 0;
+  padding: 0.5rem 0.75rem;
+  background: rgba(251, 191, 36, 0.12);
+  border-left: 4px solid #fbbf24;
+  border-radius: 4px;
+  color: var(--text-primary, #fff);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.aviso-idioma:empty {
+  display: none;
+}
+
+.aviso-idioma a {
+  color: #ffd700;
+  text-decoration: underline;
+}
+
+.ejemplos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.ejemplos[hidden] {
+  display: none;
+}
+
+.ejemplos-titulo {
+  color: var(--text-secondary, #94a3b8);
+  font-size: 0.9rem;
+}
+
+.ejemplos button {
+  padding: 0.4rem 0.75rem;
+  background: rgba(59, 130, 246, 0.15);
+  border: 1px solid rgba(59, 130, 246, 0.5);
+  border-radius: 999px;
+  color: var(--text-primary, #fff);
+  font-family: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ejemplos button:hover {
+  background: rgba(59, 130, 246, 0.3);
+}
+
+.ejemplos button[aria-busy="true"] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.titulo-y-guia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.titulo-y-guia .main-title {
+  margin-bottom: 0;
+}
+
+.boton-guia {
+  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  border-radius: 4px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.info-lista {
+  padding-left: 1.25rem;
+}
+
+.info-lista li {
+  margin-bottom: 0.35rem;
+}
+
+.info-lista a {
+  color: #ffd700;
 }
 
 .search-header-icons button {

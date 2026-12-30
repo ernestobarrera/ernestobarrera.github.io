@@ -1,0 +1,163 @@
+#!/usr/bin/env node
+/**
+ * El primer minuto en buscar-pubmed.html, con la página real en Chromium.
+ *
+ *   node tests/buscar-pubmed/primer-minuto.mjs [raíz del sitio]
+ *
+ * Requisitos: los de constructquery.mjs. La raíz permite pasarlo contra otra copia, por ejemplo la
+ * versión anterior, para comprobar que sabe fallar.
+ *
+ *   G. La guía no se abre sola; desde su botón tiene cuatro pasos y todos señalan algo visible.
+ *   B. Las acciones no tapan la caja, y las nueve siguen a mano en móvil y en escritorio.
+ *   I. El aviso de español sale, enlaza y se retira (las reglas de detección, en idioma.mjs).
+ *   E. Los ejemplos cargan lo que dicen, esperan a los filtros y no pisan lo que haya escrito el usuario.
+ *
+ * QUÉ NO PRUEBA: PubMed ni intro.js. Los filtros son ficticios, la guía es un doble que anota sus pasos
+ * y ninguna llamada sale del equipo.
+ */
+import { createServer } from 'node:http';
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, extname, join, normalize, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const ROOT = resolve(process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), '..', '..'));
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+const servidor = createServer((req, res) => {
+  const fichero = join(ROOT, normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)));
+  if (!fichero.startsWith(ROOT) || !existsSync(fichero) || statSync(fichero).isDirectory()) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'content-type': TIPOS[extname(fichero)] ?? 'application/octet-stream' });
+  res.end(readFileSync(fichero));
+});
+await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
+
+let pasan = 0, fallos = 0;
+const comprobar = (id, ok, texto) => { ok ? pasan++ : fallos++; console.log(`  ${ok ? 'pass' : 'FAIL'}  ${id}  ${texto}`); };
+const probar = async (id, f) => { try { await f(); } catch (e) { comprobar(id, false, `no se ha podido probar: ${e.message.split('\n')[0]}`); } };
+
+const ACCIONES = ['btn_guardar', 'btn_recuperar', 'btn_borrar', 'btn_exportar', 'btn_importar', 'toggleCountersBtn', 'btnApiConfig', 'btn_chatgpt', 'btn_trending'];
+const browser = await chromium.launch();
+
+async function abrir(movil, retraso = 0) {
+  const contexto = await browser.newContext({ viewport: movil ? { width: 390, height: 844 } : { width: 1366, height: 768 }, isMobile: movil, hasTouch: movil });
+  const page = await contexto.newPage();
+  page.setDefaultTimeout(5000);
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  await page.route('**/intro.min.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `
+    window.guias = [];
+    window.introJs = () => { const g = { setOptions(o) { g.pasos = o.steps; return g; }, start() { window.guias.push(g.pasos); return g; }, oncomplete() {}, onexit() {} }; return g; };` }));
+  await page.route('**/pubmed-filters/filters/**', async (r) => {
+    if (retraso) await new Promise((ok) => setTimeout(ok, retraso));
+    await r.fulfill({ contentType: 'text/plain', body: `(${r.request().url().split('/').pop().replace('.txt', '')}[tw])` }).catch(() => {});
+  });
+  await page.route('**/eutils.ncbi.nlm.nih.gov/**', (r) => r.fulfill({ contentType: 'application/json', body: '{"esearchresult":{"count":"12345678"}}' }));
+  await page.goto(`http://127.0.0.1:${servidor.address().port}/buscar-pubmed.html`);
+  if (!retraso) await page.waitForFunction(() => Object.keys(window.filterMap ?? {}).length >= 120);
+  return page;
+}
+const visibles = (page) => page.evaluate((ids) => ids.filter((id) => document.getElementById(id)?.checkVisibility()), ACCIONES);
+
+for (const movil of [true, false]) {
+  const donde = movil ? 'móvil' : 'escritorio';
+  const page = await abrir(movil);
+
+  await probar(`G1 ${donde}`, async () => {
+    await page.waitForTimeout(1200); // La guía antigua se abría a los 500 ms
+    comprobar(`G1 ${donde}`, await page.evaluate(() => window.guias.length) === 0, 'la guía no se abre sola en la primera visita');
+    await page.evaluate(() => document.getElementById('startTutorialBtn').click());
+    await page.waitForFunction(() => window.guias.length > 0);
+    const pasos = await page.evaluate(() => window.guias.at(-1).map((p) => !!p.element?.checkVisibility()));
+    comprobar(`G2 ${donde}`, pasos.length === 4 && pasos.every(Boolean), `cuatro pasos, todos a la vista (${pasos})`);
+  });
+
+  await probar(`B1 ${donde}`, async () => {
+    await page.fill('#searchTerm', 'elderly people with heart failure and type 2 diabetes in primary care '.repeat(3));
+    const r = await page.evaluate((ids) => {
+      const caja = document.getElementById('searchTerm').getBoundingClientRect();
+      const encima = ids.filter((id) => {
+        const b = document.getElementById(id);
+        const c = b?.getBoundingClientRect();
+        return b?.checkVisibility() && c.top < caja.bottom && c.bottom > caja.top && c.left < caja.right && c.right > caja.left;
+      });
+      return { encima, desborde: document.documentElement.scrollWidth - innerWidth };
+    }, ACCIONES);
+    comprobar(`B1 ${donde}`, r.encima.length === 0, `ninguna acción tapa la caja${r.encima.length ? `; la tapan ${r.encima}` : ''}`);
+    comprobar(`B2 ${donde}`, r.desborde <= 0, `sin desborde horizontal (${r.desborde})`);
+    if (movil) {
+      const antes = await visibles(page);
+      await page.click('#btn_mas');
+      const abierto = await visibles(page);
+      const textos = await page.evaluate(() => [...document.querySelectorAll('#mainIconsContainer button')].map((b) => getComputedStyle(b, '::after').content));
+      await page.keyboard.press('Escape');
+      const cerrado = await page.evaluate(() => [document.getElementById('btn_mas').getAttribute('aria-expanded'), document.activeElement.id].join());
+      comprobar('B3 móvil', antes.join() === 'btn_guardar,btn_trending' && abierto.length === 9, `Guardar y Trending a la vista; con «Más», las nueve (${abierto.length})`);
+      comprobar('B4 móvil', textos.length === 7 && textos.every((t) => t.length > 5), `cada acción del menú lleva su texto (${textos.length})`);
+      comprobar('B5 móvil', cerrado === 'false,btn_mas' && (await visibles(page)).length === 2, 'Escape cierra el menú y devuelve el foco');
+      await page.click('#btn_mas');
+      await page.evaluate(() => localStorage.setItem('saved_searches', '{"mía":{"termino":"asthma","filtros":["gpc"]}}'));
+      await page.locator('#btn_recuperar').click();
+      const modal = await page.evaluate(() => document.getElementById('modalRecuperarFondo').classList.contains('show'));
+      comprobar('B6 móvil', modal && (await visibles(page)).length === 2, 'una acción del menú se ejecuta y lo cierra');
+      await page.evaluate(() => document.querySelector('[data-close="modalRecuperarFondo"]').click());
+    } else {
+      comprobar('B3 escritorio', (await visibles(page)).length === 9 && !(await page.isVisible('#btn_mas')), 'las nueve acciones, sin menú');
+    }
+  });
+
+  if (movil) await probar('I1', async () => {
+    const aviso = async (texto) => { await page.fill('#searchTerm', texto); await page.waitForTimeout(800); return page.innerText('#avisoIdioma'); };
+    let t = await aviso('dolor lumbar tratamiento');
+    comprobar('I1', /Parece español \(«dolor», «tratamiento»\)/.test(t), `avisa con las palabras que lo delatan (${t.slice(0, 60)}…)`);
+    comprobar('I2', /^https:\/\/decsfinder\.bvsalud\.org\//.test(await page.getAttribute('#avisoIdioma a', 'href')), 'enlaza al buscador de descriptores');
+    comprobar('I3', await page.evaluate(() => document.getElementById('finalQuery').textContent) === 'dolor lumbar tratamiento', 'no toca la consulta');
+    t = await aviso('low back pain treatment');
+    comprobar('I4', t === '' && !(await page.isVisible('#avisoIdioma')), 'se retira al escribir en inglés');
+    t = await aviso('<img src=x onerror=alert(1)>ción');
+    comprobar('I5', await page.locator('#avisoIdioma img').count() === 0, 'lo escrito no se interpreta como HTML');
+  });
+
+  if (!movil) await probar('E1', async () => {
+    const ESPERADO = {
+      guias: '((acute otitis media) AND ((gpc[tw]))) AND ("last 1825 days"[dp])',
+      eficacia: '(duloxetine osteoarthritis) AND ((metaanalysis[tw]))',
+      deprescripcion: '((proton pump inhibitors) AND ((deprescription[tw]))) AND ((primary_especifico[tw]))',
+    };
+    const vacio = () => page.evaluate(() => document.getElementById('resetButton').click());
+    comprobar('E1', !(await page.isVisible('#ejemplos')), 'con algo escrito, los ejemplos no están');
+    for (const [id, consulta] of Object.entries(ESPERADO)) {
+      await vacio();
+      await page.click(`[data-ejemplo="${id}"]`);
+      const r = await page.evaluate(() => ({ q: document.getElementById('finalQuery').textContent, n: document.querySelectorAll('.filter-button.active').length, a: window.estadoBusqueda().activos.size }));
+      comprobar(`E2 ${id}`, r.q === consulta && r.n === r.a && r.n > 0, `consulta exacta y ${r.n} filtro(s) encendido(s)${r.q === consulta ? '' : `: ${r.q}`}`);
+      comprobar(`E3 ${id}`, !(await page.isVisible('#ejemplos')), 'al cargarlo, los ejemplos se retiran');
+    }
+    await vacio();
+    comprobar('E4', await page.isVisible('#ejemplos'), 'Limpiar los devuelve');
+  });
+  await page.context().close();
+}
+
+await probar('E5', async () => {
+  const page = await abrir(false, 2000);
+  await page.click('[data-ejemplo="guias"]');
+  const durante = await page.evaluate(() => document.getElementById('finalQuery').textContent);
+  await page.waitForFunction(() => document.getElementById('finalQuery').textContent !== '', null, { timeout: 15000 });
+  const q = await page.evaluate(() => document.getElementById('finalQuery').textContent);
+  comprobar('E5', durante === '' && q.includes('gpc[tw]'), 'con red lenta espera a los filtros, no carga la búsqueda a medias');
+  await page.context().close();
+});
+await probar('E6', async () => {
+  const page = await abrir(false, 2000);
+  await page.click('[data-ejemplo="guias"]');
+  await page.fill('#searchTerm', 'asthma');
+  await page.waitForFunction(() => Object.keys(window.filterMap).length >= 120, null, { timeout: 15000 });
+  await page.waitForTimeout(500);
+  comprobar('E6', await page.inputValue('#searchTerm') === 'asthma', 'si mientras tanto se escribe otra cosa, no la pisa');
+  await page.context().close();
+});
+
+await browser.close();
+servidor.close();
+console.log(`\n${pasan} pasan, ${fallos} fallan`);
+process.exitCode = fallos ? 1 : 0;
