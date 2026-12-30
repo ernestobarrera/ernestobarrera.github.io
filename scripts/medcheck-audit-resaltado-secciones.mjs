@@ -24,6 +24,7 @@
  *   node scripts/medcheck-audit-resaltado-secciones.mjs --por-atc=16 --salida=informe.md
  */
 import { fuenteApp } from './lib/cargar-app.mjs';
+import { nodosConUniones } from './lib/nodos-html.mjs';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -66,13 +67,6 @@ const SECCIONES = {
     '4.4': { categorias: () => App.RESALTADOS_44, amplio: /(contiene|exento|intolerancia|interrump\w+|suspend\w+|retir\w+)/gi },
     '4.8': { categorias: () => App.RESALTADOS_48, amplio: /(?<![a-záéíóúñ])(frecuentes?|frecuencia|raras?|raros?|no\s+conocida|desconocida)(?![a-záéíóúñ])/gi },
 };
-
-const entidades = t => t
-    .replace(/&#x([0-9a-f]+);/gi, (_, x) => String.fromCodePoint(parseInt(x, 16)))
-    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
-    .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
-/** Nodos de texto del HTML, como los recorrería el TreeWalker de la app (los vacíos fuera). */
-const nodosDeTexto = html => String(html || '').split(/<[^>]+>/).map(t => entidades(t).normalize('NFC')).filter(t => t.trim());
 
 async function pedir(url) {
     for (let intento = 1; intento <= 3; intento++) {
@@ -170,9 +164,9 @@ async function main() {
             const d = await pedir(`${CIMA}/docSegmentado/contenido/1?nregistro=${m.nregistro}&seccion=${seccion}`);
             await pausa(PAUSA_MS);
             const html = (Array.isArray(d) ? d : [d]).map(x => x?.contenido || '').join('\n');
-            const textos = nodosDeTexto(html);
+            const { textos, uniones } = nodosConUniones(html, app);
             if (textos.join('').replace(/\s+/g, '').length < 40) { estados.sin++; continue; }
-            const plan = app._planResaltado(textos, categorias);
+            const plan = app._planResaltado(textos, categorias, umbral, uniones);
             estados[plan.estado]++;
             if (plan.estado !== 'aplicar') continue;
             densidades.push(100 * plan.marcado / plan.total);

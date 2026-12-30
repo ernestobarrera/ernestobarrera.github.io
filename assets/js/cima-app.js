@@ -16975,8 +16975,8 @@ ${conFT ? this._capitulo5Html() : ''}
      */
     _segmentarResaltados(texto, categorias) {
         let segmentos = [{ texto, clase: null }];
-        for (const { clase, patrones } of categorias) {
-            segmentos = segmentos.flatMap(s => (s.clase ? [s] : this._partirPorPatrones(s.texto, patrones, clase)));
+        for (const { clase, patrones, veto } of categorias) {
+            segmentos = segmentos.flatMap(s => (s.clase ? [s] : this._partirPorPatrones(s.texto, patrones, clase, veto)));
         }
         return segmentos.filter(s => s.texto);
     }
@@ -16987,8 +16987,10 @@ ${conFT ? this._capitulo5Html() : ''}
      * en cada texto. La versión anterior comprobaba antes con `test()`, que con la bandera `g`
      * arranca donde se quedó la llamada previa: un nodo corto tras uno largo podía quedarse sin
      * resaltar aunque tuviera coincidencias.
+     * `veto` (opcional): expresión sobre lo que hay justo antes; si casa, el tramo entero se queda sin
+     * marcar, también lo que otra regla encontraría dentro («no siempre está [contraindicada]»).
      */
-    _partirPorPatrones(texto, patrones, clase) {
+    _partirPorPatrones(texto, patrones, clase, veto = null) {
         const coincidencias = [];
         patrones.forEach((patron, orden) => {
             patron.lastIndex = 0;
@@ -17004,7 +17006,8 @@ ${conFT ? this._capitulo5Html() : ''}
         for (const c of coincidencias) {
             if (c.inicio < cursor) continue;
             if (c.inicio > cursor) segmentos.push({ texto: texto.slice(cursor, c.inicio), clase: null });
-            segmentos.push({ texto: texto.slice(c.inicio, c.fin), clase });
+            const vetada = veto?.test(texto.slice(Math.max(0, c.inicio - 200), c.inicio));
+            segmentos.push({ texto: texto.slice(c.inicio, c.fin), clase: vetada ? null : clase });
             cursor = c.fin;
         }
         if (cursor < texto.length) segmentos.push({ texto: texto.slice(cursor), clase: null });
@@ -17064,19 +17067,20 @@ ${conFT ? this._capitulo5Html() : ''}
 
     static get RESALTADOS_45() {
         const L = 'a-záéíóúüñ';
-        // LA NEGACIÓN VA DENTRO O NO SE MARCA (30/12/2026): ninguna marca empieza justo detrás de «no»,
-        // «tampoco», «ni» o «si». «Tampoco [es necesario ajustar]» diría lo contrario que la ficha, y
-        // «determinar si [se requiere un ajuste]» convertiría una duda en una orden. Tampoco tras «solo»:
-        // esa frase la marca entera su propio patrón. Ni tras «no se puede»: «si no se puede [evitar la
-        // administración]» salía marcado como si mandara evitarla (publicado del 26/11 al 30/12).
-        const ini = `(?<![${L}])(?<!(?<![${L}])(?:(?:no|tampoco|ni|si|solo|sólo|solamente|únicamente)(?:\\s+(?:se|siempre))?|(?:no|tampoco)\\s+(?:se\\s+)?(?:pued[ea]n?|pudieran?|podido|requiere|precisa|necesita|(?:es|sea|fuera|fuese)\\s+(?:posible|necesario|preciso)))\\s+)`;
+        // LA NEGACIÓN VA DENTRO O NO SE MARCA (`VETO_45`), y el plazo, la cifra o la excepción también
+        // (`cola`): «no se debe iniciar» sin su «hasta 36 horas después» cambia la conducta.
+        const ini = `(?<![${L}])`;
+        const { propias, respaldo, cola } = MedCheckApp._patronesOrden45(ini, L);
+        const conCola = patrones => patrones.map(p => new RegExp(p.source + cola, p.flags));
         return [
             {
                 clase: 'ft-indica', etiqueta: 'Lo que indica la ficha', leyenda: 1,
-                ayuda: 'La frase en la que la ficha dice qué hacer con la combinación —contraindicado, no se recomienda, evitar, precaución, ajustar la dosis, no es necesario ajustarla, vigilar, suspender, separar las tomas—, con sus palabras y su negación. Todas del mismo color: el color dice qué tipo de frase es, no lo grave que es. Léela entera.',
+                ayuda: 'Fragmentos de las frases en las que la ficha dice qué hacer con la combinación —contraindicado, no se recomienda, evitar, precaución, ajustar la dosis, no es necesario ajustarla, vigilar, suspender, separar las tomas—, con sus palabras. Todos del mismo color: el color dice qué tipo de frase es, no lo grave que es. Lee la frase entera.',
                 aviso: 'Puede haber indicaciones sin marcar: lee el apartado entero.',
-                patrones: [
-                    ...MedCheckApp._patronesOrden45(ini, L),
+                unida: true,
+                veto: MedCheckApp.VETO_45,
+                patrones: conCola([
+                    ...propias,
                     // Lo más largo y específico primero: a igual inicio gana el patrón que va antes.
                     new RegExp(`${ini}(no\\s+(?:es\\s+necesario|se\\s+requiere|se\\s+precisa)\\s+(?:ningún\\s+|un\\s+)?ajust(?:ar|e)(?:\\s+de)?(?:\\s+la)?\\s+dosis)`, 'gi'),
                     new RegExp(`${ini}((?:puede|podría)\\s+ser\\s+necesario\\s+(?:un\\s+)?ajust(?:ar|e\\s+de)\\s+(?:la\\s+)?dosis)`, 'gi'),
@@ -17095,7 +17099,8 @@ ${conFT ? this._capitulo5Html() : ''}
                     new RegExp(`${ini}((?:se\\s+debe(?:n)?\\s+|debe(?:n)?\\s+)?(?:tener|tenerse)\\s+(?:especial\\s+)?precaución)`, 'gi'),
                     new RegExp(`${ini}((?:se\\s+debe(?:n)?\\s+|debe(?:n)?\\s+)?(?:usar|utilizar|administrar)(?:se)?\\s+con\\s+precaución)`, 'gi'),
                     new RegExp(`${ini}((?:se\\s+recomienda|se\\s+debe(?:n)?|debe(?:n)?)\\s+(?:vigilar|monitorizar|controlar))(?![${L}])`, 'gi'),
-                ],
+                    ...respaldo,
+                ]),
             },
             {
                 clase: 'ft-datos', etiqueta: 'Datos disponibles', leyenda: 2,
@@ -17109,72 +17114,108 @@ ${conFT ? this._capitulo5Html() : ''}
     }
 
     /**
+     * Lo que hay justo antes de una marca de la 4.5 y la anula: una negación, «solo» o una duda que se
+     * quedarían fuera. «Tampoco [es necesario ajustar]», «si no se puede [evitar la administración]»
+     * (publicado así del 26/11 al 30/12/2026) o «determinar si [se requiere un ajuste]» dirían lo
+     * contrario que la ficha. «No solo se desaconseja…» sí manda, y no se anula.
+     */
+    static get VETO_45() {
+        const L = 'a-záéíóúüñ';
+        const palabras = '(?:\\s+[^\\s.,;:()]+){0,2}';
+        return new RegExp(`(?<![${L}])(?:`
+            + '(?:no|tampoco|ni)(?:\\s+se)?'
+            + `|(?:no|tampoco)\\s+(?:se\\s+)?(?:siempre|pued[ea]n?|pudieran?|podido|podr[íi]an?|parece[n]?|pareci[óo]|considera[n]?|requiere|precisa|necesita|(?:es|sea|fuera|fuese|fue)\\s+(?:posible|necesario|preciso))${palabras}`
+            + '|(?<!no\\s+)(?:solo|sólo|solamente|únicamente)(?:\\s+se)?'
+            + '|si(?:\\s+se)?'
+            + '|(?:descono[a-z]+|determin[a-z]+|evalu[a-z]+|sabe|establec[a-z]+|valor[a-z]+|comprob[a-z]+|decid[a-z]+)\\s+si[\\s,][^.;\\n]*?'
+            + ')\\s+$', 'i');
+    }
+
+    /**
      * Las órdenes que la primera versión de la 4.5 no reconocía (auditoría del 30/12/2026, M6): «no
      * debería administrarse», «se debe suspender», «requiere precaución», «al menos 2 horas antes»…
      * En noviembre se midió si lo marcado estaba bien, no lo que faltaba. Aun con ellas la cobertura
      * NO es completa (la ficha tiene mil formas de mandar), y por eso la categoría lleva `aviso`, que
      * la leyenda enseña siempre, también en el móvil.
-     * Van delante de los patrones antiguos: a igual inicio gana el primero, y estos llegan más lejos.
-     * FUERA A PROPÓSITO: «debe tenerse en cuenta» (no dice qué hacer) y el uso afirmativo a secas
-     * («debe administrarse con las comidas»). Con «solo» delante, la marca llega al final de la
-     * frase: cortada, «debe utilizarse» se leería como una orden de usarlo.
+     *   · `propias` van delante de los patrones antiguos (a igual inicio gana el primero) y `respaldo`
+     *     detrás: el verbo solo («se recomienda») no debe acortar una marca más precisa.
+     *   · `cola` se añade a todos: si a la orden le sigue en su frase un plazo, una cifra, una excepción
+     *     o su alternativa, la marca llega al final de la frase.
+     * FUERA A PROPÓSITO: «debe tenerse en cuenta» (no dice qué hacer); el uso afirmativo a secas («debe
+     * administrarse con las comidas»), que cortado se lee como orden de usarlo; un tope sin su cifra
+     * («no debe exceder»), y un «aumento» o «reducción» que no sea de la dosis (de la toxicidad…).
      */
     static _patronesOrden45(ini, L) {
         const fin = `(?![${L}])`;
-        const re = s => new RegExp(`${ini}(${s.replace(/ /g, '\\s+')})${fin}`, 'gi');
+        const re = (s, antes = '') => new RegExp(`${ini}${antes}(${s.replace(/ /g, '\\s+')})${fin}`, 'gi');
+        // Un carácter de la misma frase: el punto de «2.5» y el de «p. ej.» no la terminan.
+        const c = '(?:[^.;\\n]|\\.(?=\\d)|(?<=(?<![a-z])(?:p|ej|máx|mín|aprox))\\.)';
+        // Hasta el final de la orden: ni la remisión «(ver sección 4.4)» ni el porqué («ya que…»).
+        const resto = `(?:(?!\\s*\\((?:ver|véase|véanse|consulte)|,?\\s+(?:en\\s+cuyo\\s+caso|ya\\s+que|puesto\\s+que|dado\\s+que|debido\\s+a|para\\s+que)(?![${L}])|,\\s+ver\\s)${c})*(?<=\\S)`;
+        const medida = '\\d[\\d.,]*(?:\\s*[-/a]\\s*\\d[\\d.,]*)?\\s*(?:mg|g|microgramos|mcg|µg|ml|UI|%|horas?|días?|semanas?|meses|minutos|veces)';
+        const condicion = 'hasta|salvo|excepto|a\\s+menos\\s+que|a\\s+no\\s+ser\\s+que|siempre\\s+(?:que|y\\s+cuando)|únicamente|solamente|solo|sólo|exclusivamente|o\\s+(?:bien,?\\s+)?(?:se\\s+)?debe';
+        const cola = `(?:(?:${c}{0,100}?(?<![${L}])(?:${condicion})${fin}|${c}{0,40}?(?<![\\d.,])${medida}${fin})${resto})?`;
         const no = '(?:(?:no|tampoco) )?';
         const debe = '(?:debe(?:n|rá|rán|ría|rían)?(?: de)?|han? de)';
         const inf = raiz => `${raiz}(?:ar|er|ir)(?:se)?`;
         const part = raiz => `${raiz}(?:ad|id)[oa]s?`;
         const uso = '(?:administr|co-?administr|utiliz|us|tom|combin|emple|asoci|inici|reanud|reinici|prescrib)';
-        const vigilar = '(?:monitoriz|vigil|control|supervis)';
-        const cambiar = '(?:ajust|reduc|aument|disminu|limit|increment|modific)';
-        const parar = '(?:interrump|suspend|retir)';
+        const cambiar = '(?:ajust|reduc|aument|disminu|limit|increment)';
+        const sinCambiar = '(?:monitoriz|vigil|control|supervis|interrump|suspend|retir|separ|espaci|distanci|evit|desaconsej)';
         const separar = '(?:separ|espaci|distanci)';
-        const accion = `(?:${vigilar}|${cambiar}|${parar}|${separar}|evit|desaconsej)`;
+        const parar = '(?:interrump|suspend|retir)';
+        const dosis = '(?:la |las )?(?:dosis|dosificación|posología)';
+        // «No debe aumentar la exposición» es una previsión, no una orden: negado, solo con su dosis.
+        const infAccion = `(?:${inf(sinCambiar)}|${inf(`(?:${cambiar}|modific)`)} ${dosis}|${inf(cambiar)})`;
+        const partAccion = `(?:${part(sinCambiar)}|${part(cambiar)})`;
         const modo = '(?:cuidadosamente|estrechamente|estrictamente|adecuadamente|regularmente|periódicamente|frecuentemente|temporalmente|inmediatamente)';
-        const nombre = '(?:monitorización|vigilancia|supervisión|seguimiento|control(?:es)?|ajustes?|reducción|disminución|aumento|suspensión|interrupción|retirada|precaución|precauciones)';
-        const det = '(?:(?:el|la|los|las|un|una|unos) )?';
+        const det = '(?:(?:el|la|los|las|un|una|unos|ningún|ninguna) )?';
         const adj = '(?:(?:estrech[oa]|cuidados[oa]|estrict[oa]|adecuad[oa]|especial(?:es)?|extrema|mayor|frecuentes?|regular|clínic[oa]) )?';
-        // Con su cola («…de la dosis», «…estricta»), para no acortar lo que ya marcaban los antiguos.
-        const cosa = `${det}${adj}${nombre}(?: (?:de|en) (?:la |las )?dosis| (?:estrech[oa]|cuidados[oa]|estrict[oa]|clínic[oa]))?`;
-        const laDosis = '(?: (?:la|las) dosis)?';
+        const cautelas = '(?:precaución|precauciones)';
+        const cosa = `${det}${adj}(?:(?:monitorización|vigilancia|supervisión|seguimiento|control(?:es)?)(?: (?:estrech[oa]|cuidados[oa]|estrict[oa]|clínic[oa]))?`
+            + `|(?:ajustes?|suspensión|interrupción|retirada)(?: (?:de|en) ${dosis})?|(?:reducción|disminución|aumento)(?: [${L}]+)? (?:de|en) ${dosis}|${cautelas})`;
         const realizar = '(?:realizar|hacer|mantener|establecer|llevar)(?:se)?(?: a cabo)? ';
-        const cautela = '(?: [^\\s.;:]+){0,3}? con (?:especial |extrema |mucha |suma )?(?:precaución|cuidado|cautela)';
+        const conCautela = '(?: [^\\s.;:]+){0,3}? con (?:especial |extrema |mucha |suma )?(?:precaución|cuidado|cautela)';
         const numero = '(?:\\d+|una|dos|tres|cuatro|cinco|seis|doce)';
-        const plazo = `(?:al menos |como mínimo )?${numero}(?:(?: a |-| o )${numero})? (?:horas?|días?|semanas?|minutos)(?: (?:antes|después))?`;
-        const tope = '(?: (?:(?:de|los|las|la|una|dosis) ){0,4}\\d[\\d.,]* ?(?:mg|g|microgramos|ml|UI)(?:\\/día| al día| diarios)?)?';
+        const plazo = `(?:de |al menos |por lo menos |como mínimo )?${numero}(?:(?: a |-| o )${numero})? (?:horas?|días?|semanas?|minutos)`;
+        const respecto = `(?<![${L}])(?:antes|después|anterior(?:es)?|posterior(?:es)?|entre|diferencia|separación|intervalo|tras|desde)${fin}`;
         const verbo = `${no}(?:se )?${debe}`;
-        return [
+        const propias = [
             // «Solo debe utilizarse bajo control médico»: hasta el final de la frase.
-            re(`(?:solo|sólo|solamente|únicamente) (?:(?:se )?${debe} (?:ser )?(?:${inf(uso)}|${part(uso)})|se (?:recomienda|aconseja)n?)${fin}[^.;\\n]*[^.;\\s]`),
-            // Uso prohibido y topes de dosis.
+            re(`(?:solo|sólo|solamente|únicamente) (?:(?:se )?${debe} (?:ser )?(?:${inf(uso)}|${part(uso)})|se (?:recomienda|aconseja)n?)${fin}${resto}`),
+            // Uso prohibido, y topes con su cifra.
             re(`(?:no|tampoco) (?:se )?${debe} (?:ser )?(?:${inf(uso)}|${part(uso)})`),
             re(`(?:se )?${debe} no (?:ser )?(?:${inf(uso)}|${part(uso)})`),
-            re(`(?:no|tampoco) (?:se )?${debe} (?:superar|exceder|sobrepasar)(?:se)?${tope}`),
-            // Con cautela, y separado en el tiempo.
-            re(`${verbo} (?:ser )?(?:${inf(`(?:${uso}|realiz|hac|actu)`)}|${part(`(?:${uso}|realiz)`)})${cautela}`),
-            re(`(?:se )?${debe} (?:tener|prestar|extremar|guardar|tomar|proceder con)(?:se)?(?: (?:especial|especiales|mucho|mucha|extrema|la|las|una|debidas))* (?:precaución|precauciones|cuidado|atención|cautela)`),
-            re(`${verbo} (?:ser )?(?:${inf(`(?:${uso}|${separar}|${parar}|transcurr|dej|esper)`)}|${part(`(?:${uso}|${separar})`)})(?: (?!no )[^\\s.;:,]+){0,6}? ${plazo}`),
+            re(`(?:(?:no|tampoco) (?:se )?${debe} |no )(?:superar|exceder|sobrepasar)(?:se)?${fin}${c}{0,120}?${medida}${fin}${resto}`),
+            // Con cautela, y separado en el tiempo (con su «antes» o «después», o nada).
+            re(`${verbo} (?:ser )?(?:${inf(`(?:${uso}|realiz|hac|actu)`)}|${part(`(?:${uso}|realiz)`)})${conCautela}`),
+            re(`(?:se )?${debe} (?:tener|prestar|extremar|guardar|tomar|proceder con)(?:se)?(?: (?:especial|especiales|mucho|mucha|extrema|la|las|una|debidas))* (?:${cautelas}|cuidado|atención|cautela)`),
+            re(`${verbo} (?:ser )?(?:${inf(`(?:${uso}|${separar}|${parar}|transcurr|dej|esper)`)}|${part(`(?:${uso}|${separar})`)})(?: (?!no )[^\\s.;:,]+){0,6}? ${plazo}${fin}${c}*?${respecto}${resto}`),
             re(`(?:se )?${debe} dejar(?:se)? (?:pasar |transcurrir )?un (?:intervalo|per[ií]odo)`),
             // Vigilar, ajustar, suspender, separar, evitar.
-            re(`${verbo} (?:ser )?(?:${modo} )?(?:${inf(accion)}|${part(accion)})(?: ${modo})?${laDosis}`),
-            re(`(?:se )?(?:${debe}|puede(?:n)?) (?:considerar|valorar|contemplar)(?:se)? (?:la posibilidad de )?(?:${cosa}|${inf(accion)}${laDosis})`),
+            re(`(?:no|tampoco) (?:se )?${debe} (?:ser )?(?:${inf(sinCambiar)}|${part(sinCambiar)}|${inf(`(?:${cambiar}|modific)`)} ${dosis})`),
+            re(`(?:se )?${debe} (?:ser )?(?:${modo} )?(?:${infAccion}|${partAccion})(?: ${modo})?(?: ${dosis})?`),
+            re(`(?:se )?(?:${debe}|puede(?:n)?) (?:considerar|valorar|contemplar)(?:se)? (?:la posibilidad de )?(?:${cosa}|${infAccion})`),
             re(`(?:se )?${debe} ${realizar}(?:bajo )?${cosa}`),
-            re(`${no}se (?:requiere|precisa|necesita)n? (?:${cosa}|${inf(accion)}${laDosis})`),
-            re(`${no}(?:requiere|precisa)n? ${cosa}(?: (?:de empleo|de uso|especiales?))?`),
-            re(`${no}(?:es|será|sería|serían|puede ser|podría ser|pueden ser|puede que sea) (?:necesari[oa]s?|precis[oa]) (?:${realizar})?(?:${cosa}|${inf(accion)}${laDosis})`),
-            // Recomendar y aconsejar: con lo recomendado si se reconoce; si no, el verbo solo.
-            re(`${no}se (?:recomienda|aconseja)n? (?:${realizar})?(?:${cosa}|${inf(accion)}${laDosis})`),
-            re(`se (?:recomienda|aconseja)n? (?:que )?no (?:se )?[${L}]+`),
-            re(`se recomienda (?:una|la) dosis (?:máxima|inicial) de \\d[\\d.,]* ?(?:mg|g|microgramos|ml|UI)`),
-            re(`${no}se (?:recomienda|aconseja)n?`),
+            re(`${no}se (?:requiere|precisa|necesita)n? (?:${cosa}|${infAccion})`),
+            // «Pacientes que requieren control glucémico» describe al paciente; «que requieren precaución», no.
+            re(`${no}(?:requiere|precisa)n? ${cosa}`, `(?<!(?<![${L}])que\\s+)`),
+            re(`${no}(?:requiere|precisa)n? ${det}${adj}${cautelas}(?: (?:de empleo|de uso|especiales?))?`),
+            re(`${no}(?:es|será|sería|serían|puede ser|podría ser|pueden ser|puede que sea) (?:necesari[oa]s?|precis[oa]) (?:${realizar})?(?:${cosa}|${infAccion})`),
+            // Recomendar y aconsejar, con lo recomendado; si recomienda NO hacer algo, la frase entera.
+            re(`${no}se (?:recomienda|aconseja)n? (?:${realizar})?(?:${cosa}|${infAccion})`),
+            re(`se (?:recomienda|aconseja)n? (?:que (?:[^\\s.;:]+ ){0,6}?)?no ${resto}`),
+            re(`se recomienda (?:una|la) dosis (?:máxima|inicial)${c}{0,40}?${medida}`),
             re('(?:se )?desaconsejan?'),
-            re(`${no}(?:es|sería) (?:aconsejable|recomendable|conveniente)(?: (?:${realizar})?(?:${cosa}|${inf(accion)}${laDosis}))?`),
+            re(`${no}(?:es|sería) (?:aconsejable|recomendable|conveniente)(?: (?:${realizar})?(?:${cosa}|${infAccion}))?`),
             re('(?:no (?:está|están) |no )recomendad[oa]s?'),
-            // Imperativo que abre frase o celda de tabla: «Evitar…», «No superar 10 mg».
-            new RegExp(`(?<=^\\s*|[.;:]\\s+)((?:no\\s+)?(?:monitorizar|vigilar|controlar|suspender|interrumpir|evitar|ajustar|reducir|separar)|no\\s+(?:administrar|utilizar|usar|tomar|combinar|asociar|superar|exceder))${fin}`, 'gi'),
+            // Imperativo que abre frase o celda, con mayúscula: en minúscula es una frase partida.
+            new RegExp(`(?<=(?:^|\\n|[.;:]\\s)\\s*)((?:Monitorizar|Vigilar|Controlar|Suspender|Interrumpir|Evitar|Ajustar|Reducir|Separar|No\\s+(?:administrar|utilizar|usar|tomar|combinar|asociar)))${fin}`, 'g'),
         ];
+        // El verbo solo. No tras «si no…,» o «cuando no…,»: «se recomienda la administración simultánea»
+        // sin su «si no se puede evitar» se leería como recomendación de combinarlos.
+        const respaldo = [re(`${no}se (?:recomienda|aconseja)n?(?! (?:la (?:co-?)?administración|el uso (?:concomitante|conjunto|simultáneo)|la combinación))`)];
+        return { propias, respaldo, cola };
     }
 
     static get RESALTADOS_48() {
@@ -17349,9 +17390,10 @@ ${conFT ? this._capitulo5Html() : ''}
      *   · `aplicar`: `segmentos[i]` es el reparto del nodo i (o `null` si no tiene marcas).
      * Lo retirado por una categoría `excluye` no cuenta como marcado.
      */
-    _planResaltado(textos, categorias, umbral = MedCheckApp.UMBRAL_RESALTADO) {
+    _planResaltado(textos, categorias, umbral = MedCheckApp.UMBRAL_RESALTADO, uniones = null) {
         const total = textos.reduce((a, t) => a + t.length, 0);
         if (total < umbral.minCaracteres) return { estado: 'corta', total, marcado: 0, segmentos: [] };
+        if (categorias.some(c => c.unida)) return this._planResaltadoUnido(textos, categorias, umbral, uniones, total);
         // Las exclusiones se buscan sobre el texto UNIDO de la sección, no nodo a nodo: CIMA parte
         // la frase de la convención en varios nodos («≥» suele ir en su propio <span>), y por nodo
         // no se veía y sus trozos salían marcados (visto en la auditoría del 26/11). Se une sin
@@ -17385,15 +17427,89 @@ ${conFT ? this._capitulo5Html() : ''}
         return { estado: 'aplicar', total, marcado, segmentos };
     }
 
+    /**
+     * Variante de `_planResaltado` que busca sobre el texto UNIDO y reparte después lo encontrado
+     * entre los nodos (categorías con `unida`; hoy, la 4.5). CIMA parte las frases en varios nodos y
+     * hasta en varios párrafos: nodo a nodo, «no pareció | reducir la eficacia» salía como la orden
+     * «reducir» y «hasta 36 | horas» se cortaba en la cifra (revisión de Codex, 30/12/2026).
+     * `uniones[i]` es lo que separa el nodo i del anterior (`_unionNodos`); sin ellas, párrafo nuevo.
+     */
+    _planResaltadoUnido(textos, categorias, umbral, uniones, total) {
+        let unido = '';
+        const inicios = textos.map((t, i) => {
+            if (i) unido += uniones ? uniones[i] : '\n';
+            const a = unido.length;
+            unido += t;
+            return a;
+        });
+        const marcas = [];
+        let cursor = 0;
+        for (const s of this._segmentarResaltados(unido, categorias)) {
+            if (s.clase) marcas.push({ a: cursor, b: cursor + s.texto.length, clase: s.clase });
+            cursor += s.texto.length;
+        }
+        let marcado = 0;
+        const segmentos = textos.map((t, i) => {
+            const desde = inicios[i];
+            const trozos = [];
+            let pos = 0;
+            for (const m of marcas) {
+                const a = Math.max(m.a - desde, pos);
+                const b = Math.min(m.b - desde, t.length);
+                if (b <= a || !t.slice(a, b).trim()) continue;
+                if (a > pos) trozos.push({ texto: t.slice(pos, a), clase: null });
+                trozos.push({ texto: t.slice(a, b), clase: m.clase });
+                marcado += b - a;
+                pos = b;
+            }
+            if (!trozos.length) return null;
+            if (pos < t.length) trozos.push({ texto: t.slice(pos), clase: null });
+            return trozos;
+        });
+        if (marcado / total > umbral.maxFraccion) return { estado: 'densa', total, marcado, segmentos: [] };
+        return { estado: 'aplicar', total, marcado, segmentos };
+    }
+
+    /**
+     * Qué separa dos nodos de texto seguidos: nada (mismo renglón), un espacio, o un salto que ninguna
+     * marca cruza con su cola. Un párrafo que acaba sin punto y sigue en minúscula o en cifra es la
+     * misma frase partida por CIMA; una celda, una viñeta o un título, nunca.
+     */
+    _unionNodos(anterior, siguiente, frontera) {
+        if (!frontera) return '';
+        if (frontera === 'espacio') return ' ';
+        if (frontera === 'celda') return '\n';
+        return /[.:;!?]\s*$/.test(anterior) || !/^\s*[a-záéíóúüñ0-9(<>≤≥]/.test(siguiente) ? '\n' : ' ';
+    }
+
     /** Aplica un plan de `_planResaltado` a los nodos de texto del contenedor, sin tocar su HTML. Devuelve el estado. */
     _resaltarSeccion(contenedor, categorias) {
         if (!contenedor) return 'corta';
-        const walker = document.createTreeWalker(contenedor, NodeFilter.SHOW_TEXT);
+        const walker = document.createTreeWalker(contenedor, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+        const CELDA = 'li, td, th, h1, h2, h3, h4, h5, h6';
         const nodos = [];
+        const uniones = [];
+        let previo = null;
+        let espacio = false;
+        let salto = false;
         for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-            if (n.textContent.trim() && !n.parentElement?.closest('mark')) nodos.push(n);
+            if (n.nodeType === Node.ELEMENT_NODE) { if (n.tagName === 'BR') salto = true; continue; }
+            if (!n.textContent.trim()) { espacio = true; continue; }
+            if (n.parentElement?.closest('mark')) continue;
+            const bloque = n.parentElement?.closest(`${CELDA}, p, div`);
+            const celda = n.parentElement?.closest(CELDA);
+            let frontera = '';
+            if (previo) {
+                if (celda !== previo.celda) frontera = 'celda';
+                else if (bloque !== previo.bloque || salto) frontera = 'parrafo';
+                else if (espacio) frontera = 'espacio';
+            }
+            uniones.push(this._unionNodos(previo?.texto || '', n.textContent, frontera));
+            nodos.push(n);
+            previo = { bloque, celda, texto: n.textContent };
+            espacio = salto = false;
         }
-        const plan = this._planResaltado(nodos.map(n => n.textContent), categorias);
+        const plan = this._planResaltado(nodos.map(n => n.textContent), categorias, MedCheckApp.UMBRAL_RESALTADO, uniones);
         if (plan.estado !== 'aplicar') return plan.estado;
         nodos.forEach((nodo, i) => {
             const segmentos = plan.segmentos[i];

@@ -83,16 +83,25 @@ bloque('4.5', () => {
         // M6 (30/12/2026): órdenes reales que se quedaban sin marcar.
         ['La linezolida no debería administrarse a pacientes en tratamiento con escitalopram.', [['ft-indica', 'no debería administrarse']]],
         ['El uso de atorvastatina se debe suspender durante el tratamiento con ácido fusídico.', [['ft-indica', 'se debe suspender']]],
-        ['No se debe iniciar sacubitrilo/valsartán hasta 36 horas después de la última dosis.', [['ft-indica', 'No se debe iniciar']]],
+        ['No se debe iniciar sacubitrilo/valsartán hasta 36 horas después de la última dosis.', [['ft-indica', 'No se debe iniciar sacubitrilo/valsartán hasta 36 horas después de la última dosis']]],
         ['Los pacientes con digoxina deben ser monitorizados adecuadamente.', [['ft-indica', 'deben ser monitorizados adecuadamente']]],
-        ['Los preparados de hierro deben tomarse al menos 2 horas antes del carbonato cálcico.', [['ft-indica', 'deben tomarse al menos 2 horas antes']]],
-        ['La dosis de simvastatina no debe superar los 40 mg al día en estos pacientes.', [['ft-indica', 'no debe superar los 40 mg al día']]],
+        ['Los preparados de hierro deben tomarse al menos 2 horas antes del carbonato cálcico.', [['ft-indica', 'deben tomarse al menos 2 horas antes del carbonato cálcico']]],
+        ['La dosis de simvastatina no debe superar los 40 mg al día en estos pacientes.', [['ft-indica', 'no debe superar los 40 mg al día en estos pacientes']]],
         ['Combinaciones que requieren precauciones de empleo', [['ft-indica', 'requieren precauciones de empleo']]],
         ['Se aconseja utilizar otro tipo de laxantes.', [['ft-indica', 'Se aconseja']]],
-        ['Se recomienda que no se administre con alcohol.', [['ft-indica', 'Se recomienda que no se administre']]],
+        ['Se recomienda que no se administre con alcohol.', [['ft-indica', 'Se recomienda que no se administre con alcohol']]],
         // «Solo» y su condición, dentro: «debe utilizarse» suelto se leería como una orden de usarlo.
         ['Esta combinación solo debe utilizarse bajo cuidadoso control médico.', [['ft-indica', 'solo debe utilizarse bajo cuidadoso control médico']]],
         // La negación, dentro; si no cabe, no se marca.
+        // Revisión de Codex (30/12): el plazo, la cifra, la excepción y la alternativa van dentro.
+        ['Los IECA no deben asociarse a hiperpotasémicos, excepto en caso de hipopotasemia.', [['ft-indica', 'no deben asociarse a hiperpotasémicos, excepto en caso de hipopotasemia']]],
+        ['El hierro se debe administrar de 1 a 2 horas antes o de 4 a 6 horas después de la colestiramina.', [['ft-indica', 'se debe administrar de 1 a 2 horas antes o de 4 a 6 horas después de la colestiramina']]],
+        ['Su uso con ciclosporina requiere una reducción de la dosis a 30 mg una vez al día.', [['ft-indica', 'requiere una reducción de la dosis a 30 mg una vez al día']]],
+        ['No debe superar los 2.5 mg/kg/día.', [['ft-indica', 'No debe superar los 2.5 mg/kg/día']]],
+        ['Se recomienda que los pacientes no reciban vacunas atenuadas.', [['ft-indica', 'Se recomienda que los pacientes no reciban vacunas atenuadas']]],
+        ['No es necesario ajustar la pauta únicamente por el uso de anticonceptivos.', [['ft-indica', 'No es necesario ajustar la pauta únicamente por el uso de anticonceptivos']]],
+        ['Se recomienda tener precaución.', [['ft-indica', 'Se recomienda tener precaución']]],
+        ['No solo se desaconseja la combinación.', [['ft-indica', 'se desaconseja']]],
         ['Tampoco es necesario ajustar la dosis de febuxostat.', [['ft-indica', 'Tampoco es necesario ajustar la dosis']]],
     ];
     for (const [t, esperado] of casos) {
@@ -112,7 +121,23 @@ bloque('4.5', () => {
         'Por tanto, no se requiere tener especial precaución con teofilina.',
         'No siempre es necesario ajustar la dosis.',
         'Debe tenerse en cuenta este aumento.',
+        'Se desconoce si, en estos pacientes, se requiere un ajuste de la dosis.',
+        'La combinación no siempre está contraindicada.',
+        'Esto indica que denosumab no debe modificar la farmacocinética de otros medicamentos.',
+        'Deberá considerarse la posibilidad de un aumento de la toxicidad de ciclosporina.',
+        'Pacientes que toleran 100 mg y que requieren control glucémico adicional.',
+        'La dosis no debe exceder.',
     ]) ok(`4.5 no marca: «${t.slice(0, 50)}…»`, una(t, C).length === 0, JSON.stringify(una(t, C)));
+    // Frases que CIMA parte en varios nodos: se leen enteras, y la marca se reparte entre ellos.
+    const partida = (textos, uniones) => { const p = app._planResaltado([...textos, RELLENO], C, App.UMBRAL_RESALTADO, [...uniones, '\n']); return p.segmentos.map(s => (s || []).filter(x => x.clase).map(x => x.texto).join('|')).slice(0, -1); };
+    ok('4.5: «no pareció | reducir» no sale como la orden «reducir»', partida(['El tratamiento con IBP no pareció', 'reducir la eficacia de dabigatrán.'], ['', ' ']).join('') === '');
+    ok('4.5: «si no se puede | evitar la administración» no se marca', partida(['Si no se puede', 'evitar la administración', 'simultánea, vigile.'], ['', ' ', ' ']).join('') === '');
+    ok('4.5: el plazo partido va entero («hasta 36 | horas después»)',
+        igual(partida(['no se debe iniciar hasta 36', 'horas después de la última dosis.'], ['', ' ']), ['no se debe iniciar hasta 36', 'horas después de la última dosis']));
+    ok('4.5: la marca no cruza de una celda a otra', igual(partida(['No se recomienda', 'hasta 10 mg al día'], ['', '\n']), ['No se recomienda', '']));
+    ok('unión de nodos: párrafo en minúscula sigue la frase; celda, punto o mayúscula la cortan',
+        app._unionNodos('no pareció', 'reducir', 'parrafo') === ' ' && app._unionNodos('fin.', 'reducir', 'parrafo') === '\n'
+        && app._unionNodos('Combinaciones', 'No se', 'parrafo') === '\n' && app._unionNodos('a', 'b', 'celda') === '\n' && app._unionNodos('a', 'b', '') === '');
     ok('4.5 sin enzimas ni transportadores en sus patrones (23 % de menciones negadas)',
         !C.some(c => c.patrones.some(p => /CYP|P-?gp|OATP|BCRP|UGT|citocromo|glicoproteína/i.test(p.source))));
 });
