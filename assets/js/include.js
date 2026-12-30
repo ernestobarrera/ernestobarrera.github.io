@@ -274,15 +274,9 @@
 
 // Cargar banner de cookies automáticamente
 (function cargarBannerCookies() {
-  // Usar la misma lógica de rutas que el sistema de includes
-  const getBasePath = () => {
-    const path = window.location.pathname;
-    console.log('Pathname para cookies:', path);
-    return path.includes('/pages/') ? '../assets/components/' : 'assets/components/';
-  };
-
-  const basePath = getBasePath();
-  const banner_url = `${basePath}cookie-banner.html`;
+  // Desde la raíz del dominio: con rutas relativas, en una subcarpeta el aviso no llegaba a actuar,
+  // y sin aviso no hay ni permiso ni estadísticas.
+  const banner_url = '/assets/components/cookie-banner.html';
 
   console.log('Intentando cargar banner desde:', banner_url);
 
@@ -299,7 +293,7 @@
 
       // Cargar script de consentimiento
       const s = document.createElement('script');
-      s.src = './assets/js/cookie-consent.js';
+      s.src = '/assets/js/cookie-consent.js';
       s.onload = () => console.log('Script cookie-consent cargado');
       document.body.appendChild(s);
     })
