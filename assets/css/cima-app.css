@@ -5786,6 +5786,28 @@ div.section-text th .ft-tras-hueco {
     display: none;
 }
 
+/* Sitio guardado mientras llega el índice: pastilla vacía del ancho del texto más frecuente
+   (medido el 30/12/2026: «Financiado por el SNS» y «Sin cobertura del SNS», 149 px; envase
+   mediano, 116), para que la tarjeta no crezca y sus botones no se muevan. Sin texto a propósito:
+   uno invisible lo leería el buscador del navegador como si fuera el dato. */
+.med-detail-tag--espera {
+    box-sizing: border-box;
+    width: 12.4em;
+    max-width: 100%;
+}
+
+.med-detail-tag--packs.med-detail-tag--espera {
+    width: 9.7em;
+}
+
+.med-detail-tag--espera::before {
+    content: "\00a0";
+}
+
+.med-detail-tag--sin-dato {
+    visibility: hidden;
+}
+
 /* Dosis + envase se leen juntos ("1000 mg · 20 y 40 comprimidos"): forman una unidad
    que salta de línea entera, en vez de quedar el envase huérfano bajo la dosis. El
    principio activo, que va antes y suele ser redundante con el título, es el que cede

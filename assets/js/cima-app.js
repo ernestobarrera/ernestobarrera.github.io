@@ -1748,6 +1748,8 @@ class MedCheckApp {
         this._conectarComboBusqueda(searchInput, document.getElementById('search-autocomplete'));
 
 
+        // Desde la primera letra, para que lleguen antes que la lista.
+        searchInput.addEventListener('input', () => this._pedirIndicesLista());
         searchInput.addEventListener('input', (e) => {
             this._sustanciaElegida = null;
             this._pintarRecientesBusqueda();
@@ -2237,7 +2239,7 @@ class MedCheckApp {
         // penaliza a quien abre MedCheck y no busca, y casi siempre ha llegado antes que los
         // resultados (84 KB con `force-cache` contra una búsqueda que cruza la red). Si llegara
         // tarde, la casilla aparece en el siguiente repintado; nunca filtra sin dato.
-        this._loadFinancingIndex();
+        this._pedirIndicesLista();
         // Solo pinta la última búsqueda lanzada: una anterior que llegue tarde, con datos, con
         // cero o con error, no toca la pantalla (el texto no basta: puede ser el mismo con otro ámbito).
         const turno = this._turnoBusqueda = (this._turnoBusqueda || 0) + 1;
@@ -4341,6 +4343,7 @@ class MedCheckApp {
         // cosas») y Esc no las cerraba. Se sugiere con `input`, que no salta con flechas, Tab ni
         // Esc, y además ve lo pegado con el ratón.
         searchInput.addEventListener('input', (e) => this.showIndicationAutocomplete(e.target.value));
+        searchInput.addEventListener('input', () => this._pedirIndicesLista());
         searchInput.addEventListener('keydown', (e) => this._tecladoCajaIndicacion(e));
         this._conectarComboBusqueda(searchInput, document.getElementById('autocomplete-results'), 'ind-ac-opcion');
         searchInput.addEventListener('blur', () => {
@@ -4434,9 +4437,11 @@ class MedCheckApp {
 
     /**
      * El selector se recoge al empezar la búsqueda y no al llegar la lista: si no, la lista aparece
-     * y sube de golpe (M9). Si el usuario lo dejó abierto, se respeta.
+     * y sube de golpe (M9). Si el usuario lo dejó abierto, se respeta. Pasan por aquí todas las
+     * búsquedas de Indicaciones, así que también se piden aquí los índices de las tarjetas.
      */
     _recogerSelectorAlBuscar() {
+        this._pedirIndicesLista();
         if (!this._selectorIndAbierto) this._plegarSelectorIndicacion(true);
     }
 
@@ -6194,6 +6199,14 @@ class MedCheckApp {
                     aria-label="Ver los excipientes de declaración obligatoria de este medicamento"
                     title="${this._escapeHtml(excEstado.titulo)}"><i class="fas fa-vial"></i>${excEstado.texto ? `<span class="med-detail-tag__text">${excEstado.texto}</span>` : ''}</button>`;
 
+        // Envase y financiación salen de dos índices que pueden no haber llegado aún. Mientras se
+        // esperan, su sitio se guarda con una pastilla vacía: si no, al llegar la tarjeta crecía y
+        // sus botones bajaban bajo el dedo. Con el índice ya en memoria se rellenan antes de que
+        // el navegador pinte. Un no comercializado no reserva: no tiene envases en el índice.
+        const hueco = (cargado) => (med.comerc && !cargado ? ' med-detail-tag--espera" aria-hidden="true"' : '" hidden');
+        const huecoPacks = hueco(this._packsIndex);
+        const huecoFin = hueco(this._financingIndexUsable !== undefined);
+
         this._medRenderCache.set(med.nregistro, med);
         const isFav = this.isFavorite(med.nregistro);
 
@@ -6234,9 +6247,9 @@ class MedCheckApp {
                     ${pActivo ? `<span class="med-detail-tag med-detail-tag--clickable" data-pa="${pActivo.replace(/"/g, '&quot;')}" onclick="event.stopPropagation(); app.searchByPA(this.dataset.pa);" title="Buscar otros medicamentos con ${pActivo.replace(/"/g, '&quot;')}"><i class="fas fa-flask"></i> ${pActivo}</span>` : ''}
                     <span class="med-detail-pair">
                         ${doseTag}
-                        <span class="med-detail-tag med-detail-tag--packs" data-packs-nreg="${med.nregistro}" hidden></span>
+                        <span class="med-detail-tag med-detail-tag--packs${huecoPacks} data-packs-nreg="${med.nregistro}"></span>
                     </span>
-                    <span class="med-detail-tag med-detail-tag--fin" data-fin-nreg="${med.nregistro}" hidden></span>
+                    <span class="med-detail-tag med-detail-tag--fin${huecoFin} data-fin-nreg="${med.nregistro}"></span>
                     ${fotoTag}
                     ${excTag}
                 </div>
@@ -13278,6 +13291,37 @@ class MedCheckApp {
     }
 
     /**
+     * Pide a la vez que la lista los dos índices que rellenan sus tarjetas: envases y financiación.
+     *
+     * Hasta el 30/12/2026 el de envases se pedía al terminar de pintar, así que en la primera
+     * búsqueda de la sesión siempre llegaba tarde: la tarjeta crecía hasta tres líneas y sus
+     * botones bajaban bajo el dedo. Cada carga recuerda su promesa: repetirlo no cuesta nada.
+     */
+    _pedirIndicesLista() {
+        this._loadPacksIndex();
+        this._loadFinancingIndex();
+    }
+
+    /**
+     * Pone una marca que llega tarde en su hueco de la tarjeta, si sigue esperándola. Sin dato
+     * (`html` vacío), el hueco reservado se queda invisible pero ocupando su sitio: quitarlo
+     * volvería a mover los botones. Desaparece en el siguiente repintado de la lista.
+     */
+    _rellenarHueco(slot, html, title = '') {
+        const reservado = slot.classList.contains('med-detail-tag--espera');
+        if (!slot.isConnected || !(slot.hidden || reservado)) return;
+        if (!html) {
+            if (reservado) slot.classList.add('med-detail-tag--sin-dato');
+            return;
+        }
+        slot.classList.remove('med-detail-tag--espera');
+        slot.removeAttribute('aria-hidden');
+        slot.innerHTML = html;
+        slot.title = title;
+        slot.hidden = false;
+    }
+
+    /**
      * Rellena las etiquetas de envase de las tarjetas ya pintadas. El índice llega async,
      * así que el render deja el hueco oculto y esto lo revela cuando hay dato (mismo patrón
      * de repintado que el índice de suministro, S29).
@@ -13289,12 +13333,9 @@ class MedCheckApp {
             const fecha = this._packsIndexMeta?.generated_at;
             const tip = `Envases comercializados${fecha ? ` · CIMA, actualizado ${fecha}` : ''}`;
             slots.forEach(slot => {
-                if (!slot.isConnected || !slot.hidden) return;
                 const text = this._compactPackList(packs[slot.dataset.packsNreg]);
-                if (!text) return;
-                slot.innerHTML = `<i class="fas fa-box"></i><span class="med-detail-tag__text">${this._escapeHtml(text)}</span>`;
-                slot.title = tip;
-                slot.hidden = false;
+                this._rellenarHueco(slot, text
+                    && `<i class="fas fa-box"></i><span class="med-detail-tag__text">${this._escapeHtml(text)}</span>`, tip);
             });
         });
     }
@@ -18556,6 +18597,13 @@ ${conFT ? this._capitulo5Html() : ''}
      */
     _loadFinancingIndex(url = 'assets/data/financiacion-index.json?v=20261207a') {
         if (this._financingIndexPromise) return this._financingIndexPromise;
+        // El sello se pide A LA VEZ que el índice, no detrás: en serie sumaba un viaje entero a la
+        // red y las marcas llegaban con la lista ya pintada (30/12/2026). Dentro de un `then` para
+        // que un navegador sin `AbortSignal.timeout` se quede sin marcas y no sin búsqueda.
+        const sello = Promise.resolve().then(() => fetch(`${this.api.cloudflareProxy}/bifimed/meta`, {
+            signal: AbortSignal.timeout(8000),
+            headers: { 'X-MC-Autocomplete': '1' },
+        })).then(r => (r.ok ? r.json() : null)).catch(() => null);
         this._financingIndexPromise = fetch(url, { cache: 'force-cache' })
             .then(r => (r.ok ? r.json() : null))
             .then(async (data) => {
@@ -18565,10 +18613,7 @@ ${conFT ? this._capitulo5Html() : ''}
                 // índice y el del catálogo se desincronizan (un mes salta, un rerun a medias), esto
                 // lo ve; comparar fechas no bastaría, porque `download_date` es el día de ejecución
                 // y dos reconstrucciones del mismo día lo comparten.
-                const meta = await fetch(`${this.api.cloudflareProxy}/bifimed/meta`, {
-                    signal: AbortSignal.timeout(8000),
-                    headers: { 'X-MC-Autocomplete': '1' },
-                }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+                const meta = await sello;
                 if (!meta?.catalog_id) throw new Error('el Worker no declara catalog_id');
                 if (meta.catalog_id !== data._meta.catalog_id) {
                     throw new Error('índice y catálogo son de generaciones distintas');
@@ -18655,7 +18700,10 @@ ${conFT ? this._capitulo5Html() : ''}
         const slots = container?.querySelectorAll?.('[data-fin-nreg]');
         if (!slots || slots.length === 0) return;
         this._loadFinancingIndex().then((fin) => {
-            if (!this._financingIndexUsable) return;
+            if (!this._financingIndexUsable) {
+                slots.forEach((slot) => this._rellenarHueco(slot, ''));
+                return;
+            }
             // EL CONTROL DE LA BARRA, ANTES QUE LAS TARJETAS. Es el que decidía si el usuario podía
             // siquiera saber que existe el filtro: hasta el 16/09 se pintaba condicionado a que el
             // índice YA estuviera, y como el índice casi siempre llega después de los resultados,
@@ -18665,14 +18713,11 @@ ${conFT ? this._capitulo5Html() : ''}
             this._revelarFiltroFinanciacion(universo);
             const fecha = this._financingIndexMeta?.bifimed_download_date;
             slots.forEach((slot) => {
-                if (!slot.isConnected || !slot.hidden) return;
                 const nreg = slot.dataset.finNreg;
                 const tag = this._financingTagFromRow(fin[nreg], nreg);
-                if (!tag) return;
-                slot.innerHTML = `<i class="fas ${tag.icon}" style="color:${tag.color}"></i>`
-                    + `<span class="med-detail-tag__text">${this._escapeHtml(tag.short)}</span>`;
-                slot.title = `${tag.title}${fecha ? ` · BIFIMED, ${fecha}` : ''}`;
-                slot.hidden = false;
+                this._rellenarHueco(slot, tag && (`<i class="fas ${tag.icon}" style="color:${tag.color}"></i>`
+                    + `<span class="med-detail-tag__text">${this._escapeHtml(tag.short)}</span>`),
+                    tag ? `${tag.title}${fecha ? ` · BIFIMED, ${fecha}` : ''}` : '');
             });
         });
     }
