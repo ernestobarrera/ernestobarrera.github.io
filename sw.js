@@ -17,7 +17,7 @@
 // Es decir: subir el `?v=` del HTML garantiza la actualización ONLINE; subir esta VERSION
 // garantiza la OFFLINE. Hacen falta las dos. Lo cazó la revisión de Codex al preparar el
 // release 20260803a, cuando el `?v=` se había subido y esta VERSION seguía en 20260401a.
-const VERSION = '20261230e';
+const VERSION = '20261230f';
 const CACHE_NAME = `medcheck-${VERSION}`;
 
 // Fuentes e iconos: la versión va en la ruta, así que su contenido no cambia nunca y se sirven de la
