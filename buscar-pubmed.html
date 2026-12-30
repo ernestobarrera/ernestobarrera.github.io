@@ -151,7 +151,7 @@ filtros estructurados para profesionales sanitarios
               </div>
             </div>
             <button class="filter-button methodological" data-type="mbe">
-              🔍 MBE
+              🔍 MBE (mención o tema)
             </button>
             <button class="filter-button methodological" data-type="gpc">
               📋 GPC
@@ -613,7 +613,7 @@ filtros estructurados para profesionales sanitarios
               <div class="tip-section">
                 <strong>Cómo aprovecharlo con nuestros filtros:</strong>
                 1. Realiza tu búsqueda inicial usando los filtros
-                metodológicos (como MBE o Meta-análisis)<br />
+                metodológicos (como GPC o Meta-análisis)<br />
                 2. Selecciona "Best match" en el ordenamiento de resultados<br />
                 3. Revisa los primeros 10-20 resultados para identificar:<br />
                 &nbsp;&nbsp;• Términos MeSH relevantes<br />
@@ -1090,40 +1090,18 @@ filtros estructurados para profesionales sanitarios
           sortMode.value = estado.orden || "date";
           setTrending(estado.trending === true); // Las guardadas antes de Trending no tienen el campo
 
-          // Restaurar operadores si existen
-          if (estado.operadores) {
-            Object.entries(estado.operadores).forEach(([category, value]) => {
-              const select = document.querySelector(
-                `.category-operator[data-category="${category}"]`
-              );
-              if (select) {
-                select.value = value;
-                categoryOperators[category] = value; // Actualizar también el objeto de operadores
-              }
-            });
-          }
+          // Restaurar operadores. Las guardadas sin operadores usan OR, el valor de partida: si no,
+          // heredarían el que hubiera puesto en pantalla.
+          document.querySelectorAll(".category-operator").forEach((select) => {
+            select.value = estado.operadores?.[select.dataset.category] === "AND" ? "AND" : "OR";
+          });
+          leerOperadores();
 
           // Restaurar filtros
-          document.querySelectorAll(".filter-button").forEach(function (btn) {
-            btn.classList.remove("active");
-          });
+          const { filtros, ajustes } = filtrosRecuperables(estado.filtros || []);
           activeFilters.clear();
-
-          estado.filtros.forEach(function (filtro) {
-            activeFilters.add(filtro);
-            let btn = document.querySelector(
-              '.filter-button[data-type="' + filtro + '"]'
-            );
-            if (!btn) {
-              const base = filtro.split("_")[0];
-              btn = document.querySelector(
-                '.filter-button[data-base="' + base + '"]'
-              );
-            }
-            if (btn) {
-              btn.classList.add("active");
-            }
-          });
+          filtros.forEach((filtro) => activeFilters.add(filtro));
+          pintarFiltros();
 
           updateFilterCounterDisplay(); // Actualizar el contador de filtros
           mostrarQueryFinal();
@@ -1136,7 +1114,11 @@ filtros estructurados para profesionales sanitarios
             window.triggerPubMedCounterUpdate();
           }
           // ---> FIN DE LÍNEA A AÑADIR <---
-          mostrarToast(`Búsqueda "${nombre}" recuperada correctamente.`);
+          if (ajustes.length) {
+            mostrarToast(`Búsqueda "${nombre}" recuperada con cambios. ${ajustes.join(" ")}`, "aviso", 12000);
+          } else {
+            mostrarToast(`Búsqueda "${nombre}" recuperada correctamente.`);
+          }
           cerrarModal("modalRecuperarFondo");
         });
 
@@ -1535,6 +1517,39 @@ filtros estructurados para profesionales sanitarios
         return parts.join("\n");
       }
 
+      // Lo que hay que saber antes de pulsar y el nombre del filtro no dice. Va delante en su ficha.
+      const NOTAS_FILTRO = {
+        mbe: "Artículos que mencionan la medicina o la práctica basadas en la evidencia, la lectura crítica o los clubes de lectura, o están indexados con ese tema. Reúne más guías y revisiones de lo habitual, pero deja fuera la mayoría: para buscarlas, usa GPC o Rev Sist/Meta-análisis/HTA.",
+      };
+
+      // Límite de fecha escrito dentro de un filtro. Se lee
+      // del texto descargado de pubmed-filters, que es quien manda: si allí cambia, aquí también.
+      function limiteDeFecha(id) {
+        const texto = filterMap[id] || "";
+        const ultimos = /"last\s+(\d+)\s+years?"\s*\[dp\]/i.exec(texto);
+        if (ultimos) return " (últimos " + ultimos[1] + " años)";
+        const desde = /"(\d{4})[^"]*"\s*\[(?:dp|pdat|edat|crdt)\]\s*:/i.exec(texto);
+        if (desde) return " (desde " + desde[1] + ")";
+        return /\[(?:dp|pdat|edat|crdt)\]/i.test(texto) ? " (con límite de fecha)" : "";
+      }
+
+      // Lo escribe en cada botón, según la versión S/E que marque. Es un nodo de texto y no un elemento
+      // porque el botón es flex: así sigue al nombre en la misma línea.
+      function pintarLimitesDeFecha() {
+        document.querySelectorAll(".filter-button").forEach(function (btn) {
+          const radio = btn.querySelector('input[type="radio"]:checked');
+          const limite = limiteDeFecha(radio ? btn.dataset.base + "_" + radio.value : btn.dataset.type);
+          let marca = [...btn.childNodes].find((n) => n.esLimiteDeFecha);
+          if (!marca && !limite) return;
+          if (!marca) {
+            marca = document.createTextNode("");
+            marca.esLimiteDeFecha = true;
+            btn.insertBefore(marca, btn.firstChild.nextSibling);
+          }
+          marca.textContent = limite;
+        });
+      }
+
       function cargarFiltros() {
         console.log("Iniciando carga de filtros..."); // Debugging
         var promises = [];
@@ -1573,7 +1588,11 @@ filtros estructurados para profesionales sanitarios
                   try {
                     const metadata = JSON.parse(metadataStr.trim());
                     const tooltipContent = formatTooltipContent(metadata);
-                    filterTooltips[id] = tooltipContent;
+                    filterTooltips[id] = [
+                      NOTAS_FILTRO[id],
+                      limiteDeFecha(id) && "Este filtro lleva dentro su propio límite de fecha<strong>" + limiteDeFecha(id) + "</strong>, aunque Fecha diga «Sin Filtro».",
+                      tooltipContent,
+                    ].filter(Boolean).join("<br><br>");
                   } catch (e) {
                     console.warn(`Error parseando metadata para ${id}:`, e);
                   }
@@ -1596,6 +1615,11 @@ filtros estructurados para profesionales sanitarios
       // 4. Inicialización de tooltips
       cargarFiltros().then(() => {
         console.log("Filtros cargados, inicializando tooltips...");
+
+        pintarLimitesDeFecha();
+        document
+          .querySelectorAll('.versions-toggle input[type="radio"]')
+          .forEach((r) => r.addEventListener("change", pintarLimitesDeFecha));
 
         // Un filtro que no se pudo descargar se marca en su botón y, si ya estaba activo (búsqueda
         // recuperada), se avisa junto a la consulta.
@@ -1825,6 +1849,60 @@ filtros estructurados para profesionales sanitarios
         journals: "OR"
       };
 
+      // Los operadores que valen son los que se ven. Al volver atrás, el navegador repone los
+      // desplegables sin avisar: la pantalla decía AND y la consulta salía con OR.
+      function leerOperadores() {
+        document.querySelectorAll(".category-operator").forEach((select) => {
+          categoryOperators[select.dataset.category] = select.value;
+        });
+      }
+      window.addEventListener("pageshow", function () {
+        leerOperadores();
+        updateFilterCounterDisplay();
+        mostrarQueryFinal();
+      });
+
+      // Pinta los botones y su versión S/E desde activeFilters. Un botón apagado con su filtro dentro
+      // de la consulta, o que marca S cuando se aplica E, no se puede quitar desde la pantalla.
+      function pintarFiltros() {
+        document.querySelectorAll(".filter-button").forEach(function (btn) {
+          const base = btn.dataset.base;
+          if (!base) {
+            btn.classList.toggle("active", activeFilters.has(btn.dataset.type));
+            return;
+          }
+          const radio = [...btn.querySelectorAll('input[type="radio"]')].find((r) =>
+            activeFilters.has(base + "_" + r.value)
+          );
+          btn.classList.toggle("active", !!radio);
+          if (radio) radio.checked = true;
+        });
+      }
+
+      // De una lista guardada, los filtros que la pantalla puede representar. Lo que se ajusta se dice.
+      function filtrosRecuperables(guardados) {
+        const conBoton = new Set();
+        document.querySelectorAll(".filter-button").forEach(function (btn) {
+          if (btn.dataset.type) conBoton.add(btn.dataset.type);
+          else btn.querySelectorAll('input[type="radio"]').forEach((r) => conBoton.add(btn.dataset.base + "_" + r.value));
+        });
+        const ajustes = [];
+        const sinBoton = guardados.filter((f) => !conBoton.has(f));
+        if (sinBoton.length) {
+          ajustes.push(`No incluye «${sinBoton.join("», «")}»: esta página no tiene ese filtro.`);
+        }
+        // El defecto anterior podía dejar guardadas las dos versiones de un filtro y el botón solo
+        // representa una. Se conserva S, la amplia, para no perder resultados.
+        const filtros = guardados.filter(function (f) {
+          if (!conBoton.has(f)) return false;
+          const sensible = f.replace(/_especifico$/, "_sensible");
+          if (sensible === f || !guardados.includes(sensible)) return true;
+          ajustes.push(`«${window.etiquetaFiltro(sensible)}» estaba guardado en S y en E a la vez: queda S.`);
+          return false;
+        });
+        return { filtros, ajustes };
+      }
+
       // 9. Funciones de construcción de consultas
 
       // opciones.sinRevistas: la misma consulta sin la categoría de revistas. La usa el contador
@@ -1911,12 +1989,12 @@ filtros estructurados para profesionales sanitarios
           : document.querySelector(`.filter-button[data-type="${id}"]`);
         if (!btn) return id;
         const texto = [...btn.childNodes]
-          .filter((n) => n.nodeType === Node.TEXT_NODE)
+          .filter((n) => n.nodeType === Node.TEXT_NODE && !n.esLimiteDeFecha)
           .map((n) => n.textContent)
           .join(" ")
           .replace(/\s+/g, " ")
           .trim();
-        return (texto || id) + (variante ? (variante[1] === "sensible" ? " (S)" : " (E)") : "");
+        return (texto || id) + (variante ? (variante[1] === "sensible" ? " (S)" : " (E)") : "") + limiteDeFecha(id);
       };
 
       // Añade trending[sb] con AND si el botón está activo y la consulta no lo lleva ya escrito.
@@ -1968,6 +2046,50 @@ filtros estructurados para profesionales sanitarios
         finalQueryBox.textContent = built;
       }
 
+      // PubMed rechaza con un error 400 los enlaces cuya ruta y consulta pasan de 8.192 caracteres
+      // (8.223 con el dominio). Medido el 30/12/2026, por HTTP/1.1 y HTTP/2 y con dos contenidos:
+      // 8.223 abre y 8.224 falla. Su propio buscador sí admite esas consultas, porque a partir de 2.000
+      // caracteres las envía por POST: pegada allí, una de 16.779 dio el mismo recuento que la API.
+      // Para volver a medirlo: tests/buscar-pubmed/limite-enlace.mjs
+      const RUTA_MAXIMA = 8192;
+      function pasaDelLimite(url) {
+        const u = new URL(url); // Como la envía el navegador, que codifica algún carácter más
+        return u.pathname.length + u.search.length > RUTA_MAXIMA;
+      }
+      let consultaLarga = "";
+
+      function abrirEnPubMed(url) {
+        if (!pasaDelLimite(url)) {
+          window.open(url, "_blank");
+          return;
+        }
+        consultaLarga = new URL(url).searchParams.get("term");
+        document.getElementById("enlaceLargoEstado").textContent = "";
+        abrirModal("modalEnlaceLargoFondo");
+        document.getElementById("copiarConsultaLarga").focus();
+      }
+
+      document.getElementById("copiarConsultaLarga").addEventListener("click", async function () {
+        try {
+          await navigator.clipboard.writeText(consultaLarga);
+        } catch {
+          document.getElementById("enlaceLargoEstado").textContent =
+            "El navegador no ha dejado copiar. Cierra este aviso, selecciona la consulta del final de la página y cópiala.";
+          return;
+        }
+        document.getElementById("enlaceLargoEstado").textContent = "Consulta copiada. Pégala en el buscador de PubMed.";
+        window.open("https://pubmed.ncbi.nlm.nih.gov/", "_blank");
+      });
+
+      // Las cifras del panel de análisis también enlazan a PubMed, a veces con la consulta repetida.
+      // «auxclick» es el botón central del ratón, que abre en otra pestaña.
+      ["click", "auxclick"].forEach((tipo) => document.addEventListener(tipo, function (e) {
+        const enlace = e.target.closest?.('a[href^="https://pubmed.ncbi.nlm.nih.gov/?term="]');
+        if (!enlace || e.button > 1 || !pasaDelLimite(enlace.href)) return;
+        e.preventDefault();
+        abrirEnPubMed(enlace.href);
+      }));
+
       function hacerBusqueda() {
         var term = searchTerm.value.trim();
         var finalQ = constructQuery(term);
@@ -1984,7 +2106,7 @@ filtros estructurados para profesionales sanitarios
           url += "&sort=date";
         }
         url += "&size=50";
-        window.open(url, "_blank");
+        abrirEnPubMed(url);
       }
 
       // 10. Event listeners para búsqueda
@@ -2060,6 +2182,7 @@ filtros estructurados para profesionales sanitarios
               ": está seleccionado pero NO forma parte de la consulta. Recarga la página para reintentarlo."
             : "";
         }
+        pintarLimitesDeFecha(); // Limpiar y recuperar cambian S/E sin pulsar el selector
         document.dispatchEvent(new CustomEvent("consulta-cambiada", { detail: { consulta: built } }));
       }
       window.mostrarQueryFinal = mostrarQueryFinal;
@@ -2452,7 +2575,7 @@ filtros estructurados para profesionales sanitarios
   </script>
   <script>
     /* manejo de alerts cuando se ejecutan modales */
-    function mostrarToast(mensaje) {
+    function mostrarToast(mensaje, tipo, duracion = 3000) {
       // Tomamos el div contenedor
       var toastContainer = document.getElementById("toastContainer");
 
@@ -2497,7 +2620,7 @@ filtros estructurados para profesionales sanitarios
       // Añadimos el toast al contenedor
       toastContainer.appendChild(nuevoToast);
 
-      // Temporizador para borrar el toast automáticamente tras 3 segundos
+      // Temporizador para borrar el toast automáticamente (3 segundos si no se pide otra duración)
       setTimeout(function () {
         // Antes de borrarlo, comprobamos si sigue en pantalla
         if (toastContainer.contains(nuevoToast)) {
@@ -2506,7 +2629,7 @@ filtros estructurados para profesionales sanitarios
             toastContainer.style.display = "none";
           }
         }
-      }, 3000); // 3000 ms = 3 segundos
+      }, duracion);
     }
   </script>
   <!-- Gestión de API Key NCBI -->
@@ -2829,6 +2952,30 @@ filtros estructurados para profesionales sanitarios
       </div>
     </div>
   </div>
+  <!-- Modal: consulta demasiado larga para un enlace -->
+  <div class="modal-backdrop" id="modalEnlaceLargoFondo">
+    <div class="modal" id="modalEnlaceLargo" role="dialog" aria-modal="true" aria-labelledby="enlaceLargoTitulo">
+      <div class="modal-header">
+        <h2 class="modal-title" id="enlaceLargoTitulo">Consulta demasiado larga para un enlace</h2>
+        <button class="close-modal" data-close="modalEnlaceLargoFondo" aria-label="Cerrar">
+          &times;
+        </button>
+      </div>
+      <div class="modal-body">
+        <p>
+          PubMed responde con una página de error a los enlaces de más de 8.223 caracteres, y este los
+          supera. Su buscador sí admite la consulta: cópiala y pégala allí. El orden de los resultados se elige en PubMed.
+        </p>
+        <p id="enlaceLargoEstado" role="status"></p>
+        <div class="modal-buttons">
+          <button type="button" class="modal-cancel" data-close="modalEnlaceLargoFondo">Cancelar</button>
+          <button type="button" id="copiarConsultaLarga" class="modal-confirm active">
+            Copiar y abrir PubMed
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
   <!-- Modal API Key -->
   <div class="modal-backdrop" id="modalApiKeyFondo">
     <div class="modal" id="modalApiKey" style="max-width: 600px">
@@ -2928,9 +3075,9 @@ filtros estructurados para profesionales sanitarios
                   font-size: 0.8em;
                   color: var(--text-secondary, #aaa);
                 ">
-              <i class="fas fa-lock"></i> Tu API key se almacena de forma
-              segura en tu navegador local y nunca se envía a servidores
-              externos.
+              <i class="fas fa-lock"></i> Tu API key se guarda en este
+              navegador y solo se envía a NCBI, al pedir los recuentos. No
+              está cifrada: en un ordenador compartido, elimínala al terminar.
             </p>
           </div>
         </div>
