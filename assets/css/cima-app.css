@@ -1347,13 +1347,10 @@ body:has(#med-modal:not(.hidden)) .atajo-cabecera + .tema-selector {
 
 /* No comercializado: atenuación de tarjeta completa (se recupera al pasar el
    ratón para poder leer detalles y usar los botones sin esfuerzo). */
+/* Sin atenuar: con opacidad, su texto no llegaba al contraste mínimo. La distinguen el borde
+   discontinuo, el título en gris y la insignia «No comercializado». */
 .result-card--no-comerc {
-    opacity: 0.55;
     border-style: dashed;
-}
-
-.result-card--no-comerc:hover {
-    opacity: 0.9;
 }
 
 /* Con el panel abierto en escritorio, las LISTAS de tarjetas le dejan su ancho para que
@@ -7167,6 +7164,17 @@ div.section-text th .ft-tras-hueco {
     color: var(--text-muted);
 }
 
+/* El aviso de «no se pudo abrir la ficha» es lo único del panel: deja sitio a la X de cerrar. */
+#modal-body > .ind-parcial {
+    margin-top: 2.75rem;
+}
+
+.orden-grupos {
+    margin: 0 0 var(--space-sm);
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+}
+
 .results-count-parcial {
     color: var(--warning);
     font-weight: 600;
@@ -7736,7 +7744,6 @@ div.section-text th .ft-tras-hueco {
 
 .status-copyright {
     font-size: 0.62rem;
-    opacity: 0.45;
     border-left: 1px solid currentColor;
     padding-left: var(--space-sm);
     margin-left: var(--space-xs);

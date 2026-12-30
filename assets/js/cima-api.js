@@ -53,7 +53,8 @@ class CimaAPI {
     /**
      * Carga la ontología clínica (indicaciones → ATC) desde el JSON externo y la vuelca en
      * `CimaAPI.CLINICAL_DICTIONARY` (fuente que leen búsqueda, autocomplete, sugerencias y cobertura).
-     * Una sola vez; falla en abierto (si no carga, queda el dict vacío y la búsqueda cae al ATC-cache).
+     * Una sola vez. Si no carga, el dict queda vacío, `_clinicalOntologyFallo` lo dice y la siguiente
+     * llamada vuelve a pedirlo: `searchByIndication` no puede contar un fallo como «no reconocido».
      * Ampliable: editar assets/data/clinical-ontology.json y subir el `?v=`.
      */
     async _loadClinicalOntology(url = 'assets/data/clinical-ontology.json?v=20261229a') {
@@ -63,13 +64,17 @@ class CimaAPI {
             .then(r => (r.ok ? r.json() : null))
             .then(data => {
                 const terms = data?.terms;
-                if (terms && typeof terms === 'object') {
-                    CimaAPI.CLINICAL_DICTIONARY = terms;
-                }
+                if (!terms || typeof terms !== 'object') throw new Error('Diccionario de indicaciones sin términos');
+                CimaAPI.CLINICAL_DICTIONARY = terms;
                 this._clinicalOntologyLoaded = true;
+                this._clinicalOntologyFallo = false;
                 return CimaAPI.CLINICAL_DICTIONARY;
             })
-            .catch(() => { this._clinicalOntologyLoaded = true; return CimaAPI.CLINICAL_DICTIONARY; });
+            .catch(() => {
+                this._clinicalOntologyFallo = true;
+                this._clinicalOntologyLoading = null;
+                return CimaAPI.CLINICAL_DICTIONARY;
+            });
         return this._clinicalOntologyLoading;
     }
 
@@ -1334,6 +1339,13 @@ class CimaAPI {
     async searchByIndication(query, options = {}) {
         // Garantizar la ontología cargada antes de una búsqueda real (la precarga suele bastar).
         await this._loadClinicalOntology();
+        // Sin diccionario no se sigue: los nombres ATC darían «no reconocido» o, peor, otra lista
+        // («hipertensión» no es solo C02). Un código ATC no lo necesita.
+        if (this._clinicalOntologyFallo && !/^[A-Z]\d{2}/i.test(query.trim())) {
+            const err = new Error('No se pudo cargar el diccionario de indicaciones');
+            err.code = 'DICCIONARIO_SIN_CARGAR';
+            throw err;
+        }
         // Normalize: lowercase + remove accents for consistent matching
         const normalizedQuery = query.toLowerCase().trim()
             .normalize('NFD').replace(/[\u0300-\u036f]/g, '');

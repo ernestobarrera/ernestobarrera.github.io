@@ -1637,23 +1637,23 @@ class MedCheckApp {
                     <div class="search-options">
                         <label class="search-option" title="Solo comercializados">
                             <input type="checkbox" id="filter-comerc" ${comercChecked}>
-                            <span>Comercializado <span id="cnt-comerc" class="chip-count" style="font-size:0.7rem;opacity:0.7;"></span></span>
+                            <span>Comercializado <span id="cnt-comerc" class="chip-count" style="font-size:0.7rem;opacity:0.9;"></span></span>
                         </label>
                         <label class="search-option" title="Solo genéricos">
                             <input type="checkbox" id="filter-generic" ${genericChecked}>
-                            <span>Genérico <span id="cnt-generic" class="chip-count" style="font-size:0.7rem;opacity:0.7;"></span></span>
+                            <span>Genérico <span id="cnt-generic" class="chip-count" style="font-size:0.7rem;opacity:0.9;"></span></span>
                         </label>
                         <label class="search-option" title="Solo con prescripción">
                             <input type="checkbox" id="filter-receta" ${recetaChecked}>
-                            <span>Receta <span id="cnt-receta" class="chip-count" style="font-size:0.7rem;opacity:0.7;"></span></span>
+                            <span>Receta <span id="cnt-receta" class="chip-count" style="font-size:0.7rem;opacity:0.9;"></span></span>
                         </label>
                         <label class="search-option" title="Solo biosimilares">
                             <input type="checkbox" id="filter-biosimilar" ${biosimilarChecked}>
-                            <span>Biosimilar <span id="cnt-biosimilar" class="chip-count" style="font-size:0.7rem;opacity:0.7;"></span></span>
+                            <span>Biosimilar <span id="cnt-biosimilar" class="chip-count" style="font-size:0.7rem;opacity:0.9;"></span></span>
                         </label>
                         <label class="search-option" id="opt-paralelas" title="Otros registros del mismo medicamento que no publican ficha técnica propia en CIMA. Se dejan fuera porque la información clínica está en el registro que sí la publica, y ese ya aparece en la lista. Nunca se oculta el único registro de un medicamento.">
                             <input type="checkbox" id="filter-paralelas" ${this.filterState?.paralelas ? 'checked' : ''}>
-                            <span>Incluir duplicados <span id="cnt-paralelas" class="chip-count" style="font-size:0.7rem;opacity:0.7;"></span></span>
+                            <span>Incluir duplicados <span id="cnt-paralelas" class="chip-count" style="font-size:0.7rem;opacity:0.9;"></span></span>
                         </label>
                     </div>
                     <button id="search-btn" class="search-btn">Buscar</button>
@@ -4527,6 +4527,10 @@ class MedCheckApp {
      */
     async openIndicationCatalog() {
         await this.api._loadClinicalOntology();
+        if (this.api._clinicalOntologyFallo) {
+            this.showToast('No se pudo cargar el diccionario de indicaciones. Vuelve a intentarlo en unos segundos.', 'warning');
+            return;
+        }
         const dict = CimaAPI.CLINICAL_DICTIONARY || {};
         const norm = (s) => (s || '').toString().toLowerCase()
             .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -10947,7 +10951,7 @@ class MedCheckApp {
                         <button type="button" class="search-clear" title="Borrar" aria-label="Borrar lo escrito" onclick="app._vaciarCaja('supply-search')"><span aria-hidden="true">×</span></button>
                     </div>
                     <div class="supply-sort-wrap">
-                        <select id="supply-sort" class="supply-sort-select" onchange="app.sortSupplyList(this.value)">
+                        <select id="supply-sort" class="supply-sort-select" aria-label="Ordenar la lista" onchange="app.sortSupplyList(this.value)">
                             <option value="fini-desc">Más recientes primero</option>
                             <option value="ffin-asc">Próximos a resolverse</option>
                             <option value="nombre-asc">Orden alfabético</option>
@@ -12940,7 +12944,12 @@ class MedCheckApp {
                 await this._renderMissingFromCimaModal(nregistro);
                 return;
             }
-            this.modalBody.innerHTML = `<div class="error-state"> <p class="text-danger">Error: ${error.message}</p></div> `;
+            console.error('Error al abrir la ficha:', error);
+            this._pintarFalloLectura(this.modalBody, 'No se pudo abrir la ficha', error, {
+                nota: '<strong>No significa que el medicamento no exista.</strong>',
+                enlace: `<a class="section-cima-link" href="https://cima.aemps.es/cima/publico/detalle.html?nregistro=${encodeURIComponent(nregistro)}" target="_blank" rel="noopener">Ver en CIMA ↗</a>`,
+                reintentar: () => this.openMedDetails(nregistro, initialTab, options),
+            });
         }
     }
 
@@ -16451,7 +16460,7 @@ ${conFT ? this._capitulo5Html() : ''}
         if (error && error.status !== 204) {
             caja.dataset.estado = 'error';
             cuerpo.innerHTML = `<p class="seg-estado"><i class="fas fa-exclamation-triangle"></i>
-                No se ha podido cargar la ${sec} desde CIMA. Léela en la ficha antes de prescribir.
+                No se ha podido cargar la ${sec} desde CIMA. Léela en la ficha completa.
                 <button type="button" class="btn btn-sm btn-secondary seg-reintentar">Reintentar</button> ${enlaceCima}</p>`;
             cuerpo.querySelector('.seg-reintentar')?.addEventListener('click', () => this._cargarApartadoSeguridad(med, sec));
             this._bfAlLlegarTexto();
@@ -16764,7 +16773,8 @@ ${conFT ? this._capitulo5Html() : ''}
             this._compactarTextoFT(document.getElementById('indications-section-text'));
             this._bfAlLlegarTexto();
         } catch (err) {
-            container.innerHTML = `<div class="empty-state"><p class="text-danger">Error cargando indicaciones: ${err.message}</p></div>`;
+            console.error('Error loading section 4.1:', err);
+            this._pintarFalloSeccion(container, med, '4.1', err, () => this.loadIndicationsContent(nregistro, medNombre, med));
         }
     }
 
@@ -17469,12 +17479,7 @@ ${conFT ? this._capitulo5Html() : ''}
             this._bfAlLlegarTexto();
         } catch (error) {
             console.error('Error loading section 4.2:', error);
-            container.innerHTML = `
-    <div class="empty-state">
-                    <i class="fas fa-exclamation-triangle" style="color: var(--danger);"></i>
-                    <p>Error al cargar la sección de posología</p>
-                </div>
-    `;
+            this._pintarFalloSeccion(container, med, '4.2', error, () => this.loadPosologyContent(nregistro, medNombre, med));
         }
     }
 
@@ -17535,12 +17540,7 @@ ${conFT ? this._capitulo5Html() : ''}
             this._bfAlLlegarTexto();
         } catch (error) {
             console.error('Error loading section 4.5:', error);
-            container.innerHTML = `
-    <div class="empty-state">
-                    <i class="fas fa-exclamation-triangle" style="color: var(--danger);"></i>
-                    <p>Error al cargar la sección de interacciones</p>
-                </div>
-    `;
+            this._pintarFalloSeccion(container, med, '4.5', error, () => this.loadInteractionsContent(nregistro, med));
         }
     }
 
@@ -17601,12 +17601,7 @@ ${conFT ? this._capitulo5Html() : ''}
             this._bfAlLlegarTexto();
         } catch (error) {
             console.error('Error loading section 4.8:', error);
-            container.innerHTML = `
-    <div class="empty-state">
-                    <i class="fas fa-exclamation-triangle" style="color: var(--danger);"></i>
-                    <p>Error al cargar la sección de reacciones adversas</p>
-                </div>
-    `;
+            this._pintarFalloSeccion(container, med, '4.8', error, () => this.loadAdverseReactionsContent(nregistro, med));
         }
     }
 
@@ -17656,13 +17651,14 @@ ${conFT ? this._capitulo5Html() : ''}
 
         } catch (error) {
             console.error('Error loading AEMPS alerts:', error);
-            container.innerHTML = `
-                <div class="error-state">
-                    <i class="fas fa-exclamation-circle"></i>
-                    <p>Error al cargar alertas de seguridad</p>
-                    <p class="text-muted text-sm">${error.message}</p>
-                </div>
-            `;
+            this._pintarFalloLectura(container, 'No se pudieron cargar las notas de seguridad', error, {
+                nota: '<strong>Este medicamento sí las tiene.</strong>',
+                enlace: `<a class="section-cima-link" href="https://cima.aemps.es/cima/publico/detalle.html?nregistro=${encodeURIComponent(nregistro)}" target="_blank" rel="noopener">Ver en CIMA ↗</a>`,
+                reintentar: () => {
+                    container.innerHTML = '<div class="loading-spinner"></div>';
+                    this.loadAempsAlerts(nregistro);
+                },
+            });
         }
     }
 
@@ -19837,12 +19833,12 @@ ${conFT ? this._capitulo5Html() : ''}
                     <h2 class="modal-title"><i class="fas fa-exchange-alt"></i> Alternativas de Suministro</h2>
                     <p class="modal-subtitle">${medName}</p>
                 </div>
-                <div class="empty-state">
-                    <i class="fas fa-exclamation-circle"></i>
-                    <h3>Error al buscar alternativas</h3>
-                    <p class="text-muted">${error.message}</p>
-                </div>
+                <div data-fallo></div>
             `;
+            this._pintarFalloLectura(this.modalBody.querySelector('[data-fallo]'), 'No se pudieron buscar alternativas', error, {
+                nota: '<strong>No significa que no las haya.</strong>',
+                reintentar: () => this.showSupplyAlternativesByNregistro(nregistro, medName),
+            });
         }
     }
 
@@ -20072,11 +20068,68 @@ ${conFT ? this._capitulo5Html() : ''}
     // UTILITIES
     // ============================================
 
+    /** ¿No hubo respuesta? Cada navegador lo dice distinto: Chrome, Firefox y Safari. */
+    static esFalloDeRed(error) {
+        return /Failed to fetch|NetworkError|Load failed/i.test(error?.message || '');
+    }
+
+    /** Causa de un fallo de lectura, en palabras del que lee: ni códigos HTTP ni nombres internos. */
+    static causaFallo(error) {
+        if (error?.code === 'TIMEOUT') return 'CIMA no ha contestado a tiempo. Suele ser pasajero.';
+        if (MedCheckApp.esFalloDeRed(error)) return 'Puede ser tu conexión o un corte pasajero del servicio.';
+        if (/^API Error/.test(error?.message || '')) return 'El servicio ha respondido con un error. Suele ser pasajero.';
+        return 'Algo ha fallado al leerlo.';
+    }
+
+    /**
+     * Aviso único de fallo de lectura: qué no se pudo cargar, por qué y «Reintentar» (auditoría del
+     * 30/12/2026). `nota` y `enlace` son HTML propio, nunca texto de fuera. El botón se conecta por
+     * código, no con `onclick`: el número de registro puede venir de la URL.
+     */
+    _pintarFalloLectura(caja, titulo, error, { nota = '', enlace = '', reintentar } = {}) {
+        if (!caja) return;
+        caja.innerHTML = `
+            <div class="ind-parcial" role="status">
+                <p><i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+                    <strong>${titulo}.</strong> ${[MedCheckApp.causaFallo(error), nota, enlace].filter(Boolean).join(' ')}</p>
+                <button type="button" class="btn btn-sm btn-secondary" data-reintentar><i class="fas fa-rotate-right" aria-hidden="true"></i> Reintentar</button>
+            </div>`;
+        caja.querySelector?.('[data-reintentar]')?.addEventListener('click', () => reintentar());
+    }
+
+    /** Lo mismo para un apartado de la ficha técnica en su pestaña. */
+    _pintarFalloSeccion(caja, med, seccion, error, cargar) {
+        // Un 204 es una respuesta de CIMA, no un fallo: reintentar no cambia nada.
+        if (error?.code === 'NO_CONTENT') {
+            caja.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-info-circle"></i>
+                    <p>Sección ${seccion} no disponible para este medicamento</p>
+                </div>`;
+            return;
+        }
+        this._pintarFalloLectura(caja, `No se pudo cargar la sección ${seccion}`, error, {
+            nota: '<strong>No significa que esté vacía.</strong>',
+            enlace: med ? this._enlaceSeccionCima(med, seccion) : '',
+            reintentar: () => {
+                caja.innerHTML = '<div class="loading-spinner"></div>';
+                cargar();
+            },
+        });
+    }
+
     handleSearchError(container, error) {
         console.error(error);
 
-        let message = error.message;
+        let message = error.message || '';
         let help = '';
+        // «Reintentar» donde se sabe repetir la búsqueda: Buscar e Indicaciones.
+        const repetir = {
+            'search-results': 'app.performSearch({ preserveFilters: true })',
+            'indication-results': 'app._relanzarIndicacion()',
+        }[container?.id];
+        const boton = repetir
+            ? `<button type="button" class="btn btn-sm btn-secondary" onclick="${repetir}"><i class="fas fa-rotate-right"></i> Reintentar</button>` : '';
 
         // CIMA colgada, no caída: responde al resto pero esta petición se quedó sin contestar y
         // la cortamos nosotros (ver `CimaAPI._request`). Se dice de quién es el problema —no del
@@ -20096,6 +20149,18 @@ ${conFT ? this._capitulo5Html() : ''}
                         segundos o consúltalo en
                         <a href="https://cima.aemps.es/cima/publico/home.html" target="_blank" rel="noopener">CIMA</a>.
                     </p>
+                    ${boton}
+                </div>
+            `;
+        } else if (error.code === 'DICCIONARIO_SIN_CARGAR') {
+            message = 'No se pudo cargar el diccionario de indicaciones';
+            help = `
+                <div class="ind-parcial" role="status">
+                    <p><i class="fas fa-triangle-exclamation"></i>
+                        Es la lista propia de MedCheck que lleva de una indicación a sus grupos ATC.
+                        <strong>No significa que no reconozca lo que has escrito.</strong> Suele ser la conexión: repite la búsqueda en unos segundos.
+                    </p>
+                    ${boton}
                 </div>
             `;
         } else if (error.code === 'BUSQUEDA_SIN_LEER') {
@@ -20108,7 +20173,7 @@ ${conFT ? this._capitulo5Html() : ''}
                         <strong>No significa que no haya</strong>: repite la búsqueda en unos segundos o consúltalo en
                         <a href="https://cima.aemps.es/cima/publico/home.html" target="_blank" rel="noopener">CIMA</a>.
                     </p>
-                    ${container?.id === 'search-results' ? `<button type="button" class="btn btn-sm btn-secondary" onclick="app.performSearch({ preserveFilters: true })"><i class="fas fa-rotate-right"></i> Reintentar</button>` : ''}
+                    ${boton}
                 </div>
             `;
         } else if (error.code === 'TIMEOUT') {
@@ -20121,9 +20186,10 @@ ${conFT ? this._capitulo5Html() : ''}
                         También puedes consultarlo en
                         <a href="https://cima.aemps.es/cima/publico/home.html" target="_blank" rel="noopener">CIMA</a>.
                     </p>
+                    ${boton}
                 </div>
             `;
-        } else if (message.includes('Failed to fetch') || message.includes('NetworkError')) {
+        } else if (MedCheckApp.esFalloDeRed(error)) {
             // Antes hablaba de CORS y de «configurar el proxy de Cloudflare»: información interna
             // que el usuario no puede usar (lo vio Ernesto el 14/11 al probar A0 sin red).
             message = 'No se pudo conectar con CIMA';
@@ -20135,7 +20201,21 @@ ${conFT ? this._capitulo5Html() : ''}
                         segundos o consúltalo en
                         <a href="https://cima.aemps.es/cima/publico/home.html" target="_blank" rel="noopener">CIMA</a>.
                     </p>
-                    ${container?.id === 'search-results' ? `<button type="button" class="btn btn-sm btn-secondary" onclick="app.performSearch({ preserveFilters: true })"><i class="fas fa-rotate-right"></i> Reintentar</button>` : ''}
+                    ${boton}
+                </div>
+            `;
+        } else {
+            // El texto técnico («API Error: 503») se queda en la consola.
+            message = 'No se pudo completar la consulta';
+            help = `
+                <div class="ind-parcial" role="status">
+                    <p><i class="fas fa-triangle-exclamation"></i>
+                        ${MedCheckApp.causaFallo(error)}
+                        <strong>No significa que no haya medicamentos</strong>: repite la búsqueda en unos
+                        segundos o consúltalo en
+                        <a href="https://cima.aemps.es/cima/publico/home.html" target="_blank" rel="noopener">CIMA</a>.
+                    </p>
+                    ${boton}
                 </div>
             `;
         }
@@ -21468,12 +21548,12 @@ ${conFT ? this._capitulo5Html() : ''}
             <div class="results-control-bar">
                 <div class="control-row-main">
                     <div class="control-section">
-                        <select id="group-by-select" class="control-select">
+                        <select id="group-by-select" class="control-select" aria-label="Agrupar los resultados">
                             <option value="atc" ${this.groupingState.groupBy === 'atc' ? 'selected' : ''}>Agrupar ATC</option>
                             <option value="activeIngredient" ${this.groupingState.groupBy === 'activeIngredient' ? 'selected' : ''}>Agrupar por principio activo</option>
                             <option value="none" ${this.groupingState.groupBy === 'none' ? 'selected' : ''}>Sin agrupar</option>
                         </select>
-                        <select id="sort-by-select" class="control-select">
+                        <select id="sort-by-select" class="control-select" aria-label="Ordenar los medicamentos" title="Ordena los medicamentos dentro de cada grupo">
                             <option value="nameAsc" ${this.groupingState.sortBy === 'nameAsc' ? 'selected' : ''}>Nombre A-Z</option>
                             <option value="nameDesc" ${this.groupingState.sortBy === 'nameDesc' ? 'selected' : ''}>Nombre Z-A</option>
                             <option value="doseAsc" ${this.groupingState.sortBy === 'doseAsc' ? 'selected' : ''}>Dosis ↑</option>
@@ -21520,7 +21600,7 @@ ${conFT ? this._capitulo5Html() : ''}
                             ${formOptions}
                         </select>` : ''}
                         ${labs.length > 1 ? `
-                        <select id="lab-filter" class="control-select">
+                        <select id="lab-filter" class="control-select" aria-label="Filtrar por laboratorio">
                             <option value="">🏭 Lab</option>
                             ${labOptions}
                         </select>` : ''}
@@ -21535,11 +21615,11 @@ ${conFT ? this._capitulo5Html() : ''}
                     <div class="control-section" style="gap:var(--space-md);">
                         ${showEFG ? `<label class="search-option${this._casillaCero(efgCount, snap.generic, snap).cls}" title="${this._casillaCero(efgCount, snap.generic, snap, 'Solo genéricos', 'es genérico').title}">
                             <input type="checkbox" id="efg-filter" ${snap.generic ? 'checked' : ''}${this._casillaCero(efgCount, snap.generic, snap).dis}>
-                            <span>Genérico <span class="chip-count" style="font-size:0.7rem;opacity:0.7;">${efgCount}</span></span>
+                            <span>Genérico <span class="chip-count" style="font-size:0.7rem;opacity:0.9;">${efgCount}</span></span>
                         </label>` : ''}
                         ${showEFG ? `<label class="search-option${this._casillaCero(recetaCount, snap.receta, snap).cls}" title="${this._casillaCero(recetaCount, snap.receta, snap, 'Solo con receta', 'necesita receta').title}">
                             <input type="checkbox" id="receta-filter" ${snap.receta ? 'checked' : ''}${this._casillaCero(recetaCount, snap.receta, snap).dis}>
-                            <span>Con receta <span class="chip-count" style="font-size:0.7rem;opacity:0.7;">${recetaCount}</span></span>
+                            <span>Con receta <span class="chip-count" style="font-size:0.7rem;opacity:0.9;">${recetaCount}</span></span>
                         </label>` : ''}
                         ${/*
                             El contrario de «Con receta», en la misma dimensión y con OR (petición de
@@ -21549,15 +21629,15 @@ ${conFT ? this._capitulo5Html() : ''}
                         */''}
                         ${showEFG ? `<label class="search-option${this._casillaCero(sinRecetaCount, snap.sinReceta, snap).cls}" title="${this._casillaCero(sinRecetaCount, snap.sinReceta, snap, 'Solo sin receta (de venta libre en farmacia)', 'se dispensa sin receta').title}">
                             <input type="checkbox" id="sin-receta-filter" ${snap.sinReceta ? 'checked' : ''}${this._casillaCero(sinRecetaCount, snap.sinReceta, snap).dis}>
-                            <span>Sin receta <span class="chip-count" style="font-size:0.7rem;opacity:0.7;">${sinRecetaCount}</span></span>
+                            <span>Sin receta <span class="chip-count" style="font-size:0.7rem;opacity:0.9;">${sinRecetaCount}</span></span>
                         </label>` : ''}
                         ${showEFG ? `<label class="search-option${this._casillaCero(biosimilarCount, snap.biosimilar, snap).cls}" title="${this._casillaCero(biosimilarCount, snap.biosimilar, snap, 'Solo biosimilares', 'es biosimilar').title}">
                             <input type="checkbox" id="biosimilar-filter" ${snap.biosimilar ? 'checked' : ''}${this._casillaCero(biosimilarCount, snap.biosimilar, snap).dis}>
-                            <span>Biosimilar <span class="chip-count" style="font-size:0.7rem;opacity:0.7;">${biosimilarCount}</span></span>
+                            <span>Biosimilar <span class="chip-count" style="font-size:0.7rem;opacity:0.9;">${biosimilarCount}</span></span>
                         </label>` : ''}
                         ${showEFG && paralelasEnUniverso > 0 ? `<label class="search-option${soloQuedanParalelas ? ' search-option--alerta' : ''}" title="${this._escapeHtml(tipParalelas)}">
                             <input type="checkbox" id="paralelas-filter" ${snap.paralelas ? 'checked' : ''}>
-                            <span>Incluir duplicados <span class="chip-count" style="font-size:0.7rem;opacity:0.7;">${paralelasEnUniverso}</span></span>
+                            <span>Incluir duplicados <span class="chip-count" style="font-size:0.7rem;opacity:0.9;">${paralelasEnUniverso}</span></span>
                         </label>` : ''}
                         ${/*
                             SE PINTA SIEMPRE, OCULTO SI EL ÍNDICE AÚN NO ESTÁ, y se revela cuando
@@ -21589,11 +21669,11 @@ ${conFT ? this._capitulo5Html() : ''}
                         <span class="fin-filter-group" id="financiacion-filter-wrap" ${this._financingIndexUsable ? '' : 'hidden'}>
                             <label class="search-option${this._casillaCero(financiadoCount, snap.financiacion.has('fin'), snap).cls}" data-tip="${this._escapeHtml(tipFinanciado)}" data-motivo-cero="consta como financiado por el SNS" title="${this._casillaCero(financiadoCount, snap.financiacion.has('fin'), snap, tipFinanciado, 'consta como financiado por el SNS').title}">
                                 <input type="checkbox" class="financiacion-filter" value="fin" ${snap.financiacion.has('fin') ? 'checked' : ''}${this._casillaCero(financiadoCount, snap.financiacion.has('fin'), snap).dis}>
-                                <span>Financiado <span class="chip-count" data-fin-count="fin" style="font-size:0.7rem;opacity:0.7;">${financiadoCount}</span></span>
+                                <span>Financiado <span class="chip-count" data-fin-count="fin" style="font-size:0.7rem;opacity:0.9;">${financiadoCount}</span></span>
                             </label>
                             <label class="search-option${this._casillaCero(sinCoberturaCount, snap.financiacion.has('nofin'), snap).cls}" data-tip="${this._escapeHtml(tipFinanciado)}" data-motivo-cero="consta sin cobertura del SNS" title="${this._casillaCero(sinCoberturaCount, snap.financiacion.has('nofin'), snap, tipFinanciado, 'consta sin cobertura del SNS').title}">
                                 <input type="checkbox" class="financiacion-filter" value="nofin" ${snap.financiacion.has('nofin') ? 'checked' : ''}${this._casillaCero(sinCoberturaCount, snap.financiacion.has('nofin'), snap).dis}>
-                                <span>Sin cobertura SNS <span class="chip-count" data-fin-count="nofin" style="font-size:0.7rem;opacity:0.7;">${sinCoberturaCount}</span></span>
+                                <span>Sin cobertura SNS <span class="chip-count" data-fin-count="nofin" style="font-size:0.7rem;opacity:0.9;">${sinCoberturaCount}</span></span>
                             </label>
                         </span>
                         ${/*
@@ -21614,11 +21694,11 @@ ${conFT ? this._capitulo5Html() : ''}
                         </label>
                         ${(nH > 0 || !snap.mostrarH) ? `<label class="search-option" title="Uso hospitalario: solo se dispensa en farmacia de hospital. Desmárcalo para quitarlos de la lista.">
                             <input type="checkbox" id="mostrar-h-filter" ${snap.mostrarH ? 'checked' : ''}>
-                            <span>Mostrar H <span class="chip-count" style="font-size:0.7rem;opacity:0.7;">${nH}</span></span>
+                            <span>Mostrar H <span class="chip-count" style="font-size:0.7rem;opacity:0.9;">${nH}</span></span>
                         </label>` : ''}
                         ${(nDH > 0 || !snap.mostrarDH) ? `<label class="search-option" title="Diagnóstico hospitalario: la prescripción se inicia en el hospital, pero SÍ puede dispensarse en oficina de farmacia. Es distinto del uso hospitalario.">
                             <input type="checkbox" id="mostrar-dh-filter" ${snap.mostrarDH ? 'checked' : ''}>
-                            <span>Mostrar diagnóstico hospitalario (DH) <span class="chip-count" style="font-size:0.7rem;opacity:0.7;">${nDH}</span></span>
+                            <span>Mostrar diagnóstico hospitalario (DH) <span class="chip-count" style="font-size:0.7rem;opacity:0.9;">${nDH}</span></span>
                         </label>` : ''}
                     </div>
                     ${panelExtra}
@@ -22066,6 +22146,20 @@ ${conFT ? this._capitulo5Html() : ''}
     }
 
     /**
+     * Criterio real del orden de los grupos, dicho encima de ellos. El selector dice «Nombre A-Z»,
+     * pero eso ordena los medicamentos DENTRO de cada grupo; los grupos van por tamaño, y sin
+     * decirlo el primero se puede leer como el preferente (auditoría del 30/12/2026).
+     */
+    _ordenGruposHtml(groups) {
+        if (!Array.isArray(groups) || groups.length < 2) return '';
+        const mayor = Math.max(...groups.map(g => g.meds.length));
+        const criterio = groups[0].meds.length < mayor
+            ? 'Primero, lo que has buscado; los demás grupos, por número de medicamentos.'
+            : 'Grupos por número de medicamentos, de más a menos.';
+        return `<p class="orden-grupos">${criterio} No es un orden de preferencia clínica.</p>`;
+    }
+
+    /**
      * Renders grouped results with collapsible sections
      */
     renderGroupedResults(groups, searchQuery) {
@@ -22095,7 +22189,7 @@ ${conFT ? this._capitulo5Html() : ''}
             `;
         }
 
-        return groups.map(group => {
+        return this._ordenGruposHtml(groups) + groups.map(group => {
             const groupId = this.buildGroupId(group.name);
             const isCollapsed = this.groupingState.collapsedGroups.has(groupId);
             const isExpanded = this.groupingState.expandedGroups?.has(groupId);
@@ -22680,8 +22774,17 @@ ${conFT ? this._capitulo5Html() : ''}
         // CIMA lo mismo y salga la misma lista (ver `searchBySubstance`).
         if (this._sustanciaElegida?.sustancia === this.lastSearchQuery) params.de = this._sustanciaElegida.consulta;
         params.type = this.lastSearchFilters?.searchType || 'pa';
-        if (this.lastSearchFilters?.comerc) params.comerc = '1';
+        params.comerc = this._soloComercializados() ? '1' : '0';
         return { ...params, ...this._facetURLParams(), ...this._groupingURLParams() };
+    }
+
+    /**
+     * Ámbito que pide un enlace: solo comercializados, salvo que diga `comerc=0`. El atajo desde la
+     * historia clínica no trae el dato, y leer su falta como «desmarcado» abría otra lista que la
+     * de teclear lo mismo: metformina, 276 frente a 129 (auditoría del 30/12/2026).
+     */
+    static comercDeURL(params) {
+        return String(params?.comerc ?? '') !== '0';
     }
 
     /**
@@ -22703,6 +22806,9 @@ ${conFT ? this._capitulo5Html() : ''}
             params.indication = this.lastIndicationQuery;
         }
         if (!params.atc && !params.indication) return { ...params, ...this._groupingURLParams() };
+        // Solo cuando se aparta de lo normal: un enlace de Indicaciones sin el dato ya abría con
+        // «Comercializado» marcado, y desmarcarlo no viajaba.
+        if (!this._soloComercializados()) params.comerc = '0';
         return { ...params, ...this._facetURLParams(), ...this._groupingURLParams() };
     }
 
@@ -22890,7 +22996,7 @@ ${conFT ? this._capitulo5Html() : ''}
             // restauran desde el serializador único.
             const filterComerc = document.getElementById('filter-comerc');
             if (filterComerc) {
-                filterComerc.checked = params.comerc === '1';
+                filterComerc.checked = MedCheckApp.comercDeURL(params);
             }
             this._restoreFiltersFromURL(params);
 
@@ -22970,6 +23076,7 @@ ${conFT ? this._capitulo5Html() : ''}
             // con `preserveFilters` para no borrarlas justo después de leerlas. Mismo orden
             // que las otras dos ramas de restauración.
             this._restoreFiltersFromURL(params);
+            this.lastSearchFilters = { ...this.lastSearchFilters, comerc: MedCheckApp.comercDeURL(params) };
             this.searchByATCCode(atcCode, label, breadcrumb, { preserveFilters: true, fromURL: true });
             return;
         }
@@ -22986,6 +23093,7 @@ ${conFT ? this._capitulo5Html() : ''}
             }
             this.lastIndicationQuery = params.indication;
             this._restoreFiltersFromURL(params);
+            this.lastSearchFilters = { ...this.lastSearchFilters, comerc: MedCheckApp.comercDeURL(params) };
             // preserveFilters: las facetas acaban de restaurarse desde el enlace.
             this.performIndicationSearch({ preserveFilters: true, fromURL: true });
             return;
@@ -29978,7 +30086,7 @@ ${conFT ? this._capitulo5Html() : ''}
         }
         // Lo mismo con la ontología, de la que sale la clase clínica (normalmente ya precargada;
         // si no carga, falla en abierto y simplemente no se ofrece la clase).
-        if (this.api && !this.api._clinicalOntologyLoaded && typeof this.api._loadClinicalOntology === 'function') {
+        if (this.api && !this.api._clinicalOntologyLoaded && !this.api._clinicalOntologyFallo && typeof this.api._loadClinicalOntology === 'function') {
             this.api._loadClinicalOntology().then(reanudar);
             return;
         }
@@ -30133,6 +30241,7 @@ ${conFT ? this._capitulo5Html() : ''}
                     </div>
                     <div class="evidence-interp" id="evidence-interp" aria-live="polite" hidden></div>
                 </div>
+                <div id="evidence-fallo" role="status" hidden></div>
                 <div class="evidence-filter-list">
                     <a class="evidence-filter-item evidence-filter-item--total" id="evlink-total" href="#" target="_blank" rel="noopener">
                         <span class="evidence-filter-icon"><i class="fas fa-database"></i></span>
@@ -30152,7 +30261,7 @@ ${conFT ? this._capitulo5Html() : ''}
                     ${filterDefs.map(f => `
                         <div class="evidence-filter-row" data-fid="${f.id}">
                             <label class="evidence-filter-check" title="Combinar con otros filtros (AND / OR)">
-                                <input type="checkbox" class="evidence-filter-check-input" data-fid="${f.id}"${f.defaultChecked ? ' checked' : ''}>
+                                <input type="checkbox" class="evidence-filter-check-input" aria-label="Combinar «${this._escapeHtml(f.label)}» con otros filtros" data-fid="${f.id}"${f.defaultChecked ? ' checked' : ''}>
                             </label>
                             <a class="evidence-filter-item" id="evlink-${f.id}" href="#" target="_blank" rel="noopener">
                                 <span class="evidence-filter-icon"><i class="fas ${f.icon}"></i></span>
@@ -30601,7 +30710,10 @@ ${conFT ? this._capitulo5Html() : ''}
         const dataAll  = resAll.status === 'fulfilled' ? resAll.value : null;
         const nAll     = Number.isFinite(dataAll?.count) ? dataAll.count : null;
 
-        if (nAll === null) { applyStaticFallback(); return; }
+        if (nAll === null) {
+            if (countEl) countEl.innerHTML = this._evRegistroFalloHtml('reec', 'REec', () => this._loadReecCount(drugTerm));
+            return;
+        }
 
         // Conteo total. Es el resultado COMPLETO del servicio de datos de REec (búsqueda amplia
         // multi-campo, todos los estados); la web de REec, al abrir el enlace, usa su búsqueda
@@ -30672,9 +30784,22 @@ ${conFT ? this._capitulo5Html() : ''}
         studiesEl.innerHTML = orderNote + rows + footer;
     }
 
+    /** Celda de un registro de ensayos que no contestó: se dice, y se puede repetir ahí mismo. */
+    _evRegistroFalloHtml(id, nombre, reintentar) {
+        (this._evReintentoRegistro = this._evReintentoRegistro || {})[id] = reintentar;
+        const t = `${nombre} no ha contestado. No significa que no haya estudios. Pulsa para reintentar.`;
+        return `<button type="button" class="evidence-count-retry" title="${t}" aria-label="${t}" onclick="event.preventDefault();event.stopPropagation();app._reintentarRegistro('${id}')">sin respuesta <i class="fas fa-rotate-right" aria-hidden="true"></i></button>`;
+    }
+
+    _reintentarRegistro(id) {
+        const el = document.getElementById(`evcount-${id}`);
+        if (el) el.innerHTML = '<i class="fas fa-circle-notch fa-spin evidence-count-spin"></i>';
+        return this._evReintentoRegistro?.[id]?.();
+    }
+
     /**
      * Contador y desglose de ClinicalTrials.gov. Mismo patrón que _loadReecCount: si el registro
-     * no responde, se vuelve a la insignia estática — nunca se pinta un cero que no se ha medido.
+     * no responde, se dice y se ofrece reintentar — nunca se pinta un cero que no se ha medido.
      *
      * Las etiquetas del registro llegan en inglés y en MAYÚSCULAS (INTERVENTIONAL, PHASE3,
      * ACTIVE_NOT_RECRUITING). Se traducen para leerlas, pero SIN reagrupar: cada valor del
@@ -30718,7 +30843,11 @@ ${conFT ? this._capitulo5Html() : ''}
         if (this._ctgovCountCycle !== cycleId) return;
 
         const n = Number.isFinite(data?.count) ? data.count : null;
-        if (n === null) { applyStaticFallback(); return; }
+        if (n === null) {
+            applyStaticFallback();
+            if (countEl) countEl.innerHTML = this._evRegistroFalloHtml('ct', 'ClinicalTrials.gov', () => this._loadCtgovCount(drugTerm, confidence));
+            return;
+        }
 
         // Confianza baja Y cero: los dos únicos casos que producen ese cero son «no hay ensayos»
         // y «la consulta iba en español», y desde aquí no se pueden separar. No se afirma
@@ -30991,6 +31120,7 @@ ${conFT ? this._capitulo5Html() : ''}
                 // El fichero del filtro (.txt) no cargó: ofrecer reintento, no un "–" mudo.
                 const el = document.getElementById(`evcount-${req.id}`);
                 if (el) el.innerHTML = this._evCountErrorHtml(req.id);
+                this._evRevisarFallos();
                 continue;
             }
 
@@ -31028,6 +31158,7 @@ ${conFT ? this._capitulo5Html() : ''}
                     const el = document.getElementById(`evcount-${r.id}`);
                     if (el) el.innerHTML = this._evCountErrorHtml(r.id);
                 }
+                this._evRevisarFallos();
             })(req, cycleId);
         }
 
@@ -31036,6 +31167,7 @@ ${conFT ? this._capitulo5Html() : ''}
         // Refrescar la barra de combinación si hay ≥2 filtros seleccionados
         // (se ejecuta sin esperar; el método debouncea internamente vía cycle).
         this._updateEvidenceCombineBar();
+        this._evRevisarFallos();
 
         // Sparkline temporal: sólo se recalcula si el término cambió (no en cambios de slider).
         // No bloquea la UX principal: arranca tras el grid y respeta su propio rate-limit.
@@ -31052,7 +31184,7 @@ ${conFT ? this._capitulo5Html() : ''}
     // HTML del estado de error de una celda de conteo: botón de reintento (no un "–" mudo).
     // stopPropagation/preventDefault evitan abrir el enlace a PubMed del <a> contenedor.
     _evCountErrorHtml(id) {
-        return `<button type="button" class="evidence-count-retry" title="No se pudo cargar — clic para reintentar" onclick="event.preventDefault();event.stopPropagation();app.retryEvidenceCount('${id}')"><i class="fas fa-rotate-right"></i></button>`;
+        return `<button type="button" class="evidence-count-retry" data-pubmed title="No se pudo cargar — clic para reintentar" aria-label="No se pudo cargar: reintentar" onclick="event.preventDefault();event.stopPropagation();app.retryEvidenceCount('${id}')"><i class="fas fa-rotate-right"></i></button>`;
     }
 
     // Reintenta el conteo de una sola fila. Si el filtro nunca cargó su query (.txt falló),
@@ -31097,6 +31229,42 @@ ${conFT ? this._capitulo5Html() : ''}
             if (this._evidenceCountCycle !== cycle) return;
             if (el) el.innerHTML = this._evCountErrorHtml(id);
         }
+        this._evRevisarFallos();
+    }
+
+    /**
+     * Aviso sobre la lista de PubMed cuando faltan recuentos. Se decide por lo que hay en pantalla
+     * (celdas con botón de reintento y gráfica incompleta), así no puede contradecirla.
+     */
+    _evRevisarFallos() {
+        const aviso = document.getElementById('evidence-fallo');
+        if (!aviso) return;
+        const celdas = document.querySelectorAll('.evidence-count-retry[data-pubmed]').length;
+        const grafica = document.getElementById('evidence-sparkline')?.dataset.incompleta === '1';
+        aviso.hidden = !celdas && !grafica;
+        if (aviso.hidden) { aviso.innerHTML = ''; return; }
+        const que = celdas ? `${celdas === 1 ? 'Falta 1 recuento' : `Faltan ${celdas} recuentos`} de PubMed` : 'La gráfica por bienios está incompleta';
+        aviso.innerHTML = `
+            <div class="ind-parcial">
+                <p><i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+                    <strong>${que}</strong>: no se pudieron leer. No significa que no haya artículos.</p>
+                <button type="button" class="btn btn-sm btn-secondary" onclick="app._reintentarEvidencia()"><i class="fas fa-rotate-right" aria-hidden="true"></i> Reintentar</button>
+            </div>`;
+    }
+
+    /** «Reintentar» de Evidencia: repite la carga; lo ya contado sale de la caché. */
+    _reintentarEvidencia() {
+        const term = this._evidenceEffectiveTerm();
+        if (!term || !this._evFilterDefs) return;
+        const days = parseInt(document.getElementById('evidence-date-slider')?.dataset.days ?? '0', 10);
+        for (const [id, v] of this._evidenceFilterQueryCache || []) if (!v?.query) this._evidenceFilterQueryCache.delete(id);
+        document.querySelectorAll('.evidence-count-retry[data-pubmed]').forEach(b => {
+            b.outerHTML = '<i class="fas fa-circle-notch fa-spin evidence-count-spin"></i>';
+        });
+        const svg = document.getElementById('evidence-sparkline');
+        if (svg?.dataset.incompleta === '1') { delete svg.dataset.incompleta; delete svg.dataset.term; }
+        this._evRevisarFallos();
+        this._loadEvidenceFiltersAndCount(term, this._evFilterDefs, days);
     }
 
     // Carga 10 conteos en bins de 2 años (últimos 20 años) para dibujar la sparkline
@@ -31130,7 +31298,9 @@ ${conFT ? this._capitulo5Html() : ''}
         }).join('');
 
         const counts = new Array(bins.length).fill(null);
+        if (svg.dataset) delete svg.dataset.incompleta;
         this._renderEvidenceSparkline(svg, meta, bins, counts);
+        const tareas = [];
 
         // Sin retardos manuales: la cola compartida (_enqueueNcbi) ya espacia estas
         // peticiones tras las del grid, que se encolaron primero. Encolarlas todas seguidas.
@@ -31145,8 +31315,8 @@ ${conFT ? this._capitulo5Html() : ''}
                 continue;
             }
 
-            ((idx, q, cycle) => {
-                this._fetchPubmedCount(q, () => this._evSparklineCycle === cycle)
+            tareas.push(((idx, q, cycle) => {
+                return this._fetchPubmedCount(q, () => this._evSparklineCycle === cycle)
                     .then(count => {
                         if (count == null || this._evSparklineCycle !== cycle) return;
                         this._evidenceCountCache.set(q, count);
@@ -31159,8 +31329,17 @@ ${conFT ? this._capitulo5Html() : ''}
                         if (this._evSparklineCycle !== cycle) return;
                         this._renderEvidenceSparkline(svg, meta, bins, counts);
                     });
-            })(i, query, cycleId);
+            })(i, query, cycleId));
         }
+
+        // Terminado: lo que falte ya no está «cargando», no se pudo leer, y se dice.
+        await Promise.all(tareas);
+        if (this._evSparklineCycle !== cycleId) return;
+        const faltan = counts.filter(c => c == null).length;
+        if (!faltan) return;
+        svg.dataset.incompleta = '1';
+        if (meta) meta.textContent = faltan === bins.length ? 'sin respuesta de PubMed' : `faltan ${faltan} de ${bins.length} bienios`;
+        this._evRevisarFallos();
     }
 
     _renderEvidenceSparkline(svg, meta, bins, counts) {

@@ -7,7 +7,7 @@
  * proyecto se ha hecho daño antes (sesión 40: insignias que el dato no sostenía).
  *
  * Lo que exige:
- *   1. El registro no responde → insignia estática, NUNCA un cero. Un cero no medido es mentira.
+ *   1. El registro no responde → se dice y se puede repetir, NUNCA un cero. Un cero no medido es mentira.
  *   2. Cero real medido → se pinta 0, y con la clase de "cero" para que no parezca un fallo.
  *   3. Desglose omitido por volumen → se DICE por qué; no se enseña un desglose parcial junto a
  *      un total exacto.
@@ -100,17 +100,17 @@ const desgloseBase = {
     nota_fase: 'un estudio puede declarar varias fases (p. ej. PHASE2/PHASE3): las fases no suman el total',
 };
 
-// 1 · el registro no responde → insignia estática, jamás un cero
+// 1 · el registro no responde → se dice, jamás un cero
 let app = nuevaApp(null);
 await app._loadCtgovCount('lercanidipine');
-check('1 · sin respuesta → insignia estática, no un cero',
-    /EEUU · FDA\/NIH/.test(cuenta()) && !/>0</.test(cuenta()), cuenta());
+check('1 · sin respuesta → lo dice y deja repetir, no un cero',
+    /sin respuesta/.test(cuenta()) && /_reintentarRegistro/.test(cuenta()) && !/>0</.test(cuenta()), cuenta());
 
 // 1b · respuesta con error del Worker (count null) → igual
 app = nuevaApp({ ok: false, error: 'ctgov_upstream_error', count: null, desglose: null });
 await app._loadCtgovCount('lercanidipine');
-check('1b · error del registro → insignia estática, no un cero',
-    /EEUU · FDA\/NIH/.test(cuenta()), cuenta());
+check('1b · error del registro → lo dice y deja repetir, no un cero',
+    /sin respuesta/.test(cuenta()) && !/>0</.test(cuenta()), cuenta());
 
 // 2 · cero REAL medido → se pinta, con la clase de cero
 app = nuevaApp({ ok: true, count: 0, desglose: { analizados: 0, tipo: [], fase: [], estado: [] } });
