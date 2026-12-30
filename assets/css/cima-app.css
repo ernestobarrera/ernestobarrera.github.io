@@ -3049,15 +3049,6 @@ a.badge-seguimiento:focus-visible {
     border-bottom: none;
 }
 
-/* Highlight generic medications */
-.equiv-table tr.equiv-row-generic td {
-    background: rgba(var(--emerald-tint-rgb), 0.06);
-}
-
-.equiv-table tr.equiv-row-generic:hover td {
-    background: rgba(var(--emerald-tint-rgb), 0.1);
-}
-
 /* Old equiv-summary kept for backward compatibility but overridden above */
 
 
@@ -18198,12 +18189,7 @@ body:has(#med-modal:not(.hidden)) .atajo-cabecera { display: none; }
         border-bottom: 1px solid var(--border-default);
     }
 
-    .equiv-table tr.equiv-row-generic {
-        background: rgba(var(--emerald-tint-rgb), 0.06);
-    }
-
-    .equiv-table tr td,
-    .equiv-table tr.equiv-row-generic td {
+    .equiv-table tr td {
         grid-column: 1;
         padding: 2px 0;
         border: 0;

@@ -4013,7 +4013,8 @@ class MedCheckApp {
      */
     _renderProductTypeBadges(med) {
         const badges = [];
-        if (med.generico) badges.push('<span class="badge badge-success">Genérico</span>');
+        // Gris y no verde (auditoría 30/12/2026): ser genérico es un dato, no una ventaja.
+        if (med.generico) badges.push('<span class="badge badge-neutral">Genérico</span>');
         // Identidad del producto, NO regla jurídica. Son dos capas distintas:
         //  - `biosimilar === true` (CIMA) → el producto se autorizó como biosimilar.
         //  - `nosustituible.id === 1` → el producto está en la lista de NO SUSTITUIBLES
@@ -10328,7 +10329,7 @@ class MedCheckApp {
                 </p>
                 <p class="text-muted mb-md">
                     <strong>${results.length}</strong> presentaciones encontradas
-                    (<span class="text-success">${genericos.length} genéricos</span>,
+                    (${genericos.length} genéricos,
                     ${marcas.length} marcas${biosimilares.length > 0 ? `, <strong>${biosimilares.length}</strong> biosimilares` : ''})
                 </p>
             </div>
@@ -10420,7 +10421,7 @@ class MedCheckApp {
             // pero limitado a la tipología para no saturar la columna en móvil).
             let tipoBadge;
             if (isGeneric) {
-                tipoBadge = '<span class="badge badge-success">Genérico</span>';
+                tipoBadge = '<span class="badge badge-neutral">Genérico</span>';
             } else if (med.biosimilar) {
                 tipoBadge = '<span class="badge badge-biosimilar" title="Autorizado como medicamento biosimilar (CIMA/AEMPS)"><i class="fas fa-dna"></i> Biosimilar</span>';
             } else if (med.nosustituible && med.nosustituible.id === 1) {
@@ -10430,7 +10431,7 @@ class MedCheckApp {
             }
 
             return `
-                <tr class="${isGeneric ? 'equiv-row-generic' : ''}">
+                <tr>
                     <td>
                         <strong>${nombre}</strong>
                         ${dosis || forma ? `<br><span class="text-muted text-xs">${[dosis, forma].filter(Boolean).join(' · ')}</span>` : ''}
@@ -20275,7 +20276,7 @@ ${conFT ? this._capitulo5Html() : ''}
                  data-forma="${this._escapeHtml(formaSimp)}" data-generico="${med.generico === true}">
                 <div class="alternative-card-header">
                     <span class="alternative-name">${med.nombre}</span>
-                    ${med.generico ? '<span class="badge badge-success badge-xs">EFG</span>' : ''}
+                    ${med.generico ? '<span class="badge badge-neutral badge-xs">EFG</span>' : ''}
                 </div>
                 <div class="alternative-card-meta">
                     ${dosis ? `<span class="alternative-dose">${dosis}</span>` : ''}
@@ -26238,7 +26239,7 @@ ${conFT ? this._capitulo5Html() : ''}
         const accentColor = atcInfo?.color || 'var(--text-muted)';
         const viewsText = fav.viewCount > 0 ? `<span class="fav-card-views" title="Veces consultado"><i class="fas fa-eye"></i> ${fav.viewCount}</span>` : '';
         const badgesTags = [];
-        if (fav.generico) badgesTags.push('<span class="badge badge-success badge-xs" title="Genérico (EFG)">Gen.</span>');
+        if (fav.generico) badgesTags.push('<span class="badge badge-neutral badge-xs" title="Genérico (EFG)">Gen.</span>');
         if (fav.biosimilar) badgesTags.push('<span class="badge badge-biosimilar badge-xs" title="Autorizado como medicamento biosimilar (CIMA/AEMPS)"><i class="fas fa-dna"></i> Biosim.</span>');
         if (fav.triangulo) badgesTags.push(this._badgeSeguimientoAdicional({ compacto: true }));
         if (this._isHospitalUse(fav)) badgesTags.push('<span class="badge badge-hospital badge-xs" title="Uso Hospitalario — solo farmacia hospitalaria"><i class="fas fa-hospital"></i> H</span>');

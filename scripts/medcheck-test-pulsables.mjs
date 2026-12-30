@@ -72,6 +72,15 @@ for (const c of INFORMATIVAS) {
     ok(malas.length === 0, `.${c} (informativa) va sin anillo ni borde`, malas.map(r => r.sel).join(' | '));
 }
 
+// ── 3. «Genérico» no lleva color de favorable (auditoría 30/12/2026) ─────────
+// Ser genérico es un dato del registro, no una ventaja: ni la insignia ni el recuento ni la fila de
+// Equivalencias van en verde. Cuatro superficies: tarjeta y ficha, Equivalencias, alternativas y favoritos.
+const genericos = f => [...f.matchAll(/<span class="([^"]*)"[^<>]*>(?:Genérico|EFG|Gen\.|\$\{genericos\.length\} genéricos)<\/span>/g)].map(m => m[1]);
+const enVerde = f => genericos(f).filter(c => /success|emerald/.test(c));
+ok(genericos(js).length === 4, 'se encuentran las cuatro insignias de genérico', String(genericos(js).length));
+ok(enVerde(js).length === 0, '«Genérico» no va en verde', enVerde(js).join(' | '));
+ok(!/equiv-row-generic/.test(js + css), 'la fila de un genérico no se tiñe en Equivalencias');
+
 // Mutantes: el banco tiene que poder fallar.
 {
     const mutJs = js.replace('class="med-detail-tag med-detail-tag--clickable"', 'class="med-detail-tag"');
@@ -81,6 +90,8 @@ for (const c of INFORMATIVAS) {
     const reglasM = [...mutCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, sel, cuerpo]) => ({ sel: sel.trim(), cuerpo }));
     const muerto2 = mutCss !== css && reglasM.some(r => /\.badge-sin-ft(?![\w-])/.test(r.sel) && /border:\s*1px dashed/.test(r.cuerpo));
     ok(muerto2, 'mutante: dar borde a una informativa se detecta');
+    ok(enVerde(js.replace('badge badge-neutral">Genérico', 'badge badge-success">Genérico')).length === 1,
+        'mutante: devolver el verde a «Genérico» se detecta');
 }
 
 console.log(fallos ? `\n${fallos} fallo(s)` : '\nOK — todas las aserciones pasan');
