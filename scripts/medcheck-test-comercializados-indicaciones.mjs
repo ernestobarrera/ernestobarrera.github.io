@@ -251,6 +251,52 @@ const abierto = (d) => !d.layout.classList.has('is-folded') && d.resumen.classLi
     ok('sin resultados se queda abierto: lo siguiente es elegir otra cosa', abierto(vacio));
 }
 {
+    // M9 (30/12/2026): se recoge al EMPEZAR, por las cuatro entradas; al llegar la lista ya no sube.
+    const buscar = async (lanzar, { respuesta = { resultados: [{ nregistro: '1' }] }, foco = null, coarse = false } = {}) => {
+        const d = domSelector({ coarse });
+        const a = Object.create(MedCheckApp.prototype);
+        const cont = { innerHTML: '' };
+        const getEl = sandbox.document.getElementById;
+        d.input.value = 'asma';
+        sandbox.document.getElementById = (id) => ({ 'indication-results': cont, 'autocomplete-results': { classList: { add() {} } } }[id] || getEl(id));
+        let alPreguntar = null;
+        const responder = async () => { alPreguntar = { plegado: plegado(d), espera: cont.innerHTML.includes('loading-spinner') }; if (foco) sandbox.document.activeElement = foco; return respuesta; };
+        Object.assign(a, {
+            _indAiAlCambiarUniverso() {}, _indAiUniverso() {}, _resetResultFilters() {}, _commitIndicationURL() {}, _warnUnverifiedSectionFilter() {}, showToast() {},
+            getSimilarTermsSuggestions: () => '', displayIndicationResults() {}, handleSearchError(c, e) { throw e; },
+            api: { searchByIndication: responder, _executeIndicationSearch: responder, _consultarGruposATC: responder },
+        });
+        await lanzar(a);
+        sandbox.document.activeElement = null;
+        return { d, alPreguntar };
+    };
+    const conFiltro = appSrc.match(/async (\w+)\(match[^)]*\) \{(?:(?!\n    \}\n)[\s\S])*?_executeIndicationSearch\(match/)?.[1];
+    for (const [que, lanzar] of [
+        ['tecleando', (a) => a.performIndicationSearch()],
+        ['sugerencia con filtro 4.1', (a) => a[conFiltro]({ term: 'asma', atc: ['R03'], section41Filter: ['asma'] })],
+        ['sugerencia de varios grupos', (a) => a._searchMultipleATCs(['R03', 'R06'], 'Asma')],
+        ['grupo ATC', (a) => a.searchByATCCode('R03', 'Asma')],
+    ]) {
+        const { alPreguntar } = await buscar(lanzar);
+        ok(`${que}: recogido antes de preguntar a CIMA, con la espera a la vista`, alPreguntar?.plegado && alPreguntar.espera, JSON.stringify(alPreguntar));
+    }
+    const teclear = (a) => a.performIndicationSearch();
+    const enCambiar = { id: 'indication-selector-change' };
+    for (const [que, respuesta] of [['no reconocida', { noMatch: true }], ['ambigua', { ambiguous: true, candidates: [] }]]) {
+        const { d } = await buscar(teclear, { respuesta, foco: enCambiar });
+        ok(`${que}: el selector vuelve, con el foco en la caja`, abierto(d) && d.input.enfocado);
+        const t = await buscar(teclear, { respuesta, foco: enCambiar, coarse: true });
+        ok(`${que}, en pantalla táctil: vuelve sin foco`, abierto(t.d) && !t.d.input.enfocado);
+    }
+    const abiertoAntes = await buscar((a) => { a.lastIndicationQuery = 'asma'; a._selectorIndAbierto = true; return a.performIndicationSearch(); });
+    ok('si el usuario lo dejó abierto y relanza lo mismo, sigue abierto', abiertoAntes.alPreguntar && !abiertoAntes.alPreguntar.plegado);
+
+    // El hueco reservado: sin él, el pie se cuela en la pantalla y sale despedido al llegar la lista.
+    const css = readFileSync(join(ROOT, 'assets', 'css', 'cima-app.css'), 'utf8').replace(/\r\n/g, '\n');
+    ok('la espera reserva el hueco de la lista en las dos vistas',
+        /#search-results:has\(> \.loading-spinner\),\n#indication-results:has\(> \.text-center > \.loading-spinner\) \{\n\s*min-height: calc\(100vh/.test(css));
+}
+{
     // Elegir otra cosa borra la marca; relanzar la misma (la casilla «Comercializado») no.
     const a = Object.create(MedCheckApp.prototype);
     Object.assign(a, { _indAiAlCambiarUniverso() {}, _indAiUniverso() {}, _resetResultFilters() {} });

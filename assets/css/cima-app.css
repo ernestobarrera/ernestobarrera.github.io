@@ -6541,6 +6541,13 @@ div.section-text th .ft-tras-hueco {
     outline: none;
 }
 
+/* Mientras se busca, el hueco de la lista ya está reservado: el pie no aparece para desaparecer
+   al llegar. Un poco menos que la pantalla, para que la ruedecita no quede fuera de la vista. */
+#search-results:has(> .loading-spinner),
+#indication-results:has(> .text-center > .loading-spinner) {
+    min-height: calc(100vh - 12rem);
+}
+
 .indications-search-panel {
     flex: 1;
     min-width: 280px;

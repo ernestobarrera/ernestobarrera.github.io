@@ -2247,6 +2247,9 @@ class MedCheckApp {
         const ofertaIndicacion = elegida ? null : this._ofertaIndicacion(query).catch(() => null);
 
         const resultsContainer = document.getElementById('search-results');
+        // Se recogen ya, y no al llegar la lista: si no, la lista sube al aparecer (M9). Si no hay
+        // lista, vuelven. A quien está usándolas no se le quitan de debajo.
+        if (!document.activeElement?.closest?.('.search-box .search-options')) this._casillasBuscador(false);
         resultsContainer.innerHTML = '<div class="loading-spinner"></div>';
 
         try {
@@ -4430,6 +4433,27 @@ class MedCheckApp {
     }
 
     /**
+     * El selector se recoge al empezar la búsqueda y no al llegar la lista: si no, la lista aparece
+     * y sube de golpe (M9). Si el usuario lo dejó abierto, se respeta.
+     */
+    _recogerSelectorAlBuscar() {
+        if (!this._selectorIndAbierto) this._plegarSelectorIndicacion(true);
+    }
+
+    /**
+     * La búsqueda no dio lista: el selector vuelve, porque lo siguiente es elegir otra cosa. Si el
+     * foco había pasado a «Cambiar indicación», que ahora se oculta, vuelve a la caja; en pantalla
+     * táctil no, porque abriría el teclado encima del aviso.
+     */
+    _devolverSelector() {
+        const enCambiar = document.activeElement?.id === 'indication-selector-change';
+        this._plegarSelectorIndicacion(false);
+        if (enCambiar && !window.matchMedia?.('(pointer: coarse)')?.matches) {
+            document.getElementById('indication-input')?.focus({ preventScroll: true });
+        }
+    }
+
+    /**
      * COLA 34: teclado de la caja de Indicaciones, el mismo que el de Buscar. ↑ ↓ marcan una
      * sugerencia sin sacar el foco del campo (combobox, `_conectarComboBusqueda`); Intro ejecuta la
      * marcada —con su criba 4.1, por el mismo camino que el clic— o, sin marcada, lo tecleado; Esc
@@ -4759,6 +4783,7 @@ class MedCheckApp {
         // drill-down el `lastATCCode` anterior sobrevivía y, como tiene precedencia en
         // `_indicationURLParams()`, la URL anunciaba un universo distinto del mostrado.
         this._enterIndicationUniverse({ atcCode: null, query });
+        this._recogerSelectorAlBuscar();
 
         try {
             const data = await this.api._executeIndicationSearch(match, { comercializados: this._soloComercializados() });
@@ -4806,6 +4831,7 @@ class MedCheckApp {
                 <p class="text-muted">Buscando ${label} en ${atcCodes.length} categorías ATC...</p>
             </div>
         `;
+        this._recogerSelectorAlBuscar();
 
         try {
             // La misma consulta que teclear + Enter: antes, aquí un grupo que fallaba tumbaba la
@@ -5241,6 +5267,7 @@ class MedCheckApp {
                 <p class="text-muted">Buscando medicamentos ${this._escapeHtml(label)}...</p>
             </div>
         `;
+        this._recogerSelectorAlBuscar();
 
         try {
             // Por `_consultarGruposATC`, como las búsquedas por indicación: así el grupo lleva su
@@ -5298,6 +5325,7 @@ class MedCheckApp {
                 <p class="text-muted">Buscando medicamentos para "${this._escapeHtml(query)}"...</p>
             </div>
         `;
+        this._recogerSelectorAlBuscar();
 
         try {
             const data = await this.api.searchByIndication(query, { comercializados: this._soloComercializados() });
@@ -5310,6 +5338,7 @@ class MedCheckApp {
                 // se quedara puesto, cerrar el modal después serializaría un término
                 // que no devuelve nada.  `_commitIndicationURL` no se llama aquí.
                 this.lastIndicationQuery = '';
+                this._devolverSelector();
                 resultsContainer.innerHTML = `
                     <div class="empty-state">
                         <i class="fas fa-code-branch" style="color: var(--warning);"></i>
@@ -5332,6 +5361,7 @@ class MedCheckApp {
             }
 
             if (data.noMatch) {
+                this._devolverSelector();
                 const similares = this.getSimilarTermsSuggestions(query);
                 resultsContainer.innerHTML = `
                     <div class="empty-state">
@@ -22497,7 +22527,7 @@ ${conFT ? this._capitulo5Html() : ''}
                 </div>
             `;
             // Sin lista no hay nada que despejar, y lo siguiente es elegir otra cosa.
-            this._plegarSelectorIndicacion(false);
+            this._devolverSelector();
             return;
         }
 

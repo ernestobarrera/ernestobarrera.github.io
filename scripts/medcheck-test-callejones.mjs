@@ -186,8 +186,38 @@ console.log('\n— Solo pinta la última búsqueda —');
     };
     for (const [que, primera] of [['con lista', { resultados: [med('2', 'ENALAPRIL')], totalFilas: 1 }], ['con cero', { resultados: [], totalFilas: 0 }], ['con error', new Error('red')]]) {
         const { pintado, a } = await montar(primera);
-        ok(`la primera llega tarde ${que}: no toca nada`, pintado.join() === 'lista:IBUPROFENO' && a.lastSearchResults?.resultados[0].nombre === 'IBUPROFENO', pintado.join());
+        ok(`la primera llega tarde ${que}: no toca nada`, pintado.join() === 'casillas:false,casillas:false,lista:IBUPROFENO' && a.lastSearchResults?.resultados[0].nombre === 'IBUPROFENO', pintado.join());
     }
+}
+
+console.log('\n— Las casillas se recogen al empezar, no al llegar la lista (M9) —');
+{
+    const montar = async (datos, foco = null) => {
+        const a = nuevaApp();
+        const pasos = [];
+        nodo('filter-comerc').checked = false;
+        for (const f of ['showToast', '_resetResultFilters', '_loadFinancingIndex', '_marcarEstadoApi', 'updateURL', '_pintarSugerenciasErrata', '_pintarOfertaGrupo', 'handleSearchError']) a[f] = () => { };
+        a._casillasBuscador = (v) => pasos.push(`casillas:${v}`);
+        a._searchURLParams = () => ({});
+        a._emptyFilterState = () => ({});
+        a.displaySearchResults = () => pasos.push('lista');
+        a._buscarConsulta = async () => { pasos.push('consulta'); if (datos instanceof Error) throw datos; return datos; };
+        nodo('search-input').value = 'zzzz';
+        sandbox.document.activeElement = foco;
+        await a.performSearch();
+        sandbox.document.activeElement = null;
+        return pasos.join();
+    };
+    const lista = { resultados: [med('1', 'IBUPROFENO')], totalFilas: 1 };
+    const cero = { resultados: [], totalFilas: 0 };
+    let p = await montar(lista);
+    ok('antes de preguntar a CIMA ya están recogidas', p === 'casillas:false,consulta,lista', p);
+    p = await montar(cero);
+    ok('con cero, vuelven', p === 'casillas:false,consulta,casillas:true', p);
+    p = await montar(new Error('red'));
+    ok('con error, vuelven', p === 'casillas:false,consulta,casillas:true', p);
+    p = await montar(lista, { closest: (s) => (s === '.search-box .search-options' ? {} : null) });
+    ok('a quien está usándolas no se le quitan mientras busca', p === 'consulta,lista', p);
 }
 
 console.log('\n— Lo que se pinta —');
