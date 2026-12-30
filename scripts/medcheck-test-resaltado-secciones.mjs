@@ -74,12 +74,26 @@ bloque('4.5', () => {
         ['Se debe tener precaución cuando se administre junto con lopinavir.', [['ft-indica', 'Se debe tener precaución']]],
         ['Pasireotida se debe utilizar con precaución en pacientes que reciben…', [['ft-indica', 'se debe utilizar con precaución']]],
         ['Se recomienda una monitorización estricta de los valores de la hormona.', [['ft-indica', 'Se recomienda una monitorización estricta']]],
-        ['Por ello, deben controlarse frecuentemente los niveles de glucosa.', [['ft-indica', 'deben controlarse']]],
+        ['Por ello, deben controlarse frecuentemente los niveles de glucosa.', [['ft-indica', 'deben controlarse frecuentemente']]],
         ['Esta combinación debe ser evitada.', [['ft-indica', 'debe ser evitada']]],
         ['Se requiere una estrecha monitorización cuando dabigatrán se administra…', [['ft-indica', 'Se requiere una estrecha monitorización']]],
         ['Puede ser necesaria una reducción de la dosis con algunos inhibidores.', [['ft-indica', 'Puede ser necesaria una reducción de la dosis']]],
         ['No se han realizado estudios de interacciones.', [['ft-datos', 'No se han realizado estudios de interacciones']]],
         ['Dabigatrán no se ha estudiado clínicamente junto con tacrólimus.', [['ft-datos', 'no se ha estudiado']]],
+        // M6 (30/12/2026): órdenes reales que se quedaban sin marcar.
+        ['La linezolida no debería administrarse a pacientes en tratamiento con escitalopram.', [['ft-indica', 'no debería administrarse']]],
+        ['El uso de atorvastatina se debe suspender durante el tratamiento con ácido fusídico.', [['ft-indica', 'se debe suspender']]],
+        ['No se debe iniciar sacubitrilo/valsartán hasta 36 horas después de la última dosis.', [['ft-indica', 'No se debe iniciar']]],
+        ['Los pacientes con digoxina deben ser monitorizados adecuadamente.', [['ft-indica', 'deben ser monitorizados adecuadamente']]],
+        ['Los preparados de hierro deben tomarse al menos 2 horas antes del carbonato cálcico.', [['ft-indica', 'deben tomarse al menos 2 horas antes']]],
+        ['La dosis de simvastatina no debe superar los 40 mg al día en estos pacientes.', [['ft-indica', 'no debe superar los 40 mg al día']]],
+        ['Combinaciones que requieren precauciones de empleo', [['ft-indica', 'requieren precauciones de empleo']]],
+        ['Se aconseja utilizar otro tipo de laxantes.', [['ft-indica', 'Se aconseja']]],
+        ['Se recomienda que no se administre con alcohol.', [['ft-indica', 'Se recomienda que no se administre']]],
+        // «Solo» y su condición, dentro: «debe utilizarse» suelto se leería como una orden de usarlo.
+        ['Esta combinación solo debe utilizarse bajo cuidadoso control médico.', [['ft-indica', 'solo debe utilizarse bajo cuidadoso control médico']]],
+        // La negación, dentro; si no cabe, no se marca.
+        ['Tampoco es necesario ajustar la dosis de febuxostat.', [['ft-indica', 'Tampoco es necesario ajustar la dosis']]],
     ];
     for (const [t, esperado] of casos) {
         const r = una(t, C);
@@ -92,6 +106,12 @@ bloque('4.5', () => {
         'Para evitar una reducción significativa en la absorción, tomar dos horas antes.',
         'Las pacientes deben mantener un buen control metabólico.',
         'El AUC aumentó 2,6 veces.',
+        // Marcas que dirían lo contrario que la ficha (la primera estuvo publicada).
+        'Si no se puede evitar la administración concomitante, consulte la ficha.',
+        'Los datos ayudan a determinar si se requiere un ajuste de la dosis.',
+        'Por tanto, no se requiere tener especial precaución con teofilina.',
+        'No siempre es necesario ajustar la dosis.',
+        'Debe tenerse en cuenta este aumento.',
     ]) ok(`4.5 no marca: «${t.slice(0, 50)}…»`, una(t, C).length === 0, JSON.stringify(una(t, C)));
     ok('4.5 sin enzimas ni transportadores en sus patrones (23 % de menciones negadas)',
         !C.some(c => c.patrones.some(p => /CYP|P-?gp|OATP|BCRP|UGT|citocromo|glicoproteína/i.test(p.source))));
@@ -207,6 +227,8 @@ bloque('leyenda y doctrina', () => {
     const l45 = app._leyendaSeccionHtml(App.RESALTADOS_45, 'aplicar');
     const l48 = app._leyendaSeccionHtml(App.RESALTADOS_48, 'aplicar');
     ok('la leyenda nombra las categorías', /Lo que indica la ficha/.test(l45) && /Datos disponibles/.test(l45) && /Muy frecuentes/.test(l48) && /Frecuencia no conocida/.test(l48));
+    ok('la leyenda de la 4.5 avisa A LA VISTA de que puede faltar algo (en el móvil no hay `title`)',
+        /Puede haber indicaciones sin marcar: lee el apartado entero\./.test(visible(l45)) && !/sin marcar/.test(visible(l48)));
     ok('la leyenda no lleva recuentos (ningún número visible)', !/\d/.test(visible(l45)) && !/\d/.test(visible(l48)));
     ok('la categoría de exclusión no sale en la leyenda', !/ft-convencion/.test(l48));
     ok('sección corta: sin leyenda', app._leyendaSeccionHtml(App.RESALTADOS_48, 'corta') === '');

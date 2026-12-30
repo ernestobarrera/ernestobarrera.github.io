@@ -17064,12 +17064,19 @@ ${conFT ? this._capitulo5Html() : ''}
 
     static get RESALTADOS_45() {
         const L = 'a-záéíóúüñ';
-        const ini = `(?<![${L}])`;
+        // LA NEGACIÓN VA DENTRO O NO SE MARCA (30/12/2026): ninguna marca empieza justo detrás de «no»,
+        // «tampoco», «ni» o «si». «Tampoco [es necesario ajustar]» diría lo contrario que la ficha, y
+        // «determinar si [se requiere un ajuste]» convertiría una duda en una orden. Tampoco tras «solo»:
+        // esa frase la marca entera su propio patrón. Ni tras «no se puede»: «si no se puede [evitar la
+        // administración]» salía marcado como si mandara evitarla (publicado del 26/11 al 30/12).
+        const ini = `(?<![${L}])(?<!(?<![${L}])(?:(?:no|tampoco|ni|si|solo|sólo|solamente|únicamente)(?:\\s+(?:se|siempre))?|(?:no|tampoco)\\s+(?:se\\s+)?(?:pued[ea]n?|pudieran?|podido|requiere|precisa|necesita|(?:es|sea|fuera|fuese)\\s+(?:posible|necesario|preciso)))\\s+)`;
         return [
             {
                 clase: 'ft-indica', etiqueta: 'Lo que indica la ficha', leyenda: 1,
-                ayuda: 'La frase en la que la ficha dice qué hacer con la combinación —contraindicado, no se recomienda, evitar, precaución, ajustar la dosis, no es necesario ajustarla, vigilar—, con sus palabras y su negación. Todas del mismo color: el color dice qué tipo de frase es, no lo grave que es. Léela entera.',
+                ayuda: 'La frase en la que la ficha dice qué hacer con la combinación —contraindicado, no se recomienda, evitar, precaución, ajustar la dosis, no es necesario ajustarla, vigilar, suspender, separar las tomas—, con sus palabras y su negación. Todas del mismo color: el color dice qué tipo de frase es, no lo grave que es. Léela entera.',
+                aviso: 'Puede haber indicaciones sin marcar: lee el apartado entero.',
                 patrones: [
+                    ...MedCheckApp._patronesOrden45(ini, L),
                     // Lo más largo y específico primero: a igual inicio gana el patrón que va antes.
                     new RegExp(`${ini}(no\\s+(?:es\\s+necesario|se\\s+requiere|se\\s+precisa)\\s+(?:ningún\\s+|un\\s+)?ajust(?:ar|e)(?:\\s+de)?(?:\\s+la)?\\s+dosis)`, 'gi'),
                     new RegExp(`${ini}((?:puede|podría)\\s+ser\\s+necesario\\s+(?:un\\s+)?ajust(?:ar|e\\s+de)\\s+(?:la\\s+)?dosis)`, 'gi'),
@@ -17098,6 +17105,75 @@ ${conFT ? this._capitulo5Html() : ''}
                     new RegExp(`${ini}(no\\s+se\\s+ha(?:n)?\\s+estudiado)(?![${L}])`, 'gi'),
                 ],
             },
+        ];
+    }
+
+    /**
+     * Las órdenes que la primera versión de la 4.5 no reconocía (auditoría del 30/12/2026, M6): «no
+     * debería administrarse», «se debe suspender», «requiere precaución», «al menos 2 horas antes»…
+     * En noviembre se midió si lo marcado estaba bien, no lo que faltaba. Aun con ellas la cobertura
+     * NO es completa (la ficha tiene mil formas de mandar), y por eso la categoría lleva `aviso`, que
+     * la leyenda enseña siempre, también en el móvil.
+     * Van delante de los patrones antiguos: a igual inicio gana el primero, y estos llegan más lejos.
+     * FUERA A PROPÓSITO: «debe tenerse en cuenta» (no dice qué hacer) y el uso afirmativo a secas
+     * («debe administrarse con las comidas»). Con «solo» delante, la marca llega al final de la
+     * frase: cortada, «debe utilizarse» se leería como una orden de usarlo.
+     */
+    static _patronesOrden45(ini, L) {
+        const fin = `(?![${L}])`;
+        const re = s => new RegExp(`${ini}(${s.replace(/ /g, '\\s+')})${fin}`, 'gi');
+        const no = '(?:(?:no|tampoco) )?';
+        const debe = '(?:debe(?:n|rá|rán|ría|rían)?(?: de)?|han? de)';
+        const inf = raiz => `${raiz}(?:ar|er|ir)(?:se)?`;
+        const part = raiz => `${raiz}(?:ad|id)[oa]s?`;
+        const uso = '(?:administr|co-?administr|utiliz|us|tom|combin|emple|asoci|inici|reanud|reinici|prescrib)';
+        const vigilar = '(?:monitoriz|vigil|control|supervis)';
+        const cambiar = '(?:ajust|reduc|aument|disminu|limit|increment|modific)';
+        const parar = '(?:interrump|suspend|retir)';
+        const separar = '(?:separ|espaci|distanci)';
+        const accion = `(?:${vigilar}|${cambiar}|${parar}|${separar}|evit|desaconsej)`;
+        const modo = '(?:cuidadosamente|estrechamente|estrictamente|adecuadamente|regularmente|periódicamente|frecuentemente|temporalmente|inmediatamente)';
+        const nombre = '(?:monitorización|vigilancia|supervisión|seguimiento|control(?:es)?|ajustes?|reducción|disminución|aumento|suspensión|interrupción|retirada|precaución|precauciones)';
+        const det = '(?:(?:el|la|los|las|un|una|unos) )?';
+        const adj = '(?:(?:estrech[oa]|cuidados[oa]|estrict[oa]|adecuad[oa]|especial(?:es)?|extrema|mayor|frecuentes?|regular|clínic[oa]) )?';
+        // Con su cola («…de la dosis», «…estricta»), para no acortar lo que ya marcaban los antiguos.
+        const cosa = `${det}${adj}${nombre}(?: (?:de|en) (?:la |las )?dosis| (?:estrech[oa]|cuidados[oa]|estrict[oa]|clínic[oa]))?`;
+        const laDosis = '(?: (?:la|las) dosis)?';
+        const realizar = '(?:realizar|hacer|mantener|establecer|llevar)(?:se)?(?: a cabo)? ';
+        const cautela = '(?: [^\\s.;:]+){0,3}? con (?:especial |extrema |mucha |suma )?(?:precaución|cuidado|cautela)';
+        const numero = '(?:\\d+|una|dos|tres|cuatro|cinco|seis|doce)';
+        const plazo = `(?:al menos |como mínimo )?${numero}(?:(?: a |-| o )${numero})? (?:horas?|días?|semanas?|minutos)(?: (?:antes|después))?`;
+        const tope = '(?: (?:(?:de|los|las|la|una|dosis) ){0,4}\\d[\\d.,]* ?(?:mg|g|microgramos|ml|UI)(?:\\/día| al día| diarios)?)?';
+        const verbo = `${no}(?:se )?${debe}`;
+        return [
+            // «Solo debe utilizarse bajo control médico»: hasta el final de la frase.
+            re(`(?:solo|sólo|solamente|únicamente) (?:(?:se )?${debe} (?:ser )?(?:${inf(uso)}|${part(uso)})|se (?:recomienda|aconseja)n?)${fin}[^.;\\n]*[^.;\\s]`),
+            // Uso prohibido y topes de dosis.
+            re(`(?:no|tampoco) (?:se )?${debe} (?:ser )?(?:${inf(uso)}|${part(uso)})`),
+            re(`(?:se )?${debe} no (?:ser )?(?:${inf(uso)}|${part(uso)})`),
+            re(`(?:no|tampoco) (?:se )?${debe} (?:superar|exceder|sobrepasar)(?:se)?${tope}`),
+            // Con cautela, y separado en el tiempo.
+            re(`${verbo} (?:ser )?(?:${inf(`(?:${uso}|realiz|hac|actu)`)}|${part(`(?:${uso}|realiz)`)})${cautela}`),
+            re(`(?:se )?${debe} (?:tener|prestar|extremar|guardar|tomar|proceder con)(?:se)?(?: (?:especial|especiales|mucho|mucha|extrema|la|las|una|debidas))* (?:precaución|precauciones|cuidado|atención|cautela)`),
+            re(`${verbo} (?:ser )?(?:${inf(`(?:${uso}|${separar}|${parar}|transcurr|dej|esper)`)}|${part(`(?:${uso}|${separar})`)})(?: (?!no )[^\\s.;:,]+){0,6}? ${plazo}`),
+            re(`(?:se )?${debe} dejar(?:se)? (?:pasar |transcurrir )?un (?:intervalo|per[ií]odo)`),
+            // Vigilar, ajustar, suspender, separar, evitar.
+            re(`${verbo} (?:ser )?(?:${modo} )?(?:${inf(accion)}|${part(accion)})(?: ${modo})?${laDosis}`),
+            re(`(?:se )?(?:${debe}|puede(?:n)?) (?:considerar|valorar|contemplar)(?:se)? (?:la posibilidad de )?(?:${cosa}|${inf(accion)}${laDosis})`),
+            re(`(?:se )?${debe} ${realizar}(?:bajo )?${cosa}`),
+            re(`${no}se (?:requiere|precisa|necesita)n? (?:${cosa}|${inf(accion)}${laDosis})`),
+            re(`${no}(?:requiere|precisa)n? ${cosa}(?: (?:de empleo|de uso|especiales?))?`),
+            re(`${no}(?:es|será|sería|serían|puede ser|podría ser|pueden ser|puede que sea) (?:necesari[oa]s?|precis[oa]) (?:${realizar})?(?:${cosa}|${inf(accion)}${laDosis})`),
+            // Recomendar y aconsejar: con lo recomendado si se reconoce; si no, el verbo solo.
+            re(`${no}se (?:recomienda|aconseja)n? (?:${realizar})?(?:${cosa}|${inf(accion)}${laDosis})`),
+            re(`se (?:recomienda|aconseja)n? (?:que )?no (?:se )?[${L}]+`),
+            re(`se recomienda (?:una|la) dosis (?:máxima|inicial) de \\d[\\d.,]* ?(?:mg|g|microgramos|ml|UI)`),
+            re(`${no}se (?:recomienda|aconseja)n?`),
+            re('(?:se )?desaconsejan?'),
+            re(`${no}(?:es|sería) (?:aconsejable|recomendable|conveniente)(?: (?:${realizar})?(?:${cosa}|${inf(accion)}${laDosis}))?`),
+            re('(?:no (?:está|están) |no )recomendad[oa]s?'),
+            // Imperativo que abre frase o celda de tabla: «Evitar…», «No superar 10 mg».
+            new RegExp(`(?<=^\\s*|[.;:]\\s+)((?:no\\s+)?(?:monitorizar|vigilar|controlar|suspender|interrumpir|evitar|ajustar|reducir|separar)|no\\s+(?:administrar|utilizar|usar|tomar|combinar|asociar|superar|exceder))${fin}`, 'gi'),
         ];
     }
 
@@ -17341,9 +17417,10 @@ ${conFT ? this._capitulo5Html() : ''}
         if (estado === 'densa') {
             return '<div class="posology-legend ft-legend ft-legend--sin"><span class="text-muted">Sin colores en esta ficha: marcarían más de una quinta parte del texto.</span></div>';
         }
+        const aviso = categorias.find(c => c.aviso)?.aviso;
         const cabeza = titulo ? `<span class="ft-legend-titulo">${this._escapeHtml(titulo)}</span>` : '';
         return `<div class="posology-legend ft-legend">${cabeza}${categorias.filter(c => !c.excluye).sort((a, b) => a.leyenda - b.leyenda)
-            .map(c => `<span class="legend-item" title="${this._escapeHtml(c.ayuda)}"><mark class="${c.clase}">${c.etiqueta}</mark></span>`).join('')}</div>`;
+            .map(c => `<span class="legend-item" title="${this._escapeHtml(c.ayuda)}"><mark class="${c.clase}">${c.etiqueta}</mark></span>`).join('')}${aviso ? `<span class="ft-legend-aviso">${this._escapeHtml(aviso)}</span>` : ''}</div>`;
     }
 
     /** Resalta el texto de una pestaña de sección y pone su leyenda delante. */

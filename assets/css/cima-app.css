@@ -9296,6 +9296,8 @@ mark.ft-frec-r  { --mark-fg: var(--mark-ft-frec-r-fg); --mark-bg: var(--mark-ft-
 mark.ft-frec-mr { --mark-fg: var(--mark-ft-frec-mr-fg); --mark-bg: var(--mark-ft-frec-mr-bg); }
 mark.ft-frec-nc { --mark-fg: var(--mark-ft-frec-nc-fg); --mark-bg: var(--mark-ft-frec-nc-bg); }
 .ft-legend-titulo { color: var(--text-secondary); }
+/* Límite del resaltado, siempre a la vista: el `title` de cada rótulo no existe en el móvil. */
+.ft-legend-aviso { color: var(--text-secondary); }
 .ft-legend mark.ft-indica,
 .ft-legend mark.ft-datos,
 .ft-legend mark.ft-excip,
