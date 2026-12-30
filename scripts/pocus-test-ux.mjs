@@ -283,6 +283,20 @@ async function probarInformes({ abrir, ev, base }) {
   const conTratamiento = d9.filter(([, txt]) => !txt || /corticoid|percut|fisioterapia|primera línea|para infiltraci|infiltración (corticoidea|bursa)|cirugía en/i.test(txt)).map(([n]) => n);
   comprobar('Dedo en gatillo, trocánter y Morton · ninguna pestaña propone tratamiento (D-9)', d9.length === 3 && conTratamiento.length === 0, conTratamiento);
 
+  // 30/12/2026: el Informe de Adenopatías puntuaba sin fuente y daba «Reactivo probable» a un ganglio
+  // supraclavicular con bordes irregulares. Ahora describe: ninguna combinación clasifica ni colorea.
+  const VEREDICTO = /reactiv|sospech|indeterminad|favorable|benign|malign|probable|valorar|derivaci/i;
+  const ganglio = (o) => Object.entries({ lado: 'izquierdo', nivel: 'supraclavicular', eje_largo: 19, eje_corto: 9, corteza: 3, hilio: 'yes', doppler: 'hiliar', ecoestructura: 'homogenea', bordes: 'lisos', ...o });
+  for (const [caso, o] of [['supraclavicular con bordes irregulares', { bordes: 'irregulares' }], ['todo favorable', { nivel: 'ii', corteza: 2 }], ['intermedio', { eje_corto: 11, doppler: 'mixto' }], ['todo desfavorable', { eje_corto: 18, corteza: 6, hilio: 'no', doppler: 'periferico', ecoestructura: 'necrosis', bordes: 'irregulares' }]]) {
+    await ev(`sessionStorage.clear()`);
+    r = await rellenar('adenopatias-cervicales', ganglio(o));
+    const panel = await ev(`(() => { const p = document.querySelector('.content-card[data-ficha="adenopatias-cervicales"] .rp-auto-panel'); return { grid: p.querySelector('.rp-auto-grid').innerText, texto: p.querySelector('[id^="neck-suggestion-"]').innerText, color: p.querySelectorAll('.badge-normal, .badge-warn, .badge-alert, .rp-chip').length }; })()`);
+    comprobar(`Adenopatías · ${caso}: describe el ganglio, no lo clasifica ni le pone color`,
+      listo(r) && !VEREDICTO.test((r.copiado || '') + panel.grid + panel.texto + JSON.stringify(r.etiquetas)) && panel.color === 0
+        && Object.values(r.etiquetas).every((e) => e && e[1] === 'badge-info')
+        && /Ganglio cervical lateral izquierdo .* mm, relación L\/C .*corteza de .*bordes .*hilio .*Doppler .*Descripción ecográfica, sin clasificar el ganglio\./.test(r.copiado || ''), { r, panel });
+  }
+  await ev(`sessionStorage.clear()`);
   for (const [slug, nombre] of [['adenopatias-cervicales', 'Adenopatías'], ['trombosis-venosa-profunda-tvp', 'TVP']]) {
     r = await rellenar(slug, []);
     comprobar(`${nombre} · conserva su asistente del Informe`, listo(r) && r.asistente, r);

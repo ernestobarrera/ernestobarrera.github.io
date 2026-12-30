@@ -3638,9 +3638,9 @@ CONCLUSIÓN:
                 label: "Lado",
                 type: "select",
                 options: [
-                  { value: "derecho", label: "Derecho", cls: "badge-normal", badge: "Derecho" },
-                  { value: "izquierdo", label: "Izquierdo", cls: "badge-normal", badge: "Izquierdo" },
-                  { value: "bilateral", label: "Bilateral", cls: "badge-warn", badge: "Bilateral" }
+                  { value: "derecho", label: "Derecho", cls: "badge-info", badge: "Derecho" },
+                  { value: "izquierdo", label: "Izquierdo", cls: "badge-info", badge: "Izquierdo" },
+                  { value: "bilateral", label: "Bilateral", cls: "badge-info", badge: "Bilateral" }
                 ]
               },
               {
@@ -3648,12 +3648,12 @@ CONCLUSIÓN:
                 label: "Nivel / estación",
                 type: "select",
                 options: [
-                  { value: "ii", label: "Nivel II", cls: "badge-normal", badge: "Nivel II" },
-                  { value: "iii", label: "Nivel III", cls: "badge-normal", badge: "Nivel III" },
-                  { value: "iv", label: "Nivel IV", cls: "badge-normal", badge: "Nivel IV" },
-                  { value: "v", label: "Nivel V", cls: "badge-normal", badge: "Nivel V" },
-                  { value: "supraclavicular", label: "Supraclavicular", cls: "badge-alert", badge: "Supraclavicular" },
-                  { value: "otro", label: "Otra estación", cls: "badge-warn", badge: "Otra estación" }
+                  { value: "ii", label: "Nivel II", cls: "badge-info", badge: "Nivel II" },
+                  { value: "iii", label: "Nivel III", cls: "badge-info", badge: "Nivel III" },
+                  { value: "iv", label: "Nivel IV", cls: "badge-info", badge: "Nivel IV" },
+                  { value: "v", label: "Nivel V", cls: "badge-info", badge: "Nivel V" },
+                  { value: "supraclavicular", label: "Supraclavicular", cls: "badge-info", badge: "Supraclavicular" },
+                  { value: "otro", label: "Otra estación", cls: "badge-info", badge: "Otra estación" }
                 ]
               },
               {
@@ -3665,7 +3665,7 @@ CONCLUSIÓN:
                 min: 0,
                 max: 80,
                 thresholds: [
-                  { min: 0.1, max: 999, cls: "badge-normal", label: "Medido" }
+                  { min: 0.1, max: 999, cls: "badge-info", label: "Medido" }
                 ]
               },
               {
@@ -3677,8 +3677,7 @@ CONCLUSIÓN:
                 min: 0,
                 max: 60,
                 thresholds: [
-                  { min: 0, max: 9.9, cls: "badge-normal", label: "Favorable (<10 mm)" },
-                  { min: 10, max: 999, cls: "badge-alert", label: "Aumentado (>=10 mm)" }
+                  { min: 0.1, max: 999, cls: "badge-info", label: "Medido" }
                 ]
               },
               {
@@ -3690,30 +3689,25 @@ CONCLUSIÓN:
                 min: 0,
                 max: 20,
                 thresholds: [
-                  { min: 0, max: 2.9, cls: "badge-normal", label: "Fina (<3 mm)" },
-                  { min: 3, max: 4, cls: "badge-warn", label: "Engrosada leve" },
-                  { min: 4.1, max: 999, cls: "badge-alert", label: "Muy engrosada" }
+                  { min: 0.1, max: 999, cls: "badge-info", label: "Medido" }
                 ]
               },
               {
                 id: "hilio",
                 label: "Hilio graso",
-                type: "boolean", noReport: 'Ausente', yesReport: 'Presente', noIsAlert: true,
-                yesIsAlert: false,
+                type: "boolean", noReport: 'Ausente', yesReport: 'Presente', neutro: true,
                 yesLabel: "Presente",
-                noLabel: "Ausente",
-                yesInterpretation: "Rasgo de reactividad",
-                noInterpretation: "Rasgo sospechoso"
+                noLabel: "Ausente"
               },
               {
                 id: "doppler",
                 label: "Doppler",
                 type: "select",
                 options: [
-                  { value: "hiliar", label: "Patrón hiliar / central", cls: "badge-normal", badge: "Flujo hiliar" },
-                  { value: "mixto", label: "Patrón mixto", cls: "badge-warn", badge: "Flujo mixto" },
-                  { value: "periferico", label: "Patrón periférico / caótico", cls: "badge-alert", badge: "Flujo periférico" },
-                  { value: "no_valorable", label: "No valorable", cls: "badge-warn", badge: "No valorable" }
+                  { value: "hiliar", label: "Patrón hiliar / central", cls: "badge-info", badge: "Flujo hiliar" },
+                  { value: "mixto", label: "Patrón mixto", cls: "badge-info", badge: "Flujo mixto" },
+                  { value: "periferico", label: "Patrón periférico / caótico", cls: "badge-info", badge: "Flujo periférico" },
+                  { value: "no_valorable", label: "No valorable", cls: "badge-info", badge: "No valorable" }
                 ]
               },
               {
@@ -3721,9 +3715,9 @@ CONCLUSIÓN:
                 label: "Ecoestructura",
                 type: "select",
                 options: [
-                  { value: "homogenea", label: "Homogénea", cls: "badge-normal", badge: "Homogénea" },
-                  { value: "heterogenea", label: "Heterogénea", cls: "badge-alert", badge: "Heterogénea" },
-                  { value: "necrosis", label: "Cambios necróticos / quísticos", cls: "badge-alert", badge: "Necrosis / quiste" }
+                  { value: "homogenea", label: "Homogénea", cls: "badge-info", badge: "Homogénea" },
+                  { value: "heterogenea", label: "Heterogénea", cls: "badge-info", badge: "Heterogénea" },
+                  { value: "necrosis", label: "Cambios necróticos / quísticos", cls: "badge-info", badge: "Necrosis / quiste" }
                 ]
               },
               {
@@ -3731,8 +3725,8 @@ CONCLUSIÓN:
                 label: "Bordes",
                 type: "select",
                 options: [
-                  { value: "lisos", label: "Lisos / definidos", cls: "badge-normal", badge: "Lisos" },
-                  { value: "irregulares", label: "Irregulares", cls: "badge-alert", badge: "Irregulares" }
+                  { value: "lisos", label: "Lisos / definidos", cls: "badge-info", badge: "Lisos" },
+                  { value: "irregulares", label: "Irregulares", cls: "badge-info", badge: "Irregulares" }
                 ]
               }
             ],
@@ -3753,7 +3747,7 @@ Hilio: [[hilio]]    Doppler: [[doppler]]
 Ecoestructura: [[ecoestructura]]    Bordes: [[bordes]]
 
 CONCLUSIÓN / RECOMENDACIÓN:
-[Perfil reactivo / indeterminado / sospechoso con correlación clínica]`,
+[Descripción del ganglio y correlación clínica]`,
           },
         },
         {
@@ -13257,22 +13251,14 @@ CONCLUSIÓN / PLAN:
                   <div class="rp-auto-label">Relación L/C</div>
                   <div class="rp-auto-value">
                     <span id="neck-ratio-${cardId}">—</span>
-                    <span class="measure-badge badge-empty" id="neck-ratio-badge-${cardId}">Sin cálculo</span>
                   </div>
                 </div>
                 <div class="rp-auto-card">
-                  <div class="rp-auto-label">Morfología</div>
+                  <div class="rp-auto-label">Forma (según L/C)</div>
                   <div class="rp-auto-value" id="neck-shape-${cardId}">Pendiente</div>
                 </div>
-                <div class="rp-auto-card">
-                  <div class="rp-auto-label">Perfil global</div>
-                  <div class="rp-auto-value">
-                    <span id="neck-profile-${cardId}">Pendiente</span>
-                    <span class="measure-badge badge-empty" id="neck-profile-badge-${cardId}">Sin integrar</span>
-                  </div>
-                </div>
               </div>
-              <div class="rp-chip-list" id="neck-flags-${cardId}"></div>
+              <div class="rp-helper-note">Este panel describe lo que has anotado. No clasifica el ganglio como benigno ni como sospechoso.</div>
               <div class="rp-auto-text" id="neck-suggestion-${cardId}">Completa ejes, corteza, hilio y Doppler para generar un texto breve automático.</div>
               <div>
                 <button type="button" class="rp-secondary-btn" onclick="useSuggestedConclusion('${cardId}')">Usar sugerencia automática</button>
@@ -13337,6 +13323,10 @@ CONCLUSIÓN / PLAN:
         return '';
       }
 
+      /* Describe el ganglio y no lo clasifica (30/12/2026). Antes sumaba puntos con pesos propios, sin
+         fuente, y no miraba la localización: un ganglio supraclavicular con bordes irregulares salía
+         «Reactivo probable», en verde, y así se copiaba a la historia.
+         `CONTRATO:` ni veredicto, ni puntuación, ni color; lo vigila pocus-test-ux.mjs. */
       function computeNeckLateralInsights(cardId) {
         const side = getSelectLabel(cardId, 'lado');
         const station = getSelectLabel(cardId, 'nivel');
@@ -13352,123 +13342,26 @@ CONCLUSIÓN / PLAN:
         const bordersLabel = getSelectLabel(cardId, 'bordes');
         const ratio = longAxis && shortAxis ? longAxis / shortAxis : null;
 
-        const redFlags = [];
-        const greenFlags = [];
-        let score = 0;
-
-        if (ratio !== null) {
-          if (ratio < 1.5) {
-            score += 2;
-            redFlags.push('L/C < 1,5');
-          } else if (ratio < 2) {
-            score += 1;
-            redFlags.push('L/C < 2');
-          } else {
-            greenFlags.push('L/C >= 2');
-          }
-        }
-
-        if (shortAxis !== null) {
-          if (shortAxis >= 10) {
-            score += 1;
-            redFlags.push('eje corto >= 10 mm');
-          } else {
-            greenFlags.push('eje corto < 10 mm');
-          }
-        }
-
-        if (cortex !== null) {
-          if (cortex > 4) {
-            score += 2;
-            redFlags.push('corteza > 4 mm');
-          } else if (cortex > 3) {
-            score += 1;
-            redFlags.push('corteza > 3 mm');
-          } else {
-            greenFlags.push('corteza fina');
-          }
-        }
-
-        if (hilum === false) {
-          score += 2;
-          redFlags.push('hilio ausente');
-        } else if (hilum === true) {
-          greenFlags.push('hilio conservado');
-        }
-
-        if (doppler === 'periferico') {
-          score += 2;
-          redFlags.push('Doppler periférico');
-        } else if (doppler === 'mixto') {
-          score += 1;
-          redFlags.push('Doppler mixto');
-        } else if (doppler === 'hiliar') {
-          greenFlags.push('Doppler hiliar');
-        }
-
-        if (eco === 'heterogenea') {
-          score += 1;
-          redFlags.push('heterogeneidad');
-        } else if (eco === 'necrosis') {
-          score += 2;
-          redFlags.push('necrosis / quistificación');
-        } else if (eco === 'homogenea') {
-          greenFlags.push('estructura homogénea');
-        }
-
-        if (borders === 'irregulares') {
-          score += 1;
-          redFlags.push('bordes irregulares');
-        } else if (borders === 'lisos') {
-          greenFlags.push('bordes lisos');
-        }
-
         const hasCoreData = longAxis !== null && shortAxis !== null && cortex !== null && hilum !== null && Boolean(doppler);
         const shape = ratio === null ? 'Sin calcular' : ratio >= 2 ? 'Ovalada' : ratio >= 1.5 ? 'Subredondeada' : 'Redondeada';
-        const ratioBadge = ratio === null
-          ? { cls: 'badge-empty', label: 'Sin cálculo' }
-          : ratio >= 2
-            ? { cls: 'badge-normal', label: 'Favorable' }
-            : ratio >= 1.5
-              ? { cls: 'badge-warn', label: 'Límite' }
-              : { cls: 'badge-alert', label: 'Redondeada' };
-
-        let profile = 'Datos insuficientes';
-        let profileCls = 'badge-empty';
         let suggestion = 'Completa ejes, corteza, hilio y Doppler para generar un texto breve para la HCE.';
 
         if (hasCoreData) {
-          const ratioText = ratio >= 2 ? 'L/C >= 2' : ratio >= 1.5 ? `L/C ${formatFixedEs(ratio, 2)}` : 'L/C < 1,5';
-          const shortAxisText = shortAxis < 10 ? 'eje corto < 10 mm' : `eje corto ${formatFixedEs(shortAxis, 1)} mm`;
-          const cortexText = cortex < 3
-            ? `corteza fina de grosor ${formatFixedEs(cortex, 1)} mm`
-            : `corteza engrosada de ${formatFixedEs(cortex, 1)} mm`;
+          const ratioText = `relación L/C ${formatFixedEs(ratio, 1)}`;
+          const cortexText = `corteza de ${formatFixedEs(cortex, 1)} mm`;
           const hilumText = hilum ? 'hilio conservado' : 'hilio ausente';
           const borderText = borders === 'lisos' ? 'bordes lisos' : borders === 'irregulares' ? 'bordes irregulares' : '';
           const dopplerText = dopplerLabel ? `Doppler ${dopplerLabel.toLowerCase()}` : '';
           const echoText = ecoLabel ? `Ecoestructura ${ecoLabel.toLowerCase()}.` : '';
           const detailParts = [
             ratioText,
-            shortAxisText,
             cortexText,
             borderText,
             hilumText,
             dopplerText,
           ].filter(Boolean);
 
-          if (score <= 1 && ratio !== null && ratio >= 2 && shortAxis < 10 && cortex <= 3 && hilum === true && doppler === 'hiliar') {
-            profile = 'Reactivo probable';
-            profileCls = 'badge-normal';
-            suggestion = `Ganglio cervical lateral${side ? ` ${side.toLowerCase()}` : ''}${station ? ` ${station.toLowerCase()}` : ''} de ${formatFixedEs(longAxis, 1)} x ${formatFixedEs(shortAxis, 1)} mm, ${joinWithY(detailParts)}. ${echoText} Perfil ecográfico predominantemente reactivo.`;
-          } else if (score >= 4 || (hilum === false && (doppler === 'periferico' || eco === 'necrosis'))) {
-            profile = 'Morfología sospechosa';
-            profileCls = 'badge-alert';
-            suggestion = `Ganglio cervical lateral${side ? ` ${side.toLowerCase()}` : ''}${station ? ` ${station.toLowerCase()}` : ''} de ${formatFixedEs(longAxis, 1)} x ${formatFixedEs(shortAxis, 1)} mm, ${joinWithY(detailParts)}. ${echoText} Perfil ecográfico sospechoso. Valorar estudio etiológico o derivación según contexto clínico.`;
-          } else {
-            profile = 'Indeterminado';
-            profileCls = 'badge-warn';
-            suggestion = `Ganglio cervical lateral${side ? ` ${side.toLowerCase()}` : ''}${station ? ` ${station.toLowerCase()}` : ''} de ${formatFixedEs(longAxis, 1)} x ${formatFixedEs(shortAxis, 1)} mm, ${joinWithY(detailParts)}. ${echoText} Perfil ecográfico indeterminado. Correlacionar con clínica y valorar control o estudio dirigido según evolución.`;
-          }
+          suggestion = `Ganglio cervical lateral${side ? ` ${side.toLowerCase()}` : ''}${station ? ` ${station.toLowerCase()}` : ''} de ${formatFixedEs(longAxis, 1)} x ${formatFixedEs(shortAxis, 1)} mm, ${joinWithY(detailParts)}.${echoText ? ` ${echoText}` : ''} Descripción ecográfica, sin clasificar el ganglio.`;
         }
 
         return {
@@ -13482,12 +13375,7 @@ CONCLUSIÓN / PLAN:
           ecoLabel,
           bordersLabel,
           ratio,
-          ratioBadge,
           shape,
-          profile,
-          profileCls,
-          redFlags,
-          greenFlags,
           suggestion,
         };
       }
@@ -13582,28 +13470,11 @@ CONCLUSIÓN / PLAN:
 
       function updateNeckAssistant(cardId, insights) {
         const ratioEl = document.getElementById(`neck-ratio-${cardId}`);
-        const ratioBadge = document.getElementById(`neck-ratio-badge-${cardId}`);
         const shapeEl = document.getElementById(`neck-shape-${cardId}`);
-        const profileEl = document.getElementById(`neck-profile-${cardId}`);
-        const profileBadge = document.getElementById(`neck-profile-badge-${cardId}`);
-        const flagsEl = document.getElementById(`neck-flags-${cardId}`);
         const suggestionEl = document.getElementById(`neck-suggestion-${cardId}`);
 
         if (ratioEl) ratioEl.textContent = insights.ratio === null ? '—' : formatNumberEs(insights.ratio, 2);
-        if (ratioBadge) {
-          ratioBadge.className = `measure-badge ${insights.ratioBadge.cls}`;
-          ratioBadge.textContent = insights.ratioBadge.label;
-        }
         if (shapeEl) shapeEl.textContent = insights.shape;
-        if (profileEl) profileEl.textContent = insights.profile;
-        if (profileBadge) {
-          profileBadge.className = `measure-badge ${insights.profileCls}`;
-          profileBadge.textContent = insights.profile;
-        }
-        if (flagsEl) {
-          const chips = (insights.redFlags.length ? insights.redFlags.map(flag => `<span class="rp-chip alert">${flag}</span>`) : insights.greenFlags.map(flag => `<span class="rp-chip normal">${flag}</span>`)).join('');
-          flagsEl.innerHTML = chips || '<span class="rp-chip warn">Faltan datos clave</span>';
-        }
         if (suggestionEl) suggestionEl.textContent = insights.suggestion;
       }
 
@@ -14057,7 +13928,8 @@ CONCLUSIÓN / PLAN:
         const isYes = value === 'yes';
         // Un «No» solo sale en rojo si la ficha lo pide con `noIsAlert` (22/12/2026). Antes era rojo
         // siempre que el «Sí» no fuera alarma, y «Muestra: No enviada» se leía como un hallazgo grave.
-        badge.className = 'measure-badge ' + (isYes
+        // `neutro`: el campo describe y ninguna de las dos respuestas lleva color de valoración.
+        badge.className = 'measure-badge ' + (field.neutro ? 'badge-info' : isYes
           ? (field.yesIsAlert ? 'badge-alert' : 'badge-normal')
           : (field.noIsAlert ? 'badge-alert' : field.yesIsAlert ? 'badge-normal' : 'badge-info'));
         badge.textContent = isYes ? (field.yesLabel || 'Sí') : (field.noLabel || 'No');
