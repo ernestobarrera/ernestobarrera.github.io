@@ -27516,6 +27516,7 @@ ${conFT ? this._capitulo5Html() : ''}
                         body: `
                             <p>Dos pestañas de verificación dirigida sobre la ficha técnica: <span class="guide-highlight">Interacciones</span> (4.5) y <span class="guide-highlight">Reacciones</span> (4.8), una al lado de la otra.</p>
                             <p>La guía abre Interacciones; Reacciones queda al lado cuando la duda sea de tolerabilidad.</p>
+                            <p>En Interacciones, el color señala frases en las que la ficha dice qué hacer (evitar, vigilar, ajustar la dosis, separar las tomas…). No significa gravedad, y <span class="guide-highlight">puede haber otras sin marcar</span>: lee el apartado entero.</p>
                             <p class="guide-case"><strong>Caso</strong>Duda sobre si un medicamento recoge el mareo entre sus reacciones adversas: Reacciones enseña su 4.8 con la frecuencia que da la ficha.</p>
                         `,
                     },
