@@ -100,6 +100,11 @@ bloque('4.5', () => {
         ['No debe superar los 2.5 mg/kg/día.', [['ft-indica', 'No debe superar los 2.5 mg/kg/día']]],
         ['Se recomienda que los pacientes no reciban vacunas atenuadas.', [['ft-indica', 'Se recomienda que los pacientes no reciban vacunas atenuadas']]],
         ['No es necesario ajustar la pauta únicamente por el uso de anticonceptivos.', [['ft-indica', 'No es necesario ajustar la pauta únicamente por el uso de anticonceptivos']]],
+        ['El diurético se debe interrumpir antes de iniciar el inhibidor, o se debe iniciar este con una dosis baja.', [['ft-indica', 'se debe interrumpir antes de iniciar el inhibidor, o se debe iniciar este con una dosis baja']]],
+        ['Este medicamento no se debe tomar con laxantes una hora antes o una hora después.', [['ft-indica', 'no se debe tomar con laxantes una hora antes o una hora después']]],
+        ['El tratamiento se debe suspender durante toda la duración del tratamiento con ácido fusídico.', [['ft-indica', 'se debe suspender durante toda la duración del tratamiento con ácido fusídico']]],
+        ['No se recomiendan dosis de simvastatina mayores de 40 mg.', [['ft-indica', 'No se recomiendan dosis de simvastatina mayores de 40 mg']]],
+        ['No debe utilizarse de forma simultánea! A partir de 10 mg se observó un aumento.', [['ft-indica', 'No debe utilizarse']]],
         ['Se recomienda tener precaución.', [['ft-indica', 'Se recomienda tener precaución']]],
         ['No solo se desaconseja la combinación.', [['ft-indica', 'se desaconseja']]],
         ['Tampoco es necesario ajustar la dosis de febuxostat.', [['ft-indica', 'Tampoco es necesario ajustar la dosis']]],
@@ -123,21 +128,24 @@ bloque('4.5', () => {
         'Debe tenerse en cuenta este aumento.',
         'Se desconoce si, en estos pacientes, se requiere un ajuste de la dosis.',
         'La combinación no siempre está contraindicada.',
+        'Puede haber hipovolemia, o se debe interrumpir el diurético antes; o se debe iniciar con dosis baja.',
+        'No se ha podido confirmar que se debe suspender el tratamiento.',
         'Esto indica que denosumab no debe modificar la farmacocinética de otros medicamentos.',
         'Deberá considerarse la posibilidad de un aumento de la toxicidad de ciclosporina.',
         'Pacientes que toleran 100 mg y que requieren control glucémico adicional.',
         'La dosis no debe exceder.',
     ]) ok(`4.5 no marca: «${t.slice(0, 50)}…»`, una(t, C).length === 0, JSON.stringify(una(t, C)));
     // Frases que CIMA parte en varios nodos: se leen enteras, y la marca se reparte entre ellos.
-    const partida = (textos, uniones) => { const p = app._planResaltado([...textos, RELLENO], C, App.UMBRAL_RESALTADO, [...uniones, '\n']); return p.segmentos.map(s => (s || []).filter(x => x.clase).map(x => x.texto).join('|')).slice(0, -1); };
+    const partida = (textos, uniones) => { const p = app._planResaltado([...textos, RELLENO], C, App.UMBRAL_RESALTADO, [...uniones, ';\n']); return p.segmentos.map(s => (s || []).filter(x => x.clase).map(x => x.texto).join('|')).slice(0, -1); };
     ok('4.5: «no pareció | reducir» no sale como la orden «reducir»', partida(['El tratamiento con IBP no pareció', 'reducir la eficacia de dabigatrán.'], ['', ' ']).join('') === '');
     ok('4.5: «si no se puede | evitar la administración» no se marca', partida(['Si no se puede', 'evitar la administración', 'simultánea, vigile.'], ['', ' ', ' ']).join('') === '');
     ok('4.5: el plazo partido va entero («hasta 36 | horas después»)',
         igual(partida(['no se debe iniciar hasta 36', 'horas después de la última dosis.'], ['', ' ']), ['no se debe iniciar hasta 36', 'horas después de la última dosis']));
-    ok('4.5: la marca no cruza de una celda a otra', igual(partida(['No se recomienda', 'hasta 10 mg al día'], ['', '\n']), ['No se recomienda', '']));
+    ok('4.5: la marca no cruza de una celda a otra', igual(partida(['No se recomienda', 'hasta 10 mg al día'], ['', ';\n']), ['No se recomienda', '']));
+    ok('4.5: dos celdas no forman una sola orden', igual(partida(['Se recomienda', 'no administrar Z'], ['', ';\n']), ['Se recomienda', '']));
     ok('unión de nodos: párrafo en minúscula sigue la frase; celda, punto o mayúscula la cortan',
-        app._unionNodos('no pareció', 'reducir', 'parrafo') === ' ' && app._unionNodos('fin.', 'reducir', 'parrafo') === '\n'
-        && app._unionNodos('Combinaciones', 'No se', 'parrafo') === '\n' && app._unionNodos('a', 'b', 'celda') === '\n' && app._unionNodos('a', 'b', '') === '');
+        app._unionNodos('no pareció', 'reducir', 'parrafo') === ' ' && app._unionNodos('fin.', 'reducir', 'parrafo') === ';\n'
+        && app._unionNodos('Combinaciones', 'No se', 'parrafo') === ';\n' && app._unionNodos('a', 'b', 'celda') === ';\n' && app._unionNodos('a', 'b', '') === '');
     ok('4.5 sin enzimas ni transportadores en sus patrones (23 % de menciones negadas)',
         !C.some(c => c.patrones.some(p => /CYP|P-?gp|OATP|BCRP|UGT|citocromo|glicoproteína/i.test(p.source))));
 });

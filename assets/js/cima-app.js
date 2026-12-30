@@ -17127,7 +17127,10 @@ ${conFT ? this._capitulo5Html() : ''}
             + `|(?:no|tampoco)\\s+(?:se\\s+)?(?:siempre|pued[ea]n?|pudieran?|podido|podr[íi]an?|parece[n]?|pareci[óo]|considera[n]?|requiere|precisa|necesita|(?:es|sea|fuera|fuese|fue)\\s+(?:posible|necesario|preciso))${palabras}`
             + '|(?<!no\\s+)(?:solo|sólo|solamente|únicamente)(?:\\s+se)?'
             + '|si(?:\\s+se)?'
+            // Una de dos opciones («o se debe interrumpir…; o se debe iniciar…»): suelta, parece la única.
+            + '|o(?:\\s+bien,?)?'
             + '|(?:descono[a-z]+|determin[a-z]+|evalu[a-z]+|sabe|establec[a-z]+|valor[a-z]+|comprob[a-z]+|decid[a-z]+)\\s+si[\\s,][^.;\\n]*?'
+            + '|(?:no|tampoco)\\s[^.;\\n]*?(?:confirm|demostr|establec|prob)[a-záéíóú]*\\s+que(?:\\s[^.;\\n]*?)?'
             + ')\\s+$', 'i');
     }
 
@@ -17149,12 +17152,12 @@ ${conFT ? this._capitulo5Html() : ''}
         const fin = `(?![${L}])`;
         const re = (s, antes = '') => new RegExp(`${ini}${antes}(${s.replace(/ /g, '\\s+')})${fin}`, 'gi');
         // Un carácter de la misma frase: el punto de «2.5» y el de «p. ej.» no la terminan.
-        const c = '(?:[^.;\\n]|\\.(?=\\d)|(?<=(?<![a-z])(?:p|ej|máx|mín|aprox))\\.)';
+        const c = '(?:[^.;!?\\n]|(?<=\\d)\\.(?=\\d)|(?<=(?<![a-z])(?:p|ej|máx|mín|aprox))\\.)';
         // Hasta el final de la orden: ni la remisión «(ver sección 4.4)» ni el porqué («ya que…»).
-        const resto = `(?:(?!\\s*\\((?:ver|véase|véanse|consulte)|,?\\s+(?:en\\s+cuyo\\s+caso|ya\\s+que|puesto\\s+que|dado\\s+que|debido\\s+a|para\\s+que)(?![${L}])|,\\s+ver\\s)${c})*(?<=\\S)`;
-        const medida = '\\d[\\d.,]*(?:\\s*[-/a]\\s*\\d[\\d.,]*)?\\s*(?:mg|g|microgramos|mcg|µg|ml|UI|%|horas?|días?|semanas?|meses|minutos|veces)';
-        const condicion = 'hasta|salvo|excepto|a\\s+menos\\s+que|a\\s+no\\s+ser\\s+que|siempre\\s+(?:que|y\\s+cuando)|únicamente|solamente|solo|sólo|exclusivamente|o\\s+(?:bien,?\\s+)?(?:se\\s+)?debe';
-        const cola = `(?:(?:${c}{0,100}?(?<![${L}])(?:${condicion})${fin}|${c}{0,40}?(?<![\\d.,])${medida}${fin})${resto})?`;
+        const resto = `(?:(?!\\s*[([](?:ver|véase|véanse|consulte)|,?\\s+(?:en\\s+cuyo\\s+caso|ya\\s+que|puesto\\s+que|dado\\s+que|porque|debido\\s+al?|para\\s+que)(?![${L}])|,\\s+ver\\s)${c})*(?<=\\S)`;
+        const medida = '(?:\\d[\\d.,]*(?:\\s*[-/a]\\s*\\d[\\d.,]*)?\\s*(?:mg|g|microgramos|mcg|µg|ml|UI|%|horas?|días?|semanas?|meses|minutos|veces)|(?:una|dos|tres|cuatro|cinco|seis|doce)\\s+(?:horas?|días|semanas?|meses))';
+        const condicion = 'hasta|salvo|excepto|a\\s+menos\\s+que|a\\s+no\\s+ser\\s+que|siempre\\s+(?:que|y\\s+cuando)|únicamente|solamente|solo|sólo|exclusivamente|o\\s+(?:bien,?\\s+)?(?:se\\s+)?debe|al\\s+menos|por\\s+lo\\s+menos|como\\s+mínimo|durante\\s+tod[oa]|(?:mayor|superior|inferior|menor)(?:es)?\\s+(?:de|a)\\s+\\d|si\\s+(?:es|fuera|fuese)\\s+(?:necesario|preciso)';
+        const cola = `(?:(?:${c}{0,140}?(?<![${L}])(?:${condicion})${fin}|${c}{0,40}?(?<![\\d.,])${medida}${fin})${resto})?`;
         const no = '(?:(?:no|tampoco) )?';
         const debe = '(?:debe(?:n|rá|rán|ría|rían)?(?: de)?|han? de)';
         const inf = raiz => `${raiz}(?:ar|er|ir)(?:se)?`;
@@ -17437,7 +17440,7 @@ ${conFT ? this._capitulo5Html() : ''}
     _planResaltadoUnido(textos, categorias, umbral, uniones, total) {
         let unido = '';
         const inicios = textos.map((t, i) => {
-            if (i) unido += uniones ? uniones[i] : '\n';
+            if (i) unido += uniones ? uniones[i] : ';\n';
             const a = unido.length;
             unido += t;
             return a;
@@ -17473,13 +17476,14 @@ ${conFT ? this._capitulo5Html() : ''}
     /**
      * Qué separa dos nodos de texto seguidos: nada (mismo renglón), un espacio, o un salto que ninguna
      * marca cruza con su cola. Un párrafo que acaba sin punto y sigue en minúscula o en cifra es la
-     * misma frase partida por CIMA; una celda, una viñeta o un título, nunca.
+     * misma frase partida por CIMA; una celda, una viñeta o un título, nunca. El salto lleva «;» porque
+     * con el «\n» solo, los `\s+` de los patrones pasaban de una celda a la siguiente.
      */
     _unionNodos(anterior, siguiente, frontera) {
         if (!frontera) return '';
         if (frontera === 'espacio') return ' ';
-        if (frontera === 'celda') return '\n';
-        return /[.:;!?]\s*$/.test(anterior) || !/^\s*[a-záéíóúüñ0-9(<>≤≥]/.test(siguiente) ? '\n' : ' ';
+        if (frontera === 'celda') return ';\n';
+        return /[.:;!?]\s*$/.test(anterior) || !/^\s*[a-záéíóúüñ0-9(<>≤≥]/.test(siguiente) ? ';\n' : ' ';
     }
 
     /** Aplica un plan de `_planResaltado` a los nodos de texto del contenedor, sin tocar su HTML. Devuelve el estado. */
