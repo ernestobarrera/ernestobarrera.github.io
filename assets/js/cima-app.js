@@ -5076,6 +5076,13 @@ class MedCheckApp {
         `;
     }
 
+    /** Despliega o recoge en móvil la lista de grupos ATC de la indicación. */
+    _alternarGruposAtc(btn) {
+        const abierta = document.getElementById('match-atc')?.classList.toggle('is-abierta') ?? false;
+        btn.setAttribute('aria-expanded', String(abierta));
+        btn.textContent = abierta ? 'Recoger los grupos ATC' : `Ver los ${document.querySelectorAll('#match-atc .match-atc-code').length} grupos ATC`;
+    }
+
     /**
      * Render breadcrumb trail for results view
      * Shows: Home > B > B03 > B03A (all clickable except current)
@@ -22240,14 +22247,14 @@ ${conFT ? this._capitulo5Html() : ''}
             const n = sinVerificar.get(String(code));
             if (n !== undefined) {
                 return `<span class="match-atc-code" title="Respondió, pero no se pudo comprobar el ATC de ${n} medicamento(s): esos no están en la lista">${this._escapeHtml(String(code))}</span>`
-                    + (desc ? `<span class="match-atc-name">${this._escapeHtml(desc)}</span>` : '')
+                    + (desc ? `<wbr><span class="match-atc-name">${this._escapeHtml(desc)}</span>` : '')
                     + `<span class="match-atc-fallo">${n} sin verificar</span>`;
             }
             const fallo = fallidos.includes(String(code));
             return `<span class="match-atc-code${fallo ? ' is-fallido' : ''}"${fallo ? ' title="No se pudo consultar: sus medicamentos no están en la lista"' : ''}>${this._escapeHtml(String(code))}</span>`
-                + (desc ? `<span class="match-atc-name${fallo ? ' is-fallido' : ''}">${this._escapeHtml(desc)}</span>` : '')
+                + (desc ? `<wbr><span class="match-atc-name${fallo ? ' is-fallido' : ''}">${this._escapeHtml(desc)}</span>` : '')
                 + (fallo ? '<span class="match-atc-fallo">sin respuesta</span>' : '');
-        }).join('<span class="match-atc-sep">·</span>');
+        }).join('<span class="match-atc-sep">·</span><wbr>');
         const miFs = mi?.filterSummary;
         const miFilterNote = miFs ? this._criba41NotaHtml(miFs, mi) : '';
         const miAtcTitle = fallidos.length > sinVerificar.size
@@ -22257,9 +22264,13 @@ ${conFT ? this._capitulo5Html() : ''}
             : miFs
             ? 'Grupos ATC consultados para esta indicación'
             : 'Grupos ATC consultados — mapeo orientativo por clase terapéutica, sin criba por ficha técnica';
+        // En móvil, la lista larga se queda en tres líneas con un botón (hipertensión: 43 grupos, unos
+        // 1.000 px antes del primer resultado). En escritorio el botón no se pinta.
+        const miAtcLarga = miAtcCodes.length > 4;
         const matchInfoInline = mi
             ? `<span class="match-label">${this._escapeHtml(mi.label)}</span>
-               <span class="match-atc" title="${miAtcTitle}">${miAtcList}</span>${miFilterNote}`
+               <span class="match-atc${miAtcLarga ? ' match-atc--larga' : ''}" id="match-atc" title="${miAtcTitle}">${miAtcList}</span>${miAtcLarga
+                ? `<button type="button" class="match-atc-mas" aria-expanded="false" aria-controls="match-atc" onclick="app._alternarGruposAtc(this)">Ver los ${miAtcCodes.length} grupos ATC</button>` : ''}${miFilterNote}`
             : '';
         const currentBreadcrumb = this.lastATCBreadcrumb || [];
         const breadcrumbHtml = this.renderResultsBreadcrumb(currentBreadcrumb, matchInfoInline);
@@ -22323,7 +22334,7 @@ ${conFT ? this._capitulo5Html() : ''}
 
     /** La ficha ocupa la pantalla: Atrás significa «cerrarla». */
     _esMovil() {
-        return !!window.matchMedia?.('(max-width: 768px), (pointer: coarse) and (max-width: 1100px) and (orientation: portrait)')?.matches;
+        return !!window.matchMedia?.('(max-width: 768px), (pointer: coarse) and (max-width: 1100px) and (orientation: portrait), (pointer: coarse) and (max-height: 500px)')?.matches;
     }
 
     /** El dedo como puntero principal (no un portátil táctil que se usa con ratón). */
@@ -26320,7 +26331,7 @@ ${conFT ? this._capitulo5Html() : ''}
             <div class="materials-section">
                 <div class="export-note">
                     <i class="fas fa-circle-info"></i>
-                    Materiales informativos de seguridad (AEMPS): guías de administración, vídeos, tarjetas de paciente y listas de comprobación, <strong>solo de los medicamentos de tu colección</strong>. ${hint}
+                    <span>Materiales informativos de seguridad (AEMPS): guías de administración, vídeos, tarjetas de paciente y listas de comprobación, <strong>solo de los medicamentos de tu colección</strong>. ${hint}</span>
                 </div>
                 <button class="btn btn-primary" id="btn-load-materials" onclick="app._loadCollectionMaterials()">
                     <i class="fas fa-download"></i> Reunir materiales de mi colección
@@ -26890,7 +26901,7 @@ ${conFT ? this._capitulo5Html() : ''}
             <div class="export-section">
                 <div class="export-note">
                     <i class="fas fa-circle-info"></i>
-                    Tus favoritos se guardan en este navegador (almacenamiento local), no en la nube. Para llevarlos a otro equipo, expórtalos aquí e impórtalos allí: al importar se <strong>fusionan</strong> etiquetas y contadores de uso, no se duplican.
+                    <span>Tus favoritos se guardan en este navegador (almacenamiento local), no en la nube. Para llevarlos a otro equipo, expórtalos aquí e impórtalos allí: al importar se <strong>fusionan</strong> etiquetas y contadores de uso, no se duplican.</span>
                 </div>
                 <div class="export-card">
                     <h4><i class="fas fa-file-download"></i> Exportar Mi vademécum</h4>

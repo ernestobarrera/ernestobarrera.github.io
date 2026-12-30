@@ -942,7 +942,7 @@ console.log('\n— Pestañas de la ficha pegadas arriba en escritorio (15/11/202
     // Pegadas fuera de móvil; en el bloque de pantalla estrecha, sueltas (allí está la barra fina).
     ok(/#med-modal \.modal-tabs \{\s*position: sticky;\s*top: 0;/.test(css4),
         'las pestañas de la ficha se pegan arriba del panel');
-    const movil = css4.slice(css4.indexOf('@media (max-width: 768px), (pointer: coarse) and (max-width: 1100px) and (orientation: portrait) {'));
+    const movil = css4.slice(css4.indexOf('@media (max-width: 768px), (pointer: coarse) and (max-width: 1100px) and (orientation: portrait), (pointer: coarse) and (max-height: 500px) {'));
     ok(/#med-modal \.modal-tabs \{[^}]*position: static;/.test(movil), 'en móvil no se pegan');
     // El relleno superior no puede estar en el panel que desplaza: lo pegado quedaría a 32 px.
     ok(/#med-modal \.modal-content \{\s*padding-top: 0;/.test(css4) && /#med-modal #modal-body \{\s*padding-top: var\(--space-xl\);/.test(css4),
