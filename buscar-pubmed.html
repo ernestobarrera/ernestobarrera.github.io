@@ -999,6 +999,7 @@ filtros estructurados para profesionales sanitarios
       var filtrosFallidos = new Set();
       window.filtrosFallidos = filtrosFallidos;
       var filterTooltips = {};
+      window.filterTooltips = filterTooltips;
       // El panel de análisis (assets/js/analisis-buscar-pubmed.js) gestiona su propio botón.
 
       // ================================
@@ -1525,6 +1526,21 @@ filtros estructurados para profesionales sanitarios
         });
       }
 
+      // Un segundo intento: un corte breve no debe dejar un filtro fuera de la consulta.
+      async function descargarFiltro(url) {
+        for (let intento = 1; ; intento++) {
+          try {
+            const r = await fetch(url);
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return await r.text();
+          } catch (error) {
+            if (intento === 2) throw error;
+            await new Promise((ok) => setTimeout(ok, 800));
+          }
+        }
+      }
+
+      // Única descarga de los filtros: los contadores esperan a esta (window.filtrosCargados).
       function cargarFiltros() {
         console.log("Iniciando carga de filtros..."); // Debugging
         var promises = [];
@@ -1537,22 +1553,18 @@ filtros estructurados para profesionales sanitarios
               id +
               ".txt";
             console.log("Cargando filtro:", url); // Debugging
-            var prom = fetch(url)
-              .then(function (r) {
-                if (!r.ok) throw new Error("HTTP " + r.status);
-                return r.text();
-              })
+            var prom = descargarFiltro(url)
               .then(function (txt) {
                 // Separar contenido del filtro y metadatos
                 const [filter, metadataStr] = txt.split(
                   "@@@FILTER_METADATA@@@"
                 );
 
-                // Procesar solo el contenido del filtro, ignorando líneas que empiezan con "#"
+                // Procesar solo el contenido del filtro, ignorando líneas vacías y las que empiezan con "#"
                 const cleanedFilter = filter
                   .split("\n")
-                  .filter((line) => !line.trim().startsWith("#"))
-                  .join("\n");
+                  .filter((line) => line.trim() && !line.trim().startsWith("#"))
+                  .join(" ");
 
                 filterMap[id] = cleanedFilter.trim(); // Guardar el filtro limpio
                 if (filterMap[id]) filtrosFallidos.delete(id);
@@ -1575,11 +1587,8 @@ filtros estructurados para profesionales sanitarios
               })
               .catch(function (error) {
                 console.error("Error cargando filtro:", url, error); // Debugging
-                // El módulo de contadores descarga el mismo fichero: si él sí lo obtuvo, no se pisa.
-                if (!filterMap[id]) {
-                  filterMap[id] = "";
-                  filtrosFallidos.add(id);
-                }
+                filterMap[id] = "";
+                filtrosFallidos.add(id);
               });
             promises.push(prom);
           });
@@ -1589,6 +1598,7 @@ filtros estructurados para profesionales sanitarios
 
       // 4. Inicialización de tooltips
       const filtrosCargados = cargarFiltros();
+      window.filtrosCargados = filtrosCargados;
       filtrosCargados.then(() => {
         console.log("Filtros cargados, inicializando tooltips...");
 
@@ -3112,7 +3122,7 @@ filtros estructurados para profesionales sanitarios
  -->
   <script src="/assets/js/idioma-buscar-pubmed.js?v=20261230-2"></script>
   <script src="/assets/js/api-key-manager.js"></script>
-  <script defer src="/assets/js/counters-buscar-pubmed.js"></script>
+  <script defer src="/assets/js/counters-buscar-pubmed.js?v=20261230-1"></script>
   <script defer src="/assets/js/atlas-buscar-pubmed.js?v=20261028-2"></script>
   <script defer src="/assets/js/analisis-buscar-pubmed.js?v=20261028-2"></script>
 </body>

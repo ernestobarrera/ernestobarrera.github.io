@@ -45,12 +45,8 @@
   let journalsCounterText = null; // Para el texto del contador de revistas
 
   let filterMap = null;
-  let categories = null;
   let constructQuery = null;
   let mostrarToast = null;
-  let formatTooltipContent = null;
-
-  const filterTooltips = {};
 
   /**
    * -----------------------------------------------------------------------
@@ -372,72 +368,18 @@
   }
   /**
    * -----------------------------------------------------------------------
-   * 2. Carga e Inicialización de Filtros (Sin cambios)
+   * 2. Filtros: los descarga la página una sola vez y aquí solo se espera a que estén
    * -----------------------------------------------------------------------
    */
-  async function loadAndAttachFilters() {
-    if (!categories || typeof categories !== "object") {
-      console.error("Variable global 'categories' no encontrada o inválida.");
-      return;
-    }
-    const categoryKeys = Object.keys(categories);
-    const fetchPromises = [];
-    console.log("Iniciando carga de filtros...");
+  async function attachFilters() {
+    await window.filtrosCargados;
 
-    categoryKeys.forEach((category) => {
-      if (!Array.isArray(categories[category])) return;
-      categories[category].forEach((filterId) => {
-        const url = `https://ernestobarrera.github.io/pubmed-filters/filters/${category}/${filterId}.txt`;
-        const promise = fetch(url)
-          .then((response) => { /* ... manejo fetch ... */
-            if (!response.ok) throw new Error(`Fallo al cargar filtro ${filterId}: ${response.statusText}`);
-            return response.text();
-          })
-          .then((text) => { /* ... procesamiento texto, metadata, filterMap ... */
-            const [rawQuery = "", metadataStr = ""] = text.split("@@@FILTER_METADATA@@@");
-            const cleanedQuery = rawQuery.split("\n").filter((line) => !line.trim().startsWith("#") && line.trim().length > 0).join(" ").trim();
-            if (window.filterMap) window.filterMap[filterId] = cleanedQuery;
-            filterMap[filterId] = cleanedQuery;
-            if (cleanedQuery && window.filtrosFallidos) window.filtrosFallidos.delete(filterId);
-
-            let buttonSelector;
-            const baseName = filterId.split("_")[0];
-            const isToggleFilter = filterId.includes("_sensible") || filterId.includes("_especifico");
-            if (isToggleFilter) { buttonSelector = `.filter-button[data-base="${baseName}"]`; }
-            else { buttonSelector = `.filter-button[data-type="${filterId}"]`; }
-            const button = document.querySelector(buttonSelector);
-
-            if (button) {
-              const isSensibleDefault = filterId.endsWith('_sensible');
-              if (!isToggleFilter || isSensibleDefault) { button.dataset.query = cleanedQuery; }
-              if (metadataStr.trim() && typeof formatTooltipContent === "function") {
-                try { /* ... manejo tooltip ... */
-                  const metadata = JSON.parse(metadataStr.trim());
-                  const tooltipHtml = formatTooltipContent(metadata);
-                  filterTooltips[filterId] = tooltipHtml;
-                  if ((!isToggleFilter || isSensibleDefault) && typeof tippy === 'function') {
-                    if (button._tippy) button._tippy.setContent(tooltipHtml);
-                  }
-                } catch (e) { console.warn(`Fallo al parsear metadatos para ${filterId}:`, e); }
-              }
-            } // else { console.warn(`Botón no encontrado para filtro ${filterId}`); }
-          })
-          .catch((error) => { /* ... manejo error fetch ... */
-            console.error(`Error procesando filtro ${filterId}:`, error);
-            // La página descarga el mismo fichero: si ella sí lo obtuvo, no se pisa con vacío.
-            if (window.filterMap && !window.filterMap[filterId]) {
-              window.filterMap[filterId] = '';
-              if (window.filtrosFallidos) window.filtrosFallidos.add(filterId);
-            }
-          });
-        fetchPromises.push(promise);
-      });
+    // Los botones con versión S/E los prepara setupToggleButtonsListeners.
+    document.querySelectorAll(".filter-button:not(.with-toggle)").forEach((button) => {
+      button.dataset.query = filterMap[button.dataset.type] || "";
     });
 
-    await Promise.allSettled(fetchPromises);
     filtersLoaded = true;
-    console.log(">> Carga de filtros completa.");
-
     enableToggleButton(); // Habilitar botón icono
     setupToggleButtonsListeners(); // Configurar listeners S/E
   }
@@ -460,8 +402,9 @@
           const selectedType = radio.value;
           const filterId = `${baseName}_${selectedType}`;
           button.dataset.query = filterMap[filterId] || "";
-          if (filterTooltips[filterId] && typeof tippy === 'function' && button._tippy) {
-            button._tippy.setContent(filterTooltips[filterId]);
+          const ficha = window.filterTooltips?.[filterId];
+          if (ficha && typeof tippy === 'function' && button._tippy) {
+            button._tippy.setContent(ficha);
           }
           triggerImmediateUpdate();
         });
@@ -864,8 +807,6 @@
     searchInput = window.searchTerm || document.getElementById('searchTerm');
     constructQuery = window.constructQuery;
     mostrarToast = window.mostrarToast;
-    formatTooltipContent = window.formatTooltipContent;
-    categories = window.categories;
     filterMap = window.filterMap || {};
     dateRange = document.getElementById('dateRange');
 
@@ -887,7 +828,7 @@
 
     if (!searchInput) { console.error("Falta: #searchTerm o window.searchTerm."); allOk = false; }
     if (typeof constructQuery !== 'function') { console.error("Falta: Función global 'constructQuery'."); allOk = false; }
-    if (typeof categories === 'undefined') { console.error("Falta: Objeto global 'categories'."); allOk = false; }
+    if (!window.filtrosCargados) { console.error("Falta: window.filtrosCargados."); allOk = false; }
     if (typeof filterMap === 'undefined') { console.warn("Objeto 'filterMap' no encontrado, creando."); filterMap = {}; }
     // ... (warnings opcionales para toast/format) ...
     return allOk;
@@ -941,7 +882,7 @@
     }
 
     setupSearchInputListener(); // Configurar listener input
-    loadAndAttachFilters();     // Cargar filtros (esto llamará a enableToggleButton al final)
+    attachFilters();            // Esperar a los filtros (esto llamará a enableToggleButton al final)
 
     console.log("Módulo de contadores inicializado (esperando carga de filtros).");
     // Fin de la función init()
