@@ -49,12 +49,11 @@
         })();
     </script>
 
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet" />
-
-    <!-- Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.1/css/all.min.css" />
+    <!-- Fuentes e iconos propios: hasta el 30/12/2026 venían de Google y cdnjs, y si uno no contestaba la
+         pantalla quedaba en blanco. La versión va en la ruta; sw.js las guarda (lista FUENTES). Sin precarga a
+         propósito: con 4G lenta retrasaba el primer pintado 0,6 s, al competir con la hoja de estilos. -->
+    <link rel="stylesheet" href="assets/fuentes/inter-v21/inter.css" />
+    <link rel="stylesheet" href="assets/fuentes/fontawesome-6.7.1/css/all.min.css" />
 
     <!-- PWA Support -->
     <link rel="manifest" href="manifest.json">

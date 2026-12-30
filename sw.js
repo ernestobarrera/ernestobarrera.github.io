@@ -17,15 +17,30 @@
 // Es decir: subir el `?v=` del HTML garantiza la actualización ONLINE; subir esta VERSION
 // garantiza la OFFLINE. Hacen falta las dos. Lo cazó la revisión de Codex al preparar el
 // release 20260803a, cuando el `?v=` se había subido y esta VERSION seguía en 20260401a.
-const VERSION = '20261230c';
+const VERSION = '20261230d';
 const CACHE_NAME = `medcheck-${VERSION}`;
 
-// Install event — sin precache: NETWORK-FIRST ya cachea dinámicamente.
-// Precachear sin query string (?v=...) crearía entradas que nunca coinciden
-// con las URLs versionadas que pide el HTML.
+// Fuentes e iconos: la versión va en la ruta, así que su contenido no cambia nunca y se sirven de la
+// caché SIN preguntar a la red. GitHub Pages solo las deja 10 minutos en el navegador; sin esto, cada
+// visita esperaría a revalidarlas con los iconos en blanco. Actualizar una fuente es cambiar de carpeta.
+const FUENTES = [
+    'assets/fuentes/inter-v21/inter.css',
+    'assets/fuentes/inter-v21/inter-latin.woff2',
+    'assets/fuentes/fontawesome-6.7.1/css/all.min.css',
+    'assets/fuentes/fontawesome-6.7.1/webfonts/fa-solid-900.woff2',
+    'assets/fuentes/fontawesome-6.7.1/webfonts/fa-regular-400.woff2'
+];
+const RUTA_FUENTES = new URL('assets/fuentes/', self.location).pathname;
+
+// Install event — solo se precachean las FUENTES; el resto lo cachea NETWORK-FIRST al pedirlo.
+// Precachear lo versionado con ?v= sin su query crearía entradas que nunca coinciden
+// con las URLs que pide el HTML. Si las fuentes fallan, el worker se instala igual.
 self.addEventListener('install', (event) => {
     console.log('[SW] Installing version:', VERSION);
-    event.waitUntil(self.skipWaiting());
+    self.skipWaiting();
+    event.waitUntil(
+        caches.open(CACHE_NAME).then((cache) => cache.addAll(FUENTES)).catch(() => { })
+    );
 });
 
 // Activate event - borra las cachés viejas DE MEDCHECK (prefijo 'medcheck-'), no las ajenas.
@@ -65,6 +80,22 @@ self.addEventListener('fetch', (event) => {
     // Skip API calls - always fresh, never cache
     // Includes CIMA direct, CORS proxy, and our Cloudflare Worker (analytics must reach it)
     if (url.origin.includes('cima.aemps.es') || url.hostname.includes('corsproxy') || url.hostname.includes('workers.dev')) {
+        return;
+    }
+
+    // FUENTES: caché primero (ver FUENTES arriba)
+    if (url.origin === self.location.origin && url.pathname.startsWith(RUTA_FUENTES)) {
+        event.respondWith(
+            caches.open(CACHE_NAME).then((cache) => cache.match(request)).catch(() => null).then(async (guardada) => {
+                if (guardada) return guardada;
+                const response = await fetch(request);
+                if (response.ok) {
+                    const clone = response.clone();
+                    event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(request, clone)).catch(() => { }));
+                }
+                return response;
+            })
+        );
         return;
     }
 
