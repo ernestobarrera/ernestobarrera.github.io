@@ -8959,22 +8959,40 @@ div.section-text th .ft-tras-hueco {
     cursor: pointer;
     font-size: 0.74rem;
     color: var(--text-secondary);
-    list-style: none;
 }
 
-.pa-subgrupo-head::-webkit-details-marker {
-    display: none;
-}
-
-.pa-subgrupo-head::before {
-    content: '▸';
-    font-size: 0.65rem;
+/* La flecha es el botón de plegar. El área que se pulsa (24 px) es mayor que el dibujo; los
+   márgenes negativos evitan que la cabecera crezca. */
+.pa-subgrupo-plegar {
+    flex: none;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin: -4px 0 -4px -7px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
     color: var(--info);
+    font-size: 0.65rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.pa-subgrupo-plegar::before {
+    content: '▸';
     transition: transform var(--transition-fast);
 }
 
-.pa-subgrupo[open] > .pa-subgrupo-head::before {
+.pa-subgrupo-plegar[aria-expanded="true"]::before {
     transform: rotate(90deg);
+}
+
+.pa-subgrupo-plegar:hover {
+    background: var(--info-light);
 }
 
 .pa-subgrupo-name {
@@ -8996,6 +9014,15 @@ div.section-text th .ft-tras-hueco {
     flex-wrap: wrap;
     gap: 0.25rem;
     padding-top: 0.3rem;
+}
+
+/* Plegada. Con `until-found` oculta el propio navegador (y Ctrl+F la abre); solo sobra el margen. */
+.pa-subgrupo-chips[hidden] {
+    padding-top: 0;
+}
+
+.pa-subgrupo-chips[hidden=""] {
+    display: none;
 }
 
 /* Dentro de una caja estrecha, un nombre largo («macrogol 3350 + ácido ascórbico…») parte línea

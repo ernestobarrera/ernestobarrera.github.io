@@ -21,7 +21,9 @@
  *   3. Fidelidad: un PA en dos subgrupos sale en los dos; el nombre del grupo es el de la AEMPS.
  *   4. Que no se esconda un filtro puesto: la caja con un chip activo nace abierta aunque haya
  *      tantos subgrupos que las demás nazcan plegadas.
- *   5. Que agrupar solo ocurra donde aporta: con un solo subgrupo, o sin ATC, la banda es plana.
+ *   5. Que plegar y filtrar sean DOS botones hermanos, ninguno dentro de otro pulsable (30/12/2026:
+ *      el de filtrar vivía dentro de un `<summary>`), y que filtrar no pliegue.
+ *   6. Que agrupar solo ocurra donde aporta: con un solo subgrupo, o sin ATC, la banda es plana.
  *
  * Se ejecutan los métodos REALES de assets/js/cima-app.js.
  *
@@ -141,13 +143,20 @@ eq('un medicamento sin ATC no se pierde: grupo final sin código', conHuerfano.a
 
 // ── 4. Lo que se pinta ───────────────────────────────────────────────────────────────────────
 console.log('— Lo que se pinta —');
+const trozos = (h) => h.split(/(?=<div class="pa-subgrupo(?: [^"]*)?")/).slice(1);
+const cajaDe = (h, code) => trozos(h).find(t => t.startsWith('<div') && t.slice(0, t.indexOf('>')).includes(`data-subgrupo="${code}"`)) || '';
+// Abierta = lo dicen a la vez el botón y los chips; si se contradicen, sale `null` y nada casa.
+const estados = (h) => trozos(h).map(t => {
+    const boton = /<button[^>]*class="pa-subgrupo-plegar" aria-expanded="true"/.test(t);
+    const chips = !/<div class="pa-subgrupo-chips"[^>]*\shidden/.test(t);
+    return [t.match(/data-subgrupo="([^"]*)"/)[1], boton === chips ? boton : null];
+});
 const html = app.renderPAFilterChips(plana, { subgrupos: grupos });
-const cajas = html.match(/<details class="pa-subgrupo[^"]*"/g) || [];
+const cajas = html.match(/<div class="pa-subgrupo(?: [^"]*)?"/g) || [];
 eq('una caja por subgrupo', cajas.length, 7);
 eq('el chip de glicerol se pinta dos veces (una por subgrupo)', (html.match(/data-pa="glicerol"/g) || []).length, 2);
 ok('el nombre oficial aparece como cabecera', html.includes('>Laxantes osmóticos<'));
-ok('con 7 subgrupos (≤ 12) todas las cajas nacen abiertas', (html.match(/<details[^>]*\sopen>/g) || []).length === 7);
-const cajaDe = (h, code) => (h.match(new RegExp(`<details[^>]*data-subgrupo="${code}"[\\s\\S]*?</details>`)) || [''])[0];
+ok('con 7 subgrupos (≤ 12) todas las cajas nacen abiertas', estados(html).every(([, a]) => a) && estados(html).length === 7);
 ok('el chip de lactulosa está DENTRO de la caja de osmóticos', cajaDe(html, 'A06AD').includes('data-pa="lactulosa"'));
 ok('… y no en la de contacto', !cajaDe(html, 'A06AB').includes('data-pa="lactulosa"'));
 ok('sin subgrupos la banda es la plana de siempre', !app.renderPAFilterChips(plana).includes('pa-subgrupo'));
@@ -161,16 +170,72 @@ const muchos = Array.from({ length: 14 }, (_, i) => {
 const appSel = nuevaApp(['pa3']);
 appSel._paSubgrupoManual = new Map([[muchos[5].code, true]]);
 const htmlMuchos = appSel.renderPAFilterChips([{ name: 'pa0', count: 2 }, { name: 'pa1', count: 2 }], { subgrupos: muchos });
-const abiertas = (htmlMuchos.match(/<details[^>]*data-subgrupo="([^"]+)"[^>]*\sopen>/g) || [])
-    .map(s => s.match(/data-subgrupo="([^"]+)"/)[1]);
+const abiertas = estados(htmlMuchos).filter(([, a]) => a !== false).map(([code]) => code);
 eq('con 14 subgrupos nacen plegadas salvo la del chip activo y la abierta a mano',
     abiertas.sort(), [muchos[3].code, muchos[5].code].sort());
 ok('la caja con el filtro puesto lo marca', cajaDe(htmlMuchos, muchos[3].code).includes('has-active'));
 // Plegada a mano ANTES de poner el filtro: el filtro manda, no puede quedar escondido.
 appSel._paSubgrupoManual = new Map([[muchos[3].code, false]]);
 const htmlPlegada = appSel.renderPAFilterChips([{ name: 'pa0', count: 2 }, { name: 'pa1', count: 2 }], { subgrupos: muchos });
-ok('una caja plegada a mano se abre si tiene el chip activo', /^<details[^>]*\sopen>/.test(cajaDe(htmlPlegada, muchos[3].code)),
+ok('una caja plegada a mano se abre si tiene el chip activo', estados(htmlPlegada).some(([code, a]) => code === muchos[3].code && a === true),
     cajaDe(htmlPlegada, muchos[3].code).slice(0, 160));
+
+// ── 4 bis. Plegar y filtrar, dos botones ─────────────────────────────────────────────────────
+console.log('— Plegar y filtrar, dos botones —');
+// Ningún pulsable dentro de otro: se recorre la pila de etiquetas, no una cadena concreta.
+const anidados = (h) => {
+    const pulsable = (tag, attrs) => /^(button|a|summary)$/.test(tag) || /\brole="button"/.test(attrs);
+    const pila = []; const malos = [];
+    for (const [, cierre, tag, attrs] of h.matchAll(/<(\/?)([a-z]+)\b([^>]*)>/g)) {
+        if (/^(br|input|img)$/.test(tag)) continue;
+        if (cierre) { pila.pop(); continue; }
+        const p = pulsable(tag, attrs);
+        if (p && pila.includes(true)) malos.push(attrs.trim().slice(0, 60));
+        pila.push(p);
+    }
+    return malos;
+};
+eq('ningún pulsable dentro de otro', [...anidados(html), ...anidados(htmlMuchos)], []);
+ok('mutante: el botón dentro de un <summary> se detecta', anidados('<summary><button class="x">a</button></summary>').length === 1);
+ok('cada caja lleva su botón de plegar, con nombre y apuntando a sus chips', trozos(html).every(t => {
+    const b = t.match(/<button[^>]*class="pa-subgrupo-plegar"[^>]*>/)?.[0] || '';
+    const id = b.match(/aria-controls="([^"]+)"/)?.[1];
+    return /aria-label="Principios activos de [^"]+"/.test(b) && !!id && t.includes(`id="${id}"`);
+}));
+
+// El enganche real sobre una caja de mentira: qué pliega, qué no, y qué se recuerda.
+const enganchar = ({ porDefecto, abierta, untilFound }) => {
+    const nodo = (attrs = {}) => ({
+        attrs, oyentes: {},
+        getAttribute(n) { return this.attrs[n] ?? null; }, setAttribute(n, v) { this.attrs[n] = v; },
+        removeAttribute(n) { delete this.attrs[n]; }, hasAttribute(n) { return n in this.attrs; },
+        addEventListener(t, f) { this.oyentes[t] = f; },
+    });
+    const boton = nodo({ 'aria-expanded': String(abierta) });
+    const chips = nodo(abierta ? {} : { hidden: '' });
+    const cabecera = nodo();
+    const piezas = { '.pa-subgrupo-plegar': boton, '.pa-subgrupo-chips': chips, '.pa-subgrupo-head': cabecera };
+    const caja = { dataset: { subgrupo: 'A06AD', porDefecto: porDefecto ? '1' : '0' }, querySelector: s => piezas[s] };
+    if (untilFound) sandbox.document.onbeforematch = null; else delete sandbox.document.onbeforematch;
+    const a = nuevaApp();
+    a._wirePASubgrupos({ querySelectorAll: s => (s === '.pa-subgrupo' ? [caja] : []) });
+    const clic = (enNombre) => cabecera.oyentes.click({ target: { closest: s => (enNombre && s === '.pa-subgrupo-filtro' ? {} : null) } });
+    return { a, clic, chips, ver: () => [boton.attrs['aria-expanded'], chips.attrs.hidden ?? null] };
+};
+let e = enganchar({ porDefecto: true, abierta: true, untilFound: true });
+e.clic(true);
+eq('filtrar por el nombre no pliega la caja', e.ver(), ['true', null]);
+e.clic(false);
+eq('la flecha pliega, y deja que Ctrl+F del navegador la encuentre', e.ver(), ['false', 'until-found']);
+eq('… y se recuerda para el repintado', [...e.a._paSubgrupoManual], [['A06AD', false]]);
+e.clic(false);
+eq('volver a pulsar la abre y olvida la excepción', [e.ver(), [...e.a._paSubgrupoManual]], [['true', null], []]);
+e = enganchar({ porDefecto: false, abierta: false, untilFound: true });
+eq('una caja que nace plegada también se deja encontrar', e.ver(), ['false', 'until-found']);
+e.chips.oyentes.beforematch();
+eq('si el navegador la encuentra, se abre y se recuerda', [e.ver(), [...e.a._paSubgrupoManual]], [['true', null], [['A06AD', true]]]);
+e = enganchar({ porDefecto: false, abierta: false, untilFound: false });
+eq('sin `until-found` en el navegador, `hidden` normal', e.ver(), ['false', '']);
 
 // ── 5. Filtrar por caja: «solo este subgrupo» ────────────────────────────────────────────────
 console.log('— Filtrar por caja —');
@@ -189,7 +254,7 @@ const appCaja = nuevaApp([K + 'A06AD']);
 const htmlCaja = appCaja.renderPAFilterChips(plana, { subgrupos: grupos });
 ok('el nombre de la caja es un chip de la banda con su clave',
     /class="pa-chip pa-subgrupo-filtro active" data-pa="atc:A06AD"/.test(htmlCaja));
-ok('la caja elegida se marca', /<details class="pa-subgrupo has-active is-filtro" data-subgrupo="A06AD"/.test(htmlCaja));
+ok('la caja elegida se marca', /<div class="pa-subgrupo has-active is-filtro" data-subgrupo="A06AD"/.test(htmlCaja));
 ok('la caja sin ATC no ofrece filtro', !app.renderPAFilterChips([...plana, { name: 'sinatc', count: 1 }], { subgrupos: conHuerfano })
     .includes('data-pa="atc:"'));
 

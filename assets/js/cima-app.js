@@ -22182,8 +22182,11 @@ ${conFT ? this._capitulo5Html() : ''}
      * nombre oficial encima y sus chips debajo, en una cuadrícula que se adapta al ancho (una
      * columna en el móvil).
      *
-     * Cada caja es un `<details>`: abierta si hay pocos subgrupos, plegada si hay más de
-     * `PA_SUBGRUPOS_ABIERTOS_MAX`. Una caja con un chip activo se abre siempre —el filtro
+     * La cabecera lleva DOS botones hermanos: la flecha pliega y el nombre filtra. Fue un
+     * `<details>` con el botón de filtrar dentro del `<summary>` hasta el 30/12/2026: un pulsable
+     * dentro de otro, que un lector de pantalla no sabe anunciar (COLA 70).
+     *
+     * Nace abierta si hay pocos subgrupos, plegada si hay más de `PA_SUBGRUPOS_ABIERTOS_MAX`. Una caja con un chip activo se abre siempre —el filtro
      * puesto no puede quedar escondido—, y lo que el usuario abra o cierre a mano se respeta
      * en los repintados (cada faceta reescribe la banda entera).
      */
@@ -22203,20 +22206,22 @@ ${conFT ? this._capitulo5Html() : ''}
                 : 'Sin subgrupo ATC';
             const codigo = g.code ? `<span class="pa-subgrupo-code">${this._escapeHtml(g.code)}</span>` : '';
             // El NOMBRE de la caja filtra (es un chip más de la banda: mismo manejador, misma
-            // semántica de clic y Ctrl+clic); el resto de la cabecera pliega y despliega. La caja
-            // sin ATC no filtra: no hay subgrupo que pedir.
+            // semántica de clic y Ctrl+clic); la flecha pliega y despliega, y con el ratón también
+            // el resto de la cabecera. La caja sin ATC no filtra: no hay subgrupo que pedir.
             const nombreHtml = clave
                 ? `<button type="button" class="pa-chip pa-subgrupo-filtro${cajaElegida ? ' active' : ''}" data-pa="${this._escapeHtml(clave)}" title="Ver solo este subgrupo (Ctrl+clic para sumar otro)">${this._escapeHtml(nombre)}</button>`
                 : `<span class="pa-subgrupo-name">${this._escapeHtml(nombre)}</span>`;
+            const idChips = `pa-subgrupo-chips-${this._escapeHtml(g.code || 'sin-atc')}`;
             return `
-                <details class="pa-subgrupo${tieneActivo ? ' has-active' : ''}${cajaElegida ? ' is-filtro' : ''}" data-subgrupo="${this._escapeHtml(g.code)}" data-por-defecto="${porDefecto ? '1' : '0'}"${abierta ? ' open' : ''}>
-                    <summary class="pa-subgrupo-head" title="Subgrupo terapéutico ATC (nivel 4), nomenclatura de la AEMPS">
+                <div class="pa-subgrupo${tieneActivo ? ' has-active' : ''}${cajaElegida ? ' is-filtro' : ''}" data-subgrupo="${this._escapeHtml(g.code)}" data-por-defecto="${porDefecto ? '1' : '0'}">
+                    <div class="pa-subgrupo-head" title="Subgrupo terapéutico ATC (nivel 4), nomenclatura de la AEMPS">
+                        <button type="button" class="pa-subgrupo-plegar" aria-expanded="${abierta}" aria-controls="${idChips}" aria-label="Principios activos de ${this._escapeHtml(nombre)}" title="Plegar o desplegar"></button>
                         ${nombreHtml}
                         ${codigo}
                         <span class="pa-subgrupo-n">${g.pas.length} PA</span>
-                    </summary>
-                    <div class="pa-subgrupo-chips">${g.pas.map(pa => this._paChipHtml(pa)).join('')}</div>
-                </details>
+                    </div>
+                    <div class="pa-subgrupo-chips" id="${idChips}"${abierta ? '' : ' hidden'}>${g.pas.map(pa => this._paChipHtml(pa)).join('')}</div>
+                </div>
             `;
         }).join('');
 
@@ -22236,20 +22241,30 @@ ${conFT ? this._capitulo5Html() : ''}
         `;
     }
 
-    /** Recuerda qué cajas de subgrupo abrió o cerró el usuario, para que un repintado no se las
-     *  cambie. Solo se guarda la DIFERENCIA con el estado por defecto. */
+    /** Pliega y despliega las cajas de subgrupo, y recuerda cuáles abrió o cerró el usuario para
+     *  que un repintado no se las cambie. Solo se guarda la DIFERENCIA con el estado por defecto.
+     *  `until-found` conserva lo que daba `<details>`: el Ctrl+F del navegador encuentra un
+     *  principio activo dentro de una caja plegada y la abre. Donde no existe, `hidden` normal. */
     _wirePASubgrupos(root = document) {
         if (!this._paSubgrupoManual) this._paSubgrupoManual = new Map();
-        // El botón del nombre vive dentro del <summary>: sin esto, filtrar plegaría la caja.
-        root.querySelectorAll('.pa-subgrupo-filtro').forEach(btn => {
-            btn.addEventListener('click', (e) => e.preventDefault());
-        });
-        root.querySelectorAll('details.pa-subgrupo').forEach(el => {
-            el.addEventListener('toggle', () => {
-                const code = el.dataset.subgrupo || '';
-                const porDefecto = el.dataset.porDefecto === '1';
-                if (el.open === porDefecto) this._paSubgrupoManual.delete(code);
-                else this._paSubgrupoManual.set(code, el.open);
+        const oculto = 'onbeforematch' in document ? 'until-found' : '';
+        root.querySelectorAll('.pa-subgrupo').forEach(caja => {
+            const boton = caja.querySelector('.pa-subgrupo-plegar');
+            const chips = caja.querySelector('.pa-subgrupo-chips');
+            const poner = (abierta) => {
+                boton.setAttribute('aria-expanded', String(abierta));
+                if (abierta) chips.removeAttribute('hidden');
+                else chips.setAttribute('hidden', oculto);
+                const code = caja.dataset.subgrupo || '';
+                if (abierta === (caja.dataset.porDefecto === '1')) this._paSubgrupoManual.delete(code);
+                else this._paSubgrupoManual.set(code, abierta);
+            };
+            if (chips.hasAttribute('hidden')) chips.setAttribute('hidden', oculto);
+            chips.addEventListener('beforematch', () => poner(true));
+            // Un solo manejador para la flecha y el resto de la cabecera; el nombre filtra, no pliega.
+            caja.querySelector('.pa-subgrupo-head').addEventListener('click', (e) => {
+                if (e.target.closest('.pa-subgrupo-filtro')) return;
+                poner(boton.getAttribute('aria-expanded') !== 'true');
             });
         });
     }
