@@ -190,6 +190,46 @@ console.log('\n— Solo pinta la última búsqueda —');
     }
 }
 
+console.log('\n— Cada búsqueda nueva cuenta una vez, por cómo acabó y sin lo escrito (COLA 74) —');
+{
+    const lista = { resultados: [med('1', 'IBUPROFENO')], totalFilas: 1 };
+    const cero = { resultados: [], totalFilas: 0 };
+    const correr = async (respuestas, { opciones = {}, oferta = null, atras = false, repetir = false } = {}) => {
+        const a = nuevaApp();
+        const eventos = [];
+        const cola = [...respuestas];
+        nodo('filter-comerc').checked = respuestas.length > 1;
+        for (const f of ['showToast', '_resetResultFilters', '_loadFinancingIndex', '_marcarEstadoApi', 'updateURL', '_pintarSugerenciasErrata', '_pintarOfertaGrupo', 'handleSearchError', '_casillasBuscador', 'displaySearchResults']) a[f] = () => { };
+        a._htmlSinResultados = () => '';
+        a._ofertaIndicacion = async () => oferta;
+        a._ofertaConLista = () => null;
+        a._searchURLParams = () => ({});
+        a._emptyFilterState = () => ({});
+        a._buscarConsulta = async () => { const d = cola.length > 1 ? cola.shift() : cola[0]; if (d instanceof Error) throw d; return d; };
+        a._trackUi = (...x) => eventos.push(x.join('='));
+        a.isPopstateNavigation = atras;
+        nodo('search-input').value = 'juan perez';
+        await a.performSearch(opciones);
+        if (repetir) await a.performSearch({ preserveFilters: true });
+        return eventos.join();
+    };
+    const casos = [
+        ['con lista', [lista], {}, 'buscar=lista'],
+        ['frase sin nada, lista por palabras', [{ ...lista, ampliada: { sinUsar: [] } }], {}, 'buscar=ampliada'],
+        ['solo no comercializados', [cero, lista], {}, 'buscar=retirados'],
+        ['cero', [cero], {}, 'buscar=nada'],
+        ['cero con salida a Indicaciones', [cero], { oferta: { texto: 'x' } }, 'buscar=nada_indicacion'],
+        ['CIMA caída: no es «sin resultados»', [new Error('red')], {}, ''],
+        ['la misma, relanzada', [lista], { repetir: true }, 'buscar=lista'],
+        ['restaurada desde un enlace', [lista], { opciones: { fromURL: true } }, ''],
+        ['restaurada con Atrás', [lista], { atras: true }, ''],
+    ];
+    for (const [que, resp, op, esperado] of casos) {
+        const e = await correr(resp, op);
+        ok(`${que} → ${esperado || 'no cuenta'}`, e === esperado, e);
+    }
+}
+
 console.log('\n— Las casillas se recogen al empezar, no al llegar la lista (M9) —');
 {
     const montar = async (datos, foco = null) => {

@@ -121,7 +121,10 @@ if (!existsSync(rutaWorker)) {
   const contenedores = uniq([...APP.matchAll(/(?:copyTabContent|_botonCompartir)\('([a-z0-9-]+)'/g)].map(m => m[1]));
   for (const c of contenedores) ok(`Copiar/Compartir de «${c}» está en _UI_SECCION_COPIA`, c in seccionCopia);
 
+  // `buscar` elige su valor con un ternario: se leen los literales de sus dos llamadas.
+  const buscarTxt = [...APP.matchAll(/_trackUi\('buscar', ([^;]*)\);/g)].map(m => m[1]).join(' ');
   const dominio = {
+    buscar: uniq([...buscarTxt.matchAll(/'([a-z_]+)'/g)].map(m => m[1])),
     ev_alcance: radios('ev-scope'),
     ev_via: [...viaTxt.matchAll(/'(activar|desactivar)'/g)].map(m => m[1]),
     ev_and: literales('ev_and'),
@@ -173,6 +176,25 @@ if (!existsSync(rutaWorker)) {
       return (tramo.match(/^ {24}title:/gm) || []).length;
     }));
     ok(`la guía más larga (${pasosMax} pasos) cabe en el paso que admite el Worker`, pasosMax > 0 && await enviar({ event: 'ui', evento: 'guia_salida', valor: 'core', paso: pasosMax }) === 200);
+  }
+}
+
+// ─── Qué cuenta como uso (COLA 74, 31/12/2026) ────────────────────────────────────────────────
+{
+  const PAGINA = ANALYTICS.slice(ANALYTICS.indexOf('function renderPanoramaKpis('));
+  ok('analytics.html y la app comparten la clave del navegador de pruebas',
+    /const PRUEBAS_KEY = 'mc_analitica_pruebas';/.test(ANALYTICS) && APP.includes("localStorage.getItem('mc_analitica_pruebas') === '1'"));
+  ok('en un navegador de pruebas la fuente es «pruebas»', /window\._mcSource = dePruebas \? 'pruebas'/.test(APP));
+  // Lo que se retiró por afirmar más que el dato. Si vuelve, que sea a propósito.
+  for (const t of ['duda persistente', 'presión de prescripción', 'buena cobertura', 'Usuarios piloto', 'incertidumbre farmacológica', 'valor percibido', 'incertidumbre clínica sistemática'])
+    ok(`analytics.html no afirma «${t}»`, !PAGINA.slice(0, PAGINA.indexOf('// ─── RENDER: ATC Analysis')).toLowerCase().includes(t.toLowerCase()));
+
+  // `_trackUi` real: en un navegador de pruebas no sale nada; en uno normal, una petición.
+  const trackUi = new Function('fetch', 'evento', 'valor', 'paso', cuerpoMetodo('    _trackUi(evento, valor, paso = null) {'));
+  for (const [dePruebas, n] of [[true, 0], [false, 1]]) {
+    let salidas = 0;
+    trackUi.call({ api: { cloudflareProxy: 'https://x' }, _analiticaDePruebas: dePruebas }, async () => { salidas++; return {}; }, 'buscar', 'nada', null);
+    ok(`_trackUi ${dePruebas ? 'no manda nada en un navegador de pruebas' : 'manda en un navegador normal'}`, salidas === n, `${salidas}`);
   }
 }
 

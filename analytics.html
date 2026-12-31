@@ -1178,6 +1178,9 @@
             margin-top: .6rem;
             min-height: 1.2em;
         }
+        .pruebas-switch { display: flex; gap: .75rem; align-items: flex-start; font-size: .85rem; line-height: 1.5; cursor: pointer; }
+        .pruebas-switch input { margin-top: .2rem; width: 1.1rem; height: 1.1rem; accent-color: var(--primary); }
+        .info-banner[hidden] { display: none; }
     </style>
 </head>
 <body>
@@ -1278,6 +1281,7 @@ const CONTEXTS = {
 // Funciones dentro de las pestañas (tabla ui_eventos, desde el 20/10/2026). Cada evento del cliente
 // tiene que estar aquí: lo comprueba scripts/medcheck-test-vistas-analitica.mjs.
 const UI_EVENT_LABELS = {
+    buscar:      { label: 'Buscar · cómo acabó la búsqueda', valores: { lista: 'Lista con lo escrito', ampliada: 'Nada con la frase; lista palabra a palabra', retirados: 'Solo hay medicamentos no comercializados', nada: 'Sin resultados', nada_indicacion: 'Sin resultados, con salida a Indicaciones' } },
     ev_alcance:  { label: 'Evidencia · alcance elegido', valores: { pa: 'Vuelve a principio activo', grupo: 'Sube a su grupo ATC', clase: 'Sube a su clase clínica' } },
     ev_via:      { label: 'Evidencia · vía tocada a mano', valores: { activar: 'Activa «Acotar a vía»', desactivar: 'Desactiva «Acotar a vía»' } },
     ev_and:      { label: 'Evidencia · acotación AND', valores: { usada: 'Acota con AND (fichas)' } },
@@ -1336,11 +1340,9 @@ const SEARCH_TYPES = {
     seccion_ft:       { label: 'Lectura sección FT', color: '#475569' },
 };
 
-const USER_SEARCH_IN = new Set(['nombre', 'principio_activo', 'atc', 'nregistro', 'codigo_nacional', 'otro']);
-const MAIN_CLINICAL_VIEWS = new Set([
-    'indicaciones', 'seguridad', 'interacciones', 'reacciones', 'equivalencias',
-    'farmacogenomica', 'suministro', 'alertas', 'materiales', 'utilizacion'
-]);
+// Las mismas que en el Worker: lo ESCRITO por alguien. Ni ATC (los lanza Indicaciones, varios por
+// clic), ni nregistro (lo pide la app al abrir una ficha), ni «otro» (maestras, materiales…).
+const USER_SEARCH_IN = new Set(['nombre', 'principio_activo', 'codigo_nacional']);
 
 // Términos no clínicos — se señalan visualmente en top términos
 const NON_CLINICAL = new Set(['test', 'prueba', 'asdf', 'qwerty', 'aaa', 'bbb', 'xxx', 'foo', 'bar', 'testing', 'abc', '123', '0000']);
@@ -1697,59 +1699,75 @@ function renderInsights(data) {
 
 // ─── RENDER: Panorama ──────────────────────────────────────────────────────────
 function renderPanoramaKpis(data) {
-    const r = data.resumen || {};
-    const busquedas = r.busquedas_directas ?? r.total_consultas ?? 0;
-    const farmacos = r.farmacos_distintos_reales ?? r.terminos_distintos ?? 0;
-    const activeDays = getActiveDays(data);
-    const activeDoctors = estimateActiveDoctors();
+    const u = data.uso;
+    if (!u) return `
+    <div class="info-banner"><i class="fas fa-info-circle"></i><span>El Worker publicado es anterior al 31/12/2026: faltan las cifras de uso. Despliega el Worker y actualiza.</span></div>`;
+    const porDia = u.dias_con_uso ? (u.busquedas_escritas / u.dias_con_uso).toFixed(1).replace('.', ',') : '0';
 
     return `
     <div class="summary-grid hero-kpis" id="sec-panorama-kpis">
-        <div class="stat-card accent-primary">
-            <span class="stat-label"><i class="fas fa-search"></i> Consultas clínicas</span>
-            <span class="stat-value">${busquedas}</span>
-            <span class="stat-note">búsquedas directas de usuario</span>
-        </div>
         <div class="stat-card accent-success">
-            <span class="stat-label"><i class="fas fa-pills"></i> Fármacos distintos</span>
-            <span class="stat-value">${farmacos}</span>
-            <span class="stat-note">medicamentos consultados</span>
+            <span class="stat-label"><i class="fas fa-calendar-check"></i> Días con uso</span>
+            <span class="stat-value">${u.dias_con_uso}</span>
+            <span class="stat-note">de los últimos ${activeDias}</span>
+        </div>
+        <div class="stat-card accent-primary">
+            <span class="stat-label"><i class="fas fa-search"></i> Búsquedas escritas</span>
+            <span class="stat-value">${u.busquedas_escritas || 0}</span>
+            <span class="stat-note">${porDia} por día con uso · sin contar Indicaciones</span>
         </div>
         <div class="stat-card accent-purple">
-            <span class="stat-label"><i class="fas fa-user-md"></i> Usuarios piloto</span>
-            <span class="stat-value">${activeDoctors}</span>
-            <span class="stat-note">acceso controlado · piloto privado</span>
+            <span class="stat-label"><i class="fas fa-pills"></i> Fichas abiertas</span>
+            <span class="stat-value">${u.fichas_dia}</span>
+            <span class="stat-note">${u.medicamentos_abiertos} medicamentos · cada uno cuenta una vez al día</span>
         </div>
         <div class="stat-card accent-warn">
-            <span class="stat-label"><i class="fas fa-calendar-check"></i> Días con actividad</span>
-            <span class="stat-value">${activeDays}</span>
-            <span class="stat-note">en los últimos ${activeDias} días</span>
+            <span class="stat-label"><i class="fas fa-bookmark"></i> Desde el atajo</span>
+            <span class="stat-value">${u.atajo_busquedas || 0}</span>
+            <span class="stat-note">búsquedas, en ${u.atajo_dias} días distintos</span>
         </div>
     </div>`;
 }
 
+/** Qué puede decir esta página y qué no. Va arriba porque condiciona cómo se leen todas las cifras. */
 function renderNarrativeSummary(data) {
-    const r = data.resumen || {};
-    const farmacos = r.farmacos_distintos_reales ?? r.terminos_distintos ?? 0;
-    const topAtc = getTopAtc(data);
-    const topView = getTopClinicalView(data);
-    const doctors = estimateActiveDoctors();
-    const doctorText = doctors === 1 ? '1 usuario en piloto' : `${doctors} usuarios en piloto`;
-    const atcText = topAtc ? topAtc.label : 'sin área ATC dominante todavía';
-    const viewText = topView ? topView.label : 'sin duda clínica dominante todavía';
-
+    const fuera = data.uso?.filas_descartadas || 0;
     return `
-    <div class="narrative-summary">
-        En los últimos ${activeDias} días, ${doctorText} consultaron ${farmacos} fármacos distintos, con mayor actividad en ${escapeHtml(atcText)} y mayor duda clínica en ${escapeHtml(viewText)}.
+    <div class="narrative-summary" id="sec-limites">
+        <strong>Cómo leer estas cifras.</strong> Se cuentan acciones, no personas: no hay forma de saber cuántos usuarios son, e incluyen el uso del propio autor.
+        Que algo se abra poco no dice que valga poco.
+        ${fuera ? `Quedan fuera <strong>${fuera.toLocaleString('es-ES')}</strong> peticiones automáticas (guiones propios y cargas técnicas), guardadas antes del filtro.` : ''}
     </div>`;
+}
+
+/** Interruptor por navegador: MedCheck lee la misma clave (`mc_analitica_pruebas`) al arrancar. */
+const PRUEBAS_KEY = 'mc_analitica_pruebas';
+function renderInterruptorPruebas() {
+    const puesto = localStorage.getItem(PRUEBAS_KEY) === '1';
+    return `
+    <div class="chart-card" id="sec-pruebas">
+        <div class="chart-card-title"><i class="fas fa-flask"></i> Este navegador</div>
+        <label class="pruebas-switch">
+            <input type="checkbox" id="pruebas-check" ${puesto ? 'checked' : ''}>
+            <span><strong>Es de pruebas: no contar lo que haga en MedCheck</strong><br>
+            <span class="text-muted">Vale para este navegador y este equipo, desde la próxima vez que abras o recargues MedCheck. La aplicación funciona igual. Déjalo sin marcar donde lo uses para trabajar.</span></span>
+        </label>
+    </div>`;
+}
+function initInterruptorPruebas() {
+    document.getElementById('pruebas-check')?.addEventListener('change', e => {
+        if (e.target.checked) localStorage.setItem(PRUEBAS_KEY, '1');
+        else localStorage.removeItem(PRUEBAS_KEY);
+        document.getElementById('pruebas-aviso').hidden = !e.target.checked;
+    });
 }
 
 function renderAtcDonutPanel(data) {
     const hasData = data.por_atc_nivel1?.length > 0;
     return `
     <div class="chart-card">
-        <div class="chart-card-title"><i class="fas fa-layer-group"></i> Distribución por área terapéutica</div>
-        <p class="chart-subtitle">Agrupación ATC nivel 1 de los medicamentos consultados. Muestra qué áreas terapéuticas concentran la incertidumbre farmacológica registrada.</p>
+        <div class="chart-card-title"><i class="fas fa-layer-group"></i> Áreas buscadas desde Indicaciones</div>
+        <p class="chart-subtitle">Primer nivel del ATC de las búsquedas de Indicaciones. No incluye lo escrito en Buscar ni las fichas abiertas, que no guardan ATC. Una indicación puede lanzar varios códigos a la vez, así que pesa más la que agrupa muchos.</p>
         ${hasData
             ? '<div class="chart-wrap" style="height:320px"><canvas id="atc-donut-chart"></canvas></div>'
             : '<div class="empty-state"><i class="fas fa-layer-group"></i><p>Sin datos ATC todavía</p></div>'
@@ -1758,18 +1776,17 @@ function renderAtcDonutPanel(data) {
 }
 
 function renderClinicalQuestionMap(data) {
-    const views = getMainClinicalViews(data);
+    const views = (data.vistas_dias || []).filter(v => TAXONOMY[v.vista]);
+    const titulo = '<div class="chart-card-title"><i class="fas fa-compass"></i> Vistas principales, por días con uso</div>';
     if (!views.length) return `
     <div class="chart-card">
-        <div class="chart-card-title"><i class="fas fa-stethoscope"></i> Mapa de dudas por tipo</div>
-        <div class="empty-state"><i class="fas fa-stethoscope"></i><p>Sin vistas clínicas registradas en el periodo</p></div>
+        ${titulo}
+        <div class="empty-state"><i class="fas fa-compass"></i><p>Sin vistas registradas en el periodo</p></div>
     </div>`;
 
-    const total = views.reduce((s, v) => s + (v.consultas || 0), 0) || 1;
-    const maxVal = views[0]?.consultas || 1;
+    const maxVal = views[0]?.dias || 1;
     const rows = views.map(v => {
-        const tax = TAXONOMY[v.vista] || {};
-        const pct = Math.round((v.consultas || 0) / total * 100);
+        const tax = TAXONOMY[v.vista];
         return `
         <tr class="cqm-row" data-vista="${escapeHtml(v.vista)}">
             <td>
@@ -1779,11 +1796,10 @@ function renderClinicalQuestionMap(data) {
                     ${escapeHtml(tax.label || v.vista)}
                 </span>
             </td>
-            <td style="text-align:right"><strong>${v.consultas}</strong></td>
-            <td style="text-align:right">${pct}%</td>
+            <td style="text-align:right"><strong>${v.dias}</strong></td>
             <td>
                 <div class="bar-wrap">
-                    <div class="bar-track"><div class="bar-fill" style="width:${Math.round(v.consultas / maxVal * 100)}%;background:${tax.color || 'var(--primary)'}"></div></div>
+                    <div class="bar-track"><div class="bar-fill" style="width:${Math.round(v.dias / maxVal * 100)}%;background:${tax.color || 'var(--primary)'}"></div></div>
                 </div>
             </td>
         </tr>`;
@@ -1791,10 +1807,10 @@ function renderClinicalQuestionMap(data) {
 
     return `
     <div class="chart-card">
-        <div class="chart-card-title"><i class="fas fa-stethoscope"></i> Mapa de dudas por tipo <small style="font-size:.72rem;color:var(--text-muted);font-weight:400">— haz clic en una fila para ver medicamentos o códigos asociados</small></div>
-        <p class="chart-subtitle">Vistas clínicas ordenadas por volumen. El desplegable prioriza nregistros resolubles; cuando solo existe un ATC, CN o texto histórico, se muestra etiquetado para no confundirlo con un fármaco.</p>
+        ${titulo}
+        <p class="chart-subtitle">Días en que la vista pidió algún dato. <strong>Es un mínimo:</strong> abrir una vista no se registra, y las que guardan sus datos en el navegador (Utilización, 7 días) piden poco aunque se usen. Pulsa una fila para ver lo asociado.</p>
         <table class="analytics-table" id="cqm-table">
-            <thead><tr><th>Tipo de duda</th><th style="text-align:right">Consultas</th><th style="text-align:right">%</th><th>Intensidad</th></tr></thead>
+            <thead><tr><th>Vista</th><th style="text-align:right">Días</th><th>Comparación</th></tr></thead>
             <tbody>${rows}</tbody>
         </table>
     </div>`;
@@ -1807,7 +1823,7 @@ function renderPersistentUncertainty(data) {
 
     if (!recur.length) return `
     <div class="chart-card">
-        <div class="chart-card-title"><i class="fas fa-redo-alt"></i> Términos clínicos recurrentes</div>
+        <div class="chart-card-title"><i class="fas fa-redo-alt"></i> Términos repetidos en varios días</div>
         <div class="empty-state"><i class="fas fa-redo-alt"></i><p>Sin términos repetidos en dos o más días distintos</p></div>
     </div>`;
 
@@ -1821,8 +1837,8 @@ function renderPersistentUncertainty(data) {
 
     return `
     <div class="chart-card">
-        <div class="chart-card-title"><i class="fas fa-redo-alt"></i> Términos clínicos recurrentes</div>
-        <p class="chart-subtitle">Términos, códigos o nregistros repetidos en dos o más días distintos. Es una señal de duda persistente; los nregistros se resuelven a nombre cuando CIMA lo permite.</p>
+        <div class="chart-card-title"><i class="fas fa-redo-alt"></i> Términos repetidos en varios días</div>
+        <p class="chart-subtitle">Lo buscado o abierto en dos o más días distintos. Repetir puede ser interés, costumbre o una prueba: el dato no los distingue. Los números de registro se cambian por el nombre cuando CIMA lo da.</p>
         <table class="analytics-table">
             <thead><tr><th>Término</th><th style="text-align:center">Veces</th><th style="text-align:center">Días distintos</th><th>Tipo</th></tr></thead>
             <tbody>${rows}</tbody>
@@ -1846,8 +1862,8 @@ function renderVulnerableContextCards(data) {
     if (!cards) return '';
     return `
     <div class="chart-card">
-        <div class="chart-card-title"><i class="fas fa-user-shield"></i> Dudas en poblaciones vulnerables</div>
-        <p class="chart-subtitle">Términos y medicamentos consultados cuando hay un contexto activo de paciente. Los códigos se muestran con etiqueta para separar señal clínica de telemetría técnica.</p>
+        <div class="chart-card-title"><i class="fas fa-user-shield"></i> Consultas con un contexto activo</div>
+        <p class="chart-subtitle">Lo más consultado con un atajo de contexto activo (embarazo, renal, mayores…). Incluye peticiones que la app hace sola al activarlo.</p>
         <div class="context-signal-grid">${cards}</div>
     </div>`;
 }
@@ -1856,10 +1872,10 @@ function renderModalExploration(data) {
     const modalViews = getModalViews(data);
     return `
     <div class="chart-card">
-        <div class="chart-card-title"><i class="fas fa-window-restore"></i> Exploración modal de la ficha</div>
-        <p class="chart-subtitle">Qué pestañas del detalle de medicamento se abren más. Esta vista aproxima el valor percibido de cada bloque de información clínica.</p>
+        <div class="chart-card-title"><i class="fas fa-window-restore"></i> Pestañas de la ficha</div>
+        <p class="chart-subtitle">Fichas en las que se abrió cada pestaña, contando cada medicamento una vez al día. La pestaña con la que se abre la ficha también cuenta, aunque nadie la eligiera. Mide costumbre, no valor clínico.</p>
         ${modalViews.length
-            ? '<div class="chart-wrap" style="height:340px"><canvas id="modalviews-chart"></canvas></div>'
+            ? '<div class="chart-wrap" style="height:440px"><canvas id="modalviews-chart"></canvas></div>'
             : '<div class="empty-state"><i class="fas fa-window-restore"></i><p>Sin datos de pestañas del modal en el periodo</p></div>'
         }
     </div>`;
@@ -1977,11 +1993,11 @@ function renderFinancingSignal(data) {
     return `
     <div class="chart-card">
         <div class="chart-card-title"><i class="fas fa-euro-sign"></i> Pestaña Financiación</div>
-        <p class="chart-subtitle">Señal de presión de prescripción por coste, precio o condiciones de financiación. Los eventos nuevos se deduplican por nregistro; el histórico puede contener CN técnicos etiquetados.</p>
+        <p class="chart-subtitle">Cada medicamento cuenta una vez al día. A la derecha, los que más veces se abrieron. Las llamadas brutas son más porque la app pregunta por cada código nacional.</p>
         <div class="finance-signal">
             <div class="kpi-mini">
-                <div class="kpi-label"><i class="fas fa-receipt"></i> Medicamentos aproximados</div>
-                <div class="kpi-value" style="color:#fbbf24">${terms.length}</div>
+                <div class="kpi-label"><i class="fas fa-receipt"></i> Fichas con la pestaña abierta</div>
+                <div class="kpi-value" style="color:#fbbf24">${data.pestanas?.find(p => p.vista === 'modal-financing')?.fichas_dia ?? terms.length}</div>
                 <div class="kpi-note">${raw} llamadas brutas registradas</div>
             </div>
             <div>
@@ -1998,7 +2014,7 @@ function renderUserSearchTypePanel(data) {
     return `
     <div class="chart-card">
         <div class="chart-card-title"><i class="fas fa-search"></i> Tipo de búsqueda</div>
-        <p class="chart-subtitle">Solo modalidades iniciadas por el usuario. Se excluyen llamadas técnicas SNS, BIFIMED, PGx y lecturas internas.</p>
+        <p class="chart-subtitle">Solo lo escrito en la caja. Quedan fuera los códigos ATC que lanza Indicaciones y las peticiones que la app hace sola.</p>
         ${data.por_tipo_busqueda?.length
             ? '<div class="chart-wrap" style="height:240px"><canvas id="searchtype-chart"></canvas></div>'
             : '<div class="empty-state"><i class="fas fa-search"></i><p>Sin datos de modalidad de búsqueda</p></div>'
@@ -2048,7 +2064,7 @@ function renderTasaExitoCompleta(data) {
     return `
     <div class="chart-card">
         <div class="chart-card-title"><i class="fas fa-bullseye"></i> Tasa de éxito por tipo</div>
-        <p class="chart-subtitle">Diagnóstico técnico. Las tasas de tipos auxiliares pueden no representar búsquedas humanas.</p>
+        <p class="chart-subtitle">Diagnóstico técnico. En las búsquedas por nombre, principio activo y ATC sale siempre cerca del 100 % porque el Worker no guarda las que dan cero: para eso está «Cómo acaban las búsquedas».</p>
         <table class="analytics-table">
             <thead><tr><th>Tipo</th><th style="text-align:center">Total</th><th style="text-align:center">Con resultado</th><th style="text-align:right">Tasa</th></tr></thead>
             <tbody>${rows}</tbody>
@@ -2080,35 +2096,9 @@ function getActiveDays(data) {
     return (data.actividad_diaria || []).filter(d => (d.consultas || 0) > 0).length;
 }
 
-const PILOT_USERS = 1;
-
-function estimateActiveDoctors() {
-    return PILOT_USERS;
-}
-
-function getTopAtc(data) {
-    const top = [...(data.por_atc_nivel1 || [])].sort((a, b) => b.consultas - a.consultas)[0];
-    if (!top) return null;
-    const info = ATC_LEVEL1[top.nivel1] || {};
-    return { ...top, label: info.name || top.nivel1, color: info.color || '#94a3b8' };
-}
-
-function getTopClinicalView(data) {
-    const top = [...(data.por_vista_clinica || data.por_vista || [])]
-        .filter(v => MAIN_CLINICAL_VIEWS.has(v.vista))
-        .sort((a, b) => b.consultas - a.consultas)[0];
-    if (!top) return null;
-    const tax = TAXONOMY[top.vista] || {};
-    return { ...top, label: tax.label || top.vista, icon: tax.icon || 'fa-stethoscope', color: tax.color || '#94a3b8' };
-}
-
-function getMainClinicalViews(data) {
-    return [...(data.por_vista_clinica || data.por_vista || [])]
-        .filter(v => MAIN_CLINICAL_VIEWS.has(v.vista))
-        .sort((a, b) => b.consultas - a.consultas);
-}
-
+/** Pestañas de la ficha. `consultas` son aperturas; con el Worker nuevo trae también fichas-día. */
 function getModalViews(data) {
+    if (data.pestanas) return data.pestanas.map(p => ({ ...p, consultas: p.aperturas }));
     return [...(data.por_vista_clinica || data.por_vista || [])]
         .filter(v => (v.vista || '').startsWith('modal-'))
         .sort((a, b) => b.consultas - a.consultas);
@@ -2117,7 +2107,7 @@ function getModalViews(data) {
 function getFinancingTerms(data) {
     const grouped = new Map();
     getTypedVistaTerms(data)
-        .filter(t => t.vista === 'modal-financing' && t.termino)
+        .filter(t => t.vista === 'modal-financing' && t.tipo_busqueda === 'ui_modal_tab' && t.termino)
         .forEach(t => {
             const key = String(t.termino);
             const current = grouped.get(key) || { ...t, consultas: 0 };
@@ -2233,11 +2223,11 @@ function renderSeccionesFT(data) {
 
     return `
     <div class="chart-card" id="sec-secciones-ft">
-        <div class="chart-card-title"><i class="fas fa-book-open"></i> Lectura en profundidad de la Ficha Técnica</div>
-        <p class="chart-subtitle">Cuando el clínico abre el modal de detalle de un fármaco, ¿qué sección de la Ficha Técnica lee? Esto va más allá del tipo de consulta inicial — refleja la <strong>profundidad de la duda</strong>: qué apartado del perfil del medicamento necesita revisión completa.</p>
+        <div class="chart-card-title"><i class="fas fa-book-open"></i> Secciones de ficha técnica pedidas</div>
+        <p class="chart-subtitle">Peticiones que hace la app, en su mayoría para precargar: al ver una tarjeta pide a la vez la 4.4, la 4.6 y la 4.7. <strong>No indica qué se lee.</strong> Sirve para vigilar la carga sobre CIMA.</p>
         <div style="display:flex;gap:1rem;margin-bottom:1rem;flex-wrap:wrap">
             <div class="kpi-mini" style="flex:0 0 auto">
-                <div class="kpi-label"><i class="fas fa-mouse-pointer"></i> Consultas de sección</div>
+                <div class="kpi-label"><i class="fas fa-mouse-pointer"></i> Peticiones de sección</div>
                 <div class="kpi-value">${total}</div>
             </div>
             <div class="chart-wrap" style="height:200px;flex:1;min-width:200px"><canvas id="seccion-ft-chart"></canvas></div>
@@ -2353,7 +2343,7 @@ function renderTemporal(data) {
     <div class="charts-grid-equal" id="sec-temporal">
         <div class="chart-card">
             <div class="chart-card-title"><i class="fas fa-clock"></i> Distribución por hora del día</div>
-            <p class="chart-subtitle">Las horas de consulta habituales revelan cuándo surge la incertidumbre clínica (horas de consulta presencial vs. gestión administrativa).</p>
+            <p class="chart-subtitle">Hora peninsular. Búsquedas escritas y pestañas abiertas; en azul fuerte, de 8 a 15 h.</p>
             ${hasHour
                 ? '<div class="chart-wrap" style="height:220px"><canvas id="hour-chart"></canvas></div>'
                 : '<div class="empty-state"><p>Sin datos horarios</p></div>'
@@ -2361,7 +2351,7 @@ function renderTemporal(data) {
         </div>
         <div class="chart-card">
             <div class="chart-card-title"><i class="fas fa-calendar-week"></i> Distribución por día de la semana</div>
-            <p class="chart-subtitle">Los días laborables concentran la actividad clínica; los picos fuera de horario pueden indicar preparación de consultas.</p>
+            <p class="chart-subtitle">Las mismas acciones, por día de la semana.</p>
             ${hasWeekday
                 ? '<div class="chart-wrap" style="height:220px"><canvas id="weekday-chart"></canvas></div>'
                 : '<div class="empty-state"><p>Sin datos semanales</p></div>'
@@ -2377,7 +2367,7 @@ function renderBenchmark() {
         <summary><i class="fas fa-graduation-cap"></i> Contexto investigador — Estudios de referencia en Atención Primaria española</summary>
 
         <p style="font-size:.82rem;color:var(--text-secondary);margin:.875rem 0 .5rem;line-height:1.5">
-            Dos estudios epidemiológicos sobre dudas clínicas en medicina de familia española permiten contextualizar la demanda farmacológica que refleja MedCheck:
+            Dos estudios epidemiológicos sobre dudas clínicas en medicina de familia española sirven de referencia sobre cuántas dudas surgen en consulta:
         </p>
 
         <div class="edu-refs-grid">
@@ -2405,15 +2395,7 @@ function renderBenchmark() {
 
         <div class="edu-insight">
             <i class="fas fa-info-circle"></i>
-            <span><strong>Nota metodológica:</strong> Louro y ENIGMA miden <em>todas</em> las dudas clínicas (diagnósticas, terapéuticas, administrativas). MedCheck registra específicamente <strong>consultas farmacológicas</strong> (~10% del total según ENIGMA). Los datos mostrados son <strong>agregados de todos los usuarios</strong> de la herramienta, no de una práctica individual.</span>
-        </div>
-        <div class="edu-insight">
-            <i class="fas fa-lightbulb"></i>
-            <span><strong>Valor clave:</strong> En ambos estudios, más del 60% de las dudas susceptibles de búsqueda <strong>no se buscaron</strong>. El volumen y distribución de consultas en MedCheck refleja la demanda farmacológica activa — el tipo de incertidumbre que antes quedaba sin resolver en la consulta.</span>
-        </div>
-        <div class="edu-insight">
-            <i class="fas fa-chalkboard-teacher"></i>
-            <span><strong>Para docencia y planificación:</strong> Las categorías con mayor concentración de consultas identifican <strong>áreas de incertidumbre clínica sistemática</strong>. Son señales directas de necesidad formativa o de necesidad de protocolos de apoyo en esa área terapéutica.</span>
+            <span><strong>Nota metodológica:</strong> Louro y ENIGMA miden <em>todas</em> las dudas clínicas (diagnósticas, terapéuticas, administrativas). MedCheck solo cuenta acciones sobre medicamentos, sin saber cuántas personas ni cuántos pacientes hay detrás: sus cifras no se pueden comparar con estas tasas.</span>
         </div>
     </details>`;
 }
@@ -2437,7 +2419,7 @@ function renderFuente(data) {
     return `
     <div class="chart-card" style="margin-top:.75rem">
         <div class="chart-card-title"><i class="fas fa-bookmark"></i> Origen de las consultas</div>
-        <p class="chart-subtitle">Distribución entre acceso directo a MedCheck y consultas iniciadas desde el bookmarklet (texto seleccionado en cualquier página).</p>
+        <p class="chart-subtitle">Acciones según se entrara por MedCheck o por el atajo. Solo la primera búsqueda se atribuye al atajo; lo que se hace después cuenta como acceso directo.</p>
         <div style="display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap">
             <div class="kpi-mini" style="min-width:120px">
                 <div class="kpi-label"><i class="fas fa-desktop"></i> Acceso directo</div>
@@ -2574,33 +2556,33 @@ function renderATC(data) {
 }
 
 // ─── RENDER V2: Brechas de cobertura (searches with no results) ─────────────────
+/** Cómo acaban las búsquedas escritas. Lo cuenta la app desde el 31/12/2026, sin guardar lo escrito. */
 function renderMisLagunas(data) {
-    const terms = data.sin_resultado_terms;
-    if (!terms || !terms.length) {
-        return `
-        <div class="chart-card">
-            <div class="chart-card-title"><i class="fas fa-search-minus"></i> Lagunas detectadas</div>
-            <div class="empty-state">
-                <i class="fas fa-check-circle" style="color:#34d399"></i>
-                <p>Todas las búsquedas devolvieron resultados en este periodo</p>
-                <p class="note">Indica buena cobertura de los fármacos buscados en el catálogo CIMA/AEMPS</p>
-            </div>
-        </div>`;
-    }
+    const filas = (data.ui_eventos || []).filter(f => f.evento === 'buscar');
+    const total = filas.reduce((s, f) => s + f.n, 0);
+    const titulo = '<div class="chart-card-title"><i class="fas fa-search-minus"></i> Cómo acaban las búsquedas</div>';
+    if (!total) return `
+    <div class="chart-card" id="sec-busquedas">
+        ${titulo}
+        <div class="empty-state">
+            <i class="fas fa-search-minus"></i>
+            <p>Todavía no hay datos</p>
+            <p class="note">Hasta el 31/12/2026 las búsquedas sin resultados no se guardaban, así que no se sabe cuántas hubo. Que esto esté vacío no significa que todas encontraran algo.</p>
+        </div>
+    </div>`;
 
-    const rows = terms.map(t => `
-        <div class="laguna-row">
-            <span>
-                <span class="laguna-term">${renderTermInline(t)}</span>
-            </span>
-            <span class="laguna-count">${t.intentos} intento${t.intentos > 1 ? 's' : ''}</span>
-        </div>`).join('');
-
+    const rows = Object.entries(UI_EVENT_LABELS.buscar.valores).map(([v, label]) => {
+        const n = filas.find(f => f.valor === v)?.n || 0;
+        return `<tr><td>${escapeHtml(label)}</td><td style="text-align:right"><strong>${n}</strong> <span class="text-muted">(${Math.round(n / total * 100)} %)</span></td></tr>`;
+    }).join('');
     return `
-    <div class="chart-card">
-        <div class="chart-card-title"><i class="fas fa-search-minus"></i> Lagunas detectadas — términos sin respuesta en CIMA</div>
-        <p class="chart-subtitle">Términos buscados sin respuesta en la base de datos oficial. Pueden señalar errores tipográficos, nombres extranjeros, medicamentos no autorizados en España o necesidades de cobertura no cubiertas por la herramienta.</p>
-        ${rows}
+    <div class="chart-card" id="sec-busquedas">
+        ${titulo}
+        <p class="chart-subtitle">${total} búsquedas nuevas en Buscar. Se cuenta el final de cada una, nunca lo escrito. Se registra desde el 31/12/2026.</p>
+        <table class="analytics-table">
+            <thead><tr><th>Qué vio quien buscaba</th><th style="text-align:right">Búsquedas</th></tr></thead>
+            <tbody>${rows}</tbody>
+        </table>
     </div>`;
 }
 
@@ -2754,7 +2736,7 @@ function mountCharts(data) {
             data: {
                 labels,
                 datasets: [{
-                    label: 'Consultas',
+                    label: 'Acciones',
                     data: values,
                     backgroundColor: 'rgba(14,165,233,.14)',
                     borderColor: '#0ea5e9',
@@ -2771,7 +2753,7 @@ function mountCharts(data) {
                     legend: { display: false },
                     tooltip: {
                         callbacks: {
-                            label: ctx => `${ctx.parsed.y} consulta${ctx.parsed.y !== 1 ? 's' : ''} registradas`
+                            label: ctx => `${ctx.parsed.y} ${ctx.parsed.y === 1 ? 'acción' : 'acciones'}`
                         }
                     }
                 },
@@ -2875,7 +2857,7 @@ function mountCharts(data) {
             data: {
                 labels: modalViews.map(v => TAXONOMY[v.vista]?.label || v.vista),
                 datasets: [{
-                    data: modalViews.map(v => v.consultas),
+                    data: modalViews.map(v => v.fichas_dia ?? v.consultas),
                     backgroundColor: modalViews.map(v => TAXONOMY[v.vista]?.color || '#94a3b8'),
                     borderRadius: 4,
                     barThickness: 24,
@@ -3170,7 +3152,7 @@ function exportCSV() {
     const lines = [];
     const e = escapeCSV;
 
-    lines.push('# MedCheck Analytics — Informe de consultas farmacológicas');
+    lines.push('# MedCheck Analytics — Acciones registradas; no distingue personas');
     lines.push(`# Periodo: ${activeDias} días`);
     lines.push(`# Generado: ${new Date().toISOString()}`);
     lines.push('');
@@ -3178,15 +3160,18 @@ function exportCSV() {
     // Resumen
     lines.push('SECCION,RESUMEN');
     lines.push('Métrica,Valor');
-    lines.push(`Total consultas,${data.resumen.total_consultas}`);
-    lines.push(`Términos distintos,${data.resumen.terminos_distintos}`);
-    lines.push(`Con resultado,${data.resumen.con_resultado}`);
-    lines.push(`Sin resultado,${data.resumen.sin_resultado}`);
+    const u = data.uso || {};
+    lines.push(`Días con uso,${u.dias_con_uso ?? ''}`);
+    lines.push(`Búsquedas escritas,${u.busquedas_escritas ?? ''}`);
+    lines.push(`Fichas abiertas (medicamento y día),${u.fichas_dia ?? ''}`);
+    lines.push(`Medicamentos abiertos,${u.medicamentos_abiertos ?? ''}`);
+    lines.push(`Búsquedas desde el atajo,${u.atajo_busquedas ?? ''}`);
+    lines.push(`Peticiones automáticas descartadas,${u.filas_descartadas ?? ''}`);
     lines.push('');
 
     // Actividad diaria
     lines.push('SECCION,ACTIVIDAD DIARIA');
-    lines.push('Fecha,Consultas');
+    lines.push('Fecha,Acciones');
     (data.actividad_diaria || []).forEach(d => lines.push(`${d.dia},${d.consultas}`));
     lines.push('');
 
@@ -3380,7 +3365,7 @@ function initClinicalDrilldown() {
         const terms = (_vistaIndex?.get(vista) || []).slice(0, 10);
         const drillRow = document.createElement('tr');
         drillRow.className = 'cqm-drill-row';
-        drillRow.innerHTML = `<td colspan="4">
+        drillRow.innerHTML = `<td colspan="3">
             <div class="cqm-drill-inner">
                 <span class="cqm-drill-label">Términos asociados:</span>
                 ${terms.length
@@ -3466,6 +3451,7 @@ function renderDashboard(data) {
         </nav>
 
         <div class="update-ts" id="update-ts"></div>
+        <div class="info-banner" id="pruebas-aviso" ${localStorage.getItem(PRUEBAS_KEY) === '1' ? '' : 'hidden'}><i class="fas fa-flask"></i><span>Este navegador está marcado como de pruebas: lo que hagas en MedCheck desde aquí no se cuenta. Se cambia en la pestaña Sistema.</span></div>
 
         <!-- TAB: PANORAMA -->
         <div class="tab-panel active" id="tab-panorama">
@@ -3474,7 +3460,7 @@ function renderDashboard(data) {
 
             <div class="chart-card">
                 <div class="chart-card-title"><i class="fas fa-chart-line"></i> Actividad diaria</div>
-                <p class="chart-subtitle">Volumen de consultas clínicas por día en el periodo seleccionado. Es la señal más directa de adopción y continuidad de uso.</p>
+                <p class="chart-subtitle">Búsquedas escritas y pestañas de ficha abiertas cada día. Un pico puede ser una tarde de pruebas.</p>
                 <div class="chart-wrap" style="height:300px">
                     <canvas id="activity-chart"></canvas>
                 </div>
@@ -3499,17 +3485,18 @@ function renderDashboard(data) {
             ${renderUiFunciones(data)}
             ${renderFinancingSignal(data)}
             ${renderUserSearchTypePanel(data)}
-            ${renderSeccionesFT(data)}
         </div>
 
         <!-- TAB: SISTEMA -->
         <div class="tab-panel" id="tab-sistema">
+            ${renderInterruptorPruebas()}
             ${renderExport()}
             ${renderFuente(data)}
             ${renderEndpoints(data.por_endpoint)}
             ${renderSystemSearchTypes(data)}
             ${renderTasaExitoCompleta(data)}
             ${renderTemporal(data)}
+            ${renderSeccionesFT(data)}
         </div>
     `;
 
@@ -3524,6 +3511,7 @@ function renderDashboard(data) {
 
     // Init interactive elements
     initTabs(data);
+    initInterruptorPruebas();
 
     // Build drill-down indexes
     _vistaIndex = buildVistaIndex(data);

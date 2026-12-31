@@ -95,7 +95,7 @@ ok('el marcador lleva el mismo código que la ventana, y pulsarlo abre la ayuda 
 ok('usado una vez, el atajo se atenúa en ese navegador (huella local, solo una fecha)',
   /const CLAVE = 'medcheck_atajo_usado_v1';/.test(APP) && /\.atajo-cabecera\.instalado \.atajo-marcador \{/.test(CSS) && /Ya lo has usado en este navegador/.test(HTML));
 ok('la huella solo la deja llegar desde el atajo nuevo (no el arrastre, que no prueba nada; no el atajo antiguo)',
-  /window\._mcSource === 'bookmarklet' && !this\._atajoAntiguo\) \{/.test(APP) && !/addEventListener\('dragend'/.test(APP));
+  /this\._desdeAtajo = _urlSrc === 'bookmarklet';/.test(APP) && /this\._desdeAtajo && !this\._atajoAntiguo\) \{/.test(APP) && !/addEventListener\('dragend'/.test(APP));
 ok('el atajo de la cabecera no sale en táctil ni con la ficha abierta',
   /\(hover: none\) and \(pointer: coarse\) \{\s*\.atajo-cabecera \{ display: none; \}/.test(CSS) && /body:has\(#med-modal:not\(\.hidden\)\) \.atajo-cabecera \{ display: none; \}/.test(CSS));
 ok('el paso de la guía del atajo seguro señala el marcador de la cabecera',

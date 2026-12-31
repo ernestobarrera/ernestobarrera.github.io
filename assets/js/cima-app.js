@@ -249,7 +249,13 @@ class MedCheckApp {
             && _urlInicial.get('source') === 'bookmarklet' && _urlInicial.has('q');
         // Fuente de apertura: 'bookmarklet' si la app se abrio desde el atajo seguro, 'app' si acceso directo
         const _urlSrc = _urlInicial.get('source');
-        window._mcSource = _urlSrc === 'bookmarklet' ? 'bookmarklet' : 'app';
+        this._desdeAtajo = _urlSrc === 'bookmarklet';
+        // Interruptor «este navegador es de pruebas» de analytics.html: la app funciona igual, pero
+        // el Worker no cuenta nada de lo que llegue con esta fuente (31/12/2026, COLA 74).
+        let dePruebas = false;
+        try { dePruebas = localStorage.getItem('mc_analitica_pruebas') === '1'; } catch { /* modo privado */ }
+        this._analiticaDePruebas = dePruebas;
+        window._mcSource = dePruebas ? 'pruebas' : (this._desdeAtajo ? 'bookmarklet' : 'app');
         // La atribucion 'bookmarklet' debe sobrevivir hasta la PRIMERA busqueda (que puede
         // ser diferida: el atajo precarga el termino pero el usuario confirma con un clic).
         // Reset de un solo disparo en performSearch para no atribuir a bookmarklet las
@@ -2206,6 +2212,9 @@ class MedCheckApp {
         // reiniciaban en toda llamada, así que cualquier control que reejecutase la
         // búsqueda borraba en silencio los filtros del usuario.
         const isNewQuery = query !== this.lastSearchQuery;
+        // Analítica: cómo acaba cada búsqueda NUEVA, sin lo escrito. Volver a lanzar la misma (otro
+        // ámbito, Reintentar) o restaurarla desde un enlace o con Atrás no es otra búsqueda.
+        const cuenta = isNewQuery && !options.fromURL && !this.isPopstateNavigation;
         if (isNewQuery && !options.preserveFilters) {
             this._resetResultFilters();
         }
@@ -2291,6 +2300,7 @@ class MedCheckApp {
                 this.lastSearchResults = null;
                 this._casillasBuscador(true);
                 const oferta = ofertaLeida;
+                if (cuenta) this._trackUi('buscar', oferta ? 'nada_indicacion' : 'nada');
                 resultsContainer.innerHTML = this._htmlSinResultados(query, primera?.ampliada, { oferta, leido: rawData.interpretada });
                 if (elegida || /^\d+$/.test(query) || rawData.interpretada) return;
                 if (!oferta) this._pintarOfertaGrupo(query);
@@ -2318,6 +2328,7 @@ class MedCheckApp {
             }
 
             this.displaySearchResults(this.lastSearchResults);
+            if (cuenta) this._trackUi('buscar', retiradosAviso ? 'retirados' : (rawData.ampliada ? 'ampliada' : 'lista'));
             this._marcarEstadoApi(!rawData.incompleta);
             if (!elegida && rawData.ampliada?.sinUsar?.length) this._pintarSugerenciasErrata(query, rawData.ampliada, filters);
 
@@ -12309,7 +12320,7 @@ class MedCheckApp {
             const cabecera = document.getElementById('atajo-cabecera');
             // El atajo antiguo (anterior al 13/11/2026) también llega como 'bookmarklet', pero a ese hay que
             // pedirle que lo sustituya: no cuenta.
-            if (window._mcSource === 'bookmarklet' && !this._atajoAntiguo) {
+            if (this._desdeAtajo && !this._atajoAntiguo) {
                 try { localStorage.setItem(CLAVE, new Date().toISOString().slice(0, 10)); } catch { /* modo privado */ }
             }
             let usado = false;
@@ -12492,7 +12503,7 @@ class MedCheckApp {
      * Fallo silencioso: la analítica no puede romper ni frenar la consulta.
      */
     _trackUi(evento, valor, paso = null) {
-        if (!this.api?.cloudflareProxy || !evento || !valor) return;
+        if (!this.api?.cloudflareProxy || !evento || !valor || this._analiticaDePruebas) return;
         try {
             fetch(`${this.api.cloudflareProxy}/track`, {
                 method: 'POST',
