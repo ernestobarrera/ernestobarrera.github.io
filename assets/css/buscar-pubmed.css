@@ -812,6 +812,37 @@ body {
   margin-top: 0.4rem;
 }
 
+/* Atrás y adelante */
+.historial {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.historial button {
+  min-width: 44px;
+  min-height: 44px;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  color: #ffd700;
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+
+.historial button:hover {
+  background: rgba(255, 215, 0, 0.12);
+}
+
+.historial button[aria-disabled="true"] {
+  background: none;
+  color: rgba(255, 255, 255, 0.35);
+  cursor: default;
+}
+
+.barra-busqueda .search-count-display-container {
+  margin-right: auto;
+}
+
 .barra-busqueda .search-count-display-container:focus {
   outline: none;
 }
@@ -853,6 +884,7 @@ body {
 }
 
 .search-header-icons button:focus-visible,
+.historial button:focus-visible,
 .ejemplos button:focus-visible,
 .boton-guia:focus-visible {
   outline: 2px solid var(--accent-color, #ffd700);
@@ -1184,6 +1216,34 @@ html:has(dialog.banco[open]) {
   font-weight: bold;
 }
 
+.banco-letra {
+  display: inline-block;
+  min-width: 1em;
+  opacity: 0.75;
+  font-weight: bold;
+}
+
+#bancoTemasZona[hidden] {
+  display: none;
+}
+
+#bancoTemasZona h3 {
+  margin: 0 0 0.5rem;
+  color: var(--text-primary, #fff);
+  font-size: 0.95rem;
+}
+
+#bancoCatalogo label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.9rem;
+}
+
+/* Los capítulos son botones en pantallas anchas y una lista en el móvil, donde ocuparían media pantalla */
+#bancoCatalogo .banco-capitulo {
+  display: none;
+}
+
 #bancoConTema label {
   display: block;
   margin-bottom: 0.3rem;
@@ -1191,6 +1251,7 @@ html:has(dialog.banco[open]) {
 }
 
 .banco input[type="text"],
+.banco input[type="search"],
 .banco select {
   min-height: 44px;
   padding: 0.4rem 0.6rem;
@@ -1202,7 +1263,8 @@ html:has(dialog.banco[open]) {
   font-size: 1rem;
 }
 
-.banco input[type="text"] {
+.banco input[type="text"],
+.banco input[type="search"] {
   width: 100%;
 }
 
@@ -1339,6 +1401,22 @@ a.banco-cifra i {
 
   .banco-grupos {
     gap: 0.35rem;
+  }
+
+  .banco-grupos.banco-capitulos {
+    display: none;
+  }
+
+  #bancoCatalogo .banco-capitulo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.5rem 0 0;
+  }
+
+  .banco-capitulo select {
+    flex: 1;
+    min-width: 0;
   }
 
   .banco-ajustes label {

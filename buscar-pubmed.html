@@ -37,7 +37,7 @@ filtros estructurados para profesionales sanitarios
   <link rel="stylesheet" href="/assets/css/footer.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/introjs.min.css" />
-  <link rel="stylesheet" href="/assets/css/buscar-pubmed.css?v=20261231-5" />
+  <link rel="stylesheet" href="/assets/css/buscar-pubmed.css?v=20261231-6" />
   <link rel="stylesheet" href="/assets/css/analisis-buscar-pubmed.css?v=20261028-2" />
 
   <!-- libreria tooltip con metadatos del filtro -->
@@ -86,6 +86,14 @@ filtros estructurados para profesionales sanitarios
         <p class="frase-busqueda" id="fraseBusqueda" tabindex="-1" hidden></p>
 
         <div class="barra-busqueda">
+          <div class="historial" role="group" aria-label="Pasos de tu búsqueda">
+            <button type="button" id="btn_atras" aria-disabled="true" aria-label="Atrás: volver a la búsqueda anterior" title="Atrás: volver a la búsqueda anterior">
+              <i class="fas fa-arrow-left" aria-hidden="true"></i>
+            </button>
+            <button type="button" id="btn_adelante" aria-disabled="true" aria-label="Adelante: ir a la búsqueda siguiente" title="Adelante: ir a la búsqueda siguiente">
+              <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
           <div id="persistentSearchCountContainer" class="search-count-display-container" tabindex="-1">
             <span id="persistentSearchCountText"></span>
           </div>
@@ -965,8 +973,10 @@ filtros estructurados para profesionales sanitarios
           Cómo funciona
         </h2>
         <ul class="info-text info-lista">
-          <li><strong>Banco de preguntas:</strong> preguntas de consulta ya preparadas, y otras generales que puedes
-            aplicar a tu tema. La cifra abre los artículos en PubMed; la pregunta se carga aquí para que la ajustes.
+          <li><strong>Banco de preguntas:</strong> un catálogo por capítulos de preguntas de consulta ya preparadas, y otras
+            generales que puedes aplicar a tu tema. Los temas se buscan por las palabras del título (<code>[ti]</code>) o por
+            su descriptor MeSH como tema principal (<code>[majr]</code>): las primeras encuentran lo que aún no está
+            indizado; el descriptor, lo que lo dice con otras palabras. La cifra abre los artículos en PubMed; la pregunta se carga aquí para que la ajustes.
             Son un punto de partida: revisa la consulta antes de usarla en un trabajo.</li>
           <li><strong>Escribir:</strong> Enter lanza la búsqueda y Mayús+Enter salta de línea. Las líneas que
             empiezan por <code>#</code> son notas tuyas y no se buscan. Para afinar, consulta los descriptores en
@@ -979,6 +989,9 @@ filtros estructurados para profesionales sanitarios
             más ajustados. <strong>CQ</strong> son los filtros de Clinical Queries de PubMed.</li>
           <li><strong>Orden:</strong> «Por fecha» pone primero lo más reciente; «Best match», lo que PubMed considera más relevante.</li>
           <li><strong>Contadores en los filtros</strong> (icono del ojo): cuántos artículos quedarían con cada filtro.</li>
+          <li><strong>Atrás y adelante:</strong> cada cambio en tu búsqueda es un paso. Vuelve a cualquiera con las flechas bajo
+            la caja o con las del navegador, también después de «Limpiar» o de recargar. Se pierden al cerrar la pestaña;
+            para conservar una búsqueda, guárdala o copia su enlace.</li>
           <li><strong>Guardar:</strong> las búsquedas aparecen en el banco de preguntas, en «Mis búsquedas», con sus
             artículos de hoy. Se quedan solo en este navegador y se pierden si borras sus datos. Con Exportar e Importar haces una copia o las llevas a otro dispositivo.</li>
           <li><strong>Copiar enlace:</strong> crea una dirección que abre esta misma búsqueda en otro equipo, para
@@ -992,7 +1005,7 @@ filtros estructurados para profesionales sanitarios
       </div>
 
       <!-- Lo escribe tests/buscar-pubmed/novedades.mjs --sellar; la fuente es buscar-pubmed-novedades.html -->
-      <p class="pie-version" id="pieVersion" data-filtros="4c0e7966">Versión 4.4 · <span>Filtros del 31/12/2026</span> ·
+      <p class="pie-version" id="pieVersion" data-filtros="4c0e7966">Versión 4.5 · <span>Filtros del 31/12/2026</span> ·
         <a href="buscar-pubmed-novedades.html" target="_blank" rel="noopener">Novedades</a></p>
     </div>
   </main>
@@ -2435,7 +2448,6 @@ filtros estructurados para profesionales sanitarios
       document.getElementById("startTutorialBtn").addEventListener("click", iniciarTutorial);
       // 18. Enlace que lleva la búsqueda dentro. El formato, en assets/js/enlace-buscar-pubmed.js
       const avisoEnlace = document.getElementById("avisoEnlace");
-      let enlaceAbierto = ""; // Lo que hay en pantalla recién abierto un enlace, para saber si se ha cambiado
 
       document.getElementById("btn_enlace").addEventListener("click", async function () {
         const estado = busquedaEnPantalla();
@@ -2464,6 +2476,7 @@ filtros estructurados para profesionales sanitarios
       });
 
       async function abrirEnlace() {
+        if (history.state?.busqueda) return; // Un paso del historial: assets/js/historial-buscar-pubmed.js
         const estado = window.enlaceBusqueda.leer(location.hash);
         if (!estado) return;
         if (estado.desconocido) {
@@ -2471,7 +2484,6 @@ filtros estructurados para profesionales sanitarios
           return;
         }
         const pedido = location.hash;
-        enlaceAbierto = "";
         avisoEnlace.textContent = "Abriendo la búsqueda del enlace…";
         await filtrosCargados; // Sin ellos se verían una consulta y un recuento incompletos
         if (location.hash !== pedido) return; // Han abierto otro enlace mientras tanto
@@ -2484,19 +2496,9 @@ filtros estructurados para profesionales sanitarios
           ajustes.push("El enlace no trae su comprobación, así que no se sabe si ha llegado entero: revisa los términos y los filtros antes de buscar.");
         }
         avisoEnlace.textContent = ajustes.length ? "Búsqueda abierta desde un enlace. " + ajustes.join(" ") : "";
-        enlaceAbierto = window.enlaceBusqueda.escribir(busquedaEnPantalla());
         if (!ajustes.length) mostrarToast("Búsqueda abierta desde un enlace. Revísala y pulsa «Buscar en PubMed».", undefined, 7000);
       }
       window.addEventListener("hashchange", abrirEnlace); // Pegar otro enlace en la misma pestaña no recarga
-
-      // En cuanto se cambia algo, la dirección deja de ser la de esta búsqueda: copiada de la barra
-      // compartiría la anterior.
-      document.addEventListener("consulta-cambiada", function () {
-        if (!enlaceAbierto || window.enlaceBusqueda.escribir(busquedaEnPantalla()) === enlaceAbierto) return;
-        enlaceAbierto = "";
-        avisoEnlace.textContent = "";
-        history.replaceState(null, "", location.pathname + location.search);
-      });
       abrirEnlace();
 
       // Llamada inicial para establecer el estado correcto del contador al cargar la página
@@ -2988,9 +2990,15 @@ filtros estructurados para profesionales sanitarios
     </div>
     <div class="banco-cuerpo">
       <div class="banco-modos" role="group" aria-label="Qué preguntas">
-        <button type="button" data-modo="areas">Preguntas de consulta</button>
-        <button type="button" data-modo="momentos">Preguntas sobre mi tema</button>
+        <button type="button" data-modo="areas">Catálogo clínico</button>
+        <button type="button" data-modo="momentos">Sobre mi tema</button>
         <button type="button" data-modo="mias" hidden>Mis búsquedas</button>
+      </div>
+      <div id="bancoCatalogo">
+        <label for="bancoBuscar">Buscar en el catálogo</label>
+        <input type="search" id="bancoBuscar" autocomplete="off" spellcheck="false"
+          placeholder="otitis, estatinas, personas mayores…" />
+        <label class="banco-capitulo">Capítulo <select id="bancoCapitulo"></select></label>
       </div>
       <div id="bancoConTema" hidden>
         <label for="bancoTema">Tema, en inglés. Si está en la lista, también en español</label>
@@ -2998,7 +3006,7 @@ filtros estructurados para profesionales sanitarios
           placeholder="gout, heart failure, lumbalgia…" />
         <datalist id="bancoTemas"></datalist>
         <label class="banco-casilla"><input type="checkbox" id="bancoEnTitulo" checked />
-          Solo artículos con el tema en el título: menos, pero van al grano</label>
+          Solo artículos centrados en el tema: en el título y, en los de la lista, también por su descriptor MeSH</label>
         <p class="banco-nota" id="bancoSintaxis" hidden>Tu tema ya lleva operadores o campos: se busca tal como está escrito.</p>
       </div>
       <p class="banco-aviso" id="bancoAviso" role="status"></p>
@@ -3009,8 +3017,13 @@ filtros estructurados para profesionales sanitarios
         <label>Revistas <select id="bancoRevistas"></select></label>
       </div>
       <ul class="banco-lista" id="bancoLista"></ul>
+      <div id="bancoTemasZona" class="banco-solo-catalogo">
+        <h3 id="bancoTemasTitulo"></h3>
+        <div class="banco-grupos" id="bancoTemasLista" role="group" aria-labelledby="bancoTemasTitulo"></div>
+      </div>
       <p class="banco-nota">La cifra abre los artículos en PubMed. El texto la carga en la página, para que la
-        ajustes. <span id="bancoNotaPreguntas">Las que dicen «compara filtros» encienden además la cifra de cada filtro. Las
+        ajustes. <span id="bancoNotaPreguntas">Los capítulos y su orden son los de la CIAP-2, la clasificación de la
+        medicina de familia. Las que dicen «compara filtros» encienden además la cifra de cada filtro. Las
         preguntas sobre tu tema parten de la <a href="https://doi.org/10.1136/bmj.321.7258.429" target="_blank"
           rel="noopener">clasificación de Ely</a>, hecha con preguntas reales de médicos de familia.</span></p>
     </div>
@@ -3308,8 +3321,9 @@ filtros estructurados para profesionales sanitarios
   <script defer src="/assets/js/atlas-buscar-pubmed.js?v=20261028-2"></script>
   <script defer src="/assets/js/analisis-buscar-pubmed.js?v=20261231-1"></script>
   <script defer src="/assets/js/frase-buscar-pubmed.js?v=20261231-1"></script>
-  <script defer src="/assets/js/banco-datos-buscar-pubmed.js?v=20261231-1"></script>
-  <script defer src="/assets/js/banco-buscar-pubmed.js?v=20261231-2"></script>
+  <script defer src="/assets/js/banco-datos-buscar-pubmed.js?v=20261231-2"></script>
+  <script defer src="/assets/js/banco-buscar-pubmed.js?v=20261231-3"></script>
+  <script defer src="/assets/js/historial-buscar-pubmed.js?v=20261231-1"></script>
 </body>
 
 </html>

@@ -128,9 +128,9 @@ for (const movil of [true, false]) {
 
   if (!movil) await probar('E1', async () => {
     const ESPERADO = {
-      'otitis-guias': '((acute otitis media[ti]) AND ((gpc[tw]))) AND ("last 1825 days"[dp])',
-      'duloxetina-artrosis': '((duloxetine[ti] AND osteoarthritis) AND ((metaanalysis[tw]))) AND ("last 3650 days"[dp])',
-      'omeprazol-retirar': '(((proton pump inhibitor*[ti]) AND ((deprescription[tw]))) AND ((primary_especifico[tw]))) AND ("last 3650 days"[dp])',
+      'otitis-guias': '((acute otitis media[ti] OR ("Otitis Media"[majr:noexp] AND "Acute Disease"[mh])) AND ((gpc[tw]))) AND ("last 1825 days"[dp])',
+      'duloxetina-artrosis': '(((duloxetine[ti] OR "Duloxetine Hydrochloride"[majr]) AND (osteoarthritis[ti] OR "Osteoarthritis"[majr])) AND ((metaanalysis[tw]))) AND ("last 3650 days"[dp])',
+      'omeprazol-retirar': '(((proton pump inhibitor*[ti] OR "Proton Pump Inhibitors"[majr]) AND ((deprescription[tw]))) AND ((primary_especifico[tw]))) AND ("last 3650 days"[dp])',
     };
     const vacio = () => page.evaluate(() => document.getElementById('resetButton').click());
     comprobar('E1', !(await page.isVisible('#ejemplos')), 'con algo escrito, los ejemplos no están');

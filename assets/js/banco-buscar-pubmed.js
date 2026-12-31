@@ -2,7 +2,7 @@
  * El banco de preguntas de buscar-pubmed.html y los ejemplos que hay bajo la caja. Las preguntas están en
  * banco-datos-buscar-pubmed.js.
  *
- * Tres maneras de entrar: preguntas de consulta ya hechas, un tema del usuario aplicado a preguntas
+ * Tres maneras de entrar: el catálogo de preguntas ya hechas, por capítulos y con buscador, un tema del usuario aplicado a preguntas
  * genéricas, o las búsquedas que él guardó, si tiene. Estas son las de «Guardar» y «Recuperar»: aquí ni se
  * copian ni se cambian. Cada una enseña lo que lleva y cuántos artículos da: la cifra abre PubMed y la pregunta se
  * carga en la página para ajustarla. Fecha y Revistas cambian todas a la vez.
@@ -22,8 +22,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
   const ESPERA_AL_ESCRIBIR_MS = 700;
   const PROPIA = "propia"; // La fecha de cada pregunta; vacío es «sin límite», como en #dateRange
-  const TODAS = [...BANCO.momentos, ...BANCO.areas].flatMap((g) => g.preguntas);
+  const PREGUNTAS = BANCO.areas.flatMap((g) => g.preguntas);
+  // Los capítulos, y las mismas preguntas por edad
+  const GRUPOS = {
+    momentos: BANCO.momentos,
+    areas: [...BANCO.areas, ...BANCO.cruces.map((c) => ({ ...c, preguntas: c.de.map((id) => PREGUNTAS.find((p) => p.id === id)) }))],
+  };
+  // Lo que el banco escribe en la caja: al volver a él, no es un tema del usuario
+  const PROPIOS = new Set([...PREGUNTAS.map((p) => p.termino), ...BANCO.temas.map((t) => t[3])].filter(Boolean));
   const elegido = { modo: "areas", momentos: BANCO.momentos[0].id, areas: BANCO.areas[0].id };
+  const buscar = $("bancoBuscar"), capitulo = $("bancoCapitulo");
   let control, controlEjemplos, espera, consultaCargada = null, terminoCargado = null, contadoresDelBanco = false;
 
   const crear = (etiqueta, texto, clase) => Object.assign(document.createElement(etiqueta), { textContent: texto ?? "", className: clase ?? "" });
@@ -40,7 +48,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // El tema escrito, en inglés si es el nombre español de uno de la lista.
   function temaEnIngles() {
     const escrito = tema.value.trim();
-    return BANCO.temas.find(([, es]) => llano(es) === llano(escrito))?.[0] ?? escrito;
+    return BANCO.temas.find(([, es]) => llano(es) === llano(escrito))?.[2] ?? escrito;
   }
 
   // Las guardadas, la última primero. Si no se pueden leer, el banco funciona igual sin ellas.
@@ -69,7 +77,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const conRevista = revista && !p.filtros.some(esRevista);
     const enIngles = p.termino ?? temaEnIngles();
     return {
-      termino: p.termino === undefined && enTitulo.checked ? BANCO.enTitulo(enIngles) ?? enIngles : enIngles,
+      termino: p.termino === undefined && enTitulo.checked ? BANCO.estrategia(enIngles) ?? enIngles : enIngles,
       filtros: conRevista ? [...p.filtros, revista] : p.filtros,
       fecha: fecha === PROPIA ? p.fecha ?? "" : fecha,
       operadores: Object.fromEntries((p.exige ?? []).map((cat) => [cat, "AND"])),
@@ -91,6 +99,25 @@ document.addEventListener("DOMContentLoaded", function () {
   function loQueLleva(b) {
     const nombre = (id) => (esRevista(id) ? "revistas de " : "") + sinEmoji(window.etiquetaFiltro(id));
     return [...b.filtros.map(nombre), b.trending && "Trending", b.fecha && textoFecha(b.fecha)].filter(Boolean).join(" · ");
+  }
+
+  // Los descriptores que lleva un término, para que se vean y se aprendan.
+  const descriptores = (termino) => [...new Set([...termino.matchAll(/"([^"/]+)(?:\/[^"]+)?"\[(?:majr|mh)/g)].map((m) => m[1]))];
+
+  // --- Buscar en el catálogo ---
+
+  // Cada palabra, sin tilde ni plural, en el texto de la pregunta, sus filtros, su capítulo o sus descriptores.
+  const palabrasDe = (t) => llano(t).split(/[^\p{L}\p{N}]+/u).filter((p) => p.length > 1).map((p) => (p.length > 4 ? p.replace(/e?s$/, "") : p));
+  function buscarEnCatalogo(texto) {
+    const palabras = palabrasDe(texto), esta = (donde) => { const d = llano(donde); return palabras.every((p) => d.includes(p)); };
+    if (!palabras.length) return null;
+    return {
+      preguntas: BANCO.areas.flatMap((g) => g.preguntas.filter((p) => {
+        const cruces = BANCO.cruces.filter((c) => c.de.includes(p.id)).map((c) => c.nombre);
+        return esta([p.texto, p.alias, g.nombre, ...cruces, ...p.filtros.map(window.etiquetaFiltro), ...descriptores(p.termino)].join(" "));
+      })),
+      temas: BANCO.temas.filter(([, es, en, estrategia]) => esta([es, en, ...descriptores(estrategia)].join(" "))),
+    };
   }
 
   // { count, errores… }, o el motivo por el que no hay cifra.
@@ -148,7 +175,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const escrito = tema.value.trim(), ingles = temaEnIngles();
     let texto = "";
     if (elegido.modo === "momentos" && escrito) {
-      if (ingles !== escrito) texto = `«${escrito}» se busca como «${ingles}».`;
+      const deLaLista = BANCO.temas.find(([, , en]) => en.toLowerCase() === ingles.toLowerCase());
+      if (deLaLista) texto = `«${escrito}» se busca así: ${enTitulo.checked ? deLaLista[3] : ingles}`;
       else if (window.palabrasEnEspanol?.(escrito).length) texto = "Parece español, y PubMed busca en inglés. Escríbelo en inglés o elige uno de la lista.";
       else if (noEncuentra.length) texto = `PubMed no encuentra «${noEncuentra.join("», «")}». Revisa cómo está escrito.`;
     }
@@ -162,27 +190,33 @@ document.addEventListener("DOMContentLoaded", function () {
     const mias = misBusquedas();
     if (elegido.modo === "mias" && !mias.length) elegido.modo = "areas"; // Ha borrado la última
     const { modo } = elegido, conTema = modo === "momentos", falta = conTema && !tema.value.trim();
-    const grupos = BANCO[modo] ?? [], grupo = grupos.find((g) => g.id === elegido[modo]);
+    const hallado = modo === "areas" ? buscarEnCatalogo(buscar.value) : null;
+    const grupos = GRUPOS[modo] ?? [], grupo = hallado ? undefined : grupos.find((g) => g.id === elegido[modo]);
 
     banco.querySelector('[data-modo="mias"]').hidden = !mias.length;
     $("bancoMias").hidden = modo !== "mias";
     $("bancoNotaPreguntas").hidden = modo === "mias";
-    $("bancoGrupos").hidden = !grupo;
+    $("bancoGrupos").hidden = !grupos.length;
+    $("bancoGrupos").classList.toggle("banco-capitulos", modo === "areas");
+    $("bancoCatalogo").hidden = $("bancoTemasZona").hidden = modo !== "areas";
+    capitulo.value = grupo && modo === "areas" ? grupo.id : "";
     banco.querySelectorAll("[data-modo]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.modo === modo)));
     $("bancoConTema").hidden = !conTema;
-    const conSintaxis = !falta && BANCO.enTitulo(temaEnIngles()) === null;
+    const conSintaxis = !falta && BANCO.estrategia(temaEnIngles()) === null;
     enTitulo.disabled = conSintaxis;
     $("bancoSintaxis").hidden = !conSintaxis;
     $("bancoGrupos").replaceChildren(...grupos.map((g) => {
       const b = crear("button", g.nombre);
       b.type = "button";
+      if (g.letra) b.prepend(crear("span", g.letra, "banco-letra"), " ");
       b.dataset.grupo = g.id;
       b.setAttribute("aria-pressed", String(g === grupo));
       return b;
     }));
     pintarAviso();
+    if (modo === "areas") pintarTemas(hallado ? hallado.temas : BANCO.temas.filter(([cap]) => cap === grupo.id), hallado);
 
-    lista.replaceChildren(...(grupo?.preguntas ?? mias).map((p) => {
+    lista.replaceChildren(...(hallado?.preguntas ?? grupo?.preguntas ?? mias).map((p) => {
       const pedida = busquedaDe(p), b = window.busquedaRecuperable(pedida); // Se cuenta lo que se va a cargar
       const lleva = [p.guardada && recortado(sinNotas(b.termino)), loQueLleva(b)].filter(Boolean).join(" · ");
       const fila = crear("li"), boton = crear("button", "", "banco-pregunta"), cifra = crear("span", falta ? "" : "…", "banco-cifra");
@@ -190,6 +224,8 @@ document.addEventListener("DOMContentLoaded", function () {
       boton.dataset.pregunta = p.id;
       boton.append(crear("span", p.texto, "banco-texto"), crear("span", lleva, "banco-lleva"));
       if (p.contadores) boton.lastChild.append(" · ", crear("strong", "compara filtros"));
+      const mesh = p.termino ? descriptores(p.termino) : [];
+      if (mesh.length) boton.append(crear("span", "MeSH: " + mesh.join(" · "), "banco-lleva"));
       boton.addEventListener("click", () => {
         if (!falta) return cargar(p, pedida);
         aviso.textContent = "Escribe antes tu tema.";
@@ -219,11 +255,28 @@ document.addEventListener("DOMContentLoaded", function () {
     }));
   }
 
+  // Los temas del capítulo, o los que casan con lo buscado: cada uno abre las preguntas generales con él.
+  function pintarTemas(temas, buscando) {
+    const zona = $("bancoTemasZona"), escrito = buscar.value.trim();
+    const chips = temas.map(([, es]) => [es, es]);
+    if (buscando) chips.push([`Usar «${recortado(escrito)}» como tema mío`, escrito]);
+    zona.hidden = !chips.length;
+    $("bancoTemasTitulo").textContent = buscando && !buscando.preguntas.length
+      ? (temas.length ? "Ninguna pregunta ya hecha. Elige un tema y verás las generales:" : "Nada con esas palabras en el banco.")
+      : "Preguntas generales sobre un tema:";
+    $("bancoTemasLista").replaceChildren(...chips.map(([texto, valor]) => {
+      const b = crear("button", texto);
+      b.type = "button";
+      b.dataset.tema = valor;
+      return b;
+    }));
+  }
+
   function abrir() {
     // Lo que haya en la caja pasa a ser el tema, salvo que lo pusiera el propio banco.
     const { termino } = window.estadoBusqueda();
     const escrito = sinNotas(termino);
-    if (escrito && termino !== terminoCargado) {
+    if (escrito && termino !== terminoCargado && !PROPIOS.has(termino)) {
       tema.value = escrito;
       elegido.modo = "momentos";
     }
@@ -235,30 +288,50 @@ document.addEventListener("DOMContentLoaded", function () {
     .map(([texto, valor]) => new Option(texto, valor)));
   $("bancoRevistas").append(new Option("Las de cada pregunta", ""), ...[...document.querySelectorAll(".filter-button.journals")]
     .map((b) => new Option(sinEmoji(window.etiquetaFiltro(b.dataset.type)), b.dataset.type)));
-  $("bancoTemas").append(...BANCO.temas.map(([en, es]) => Object.assign(document.createElement("option"), { value: en, label: es })));
+  $("bancoTemas").append(...BANCO.temas.map(([, es, en]) => Object.assign(document.createElement("option"), { value: en, label: es })));
+
+  capitulo.append(Object.assign(new Option("Resultados de lo buscado", ""), { hidden: true }), ...GRUPOS.areas.map((g) => new Option(g.letra ? `${g.letra} · ${g.nombre}` : g.nombre, g.id)));
 
   $("btn_banco").addEventListener("click", abrir);
   banco.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (e.target === banco || b?.id === "bancoCerrar") return banco.close(); // Fuera del cuadro o en la equis
     if (b?.dataset.modo) elegido.modo = b.dataset.modo;
-    else if (b?.dataset.grupo) elegido[elegido.modo] = b.dataset.grupo;
-    else return;
+    else if (b?.dataset.tema) {
+      tema.value = b.dataset.tema;
+      elegido.modo = "momentos";
+    } else if (b?.dataset.grupo) {
+      elegido[elegido.modo] = b.dataset.grupo;
+      if (elegido.modo === "areas") buscar.value = ""; // Elegir capítulo sale de lo buscado
+    } else return;
     pintar();
+    if (b.dataset.tema) {
+      banco.querySelector(".banco-cuerpo").scrollTop = 0;
+      banco.querySelector('[data-modo="momentos"]').focus();
+    }
     if (b.dataset.grupo) banco.querySelector(`[data-grupo="${b.dataset.grupo}"]`).focus(); // Se ha vuelto a dibujar
   });
   banco.addEventListener("close", () => { control?.abort(); clearTimeout(espera); });
-  banco.addEventListener("change", (e) => { if (e.target !== tema) pintar(); });
-  tema.addEventListener("input", () => {
-    clearTimeout(espera);
-    control?.abort(); // Las cifras del tema anterior no pueden llegar junto al nuevo
-    espera = setTimeout(pintar, ESPERA_AL_ESCRIBIR_MS);
+  banco.addEventListener("change", (e) => {
+    if (e.target === tema || e.target === buscar) return;
+    if (e.target === capitulo) {
+      elegido.areas = capitulo.value;
+      buscar.value = "";
+    }
+    pintar();
   });
+  [tema, buscar].forEach((campo) => campo.addEventListener("input", () => {
+    clearTimeout(espera);
+    control?.abort(); // Las cifras de lo anterior no pueden llegar junto a lo nuevo
+    espera = setTimeout(pintar, ESPERA_AL_ESCRIBIR_MS);
+  }));
+  // Al volver atrás no se recuentan los 120 filtros de una pregunta «compara filtros»
+  document.addEventListener("busqueda-recuperada", () => ponerContadores(false));
 
   // --- Los ejemplos: a la vista solo mientras no haya nada que perder ---
 
   const cifras = BANCO.ejemplos.map((id) => {
-    const p = TODAS.find((q) => q.id === id), b = busquedaTalCual(p);
+    const p = PREGUNTAS.find((q) => q.id === id), b = busquedaTalCual(p);
     const boton = crear("button", "", ""), cifra = crear("span");
     const lleva = crear("span", loQueLleva(b), "banco-lleva");
     boton.type = "button";

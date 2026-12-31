@@ -6,8 +6,8 @@
  *   node tests/buscar-pubmed/banco-real.mjs [--titulos] [--tema "gout"] [id…]
  *
  * Con --titulos, los tres primeros por relevancia: la cifra no dice si la pregunta está bien traducida.
- * Falla una pregunta concreta sin resultados o que PubMed no entiende entera, y un tema que no reconoce
- * como descriptor. Las genéricas se cuentan con --tema y solo se muestran.
+ * Falla una pregunta concreta sin resultados, que PubMed no entiende entera o que no cabe en un enlace, un
+ * tema sin resultados y un descriptor que PubMed no conoce (MeSH cambia cada año). Las genéricas se cuentan con --tema y solo se muestran.
  *
  * QUÉ NO PRUEBA: que los artículos respondan a la pregunta. Eso se lee.
  */
@@ -30,7 +30,7 @@ Function('window', readFileSync(join(ROOT, 'assets/js/banco-datos-buscar-pubmed.
 const BANCO = window.BancoPubMed;
 
 const genericas = BANCO.momentos.flatMap((g) => g.preguntas), concretas = BANCO.areas.flatMap((g) => g.preguntas);
-const lista = (tema ? genericas.map((p) => ({ ...p, termino: BANCO.enTitulo(tema) ?? tema })) : concretas).filter((p) => !ids.length || ids.includes(p.id));
+const lista = (tema ? genericas.map((p) => ({ ...p, termino: BANCO.estrategia(tema) ?? tema })) : concretas).filter((p) => !ids.length || ids.includes(p.id));
 
 const filterMap = {};
 const categoriaDe = (id) => Object.keys(categories).find((c) => categories[c].includes(id));
@@ -69,6 +69,8 @@ const lineas = await Promise.all(lista.map(async (p) => {
   const r = (await pedir('esearch', { term: componer(p), retmax: titulos ? '3' : '0', sort: 'relevance' })).esearchresult;
   // Lo que PubMed no encuentra de los filtros no es cosa de la pregunta: solo cuenta lo de sus términos.
   const perdidas = (r.errorlist?.phrasesnotfound ?? []).filter((t) => p.termino.toLowerCase().includes(t.toLowerCase()));
+  // PubMed responde error a un enlace de más de 8.223 caracteres (limite-enlace.mjs)
+  if (encodeURIComponent(componer(p)).length > 8100) perdidas.push('enlace demasiado largo');
   const mal = !tema && (!Number(r.count) || perdidas.length > 0);
   if (mal) fallos++;
   const salida = [`${mal ? 'FAIL' : '  ok'} ${String(r.count).padStart(7)}  ${p.id}  ${p.texto}${perdidas.length ? `  [no encuentra: ${perdidas}]` : ''}`];
@@ -80,13 +82,14 @@ const lineas = await Promise.all(lista.map(async (p) => {
 }));
 console.log(lineas.join('\n'));
 if (!tema && !ids.length) {
-  const mal = (await Promise.all(BANCO.temas.map(async ([en, es]) => {
-    const r = (await pedir('esearch', { term: en, retmax: '0' })).esearchresult;
-    return /\[MeSH Terms\]/i.test(r.querytranslation) ? null : `FAIL tema «${es}» (${en}): PubMed no lo reconoce como descriptor`;
-  }))).filter(Boolean);
+  // Todos los descriptores en una sola consulta: el que PubMed no conoce no sale traducido a sí mismo.
+  const llano = (t) => t.toLowerCase().replace(/-/g, ' ');
+  const nombres = [...new Set([...concretas.map((p) => p.termino), ...BANCO.temas.map((t) => t[3])].flatMap((q) => [...q.matchAll(/"([^"/]+)(?:\/[^"]+)?"\[(?:majr|mh)/g)].map((m) => m[1])))];
+  const traducida = llano((await pedir('esearch', { term: nombres.map((n) => `"${n}"[mh]`).join(' OR '), retmax: '0' })).esearchresult.querytranslation);
+  const mal = nombres.filter((n) => !traducida.includes(`"${llano(n)}"[mesh terms]`)).map((n) => `FAIL descriptor «${n}»: PubMed no lo conoce`);
+  console.log(`${nombres.length - mal.length} de ${nombres.length} descriptores reconocidos`);
   mal.forEach((t) => console.log(t));
   fallos += mal.length;
-  console.log(`${BANCO.temas.length - mal.length} de ${BANCO.temas.length} temas reconocidos como descriptor`);
 }
 console.log(`\n${lista.length} preguntas, ${fallos} fallos`);
 process.exit(fallos ? 1 : 0);

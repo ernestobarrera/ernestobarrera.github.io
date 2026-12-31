@@ -10,7 +10,8 @@
  *      Ya circulan: si uno falla, lo que hay que arreglar es la página.
  *   I. Ida y vuelta: se copia con el botón y se abre en otro navegador. Misma consulta, carácter a carácter.
  *   D. Lo que no cuadra se dice: filtro cambiado, enlace cortado, filtro o fecha desconocidos, otro formato.
- *   P. La dirección y la pantalla no se contradicen: editar la limpia, pegar otro enlace lo abre.
+ *   P. La dirección y la pantalla no se contradicen: editar la actualiza, pegar otro enlace lo abre.
+ *      Atrás y adelante, en historial.mjs.
  *   B. El botón: notas, búsqueda vacía, filtro sin cargar, portapapeles bloqueado y sitio en el móvil.
  *   G. Una búsqueda guardada también avisa si su consulta ha cambiado.
  *
@@ -149,6 +150,7 @@ const pruebas = [
         const e = window.estadoBusqueda();
         const hash = window.enlaceBusqueda.escribir({ termino: '', filtros: [...e.activos], operadores: e.operadores, fecha: '', trending: false, orden: 'date', huella: window.enlaceBusqueda.huella(consulta) });
         document.getElementById('resetButton').click();
+        await espera(); await espera(); // El paso de «Limpiar» se anota al terminar el clic
         location.hash = hash;
         for (let i = 0; i < 50 && document.getElementById('finalQuery').textContent !== consulta; i++) await espera();
         if (document.getElementById('finalQuery').textContent !== consulta || !btn.classList.contains('active') || document.getElementById('avisoEnlace').textContent) malos.push(id);
@@ -206,15 +208,17 @@ const pruebas = [
     const p = await equipo({ hash: '#v=1&q=asthma&f=gpc' });
     const antes = await ver(p);
     await p.evaluate(() => document.querySelector('.filter-button[data-type="mbe"]').click());
+    await p.waitForTimeout(50);
     const v = await ver(p);
-    comprobar('P1', antes.hash !== '' && v.hash === '' && v.aviso === '' && /mbe/.test(v.consulta), 'al cambiar un filtro, la dirección se limpia');
+    comprobar('P1', antes.hash !== v.hash && /&f=mbe,gpc&/.test(v.hash) && v.aviso === '' && /mbe/.test(v.consulta), 'al cambiar un filtro, la dirección pasa a ser la de la nueva');
     await cerrar(p);
   }),
   () => probar('P2', async () => {
     const p = await equipo({ hash: '#v=1&q=asthma' });
     await p.evaluate(() => { const s = document.getElementById('sortMode'); s.value = 'best'; s.dispatchEvent(new Event('change', { bubbles: true })); });
+    await p.waitForTimeout(50);
     const v = await ver(p);
-    comprobar('P2', v.hash === '', 'también al cambiar solo el orden, que no está en la consulta');
+    comprobar('P2', /&orden=best&/.test(v.hash), 'también al cambiar solo el orden, que no está en la consulta');
     await cerrar(p);
   }),
   () => probar('P3', async () => {
