@@ -37,7 +37,7 @@ filtros estructurados para profesionales sanitarios
   <link rel="stylesheet" href="/assets/css/footer.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/introjs.min.css" />
-  <link rel="stylesheet" href="/assets/css/buscar-pubmed.css?v=20261231-3" />
+  <link rel="stylesheet" href="/assets/css/buscar-pubmed.css?v=20261231-4" />
   <link rel="stylesheet" href="/assets/css/analisis-buscar-pubmed.css?v=20261028-2" />
 
   <!-- libreria tooltip con metadatos del filtro -->
@@ -133,12 +133,17 @@ filtros estructurados para profesionales sanitarios
 
         <div class="frase-avisos" id="fraseAvisos" role="status"></div>
 
-        <!-- Solo con la búsqueda vacía: no pisan nada de lo que haya escrito el usuario -->
-        <div class="ejemplos" id="ejemplos">
-          <span class="ejemplos-titulo">Prueba un ejemplo:</span>
-          <button type="button" data-ejemplo="guias">¿Qué dicen las guías recientes sobre la otitis media aguda?</button>
-          <button type="button" data-ejemplo="eficacia">¿Alivia la duloxetina el dolor de la artrosis?</button>
-          <button type="button" data-ejemplo="deprescripcion">¿Cómo retirar el omeprazol en Atención Primaria?</button>
+        <div class="aviso-idioma" id="avisoBanco" role="status"></div>
+
+        <div class="fila-banco">
+          <button type="button" id="btn_banco" class="boton-banco" aria-haspopup="dialog">
+            <i class="fas fa-layer-group" aria-hidden="true"></i>
+            Banco de preguntas
+          </button>
+          <!-- Los pone banco-buscar-pubmed.js, solo con la búsqueda vacía: no pisan nada de lo escrito -->
+          <div class="ejemplos" id="ejemplos">
+            <span class="ejemplos-titulo">O prueba una:</span>
+          </div>
         </div>
 
         <div class="filters-section">
@@ -437,6 +442,7 @@ filtros estructurados para profesionales sanitarios
                 <option value="180">Últimos 6 meses</option>
                 <option value="365">Último año</option>
                 <option value="1825">Últimos 5 años</option>
+                <option value="3650">Últimos 10 años</option>
               </select>
             </label>
             <label>
@@ -959,6 +965,9 @@ filtros estructurados para profesionales sanitarios
           Cómo funciona
         </h2>
         <ul class="info-text info-lista">
+          <li><strong>Banco de preguntas:</strong> preguntas de consulta ya preparadas, y otras generales que puedes
+            aplicar a tu tema. La cifra abre los artículos en PubMed; la pregunta se carga aquí para que la ajustes.
+            Son un punto de partida: revisa la consulta antes de usarla en un trabajo.</li>
           <li><strong>Escribir:</strong> Enter lanza la búsqueda y Mayús+Enter salta de línea. Las líneas que
             empiezan por <code>#</code> son notas tuyas y no se buscan. Para afinar, consulta los descriptores en
             <a href="https://www.ncbi.nlm.nih.gov/mesh" target="_blank" rel="noopener">MeSH Database</a>.</li>
@@ -983,7 +992,7 @@ filtros estructurados para profesionales sanitarios
       </div>
 
       <!-- Lo escribe tests/buscar-pubmed/novedades.mjs --sellar; la fuente es buscar-pubmed-novedades.html -->
-      <p class="pie-version" id="pieVersion" data-filtros="4c0e7966">Versión 4.2 · <span>Filtros del 31/12/2026</span> ·
+      <p class="pie-version" id="pieVersion" data-filtros="4c0e7966">Versión 4.3 · <span>Filtros del 31/12/2026</span> ·
         <a href="buscar-pubmed-novedades.html" target="_blank" rel="noopener">Novedades</a></p>
     </div>
   </main>
@@ -991,7 +1000,7 @@ filtros estructurados para profesionales sanitarios
   <include src="footer.html"></include>
   <script src="/assets/js/include.js"></script>
   <script src="https://unpkg.com/intro.js/minified/intro.min.js"></script>
-  <script src="/assets/js/enlace-buscar-pubmed.js?v=20261231-1"></script>
+  <script src="/assets/js/enlace-buscar-pubmed.js?v=20261231-2"></script>
 
   <script>
     document.addEventListener("DOMContentLoaded", function () {
@@ -1992,9 +2001,12 @@ filtros estructurados para profesionales sanitarios
       // dentro de una categoría, «consulta actual AND filtro» no es lo que da activar el filtro.
       // opciones.sinTrending / opciones.sinFecha: omiten esos modificadores (pasos del panel).
       // opciones.operadores: { categoría: "AND" | "OR" } en lugar de los de pantalla.
+      // opciones.fecha / opciones.trending: los suyos en lugar de los de pantalla. Con los cinco, una
+      // búsqueda que no está en pantalla: así cuenta sus preguntas el banco.
       function constructQuery(term, opciones = {}) {
         const activos = opciones.activos || activeFilters;
-        const conTrending = trendingActive && !opciones.sinTrending;
+        const conTrending = (opciones.trending ?? trendingActive) && !opciones.sinTrending;
+        const fecha = opciones.sinFecha ? "" : (opciones.fecha ?? dateRange.value);
         // Elimina las líneas que empiezan con "#"
         term = term
           .split("\n")
@@ -2037,8 +2049,8 @@ filtros estructurados para profesionales sanitarios
 
         if (conTrending) query = aplicarTrending(query);
 
-        if (dateRange.value && !opciones.sinFecha) {
-          const dateFilter = `("last ${dateRange.value} days"[dp])`;
+        if (fecha) {
+          const dateFilter = `("last ${fecha} days"[dp])`;
           query = query ? `(${query}) AND ${dateFilter}` : dateFilter;
         }
 
@@ -2080,9 +2092,9 @@ filtros estructurados para profesionales sanitarios
         return (texto || id) + (variante ? (variante[1] === "sensible" ? " (S)" : " (E)") : "") + limiteDeFecha(id);
       };
 
-      // Añade trending[sb] con AND si el botón está activo y la consulta no lo lleva ya escrito.
+      // Añade trending[sb] con AND si la consulta no lo lleva ya escrito.
       function aplicarTrending(query) {
-        if (!trendingActive || /trending\[sb\]/i.test(query)) return query;
+        if (/trending\[sb\]/i.test(query)) return query;
         return query ? `(${query}) AND trending[sb]` : "trending[sb]";
       }
 
@@ -2147,6 +2159,7 @@ filtros estructurados para profesionales sanitarios
           return;
         }
         consultaLarga = new URL(url).searchParams.get("term");
+        document.getElementById("banco").close(); // Abierto, taparía este aviso
         document.getElementById("enlaceLargoEstado").textContent = "";
         abrirModal("modalEnlaceLargoFondo");
         document.getElementById("copiarConsultaLarga").focus();
@@ -2173,6 +2186,12 @@ filtros estructurados para profesionales sanitarios
         abrirEnPubMed(enlace.href);
       }));
 
+      function urlPubMed(consulta, orden) {
+        return "https://pubmed.ncbi.nlm.nih.gov/?term=" + encodeURIComponent(consulta) +
+          (orden === "date" ? "&sort=date" : "") + "&size=50";
+      }
+      window.urlPubMed = urlPubMed;
+
       function hacerBusqueda() {
         var term = searchTerm.value.trim();
         var finalQ = constructQuery(term);
@@ -2182,14 +2201,7 @@ filtros estructurados para profesionales sanitarios
           );
           return;
         }
-        var url =
-          "https://pubmed.ncbi.nlm.nih.gov/?term=" +
-          encodeURIComponent(finalQ);
-        if (sortMode.value === "date") {
-          url += "&sort=date";
-        }
-        url += "&size=50";
-        abrirEnPubMed(url);
+        abrirEnPubMed(urlPubMed(finalQ, sortMode.value));
       }
 
       // 10. Event listeners para búsqueda
@@ -2297,27 +2309,9 @@ filtros estructurados para profesionales sanitarios
 
         mostrarQueryFinal();
       });
-      // 14. Ejemplos: a la vista solo mientras no haya nada que perder
-      const EJEMPLOS = {
-        guias: { termino: "acute otitis media", filtros: ["gpc"], fecha: "1825" },
-        eficacia: { termino: "duloxetine osteoarthritis", filtros: ["metaanalysis"] },
-        deprescripcion: { termino: "proton pump inhibitors", filtros: ["deprescription", "primary_especifico"] },
-      };
-      const ejemplos = document.getElementById("ejemplos");
-      document.addEventListener("consulta-cambiada", function (e) {
-        ejemplos.hidden = e.detail.consulta !== "" || activeFilters.size > 0;
-      });
-      ejemplos.addEventListener("click", async function (e) {
-        const boton = e.target.closest("[data-ejemplo]");
-        if (!boton || boton.getAttribute("aria-busy") === "true") return;
-        boton.setAttribute("aria-busy", "true");
-        await filtrosCargados; // Con red lenta tardan segundos, y sin ellos el ejemplo saldría sin filtrar
-        boton.removeAttribute("aria-busy");
-        if (ejemplos.hidden) return; // Mientras tanto ha empezado su propia búsqueda
-        aplicarBusqueda(EJEMPLOS[boton.dataset.ejemplo]);
-        document.getElementById("persistentSearchCountContainer").focus({ preventScroll: true });
-        mostrarToast("Ejemplo cargado. Cambia lo que quieras y pulsa «Buscar en PubMed».", undefined, 6000);
-      });
+      // 14. Banco de preguntas y ejemplos: assets/js/banco-buscar-pubmed.js, con estas dos funciones
+      window.busquedaEnPantalla = busquedaEnPantalla;
+      window.aplicarBusqueda = aplicarBusqueda;
 
       // 15. Aviso de idioma. Espera a que se deje de escribir: a media palabra saltaría sin motivo.
       let esperaIdioma;
@@ -2969,6 +2963,39 @@ filtros estructurados para profesionales sanitarios
 
   <!-- MODALES INDIVIDUALES PARA GUARDAR / RECUPERAR / BORRAR / EXPORTAR / IMPORTAR -->
   <!-- Modal Guardar -->
+  <dialog class="banco" id="banco" aria-labelledby="bancoTitulo">
+    <div class="banco-cabecera">
+      <h2 id="bancoTitulo">Banco de preguntas</h2>
+      <button type="button" id="bancoCerrar" aria-label="Cerrar"><i class="fas fa-times" aria-hidden="true"></i></button>
+    </div>
+    <div class="banco-cuerpo">
+      <div class="banco-modos" role="group" aria-label="Qué preguntas">
+        <button type="button" data-modo="areas">Preguntas de consulta</button>
+        <button type="button" data-modo="momentos">Preguntas sobre mi tema</button>
+      </div>
+      <div id="bancoConTema" hidden>
+        <label for="bancoTema">Tema, en inglés. Si está en la lista, también en español</label>
+        <input type="text" id="bancoTema" list="bancoTemas" autocomplete="off" spellcheck="false"
+          placeholder="gout, heart failure, lumbalgia…" />
+        <datalist id="bancoTemas"></datalist>
+        <label class="banco-casilla"><input type="checkbox" id="bancoEnTitulo" checked />
+          Solo artículos con el tema en el título: menos, pero van al grano</label>
+        <p class="banco-nota" id="bancoSintaxis" hidden>Tu tema ya lleva operadores o campos: se busca tal como está escrito.</p>
+      </div>
+      <p class="banco-aviso" id="bancoAviso" role="status"></p>
+      <div class="banco-grupos" id="bancoGrupos" role="group" aria-label="Apartados"></div>
+      <div class="banco-ajustes">
+        <label>Fecha <select id="bancoFecha"></select></label>
+        <label>Revistas <select id="bancoRevistas"></select></label>
+      </div>
+      <ul class="banco-lista" id="bancoLista"></ul>
+      <p class="banco-nota">La cifra abre los artículos en PubMed. La pregunta se carga en la página, para que la
+        ajustes. Las preguntas sobre tu tema parten de la
+        <a href="https://doi.org/10.1136/bmj.321.7258.429" target="_blank" rel="noopener">clasificación de Ely</a>, hecha
+        con preguntas reales de médicos de familia.</p>
+    </div>
+  </dialog>
+
   <div class="modal-backdrop" id="modalGuardarFondo">
     <div class="modal" id="modalGuardar">
       <div class="modal-header">
@@ -3261,6 +3288,8 @@ filtros estructurados para profesionales sanitarios
   <script defer src="/assets/js/atlas-buscar-pubmed.js?v=20261028-2"></script>
   <script defer src="/assets/js/analisis-buscar-pubmed.js?v=20261231-1"></script>
   <script defer src="/assets/js/frase-buscar-pubmed.js?v=20261231-1"></script>
+  <script defer src="/assets/js/banco-datos-buscar-pubmed.js?v=20261231-1"></script>
+  <script defer src="/assets/js/banco-buscar-pubmed.js?v=20261231-1"></script>
 </body>
 
 </html>

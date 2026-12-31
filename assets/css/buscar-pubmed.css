@@ -1000,12 +1000,39 @@ body {
   cursor: pointer;
 }
 
+/* Banco de preguntas y ejemplos */
+.fila-banco {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.boton-banco {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.4rem 1rem;
+  background: transparent;
+  border: 2px solid #ffd700;
+  border-radius: 8px;
+  color: #ffd700;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.boton-banco:hover {
+  background: rgba(255, 215, 0, 0.12);
+}
+
 .ejemplos {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem 0.5rem;
-  margin-top: 0.5rem;
 }
 
 .ejemplos[hidden] {
@@ -1018,10 +1045,13 @@ body {
 }
 
 .ejemplos button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
   padding: 0.4rem 0.75rem;
   background: rgba(59, 130, 246, 0.15);
   border: 1px solid rgba(59, 130, 246, 0.5);
-  border-radius: 999px;
+  border-radius: 8px;
   color: var(--text-primary, #fff);
   font-family: inherit;
   font-size: 0.9rem;
@@ -1036,6 +1066,289 @@ body {
 .ejemplos button[aria-busy="true"] {
   opacity: 0.6;
   cursor: progress;
+}
+
+.banco-lleva {
+  color: var(--text-secondary, #cbd5e1);
+  font-size: 0.8rem;
+}
+
+html:has(dialog.banco[open]) {
+  overflow: hidden;
+}
+
+/* Altura fija: al cambiar de apartado, lo que se pulsa no se mueve */
+.banco {
+  width: min(820px, calc(100vw - 2rem));
+  height: min(780px, calc(100dvh - 2rem));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  background: var(--secondary-bg, #0f172a);
+  border: 2px solid #ffd700;
+  border-radius: 8px;
+  color: var(--text-primary, #fff);
+}
+
+.banco[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.banco::backdrop {
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.banco-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.25rem 0.25rem 0.25rem 1rem;
+  border-bottom: 1px solid rgba(255, 215, 0, 0.4);
+}
+
+.banco-cabecera h2 {
+  margin: 0;
+  color: #ffd700;
+  font-size: 1.15rem;
+}
+
+.banco-cabecera button {
+  width: 44px;
+  height: 44px;
+  background: none;
+  border: none;
+  color: #ffd700;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.banco-cuerpo {
+  flex: 1;
+  padding: 0.75rem 1rem 1rem;
+  overflow-y: auto;
+}
+
+.banco-cuerpo > * + * {
+  margin-top: 0.75rem;
+}
+
+.banco-modos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.banco-modos button,
+.banco-grupos button {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  color: var(--text-primary, #fff);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.banco-modos button {
+  min-height: 44px;
+  padding: 0.4rem 0.5rem;
+}
+
+.banco-grupos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.banco-grupos button {
+  min-height: 36px;
+  padding: 0.25rem 0.7rem;
+}
+
+.banco-modos button:hover,
+.banco-grupos button:hover {
+  border-color: #ffd700;
+}
+
+.banco-modos button[aria-pressed="true"],
+.banco-grupos button[aria-pressed="true"] {
+  background: #ffd700;
+  border-color: #ffd700;
+  color: #0f172a;
+  font-weight: bold;
+}
+
+#bancoConTema label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.9rem;
+}
+
+.banco input[type="text"],
+.banco select {
+  min-height: 44px;
+  padding: 0.4rem 0.6rem;
+  background: var(--card-bg, #1e293b);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 6px;
+  color: var(--text-primary, #fff);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.banco input[type="text"] {
+  width: 100%;
+}
+
+#bancoConTema .banco-casilla {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 36px;
+  margin: 0.3rem 0 0;
+}
+
+#bancoConTema .banco-casilla:has(:disabled) {
+  display: none;
+}
+
+.banco-casilla input {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.banco-aviso {
+  padding: 0.5rem 0.75rem;
+  background: rgba(251, 191, 36, 0.12);
+  border-left: 4px solid #fbbf24;
+  border-radius: 4px;
+  font-size: 0.92rem;
+}
+
+.banco-aviso:empty {
+  display: none;
+}
+
+.banco-ajustes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.banco-ajustes label {
+  display: flex;
+  flex: 1 1 240px;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.banco-ajustes select {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9rem;
+}
+
+.banco-lista {
+  padding: 0;
+  list-style: none;
+}
+
+.banco-lista li {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.banco-pregunta {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  padding: 0.6rem 0.5rem;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.banco-pregunta:hover {
+  background: rgba(59, 130, 246, 0.2);
+}
+
+.banco-cifra {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  width: 8.5rem;
+  padding: 0 0.5rem;
+  color: var(--text-secondary, #cbd5e1);
+  font-size: 0.9rem;
+  text-align: right;
+}
+
+a.banco-cifra {
+  color: #ffd700;
+  font-weight: bold;
+}
+
+a.banco-cifra i {
+  font-size: 0.75rem;
+}
+
+.banco-nota {
+  color: var(--text-secondary, #cbd5e1);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.banco-nota a {
+  color: #ffd700;
+}
+
+.banco :focus-visible,
+.boton-banco:focus-visible {
+  outline: 2px solid #ffd700;
+  outline-offset: 2px;
+}
+
+.banco [aria-pressed="true"]:focus-visible {
+  outline-color: #fff;
+}
+
+@media (max-width: 600px) {
+  .banco {
+    width: 100vw;
+    height: 100dvh;
+    border: none;
+    border-radius: 0;
+  }
+
+  .banco-grupos {
+    gap: 0.35rem;
+  }
+
+  .banco-ajustes label {
+    flex-basis: 100%;
+  }
+
+  .banco-ajustes select {
+    max-width: 70%;
+    margin-left: auto;
+  }
+
+  .banco-cifra {
+    width: 6.5rem;
+    font-size: 0.85rem;
+  }
 }
 
 .titulo-y-guia {

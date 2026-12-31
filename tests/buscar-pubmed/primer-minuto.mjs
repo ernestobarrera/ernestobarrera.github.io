@@ -128,9 +128,9 @@ for (const movil of [true, false]) {
 
   if (!movil) await probar('E1', async () => {
     const ESPERADO = {
-      guias: '((acute otitis media) AND ((gpc[tw]))) AND ("last 1825 days"[dp])',
-      eficacia: '(duloxetine osteoarthritis) AND ((metaanalysis[tw]))',
-      deprescripcion: '((proton pump inhibitors) AND ((deprescription[tw]))) AND ((primary_especifico[tw]))',
+      'otitis-guias': '((acute otitis media[ti]) AND ((gpc[tw]))) AND ("last 1825 days"[dp])',
+      'duloxetina-artrosis': '((duloxetine[ti] AND osteoarthritis) AND ((metaanalysis[tw]))) AND ("last 3650 days"[dp])',
+      'omeprazol-retirar': '(((proton pump inhibitor*[ti]) AND ((deprescription[tw]))) AND ((primary_especifico[tw]))) AND ("last 3650 days"[dp])',
     };
     const vacio = () => page.evaluate(() => document.getElementById('resetButton').click());
     comprobar('E1', !(await page.isVisible('#ejemplos')), 'con algo escrito, los ejemplos no están');
@@ -149,7 +149,7 @@ for (const movil of [true, false]) {
 
 await probar('E5', async () => {
   const page = await abrir(false, 2000);
-  await page.click('[data-ejemplo="guias"]');
+  await page.click('[data-ejemplo="otitis-guias"]');
   const durante = await page.evaluate(() => document.getElementById('finalQuery').textContent);
   await page.waitForFunction(() => document.getElementById('finalQuery').textContent !== '', null, { timeout: 15000 });
   const q = await page.evaluate(() => document.getElementById('finalQuery').textContent);
@@ -158,7 +158,7 @@ await probar('E5', async () => {
 });
 await probar('E6', async () => {
   const page = await abrir(false, 2000);
-  await page.click('[data-ejemplo="guias"]');
+  await page.click('[data-ejemplo="otitis-guias"]');
   await page.fill('#searchTerm', 'asthma');
   await page.waitForFunction(() => Object.keys(window.filterMap).length >= 120, null, { timeout: 15000 });
   await page.waitForTimeout(500);

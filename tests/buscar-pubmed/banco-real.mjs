@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+/**
+ * Cuenta en PubMed cada pregunta del banco, con los filtros publicados y el constructor de la página.
+ * Usa la red y se lanza a mano al tocar assets/js/banco-datos-buscar-pubmed.js:
+ *
+ *   node tests/buscar-pubmed/banco-real.mjs [--titulos] [--tema "gout"] [id…]
+ *
+ * Con --titulos, los tres primeros por relevancia: la cifra no dice si la pregunta está bien traducida.
+ * Falla una pregunta concreta sin resultados o que PubMed no entiende entera, y un tema que no reconoce
+ * como descriptor. Las genéricas se cuentan con --tema y solo se muestran.
+ *
+ * QUÉ NO PRUEBA: que los artículos respondan a la pregunta. Eso se lee.
+ */
+import { readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const args = process.argv.slice(2);
+const titulos = args.includes('--titulos');
+const iTema = args.indexOf('--tema');
+const tema = iTema >= 0 ? args[iTema + 1] : null;
+const ids = args.filter((a, i) => !a.startsWith('--') && (iTema < 0 || i !== iTema + 1));
+
+const html = readFileSync(join(ROOT, 'buscar-pubmed.html'), 'utf8').replace(/\r\n/g, '\n');
+const trozo = (inicio, fin) => { const i = html.indexOf(inicio); const f = html.indexOf(fin, i); if (i < 0 || f < 0) throw new Error(`no encuentro ${inicio}`); return html.slice(i, f + fin.length); };
+const categories = Function(trozo('var categories = {', '\n      };') + 'return categories;')();
+const window = {};
+Function('window', readFileSync(join(ROOT, 'assets/js/banco-datos-buscar-pubmed.js'), 'utf8'))(window);
+const BANCO = window.BancoPubMed;
+
+const genericas = BANCO.momentos.flatMap((g) => g.preguntas), concretas = BANCO.areas.flatMap((g) => g.preguntas);
+const lista = (tema ? genericas.map((p) => ({ ...p, termino: BANCO.enTitulo(tema) ?? tema })) : concretas).filter((p) => !ids.length || ids.includes(p.id));
+
+const filterMap = {};
+const categoriaDe = (id) => Object.keys(categories).find((c) => categories[c].includes(id));
+await Promise.all([...new Set(lista.flatMap((p) => p.filtros))].map(async (id) => {
+  const r = await fetch(`https://ernestobarrera.github.io/pubmed-filters/filters/${categoriaDe(id)}/${id}.txt`);
+  if (!r.ok) throw new Error(`${id}: HTTP ${r.status}`);
+  filterMap[id] = (await r.text()).split('@@@FILTER_METADATA@@@')[0].split('\n').filter((l) => l.trim() && !l.trim().startsWith('#')).join(' ').trim();
+}));
+const constructQuery = Function('filterMap', 'categories', `
+  const categoryOperators = {}, activeFilters = new Set(), trendingActive = false, dateRange = { value: '' };
+  ${trozo('function comoUnidad(', '\n      }\n')}${trozo('function constructQuery(', '\n      }\n')}${trozo('function aplicarTrending(', '\n      }\n')}
+  return constructQuery;`)(filterMap, categories);
+const componer = (p) => constructQuery(p.termino, {
+  activos: new Set(p.filtros), fecha: p.fecha ?? '', trending: !!p.trending,
+  operadores: Object.fromEntries(Object.keys(categories).map((c) => [c, p.exige?.includes(c) ? 'AND' : 'OR'])),
+});
+
+const pausa = (ms) => new Promise((ok) => setTimeout(ok, ms));
+let turno = 0;
+async function pedir(servicio, campos) {
+  for (let intento = 0; intento < 5; intento++) {
+    // Salen tres por segundo, el límite de NCBI sin clave, sin esperar a la respuesta anterior
+    const espera = Math.max(0, turno - Date.now());
+    turno = Date.now() + espera + 350;
+    await pausa(espera);
+    const r = await fetch(`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/${servicio}.fcgi`, { method: 'POST', body: new URLSearchParams({ db: 'pubmed', retmode: 'json', ...campos }) }).catch(() => null);
+    const j = r?.ok ? await r.json().catch(() => null) : null;
+    if (j?.esearchresult?.count !== undefined || j?.result) return j;
+    await pausa(1500);
+  }
+  throw new Error('PubMed no responde');
+}
+
+let fallos = 0;
+const lineas = await Promise.all(lista.map(async (p) => {
+  const r = (await pedir('esearch', { term: componer(p), retmax: titulos ? '3' : '0', sort: 'relevance' })).esearchresult;
+  // Lo que PubMed no encuentra de los filtros no es cosa de la pregunta: solo cuenta lo de sus términos.
+  const perdidas = (r.errorlist?.phrasesnotfound ?? []).filter((t) => p.termino.toLowerCase().includes(t.toLowerCase()));
+  const mal = !tema && (!Number(r.count) || perdidas.length > 0);
+  if (mal) fallos++;
+  const salida = [`${mal ? 'FAIL' : '  ok'} ${String(r.count).padStart(7)}  ${p.id}  ${p.texto}${perdidas.length ? `  [no encuentra: ${perdidas}]` : ''}`];
+  if (titulos && r.idlist?.length) {
+    const s = (await pedir('esummary', { id: r.idlist.join(',') })).result;
+    r.idlist.forEach((id) => salida.push(`                 ${s[id]?.pubdate?.slice(0, 4)} ${s[id]?.title?.slice(0, 130)}`));
+  }
+  return salida.join('\n');
+}));
+console.log(lineas.join('\n'));
+if (!tema && !ids.length) {
+  const mal = (await Promise.all(BANCO.temas.map(async ([en, es]) => {
+    const r = (await pedir('esearch', { term: en, retmax: '0' })).esearchresult;
+    return /\[MeSH Terms\]/i.test(r.querytranslation) ? null : `FAIL tema «${es}» (${en}): PubMed no lo reconoce como descriptor`;
+  }))).filter(Boolean);
+  mal.forEach((t) => console.log(t));
+  fallos += mal.length;
+  console.log(`${BANCO.temas.length - mal.length} de ${BANCO.temas.length} temas reconocidos como descriptor`);
+}
+console.log(`\n${lista.length} preguntas, ${fallos} fallos`);
+process.exit(fallos ? 1 : 0);

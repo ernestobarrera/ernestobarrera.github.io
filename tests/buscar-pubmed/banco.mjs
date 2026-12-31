@@ -1,0 +1,198 @@
+#!/usr/bin/env node
+/**
+ * El banco de preguntas de buscar-pubmed.html, con la página real en Chromium.
+ *
+ *   node tests/buscar-pubmed/banco.mjs [raíz del sitio]
+ *
+ * Requisitos: los de constructquery.mjs.
+ *
+ *   D. Los datos: cada pregunta usa filtros y fechas que la página tiene, y ningún identificador se repite.
+ *   I. Lo que se cuenta, lo que abre la cifra y lo que se carga es la misma consulta, en todas las preguntas.
+ *   A. Fecha y Revistas cambian todas; las que tratan de unas revistas conservan las suyas.
+ *   T. El tema: en español si está en la lista, en el título, con su sintaxis si la lleva, y vacío.
+ *   V. Cargar una pregunta deja volver a lo que había.
+ *   F. Lo que falla se dice: un filtro sin cargar, una palabra que PubMed no encuentra.
+ *   M. Móvil, teclado y HTML escrito en el tema.
+ *
+ * QUÉ NO PRUEBA: PubMed. Los filtros y los recuentos son ficticios; los de verdad, en banco-real.mjs.
+ */
+import { createServer } from 'node:http';
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, extname, join, normalize, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const ROOT = resolve(process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), '..', '..'));
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+const servidor = createServer((req, res) => {
+  const fichero = join(ROOT, normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)));
+  if (!fichero.startsWith(ROOT) || !existsSync(fichero) || statSync(fichero).isDirectory()) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'content-type': TIPOS[extname(fichero)] ?? 'application/octet-stream' });
+  res.end(readFileSync(fichero));
+});
+await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
+
+let pasan = 0, fallos = 0;
+const comprobar = (id, ok, texto) => { ok ? pasan++ : fallos++; console.log(`  ${ok ? 'pass' : 'FAIL'}  ${id}  ${texto}`); };
+const probar = async (id, f) => { try { await f(); } catch (e) { comprobar(id, false, `no se ha podido probar: ${e.message.split('\n')[0]}`); } };
+const browser = await chromium.launch();
+
+async function abrir({ movil = false, sinFiltro = null } = {}) {
+  const contexto = await browser.newContext({ viewport: movil ? { width: 390, height: 844 } : { width: 1366, height: 768 }, isMobile: movil, hasTouch: movil });
+  const page = await contexto.newPage();
+  page.setDefaultTimeout(5000);
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  await page.route('**/pubmed-filters/filters/**', (r) => {
+    const id = r.request().url().split('/').pop().replace('.txt', '');
+    return id === sinFiltro ? r.fulfill({ status: 404, body: '' }) : r.fulfill({ contentType: 'text/plain', body: `(${id}[tw])` });
+  });
+  await page.goto(`http://127.0.0.1:${servidor.address().port}/buscar-pubmed.html`);
+  await page.evaluate(async () => {
+    window.contadas = [];
+    window.PubMedConsultas.contar = async (q, signal) => {
+      if (signal.aborted) throw new Error('cancelada');
+      window.contadas.push(q);
+      const mal = q.includes('xyzzy[ti]'); // Lo que respondió PubMed el 31/12/2026 a una palabra inexistente
+      return { count: mal ? 0 : 1234, errores: mal ? ['phrasesnotfound: xyzzy'] : [], avisos: [], traduccion: '' };
+    };
+    await window.filtrosCargados;
+  });
+  return page;
+}
+const filas = (page) => page.$$eval('#bancoLista li', (l) => l.map((li) => {
+  const a = li.querySelector('a');
+  const u = a && new URL(a.href);
+  return { id: li.querySelector('button').dataset.pregunta, lleva: li.querySelector('.banco-lleva').textContent, cifra: li.querySelector('.banco-cifra').textContent, q: u?.searchParams.get('term') ?? null, sort: u?.searchParams.get('sort') ?? null };
+}));
+const conCifras = async (page) => { await page.waitForFunction(() => { const l = [...document.querySelectorAll('#bancoLista .banco-cifra')]; return l.length && l.every((c) => c.textContent !== '…'); }); return filas(page); };
+const ponerTema = async (page, t) => { await page.fill('#bancoTema', t); await page.waitForTimeout(850); return conCifras(page); };
+
+const page = await abrir();
+await probar('D1', async () => {
+  const mal = await page.evaluate(() => {
+    const B = window.BancoPubMed, todas = [...B.momentos, ...B.areas].flatMap((g) => g.preguntas), ids = todas.map((p) => p.id);
+    const conBoton = new Set([...document.querySelectorAll('.filter-button')].flatMap((b) => b.dataset.type ? [b.dataset.type] : [b.dataset.base + '_sensible', b.dataset.base + '_especifico']));
+    const fechas = [...document.getElementById('dateRange').options].map((o) => o.value);
+    return [
+      ...ids.filter((id, i) => ids.indexOf(id) !== i).map((id) => `${id} repetido`),
+      ...todas.flatMap((p) => p.filtros.filter((f) => !conBoton.has(f)).map((f) => `${p.id}: filtro ${f}`)),
+      ...todas.filter((p) => !fechas.includes(p.fecha ?? '')).map((p) => `${p.id}: fecha ${p.fecha}`),
+      ...B.ejemplos.filter((id) => !B.areas.some((g) => g.preguntas.some((p) => p.id === id))).map((id) => `ejemplo ${id}`),
+      ...B.areas.flatMap((g) => g.preguntas).filter((p) => p.termino === undefined).map((p) => `${p.id}: sin término`),
+      // Dos filtros regulares de una categoría se unen con O salvo que se diga: aquí sería un descuido
+      ...todas.filter((p) => ['methodology', 'clinical', 'scope'].some((c) => p.filtros.filter((f) => window.categories[c].includes(f)).length > 1 && !p.exige?.includes(c))).map((p) => `${p.id}: dos filtros de una categoría sin «exige»`),
+    ];
+  });
+  comprobar('D1', mal.length === 0, `todas las preguntas usan lo que la página tiene${mal.length ? `: ${mal.join('; ')}` : ''}`);
+});
+
+await probar('I1', async () => {
+  const distintas = [];
+  let total = 0;
+  for (const modo of ['areas', 'momentos']) {
+    const grupos = await page.evaluate((m) => window.BancoPubMed[m].map((g) => [g.id, g.preguntas.map((p) => p.id)]), modo);
+    for (const [grupo, ids] of grupos) for (const id of ids) {
+      await page.evaluate(() => document.getElementById('resetButton').click());
+      await page.evaluate(() => document.getElementById('btn_banco').click());
+      await page.click(`[data-modo="${modo}"]`);
+      if (modo === 'momentos') await page.evaluate(() => { document.getElementById('bancoTema').value = 'heart failure'; });
+      await page.click(`[data-grupo="${grupo}"]`);
+      const fila = (await conCifras(page)).find((f) => f.id === id);
+      await page.click(`[data-pregunta="${id}"]`);
+      const r = await page.evaluate(() => ({ q: document.getElementById('finalQuery').textContent, orden: document.getElementById('sortMode').value, abierto: document.getElementById('banco').open, encendidos: document.querySelectorAll('.filter-button.active').length === window.estadoBusqueda().activos.size, contada: window.contadas }));
+      total++;
+      if (!r.q || r.q !== fila.q || !r.contada.includes(r.q) || (fila.sort === 'date') !== (r.orden === 'date') || r.abierto || !r.encendidos) distintas.push(id);
+    }
+  }
+  comprobar('I1', total === 67 && distintas.length === 0, `${total} preguntas: contada, enlazada y cargada, la misma consulta${distintas.length ? `; distintas: ${distintas}` : ''}`);
+});
+
+await probar('A1', async () => {
+  await page.evaluate(() => { document.getElementById('resetButton').click(); document.getElementById('btn_banco').click(); });
+  await page.click('[data-modo="areas"]');
+  await page.click('[data-grupo="cardiovascular"]');
+  await page.selectOption('#bancoFecha', '365');
+  await page.selectOption('#bancoRevistas', 'jnl_primary_health_care');
+  let l = await conCifras(page);
+  comprobar('A1', l.length === 4 && l.every((f) => f.q.endsWith('AND ("last 365 days"[dp])') && f.lleva.endsWith('último año')), 'la fecha elegida se aplica a todas');
+  comprobar('A2', l.slice(0, 3).every((f) => f.q.includes('(jnl_primary_health_care[tw])')) && !l[3].q.includes('primary_health') && l[3].q.includes('jnl_cardiology'), 'las revistas también, salvo en la pregunta que ya trata de unas');
+  await page.selectOption('#bancoFecha', '');
+  l = await conCifras(page);
+  comprobar('A3', l.every((f) => !f.q.includes('[dp]') && !/último/.test(f.lleva)), '«Sin límite» quita la fecha de todas');
+  await page.selectOption('#bancoFecha', 'propia');
+  await page.selectOption('#bancoRevistas', '');
+});
+
+await probar('T1', async () => {
+  await page.click('[data-modo="momentos"]');
+  await page.click('[data-grupo="aldia"]');
+  let l = await ponerTema(page, 'Gota');
+  comprobar('T1', l[0].q.startsWith('((gout[ti]) AND') && (await page.innerText('#bancoAviso')).includes('«gout»'), 'un tema en español de la lista se busca en inglés, y se dice');
+  l = await ponerTema(page, 'continuity of care');
+  comprobar('T2', l[0].q.includes('(continuity[ti] AND care[ti])'), 'cada palabra, en el título');
+  await page.uncheck('#bancoEnTitulo');
+  l = await conCifras(page);
+  comprobar('T3', l[0].q.includes('(continuity of care)'), 'sin la casilla, tal como está escrito');
+  await page.check('#bancoEnTitulo');
+  l = await ponerTema(page, '"back pain"[tiab] AND yoga');
+  comprobar('T4', l[0].q.includes('("back pain"[tiab] AND yoga)') && await page.isVisible('#bancoSintaxis') && !(await page.isVisible('#bancoEnTitulo')), 'con operadores o campos se respeta y se dice');
+  await ponerTema(page, 'dolor lumbar tratamiento');
+  comprobar('T5', /Parece español/.test(await page.innerText('#bancoAviso')), 'avisa si parece español y no está en la lista');
+  const antes = await page.evaluate(() => window.contadas.length);
+  await page.fill('#bancoTema', '');
+  await page.waitForTimeout(850);
+  await page.click('[data-pregunta="guias"]');
+  const r = await page.evaluate(() => ({ n: window.contadas.length, foco: document.activeElement.id, abierto: document.getElementById('banco').open, aviso: document.getElementById('bancoAviso').textContent }));
+  comprobar('T6', r.n === antes && r.foco === 'bancoTema' && r.abierto && /Escribe antes/.test(r.aviso), 'sin tema no cuenta nada y lo pide');
+  await ponerTema(page, 'xyzzy syndrome');
+  comprobar('F1', /no encuentra «xyzzy»\./.test(await page.innerText('#bancoAviso')), `dice la palabra que PubMed no encuentra (${await page.innerText('#bancoAviso')})`);
+  await ponerTema(page, '<img src=x onerror=alert(1)>ción');
+  comprobar('M1', await page.locator('#banco img, #avisoBanco img').count() === 0, 'lo escrito no se interpreta como HTML');
+  await page.click('#bancoCerrar');
+  await page.click('#btn_banco');
+  await page.keyboard.press('Escape');
+  comprobar('M2', await page.evaluate(() => !document.getElementById('banco').open && document.activeElement.id) === 'btn_banco', 'Escape cierra y devuelve el foco al botón');
+});
+
+await probar('V1', async () => {
+  await page.evaluate(() => document.getElementById('resetButton').click());
+  const nota = '# mi nota\nheart failure';
+  await page.fill('#searchTerm', nota);
+  await page.click('[data-type="mbe"]');
+  await page.selectOption('#dateRange', '30');
+  const antes = await page.evaluate(() => document.getElementById('finalQuery').textContent);
+  await page.click('#btn_banco');
+  comprobar('V1', await page.inputValue('#bancoTema') === 'heart failure' && await page.getAttribute('[data-modo="momentos"]', 'aria-pressed') === 'true', 'lo escrito en la caja pasa a ser el tema');
+  await conCifras(page);
+  await page.click('[data-pregunta="guias"]');
+  await page.click('#btn_banco');
+  comprobar('V2', await page.inputValue('#bancoTema') === 'heart failure', 'al volver al banco sigue el tema, no lo que puso el banco');
+  await page.click('#bancoCerrar');
+  await page.click('#avisoBanco button');
+  const r = await page.evaluate(() => [document.getElementById('finalQuery').textContent, document.getElementById('searchTerm').value, document.getElementById('avisoBanco').textContent]);
+  comprobar('V3', r[0] === antes && r[1] === nota && r[2] === '', 'se puede volver a lo que había, notas incluidas');
+  await page.click('#btn_banco');
+  await conCifras(page);
+  await page.click('[data-pregunta="guias"]');
+  await page.fill('#searchTerm', 'asthma');
+  comprobar('V4', await page.innerText('#avisoBanco') === '', 'al cambiar la búsqueda, el aviso se retira');
+});
+await page.context().close();
+
+await probar('F2', async () => {
+  const p = await abrir({ movil: true, sinFiltro: 'gpc' });
+  await p.waitForFunction(() => document.querySelectorAll('.ejemplos button').length === 3);
+  await p.click('#btn_banco');
+  await p.click('[data-grupo="respiratorio"]');
+  const l = await conCifras(p);
+  comprobar('F2', l[0].cifra === 'Filtro sin cargar' && l[0].q === null && l[1].q !== null, 'sin su filtro no hay cifra ni enlace, y las demás siguen');
+  const d = await p.evaluate(() => { const c = document.querySelector('.banco-cuerpo'); return [c.scrollWidth - c.clientWidth, document.documentElement.scrollWidth - innerWidth]; });
+  comprobar('M3', d.every((x) => x <= 0), `en el móvil no desborda (${d})`);
+  await p.context().close();
+});
+
+await browser.close();
+servidor.close();
+console.log(`\n${pasan} pasan, ${fallos} fallan`);
+process.exitCode = fallos ? 1 : 0;

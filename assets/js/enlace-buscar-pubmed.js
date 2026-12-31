@@ -10,7 +10,7 @@
  *   q         lo escrito en la caja, sin las líneas de notas (#)
  *   f         identificadores de filtros de pubmed-filters, separados por comas
  *   op        solo las categorías en AND (categoría:AND); las demás van en OR
- *   fecha     días hacia atrás: 7, 30, 180, 365 o 1825
+ *   fecha     días hacia atrás: 7, 30, 180, 365, 1825 o 3650
  *   trending  1 si está activo
  *   orden     best si no es por fecha
  *   h         huella de la consulta completa, al final. Los filtros van por su nombre y su contenido puede
