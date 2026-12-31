@@ -37,7 +37,7 @@ filtros estructurados para profesionales sanitarios
   <link rel="stylesheet" href="/assets/css/footer.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/introjs.min.css" />
-  <link rel="stylesheet" href="/assets/css/buscar-pubmed.css?v=20261231-1" />
+  <link rel="stylesheet" href="/assets/css/buscar-pubmed.css?v=20261231-2" />
   <link rel="stylesheet" href="/assets/css/analisis-buscar-pubmed.css?v=20261028-2" />
 
   <!-- libreria tooltip con metadatos del filtro -->
@@ -81,6 +81,7 @@ filtros estructurados para profesionales sanitarios
           placeholder="En inglés, por ejemplo: acute otitis media" rows="1"></textarea>
 
         <div class="aviso-idioma" id="avisoIdioma" role="status"></div>
+        <div class="aviso-idioma" id="avisoEnlace" role="status"></div>
 
         <p class="frase-busqueda" id="fraseBusqueda" tabindex="-1" hidden></p>
 
@@ -92,6 +93,10 @@ filtros estructurados para profesionales sanitarios
             <button type="button" id="btn_guardar" title="Guardar búsqueda">
               <i class="fas fa-save" aria-hidden="true"></i>
               <span class="accion-texto">Guardar</span>
+            </button>
+            <button type="button" id="btn_enlace" title="Copiar un enlace que abre esta misma búsqueda">
+              <i class="fas fa-link" aria-hidden="true"></i>
+              <span class="accion-texto">Copiar enlace</span>
             </button>
             <button type="button" id="btn_mas" aria-expanded="false" aria-controls="mainIconsContainer">
               <span class="accion-texto">Más</span>
@@ -967,6 +972,10 @@ filtros estructurados para profesionales sanitarios
           <li><strong>Contadores en los filtros</strong> (icono del ojo): cuántos artículos quedarían con cada filtro.</li>
           <li><strong>Guardar:</strong> las búsquedas se quedan solo en este navegador y se pierden si borras sus
             datos. Con Exportar e Importar haces una copia o las llevas a otro dispositivo.</li>
+          <li><strong>Copiar enlace:</strong> crea una dirección que abre esta misma búsqueda en otro equipo, para
+            enviarla o ponerla en una clase. Quien la reciba verá tus términos. Los filtros se actualizan: si la
+            consulta ya no fuera la misma, la página lo avisa. Para citarla en un trabajo, copia también la
+            consulta final, que no cambia.</li>
           <li><strong>Análisis de resultados:</strong> qué tipos de estudio hay, qué deja fuera cada filtro y cómo
             evoluciona el tema. Describe el conjunto; no valora la calidad de los artículos.</li>
           <li><strong>Asistente ChatGPT:</strong> se abre en otra pestaña y ayuda a proponer términos.</li>
@@ -978,6 +987,7 @@ filtros estructurados para profesionales sanitarios
   <include src="footer.html"></include>
   <script src="/assets/js/include.js"></script>
   <script src="https://unpkg.com/intro.js/minified/intro.min.js"></script>
+  <script src="/assets/js/enlace-buscar-pubmed.js?v=20261231-1"></script>
 
   <script>
     document.addEventListener("DOMContentLoaded", function () {
@@ -1028,22 +1038,7 @@ filtros estructurados para profesionales sanitarios
             return;
           }
 
-          // Recoger operadores actuales
-          const operadores = {};
-          document
-            .querySelectorAll(".category-operator")
-            .forEach((select) => {
-              operadores[select.dataset.category] = select.value;
-            });
-
-          const búsquedaActual = {
-            termino: searchTerm.value.trim(),
-            filtros: Array.from(activeFilters),
-            fecha: dateRange.value,
-            orden: sortMode.value,
-            operadores: operadores, // Añadimos los operadores
-            trending: trendingActive,
-          };
+          const búsquedaActual = busquedaEnPantalla();
 
           const búsquedas = obtenerBúsquedasGuardadas();
           búsquedas[nombre] = búsquedaActual;
@@ -1875,7 +1870,23 @@ filtros estructurados para profesionales sanitarios
         });
       }
 
-      // Pone en pantalla una búsqueda completa, guardada o de ejemplo. Devuelve lo que hubo que ajustar.
+      // La búsqueda de la pantalla, como se guarda y como se comparte. La huella solo se pone con todos sus
+      // filtros cargados: sin uno, la consulta no es la suya.
+      function busquedaEnPantalla() {
+        const consulta = constructQuery(searchTerm.value.trim());
+        return {
+          termino: searchTerm.value.trim(),
+          filtros: Object.values(categories).flat().filter((f) => activeFilters.has(f)),
+          fecha: dateRange.value,
+          orden: sortMode.value,
+          operadores: { ...categoryOperators },
+          trending: trendingActive,
+          huella: consulta && !filtrosNoAplicados().length ? window.enlaceBusqueda.huella(consulta) : "",
+        };
+      }
+
+      // Pone en pantalla una búsqueda completa: guardada, de ejemplo o de un enlace. Devuelve lo que hubo
+      // que ajustar.
       function aplicarBusqueda(estado) {
         searchTerm.value = estado.termino || "";
         autoResizeTextarea.call(searchTerm);
@@ -1899,6 +1910,18 @@ filtros estructurados para profesionales sanitarios
         mostrarQueryFinal();
         if (typeof window.triggerPubMedCounterUpdate === "function") {
           window.triggerPubMedCounterUpdate();
+        }
+        if ((estado.fecha || "") !== dateRange.value) {
+          dateRange.value = "";
+          mostrarQueryFinal();
+          ajustes.push("Pedía un límite de fecha que esta página no tiene: queda sin límite.");
+        }
+        // Con un ajuste o con un filtro sin cargar, la diferencia ya está explicada.
+        const actual = busquedaEnPantalla().huella;
+        if (estado.huella && actual && !ajustes.length && estado.huella !== actual) {
+          ajustes.push(
+            "La consulta ya no es idéntica a la original: puede dar otros resultados. Lo normal es que se haya actualizado alguno de sus filtros."
+          );
         }
         return ajustes;
       }
@@ -2382,6 +2405,72 @@ filtros estructurados para profesionales sanitarios
           .start();
       }
       document.getElementById("startTutorialBtn").addEventListener("click", iniciarTutorial);
+      // 18. Enlace que lleva la búsqueda dentro. El formato, en assets/js/enlace-buscar-pubmed.js
+      const avisoEnlace = document.getElementById("avisoEnlace");
+      let enlaceAbierto = ""; // Lo que hay en pantalla recién abierto un enlace, para saber si se ha cambiado
+
+      document.getElementById("btn_enlace").addEventListener("click", async function () {
+        const estado = busquedaEnPantalla();
+        if (!constructQuery(estado.termino)) {
+          mostrarToast("Escribe un término o elige un filtro, y podrás copiar su enlace.");
+          return;
+        }
+        if (!estado.huella) {
+          mostrarToast("Todavía no se puede copiar el enlace: falta por cargar algún filtro de tu búsqueda. Espera unos segundos o recarga la página.", "aviso", 8000);
+          return;
+        }
+        const url = location.origin + location.pathname + window.enlaceBusqueda.escribir(estado);
+        const conNotas = estado.termino.split("\n").some(window.enlaceBusqueda.esNota);
+        try {
+          await navigator.clipboard.writeText(url);
+        } catch {
+          window.prompt("El navegador no ha dejado copiar. Copia tú el enlace:", url);
+          return;
+        }
+        mostrarToast(
+          "Enlace copiado. Quien lo abra verá esta misma búsqueda, con tus términos y tus filtros." +
+            (conNotas ? " Tus notas (las líneas con #) no van en él." : ""),
+          undefined,
+          7000
+        );
+      });
+
+      async function abrirEnlace() {
+        const estado = window.enlaceBusqueda.leer(location.hash);
+        if (!estado) return;
+        if (estado.desconocido) {
+          avisoEnlace.textContent = "Este enlace es de otra versión de la página y no se puede abrir. Recarga la página o pide que te lo envíen de nuevo.";
+          return;
+        }
+        const pedido = location.hash;
+        enlaceAbierto = "";
+        avisoEnlace.textContent = "Abriendo la búsqueda del enlace…";
+        await filtrosCargados; // Sin ellos se verían una consulta y un recuento incompletos
+        if (location.hash !== pedido) return; // Han abierto otro enlace mientras tanto
+        const ajustes = aplicarBusqueda(estado);
+        const faltan = filtrosNoAplicados().map(window.etiquetaFiltro);
+        if (faltan.length) {
+          ajustes.push(`No se ha podido cargar «${faltan.join("», «")}», así que falta en la consulta: recarga la página.`);
+        }
+        if (!estado.huella) {
+          ajustes.push("El enlace no trae su comprobación, así que no se sabe si ha llegado entero: revisa los términos y los filtros antes de buscar.");
+        }
+        avisoEnlace.textContent = ajustes.length ? "Búsqueda abierta desde un enlace. " + ajustes.join(" ") : "";
+        enlaceAbierto = window.enlaceBusqueda.escribir(busquedaEnPantalla());
+        if (!ajustes.length) mostrarToast("Búsqueda abierta desde un enlace. Revísala y pulsa «Buscar en PubMed».", undefined, 7000);
+      }
+      window.addEventListener("hashchange", abrirEnlace); // Pegar otro enlace en la misma pestaña no recarga
+
+      // En cuanto se cambia algo, la dirección deja de ser la de esta búsqueda: copiada de la barra
+      // compartiría la anterior.
+      document.addEventListener("consulta-cambiada", function () {
+        if (!enlaceAbierto || window.enlaceBusqueda.escribir(busquedaEnPantalla()) === enlaceAbierto) return;
+        enlaceAbierto = "";
+        avisoEnlace.textContent = "";
+        history.replaceState(null, "", location.pathname + location.search);
+      });
+      abrirEnlace();
+
       // Llamada inicial para establecer el estado correcto del contador al cargar la página
       updateFilterCounterDisplay();
       // Llamada inicial para mostrar la query (por si hubiera valores prellenados o restaurados)

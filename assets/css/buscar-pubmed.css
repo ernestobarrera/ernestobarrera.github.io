@@ -835,6 +835,7 @@ body {
 }
 
 #btn_guardar,
+#btn_enlace,
 #btn_mas {
   display: inline-flex;
   align-items: center;
