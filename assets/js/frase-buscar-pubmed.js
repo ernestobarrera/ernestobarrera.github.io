@@ -1,0 +1,131 @@
+/**
+ * Dice en español lo que buscar-pubmed.html va a buscar, junto a la caja:
+ *   Vas a buscar: «heart failure» Y (Atención Primaria (S) O Geriatría (S))
+ *
+ * Debajo, solo cuando hace falta:
+ *   - si una categoría lleva dos filtros o más, qué da unirlos con O y qué da con Y, con un botón para
+ *     cambiarlo. El O de partida no se toca: cambiarlo daría otros resultados a quien ya usa la página;
+ *   - lo que PubMed no ha encontrado de lo escrito. Antes solo se veía dentro del panel de análisis.
+ *
+ * La composición la redacta el panel (analisis-buscar-pubmed.js) y las cifras salen de constructQuery y
+ * de la cola de los contadores: aquí no se compone ninguna consulta.
+ */
+(function () {
+  "use strict";
+
+  const ESPERA_AL_ESCRIBIR_MS = 1200; // La misma que los contadores: así comparten la consulta y su caché
+  const ESPERA_AL_PULSAR_MS = 200;
+  const LARGO_MAXIMO = 140;
+  // Las revistas quedan fuera: cada artículo sale en una sola, y exigir dos listas casi nunca tiene sentido.
+  const CATEGORIAS_CON_ELECCION = ["methodology", "clinical", "scope"];
+
+  let frase, avisos, espera, control, terminoAnterior = "";
+
+  const num = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const sinEmoji = (t) => t.replace(/(^|\()[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\s]+/gu, "$1");
+  const nombre = (id) => sinEmoji(window.etiquetaFiltro(id));
+  const enumerar = (l) => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + (/^h?i(?!e)/i.test(l.at(-1)) ? " e " : " y ") + l.at(-1);
+  const crear = (etiqueta, texto, clase) => Object.assign(document.createElement(etiqueta), { textContent: texto ?? "", className: clase ?? "" });
+
+  // Lo escrito, sin las notas que empiezan por «#», que tampoco se buscan.
+  function terminoVisible(texto) {
+    const limpio = texto.split("\n").filter((l) => !l.trim().startsWith("#")).join(" ").replace(/\s+/g, " ").trim();
+    return limpio.length > LARGO_MAXIMO ? limpio.slice(0, LARGO_MAXIMO).trimEnd() + "…" : limpio;
+  }
+
+  function pintarFrase(estado) {
+    const termino = terminoVisible(estado.termino);
+    const lineas = window.__analisisPubMed.composicion({ ...estado, termino }).slice(1);
+    frase.textContent = "";
+    frase.hidden = lineas.length === 0; // Con los términos solos repetiría la caja
+    if (frase.hidden) return;
+    frase.append("Vas a buscar: ", crear("span", termino ? `«${termino}»` : "todo PubMed", "frase-termino"));
+    lineas.forEach((l) => {
+      let texto = sinEmoji(l.texto).replace(/ ([YO]) [\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\s]+/gu, " $1 ");
+      if (l.grupo === "Revistas") texto = "revistas " + texto;
+      if (l.grupo === "Fecha") texto = document.querySelector("#dateRange option:checked").textContent.trim().toLowerCase();
+      frase.append(" ", crear("strong", l.op), " " + texto);
+    });
+  }
+
+  // Categorías con dos filtros o más unidos por su operador. Las exclusiones y los que no se cargaron no cuentan.
+  function grupos(estado) {
+    return CATEGORIAS_CON_ELECCION.map((cat) => {
+      const ids = estado.categorias[cat].filter((f) => estado.activos.has(f) && window.filterMap[f] && !/^NOT/.test(window.filterMap[f]));
+      const otro = estado.operadores[cat] === "AND" ? "OR" : "AND";
+      return { cat, ids, otro, consulta: window.constructQuery(estado.termino, { operadores: { [cat]: otro } }) };
+    }).filter((g) => g.ids.length > 1);
+  }
+
+  function pintarGrupo(g) {
+    const todos = g.ids.length === 2 ? "los dos" : `los ${g.ids.length}`;
+    const conY = g.otro === "OR";
+    const caja = crear("p", "", "frase-grupo");
+    const actual = crear("b", "…"), alternativa = crear("b", "…");
+    const boton = crear("button", conY ? "Que baste con uno (O)" : `Exigir ${todos} (Y)`);
+    boton.type = "button";
+    boton.addEventListener("click", () => {
+      const lista = document.querySelector(`.category-operator[data-category="${g.cat}"]`);
+      lista.value = g.otro;
+      lista.dispatchEvent(new Event("change", { bubbles: true }));
+      frase.focus({ preventScroll: true }); // El botón se vuelve a dibujar: sin esto, el teclado perdería el sitio
+    });
+    caja.append(
+      enumerar(g.ids.map(nombre)) + (conY ? `: exiges ${todos} (` : ": basta con uno (O), "),
+      ...(conY ? ["Y), "] : []), actual, conY ? " artículos. Si basta con uno, " : ` artículos. Si exiges ${todos}, `,
+      alternativa, ". ", boton
+    );
+    avisos.append(caja);
+    return { actual, alternativa };
+  }
+
+  // Lo que PubMed avisa de los términos escritos. Las palabras vacías («the», «of») no se cuentan: no cambian nada.
+  function textosDeAviso(d) {
+    const limpio = (t) => t.replace(/^\w+: /, "");
+    const deTipo = (lista, tipo) => lista.filter((t) => t.startsWith(tipo + ": ")).map(limpio);
+    const traduccion = d.traduccion.toLowerCase();
+    const textos = deTipo(d.errores, "phrasesnotfound").map((t) =>
+      `PubMed no encuentra «${t}»` + (traduccion.includes(t.toLowerCase()) ? "." : " y ha buscado sin esa parte."));
+    deTipo(d.avisos, "quotedphrasesnotfound").forEach((t) => textos.push(
+      `PubMed no encuentra la frase exacta ${t}` + (traduccion.includes(t.toLowerCase()) ? "." : " y ha buscado sus palabras sueltas.")));
+    deTipo(d.errores, "fieldsnotfound").forEach((t) => textos.push(`PubMed no reconoce el campo «${t}».`));
+    return textos;
+  }
+
+  async function actualizarAvisos(estado, consulta) {
+    control?.abort();
+    control = new AbortController();
+    const { signal } = control;
+    avisos.textContent = "";
+    if (!consulta) return;
+    const contar = (q) => window.PubMedConsultas.contar(q, signal).catch(() => null);
+    const pintados = grupos(estado).map((g) => ({ g, ...pintarGrupo(g) }));
+
+    const d = await contar(consulta);
+    if (signal.aborted) return;
+    const cifra = (r) => (r ? num(r.count) : "sin calcular");
+    pintados.forEach((p) => { p.actual.textContent = cifra(d); });
+    if (d) avisos.prepend(...textosDeAviso(d).map((t) => crear("p", "⚠ " + t, "frase-aviso")));
+
+    for (const p of pintados) {
+      const r = await contar(p.g.consulta);
+      if (signal.aborted) return;
+      p.alternativa.textContent = cifra(r);
+    }
+  }
+
+  function alCambiar(e) {
+    const estado = window.estadoBusqueda();
+    pintarFrase(estado);
+    control?.abort(); // Las cifras de la consulta anterior no pueden quedarse junto a la frase nueva
+    avisos.textContent = "";
+    clearTimeout(espera);
+    const escribiendo = estado.termino !== terminoAnterior;
+    terminoAnterior = estado.termino;
+    espera = setTimeout(() => actualizarAvisos(estado, e.detail.consulta), escribiendo ? ESPERA_AL_ESCRIBIR_MS : ESPERA_AL_PULSAR_MS);
+  }
+
+  frase = document.getElementById("fraseBusqueda");
+  avisos = document.getElementById("fraseAvisos");
+  if (frase && avisos) document.addEventListener("consulta-cambiada", alCambiar);
+})();

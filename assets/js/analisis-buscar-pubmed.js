@@ -7,6 +7,12 @@
   "use strict";
 
   const NOMBRE_CATEGORIA = { methodology: "Metodología", clinical: "Clínico", scope: "Ámbito", journals: "Revistas" };
+  // Estos filtros se llaman como lo que dejan, pero actúan quitando lo contrario: «EXCEPTO Humanos» sería falso.
+  const LO_QUE_EXCLUYE = {
+    humans: "estudios solo en animales",
+    adults: "estudios solo en menores",
+    ocde: "estudios solo en países de fuera de la OCDE",
+  };
   const TIPOS = [
     { id: "guia", nombre: "Guías de práctica clínica", uso: "Orientarte en recomendaciones", q: "(guideline[pt] OR practice guideline[pt])", criterio: "Etiquetas de guía de PubMed. Un cero no descarta guías sin esta etiqueta ni recomendaciones de otras fuentes." },
     { id: "sistematica", nombre: "Revisiones sistemáticas", uso: "Leer una síntesis de estudios", q: "systematic review[pt]", criterio: "Etiqueta de revisión sistemática. Puede solaparse con metaanálisis y otras etiquetas." },
@@ -83,17 +89,19 @@
 
   function composicion(estado) {
     const lineas = [];
+    const mapa = window.filterMap || {};
     lineas.push({ op: "", texto: estado.termino ? estado.termino : "(sin términos: todo PubMed)", literal: true });
     Object.keys(estado.categorias).forEach((cat) => {
-      const enCat = estado.categorias[cat].filter((f) => estado.activos.has(f));
+      // Un filtro que no se pudo cargar no está en la consulta: tampoco se dice que esté.
+      const enCat = estado.categorias[cat].filter((f) => estado.activos.has(f) && mapa[f]);
       if (!enCat.length) return;
-      const excl = enCat.filter((f) => /^NOT/.test((window.filterMap || {})[f] || ""));
+      const excl = enCat.filter((f) => /^NOT/.test(mapa[f]));
       const pos = enCat.filter((f) => !excl.includes(f));
       if (pos.length) {
         const op = estado.operadores[cat] === "AND" ? " Y " : " O ";
         lineas.push({ op: "Y", texto: "(" + pos.map(window.etiquetaFiltro).join(op) + ")", grupo: NOMBRE_CATEGORIA[cat] || cat });
       }
-      excl.forEach((f) => lineas.push({ op: "EXCEPTO", texto: window.etiquetaFiltro(f).replace(/^\s*No\s+/i, ""), grupo: NOMBRE_CATEGORIA[cat] || cat }));
+      excl.forEach((f) => lineas.push({ op: "EXCEPTO", texto: LO_QUE_EXCLUYE[f] || "lo que excluye «" + window.etiquetaFiltro(f) + "»", grupo: NOMBRE_CATEGORIA[cat] || cat }));
     });
     if (estado.trending) lineas.push({ op: "Y", texto: "Trending · PubMed", grupo: "Modificador" });
     if (estado.fecha) lineas.push({ op: "Y", texto: `publicado en los últimos ${estado.fecha} días`, grupo: "Fecha" });

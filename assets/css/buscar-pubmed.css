@@ -950,6 +950,55 @@ body {
   cursor: pointer;
 }
 
+/* Lo que se va a buscar, dicho en español, y lo que conviene saber de esa búsqueda */
+.frase-busqueda {
+  margin: 0.5rem 0 0;
+  color: var(--text-primary, #fff);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.frase-busqueda:focus {
+  outline: none;
+}
+
+.frase-busqueda strong {
+  color: #ffd700;
+}
+
+.frase-termino {
+  font-style: italic;
+}
+
+.frase-avisos p {
+  margin: 0.4rem 0 0;
+  padding: 0.5rem 0.75rem;
+  background: rgba(255, 255, 255, 0.06);
+  border-left: 4px solid #93c5fd;
+  border-radius: 4px;
+  color: var(--text-primary, #fff);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.frase-avisos .frase-aviso {
+  background: rgba(251, 191, 36, 0.12);
+  border-left-color: #fbbf24;
+}
+
+.frase-avisos button {
+  padding: 0;
+  background: none;
+  border: none;
+  color: #ffd700;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .ejemplos {
   display: flex;
   flex-wrap: wrap;

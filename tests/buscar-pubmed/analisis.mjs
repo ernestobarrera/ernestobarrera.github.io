@@ -167,7 +167,9 @@ comprobar('C9', panel.nums.some((n) => n.q === `(${panel.final}) AND (${new Date
 // estable, y el «antes» tiene que ser la consulta que había justo antes del cambio, no la previa a ella.
 const previa = panel.final;
 await pulsar('.filter-button[data-type="horizon"]');
-await page.waitForTimeout(1100);
+// Hasta que el panel se redibuja con la consulta nueva. Con una espera fija fallaba en equipos cargados:
+// se abrían las secciones del panel anterior.
+await page.waitForFunction(() => document.querySelector('#analisisPanel .an-traduccion pre')?.textContent === document.getElementById('finalQuery').textContent, null, { timeout: 15000 });
 await page.locator('#analisisPanel [data-seccion]').evaluateAll((els) => els.forEach((el) => { el.open = true; }));
 await page.locator('[data-completar-flujo]').evaluate((el) => el.click());
 await page.waitForFunction((p) => {

@@ -1,0 +1,151 @@
+#!/usr/bin/env node
+/**
+ * La frase que dice en español lo que se va a buscar, con la página real en Chromium.
+ *
+ *   node tests/buscar-pubmed/frase.mjs
+ *
+ * Requisitos: los de constructquery.mjs.
+ *
+ *   F. La frase nombra lo que lleva la consulta, y solo eso.
+ *   G. Con dos filtros de una categoría da las cifras de O y de Y, de las consultas exactas, y el botón cambia
+ *      el operador de verdad. El O de partida no cambia.
+ *   W. Lo que PubMed no encuentra se dice sin abrir el panel.
+ *   V. Una cifra de la consulta anterior nunca queda junto a la frase nueva.
+ *
+ * QUÉ NO PRUEBA: PubMed. Los filtros son ficticios y las respuestas, inventadas con la forma de las reales
+ * (vistas el 31/12/2026).
+ */
+import { createServer } from 'node:http';
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, extname, join, normalize, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+const servidor = createServer((req, res) => {
+  const fichero = join(ROOT, normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)));
+  if (!fichero.startsWith(ROOT) || !existsSync(fichero) || statSync(fichero).isDirectory()) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'content-type': TIPOS[extname(fichero)] ?? 'application/octet-stream' });
+  res.end(readFileSync(fichero));
+});
+await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
+
+let pasan = 0, fallos = 0;
+const comprobar = (id, ok, texto) => { ok ? pasan++ : fallos++; console.log(`  ${ok ? 'pass' : 'FAIL'}  ${id}  ${texto}`); };
+
+const EXCLUSIONES = ['humans', 'adults', 'ocde'];
+const NO_CARGA = 'qualitative';
+const recuento = (q) => [...q].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 90007, 7) + 10000; // Distinto para cada consulta
+const cifra = (q) => String(recuento(q)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const enviadas = [];
+
+const browser = await chromium.launch();
+const page = await browser.newPage();
+page.setDefaultTimeout(8000);
+const errores = [];
+page.on('pageerror', (e) => errores.push(e.message));
+await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+await page.route('**/pubmed-filters/filters/**', (r) => {
+  const id = r.request().url().split('/').pop().replace('.txt', '');
+  if (id === NO_CARGA) return r.fulfill({ status: 404, body: '' });
+  return r.fulfill({ contentType: 'text/plain', body: `${EXCLUSIONES.includes(id) ? 'NOT ' : ''}(${id}[tw])` });
+});
+await page.route('**/eutils.ncbi.nlm.nih.gov/**', (r) => {
+  const term = new URLSearchParams(r.request().postData() ?? new URL(r.request().url()).search).get('term');
+  enviadas.push(term);
+  const res = { count: String(recuento(term)), querytranslation: term };
+  if (term.includes('zzpalabra')) Object.assign(res, { querytranslation: 'gout', errorlist: { phrasesnotfound: ['zzpalabra'], fieldsnotfound: [] } });
+  if (term.includes('zzfrase')) Object.assign(res, { querytranslation: 'gout AND (zzfrase[All Fields] AND rara[All Fields])', warninglist: { phrasesignored: ['the'], quotedphrasesnotfound: ['"zzfrase rara"'], outputmessages: ['No items found.'] } });
+  r.fulfill({ contentType: 'application/json', body: JSON.stringify({ esearchresult: res }) });
+});
+await page.goto(`http://127.0.0.1:${servidor.address().port}/buscar-pubmed.html`);
+await page.waitForFunction(() => Object.keys(window.filterMap ?? {}).length >= 120);
+await page.waitForFunction(() => !document.getElementById('toggleCountersBtn').disabled);
+
+const pulsar = (s) => page.evaluate((x) => document.querySelector(x).click(), s);
+const filtro = (id) => pulsar(`.filter-button[data-type="${id}"], .filter-button[data-base="${id}"]`);
+const escribir = (t) => page.fill('#searchTerm', t);
+const leer = () => page.evaluate(() => {
+  const f = document.getElementById('fraseBusqueda');
+  const t = (e) => e.textContent.replace(/\s+/g, ' ').trim();
+  return { frase: f.hidden ? '' : t(f), grupos: [...document.querySelectorAll('.frase-grupo')].map(t), avisos: [...document.querySelectorAll('.frase-aviso')].map(t),
+    consulta: document.getElementById('finalQuery').textContent, op: document.querySelector('.category-operator[data-category="scope"]').value };
+});
+const conCifras = () => page.waitForFunction(() => { const g = [...document.querySelectorAll('.frase-grupo b')]; return g.length && g.every((b) => b.textContent !== '…'); });
+
+let r = await leer();
+comprobar('F1', r.frase === '', 'con la caja vacía no hay frase');
+await escribir('# nota mía\nheart failure');
+r = await leer();
+comprobar('F2', r.frase === '', 'con los términos solos tampoco: repetiría la caja');
+
+await filtro('primary');
+r = await leer();
+comprobar('F3', r.frase === 'Vas a buscar: «heart failure» Y (Atención Primaria (S))', r.frase);
+await page.waitForTimeout(500);
+comprobar('G0', (await leer()).grupos.length === 0, 'con un solo filtro no se ofrece elegir');
+
+await filtro('geriatrics');
+await conCifras();
+r = await leer();
+const conO = '(heart failure) AND ((primary_sensible[tw]) OR (geriatrics_sensible[tw]))';
+comprobar('G1', r.consulta === conO, `el O de partida no cambia: ${r.consulta}`);
+comprobar('F4', r.frase === 'Vas a buscar: «heart failure» Y (Atención Primaria (S) O Geriatría (S))', r.frase);
+const [qO, qY] = [r.consulta, r.consulta.replace(') OR (', ') AND (')];
+comprobar('G2', r.grupos.length === 1 && r.grupos[0] === `Atención Primaria (S) y Geriatría (S): basta con uno (O), ${cifra(qO)} artículos. Si exiges los dos, ${cifra(qY)}. Exigir los dos (Y)`, r.grupos.join('|'));
+comprobar('G3', enviadas.includes(qY) && new Set(enviadas).size === enviadas.length, `la consulta con Y se pide, y ninguna se repite (${enviadas.length})`);
+
+await pulsar('.frase-grupo button');
+await conCifras();
+r = await leer();
+comprobar('G4', r.op === 'AND' && r.consulta === qY && /\) Y Geriatría/.test(r.frase), `el botón cambia el desplegable, la consulta y la frase: ${r.frase}`);
+comprobar('G5', r.grupos[0] === `Atención Primaria (S) y Geriatría (S): exiges los dos (Y), ${cifra(qY)} artículos. Si basta con uno, ${cifra(qO)}. Que baste con uno (O)`, r.grupos[0]);
+await pulsar('.frase-grupo button');
+await conCifras();
+comprobar('G6', (await leer()).consulta === qO, 'y se deshace igual');
+
+await filtro('humans');
+await page.selectOption('#dateRange', '1825');
+await pulsar('#btn_trending');
+await filtro('jnl_cardiology'); await filtro('jnl_neurology');
+await filtro('pediatrics');
+await conCifras();
+r = await leer();
+comprobar('F5', r.frase === 'Vas a buscar: «heart failure» Y (Atención Primaria (S) O Geriatría (S) O Pediatría) EXCEPTO estudios solo en animales Y revistas (Cardiology O Neurology) Y Trending · PubMed Y últimos 5 años', r.frase);
+comprobar('F9', await page.evaluate((ids) => ids.every((f) => {
+  const { categorias, operadores } = window.estadoBusqueda();
+  const l = window.__analisisPubMed.composicion({ termino: 'x', activos: new Set([f]), categorias, operadores })[1];
+  return l.op === 'EXCEPTO' && !l.texto.includes(window.etiquetaFiltro(f));
+}), EXCLUSIONES), 'los tres filtros que excluyen dicen lo que quitan, no su nombre');
+comprobar('G7', r.grupos.length === 1 && /los 3/.test(r.grupos[0]), `las revistas y las exclusiones no ofrecen elegir: ${r.grupos.join('|')}`);
+comprobar('F6', !/\p{Extended_Pictographic}/u.test(r.frase + r.grupos.join()), 'sin emojis');
+
+await pulsar('#resetButton');
+r = await leer();
+comprobar('F7', r.frase === '' && !r.grupos.length, 'Limpiar la retira');
+await filtro('pediatrics'); await filtro(NO_CARGA);
+r = await leer();
+comprobar('F8', r.frase === 'Vas a buscar: todo PubMed Y (Pediatría)', `un filtro que no se cargó no se nombra: ${r.frase}`);
+
+await pulsar('#resetButton');
+await escribir('gout zzpalabra');
+await page.waitForSelector('.frase-aviso');
+r = await leer();
+comprobar('W1', r.avisos.join() === '⚠ PubMed no encuentra «zzpalabra» y ha buscado sin esa parte.', r.avisos.join('|'));
+await escribir('gout the "zzfrase rara"');
+comprobar('V1', (await leer()).avisos.length === 0, 'al cambiar lo escrito, el aviso anterior desaparece en el acto');
+comprobar('V2', await page.textContent('#persistentSearchCountText') === 'Calculando resultados...', 'y el recuento deja de dar la cifra anterior');
+await page.waitForSelector('.frase-aviso');
+r = await leer();
+comprobar('W2', r.avisos.join() === '⚠ PubMed no encuentra la frase exacta "zzfrase rara" y ha buscado sus palabras sueltas.', r.avisos.join('|'));
+await escribir('<img src=x onerror=alert(1)>');
+await filtro('pediatrics');
+comprobar('W3', await page.locator('#fraseBusqueda img').count() === 0, 'lo escrito se muestra como texto');
+comprobar('E', errores.filter((e) => /frase/.test(e)).length === 0, `sin errores de JavaScript propios (${errores.length} en la página)`);
+
+await browser.close();
+servidor.close();
+console.log(`\n${pasan} pass / ${fallos} fail`);
+process.exit(fallos ? 1 : 0);

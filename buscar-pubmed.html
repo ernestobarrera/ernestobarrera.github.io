@@ -37,7 +37,7 @@ filtros estructurados para profesionales sanitarios
   <link rel="stylesheet" href="/assets/css/footer.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/introjs.min.css" />
-  <link rel="stylesheet" href="/assets/css/buscar-pubmed.css?v=20261230-2" />
+  <link rel="stylesheet" href="/assets/css/buscar-pubmed.css?v=20261231-1" />
   <link rel="stylesheet" href="/assets/css/analisis-buscar-pubmed.css?v=20261028-2" />
 
   <!-- libreria tooltip con metadatos del filtro -->
@@ -82,6 +82,8 @@ filtros estructurados para profesionales sanitarios
 
         <div class="aviso-idioma" id="avisoIdioma" role="status"></div>
 
+        <p class="frase-busqueda" id="fraseBusqueda" tabindex="-1" hidden></p>
+
         <div class="barra-busqueda">
           <div id="persistentSearchCountContainer" class="search-count-display-container" tabindex="-1">
             <span id="persistentSearchCountText"></span>
@@ -123,6 +125,8 @@ filtros estructurados para profesionales sanitarios
             </button>
           </div>
         </div>
+
+        <div class="frase-avisos" id="fraseAvisos" role="status"></div>
 
         <!-- Solo con la búsqueda vacía: no pisan nada de lo que haya escrito el usuario -->
         <div class="ejemplos" id="ejemplos">
@@ -955,7 +959,8 @@ filtros estructurados para profesionales sanitarios
             <a href="https://www.ncbi.nlm.nih.gov/mesh" target="_blank" rel="noopener">MeSH Database</a>.</li>
           <li><strong>Combinar filtros:</strong> dentro de una categoría se suman (<strong>OR</strong>: más resultados),
             salvo que cambies su operador a <strong>AND</strong>. Entre categorías distintas se cruzan
-            (<strong>AND</strong>: menos resultados).</li>
+            (<strong>AND</strong>: menos resultados). La frase bajo la caja dice cómo ha quedado y, con dos filtros
+            de una categoría, cuántos artículos da cada opción.</li>
           <li><strong>S y E:</strong> la versión sensible recupera más artículos, con más ruido; la específica, menos y
             más ajustados. <strong>CQ</strong> son los filtros de Clinical Queries de PubMed.</li>
           <li><strong>Orden:</strong> «Por fecha» pone primero lo más reciente; «Best match», lo que PubMed considera más relevante.</li>
@@ -3137,9 +3142,10 @@ filtros estructurados para profesionales sanitarios
  -->
   <script src="/assets/js/idioma-buscar-pubmed.js?v=20261230-2"></script>
   <script src="/assets/js/api-key-manager.js"></script>
-  <script defer src="/assets/js/counters-buscar-pubmed.js?v=20261230-1"></script>
+  <script defer src="/assets/js/counters-buscar-pubmed.js?v=20261231-1"></script>
   <script defer src="/assets/js/atlas-buscar-pubmed.js?v=20261028-2"></script>
-  <script defer src="/assets/js/analisis-buscar-pubmed.js?v=20261028-2"></script>
+  <script defer src="/assets/js/analisis-buscar-pubmed.js?v=20261231-1"></script>
+  <script defer src="/assets/js/frase-buscar-pubmed.js?v=20261231-1"></script>
 </body>
 
 </html>
