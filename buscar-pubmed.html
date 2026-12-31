@@ -37,7 +37,7 @@ filtros estructurados para profesionales sanitarios
   <link rel="stylesheet" href="/assets/css/footer.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/introjs.min.css" />
-  <link rel="stylesheet" href="/assets/css/buscar-pubmed.css?v=20261231-2" />
+  <link rel="stylesheet" href="/assets/css/buscar-pubmed.css?v=20261231-3" />
   <link rel="stylesheet" href="/assets/css/analisis-buscar-pubmed.css?v=20261028-2" />
 
   <!-- libreria tooltip con metadatos del filtro -->
@@ -981,6 +981,10 @@ filtros estructurados para profesionales sanitarios
           <li><strong>Asistente ChatGPT:</strong> se abre en otra pestaña y ayuda a proponer términos.</li>
         </ul>
       </div>
+
+      <!-- Lo escribe tests/buscar-pubmed/novedades.mjs --sellar; la fuente es buscar-pubmed-novedades.html -->
+      <p class="pie-version" id="pieVersion" data-filtros="4c0e7966">Versión 4.2 · <span>Filtros del 31/12/2026</span> ·
+        <a href="buscar-pubmed-novedades.html" target="_blank" rel="noopener">Novedades</a></p>
     </div>
   </main>
 
@@ -1526,6 +1530,17 @@ filtros estructurados para profesionales sanitarios
         });
       }
 
+      // Los filtros cambian en su repositorio sin pasar por aquí. Si ya no son los que constan en Novedades,
+      // el pie lo dice. Con alguno sin descargar no se puede saber y se calla.
+      function avisarFiltrosPosteriores() {
+        const pie = document.getElementById("pieVersion");
+        if (filtrosFallidos.size) return;
+        const lista = Object.keys(filterMap).sort().map((id) => id + ":" + enlaceBusqueda.huella(filterMap[id]));
+        if (enlaceBusqueda.huella(lista.join("\n")) === pie.dataset.filtros) return;
+        const fecha = pie.querySelector("span");
+        fecha.textContent = fecha.textContent.replace("Filtros del", "Filtros con cambios posteriores al");
+      }
+
       // Un segundo intento: un corte breve no debe dejar un filtro fuera de la consulta.
       async function descargarFiltro(url) {
         for (let intento = 1; ; intento++) {
@@ -1608,6 +1623,7 @@ filtros estructurados para profesionales sanitarios
         console.log("Filtros cargados, inicializando tooltips...");
 
         pintarLimitesDeFecha();
+        avisarFiltrosPosteriores();
         document
           .querySelectorAll('.versions-toggle input[type="radio"]')
           .forEach((r) => r.addEventListener("change", pintarLimitesDeFecha));

@@ -1,0 +1,36 @@
+name: Novedades de buscar-pubmed
+
+# Publicar: ningún cambio de la página sin subir la versión y contarlo en Novedades.
+# Cada lunes: los filtros viven en otro repositorio y cambian sin pasar por aquí; si han cambiado y no
+# constan en Novedades, sale en rojo y GitHub avisa por correo. Qué hacer: cabecera de novedades.mjs.
+# Va aparte de pruebas.yml porque un ETL de MedCheck no debe pararse por esto.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'buscar-pubmed*.html'
+      - 'assets/js/*buscar-pubmed*.js'
+      - 'assets/js/api-key-manager.js'
+      - 'assets/css/*buscar-pubmed*.css'
+      - 'tests/buscar-pubmed/novedades*'
+      - '.github/workflows/buscar-pubmed.yml'
+  schedule:
+    - cron: '23 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  novedades:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node tests/buscar-pubmed/novedades.mjs
+      - if: always()
+        run: node tests/buscar-pubmed/novedades.mjs --filtros

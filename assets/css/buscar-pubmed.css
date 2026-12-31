@@ -1431,3 +1431,63 @@ body {
   background: rgba(255, 215, 0, 0.18);
   box-shadow: 0 0 0 1px #ffd700;
 }
+
+/* Versión al pie y página de novedades */
+.pie-version {
+  margin: 1rem 0 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-secondary, #cbd5e1);
+}
+
+.pie-version a,
+.novedades a {
+  color: #ffd700;
+}
+
+.novedades {
+  max-width: 800px;
+  line-height: 1.6;
+}
+
+.novedades h1 {
+  font-size: 1.6rem;
+  color: var(--accent-color, #ffd700);
+}
+
+.novedades h2 {
+  margin-top: 2rem;
+  font-size: 1.25rem;
+  color: var(--accent-color, #ffd700);
+  scroll-margin-top: 5rem;
+}
+
+.novedades h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.novedades ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.novedades p {
+  margin: 0.75rem 0;
+}
+
+.novedades article {
+  margin: 1rem 0;
+  padding: 1rem;
+  background: var(--card-bg, #1e293b);
+  border-radius: 8px;
+}
+
+.novedad-efecto {
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--accent-color, #ffd700);
+}
+
+.novedades article > :last-child {
+  margin-bottom: 0;
+}

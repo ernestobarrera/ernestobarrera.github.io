@@ -1,0 +1,226 @@
+<!--
+=====================
+ buscar-pubmed-novedades.html
+ Versiones y cambios de buscar-pubmed.html
+=====================
+ El número de versión sale de aquí. Cómo se mantiene: tests/buscar-pubmed/novedades.mjs
+-->
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Novedades del asistente para buscar en PubMed</title>
+  <meta name="description"
+    content="Versiones del asistente para buscar en PubMed y cambios en sus filtros: qué cambia en cada una y si afecta a búsquedas anteriores." />
+  <link rel="canonical" href="https://ernestobarrera.github.io/buscar-pubmed-novedades.html" />
+  <link rel="icon" href="/assets/images/icon.webp" />
+  <link rel="stylesheet" href="/assets/css/main.css" />
+  <link rel="stylesheet" href="/assets/css/header.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+  <link rel="stylesheet" href="/assets/css/footer.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="/assets/css/buscar-pubmed.css?v=20261231-3" />
+</head>
+
+<body>
+  <include src="header.html"></include>
+  <main class="main-container novedades">
+    <p><a href="buscar-pubmed.html">← Ir al asistente</a></p>
+    <h1>Novedades del asistente para buscar en PubMed</h1>
+    <p>
+      Una misma búsqueda puede dar otro número de artículos por tres motivos: PubMed incorpora artículos cada día,
+      cambia esta página o cambia un filtro. Aquí se anotan los dos últimos.
+    </p>
+    <nav aria-label="En esta página">
+      <a href="#versiones">Versiones de la página</a> · <a href="#filtros">Cambios en los filtros</a> ·
+      <a href="#compromiso">Lo que se mantiene</a>
+    </nav>
+
+    <section aria-labelledby="versiones">
+      <h2 id="versiones">Versiones de la página</h2>
+
+      <article data-version="4.2" data-fecha="2026-12-31">
+        <h3>4.2 · 31 de diciembre de 2026</h3>
+        <ul>
+          <li>Número de versión al pie y esta página de novedades.</li>
+        </ul>
+        <p class="novedad-efecto"><strong>¿Cambian tus búsquedas anteriores?</strong> No.</p>
+      </article>
+
+      <article data-version="4.1" data-fecha="2026-12-31">
+        <h3>4.1 · 31 de diciembre de 2026</h3>
+        <ul>
+          <li><strong>Copiar enlace:</strong> una dirección que abre la misma búsqueda en otro equipo.</li>
+          <li>Si un filtro se ha actualizado desde que se copió el enlace, la página lo avisa. También en las búsquedas
+            guardadas a partir de esta versión.</li>
+        </ul>
+        <p class="novedad-efecto"><strong>¿Cambian tus búsquedas anteriores?</strong> No.</p>
+      </article>
+
+      <article data-version="4.0" data-fecha="2026-12-31">
+        <h3>4.0 · 31 de diciembre de 2026</h3>
+        <ul>
+          <li>Una frase bajo la caja dice qué se va a buscar y cómo se unen los filtros.</li>
+          <li>Con dos filtros de una misma categoría se ve cuántos artículos da cada forma de unirlos (O, Y).</li>
+          <li>La página avisa cuando PubMed no reconoce algo de lo escrito.</li>
+          <li>La frase y el análisis presentan Humanos, Personas adultas y Países OCDE como lo que son: exclusiones.</li>
+          <li>Se corrigen dos errores al componer la consulta, explicados a continuación.</li>
+        </ul>
+        <div class="novedad-efecto">
+          <p><strong>¿Cambian tus búsquedas anteriores?</strong> Sí, en dos casos. Si guardaste una así o la citaste,
+            conviene repetirla:</p>
+          <ul>
+            <li><strong>Al unir</strong> Perlas Clínicas, IA Generativa (E), NNT-NNH, Simulación Clínica, Examen Clínico
+              o Comparaciones Indirectas <strong>con otro filtro de su misma categoría</strong>. El límite de uno
+              afectaba también al otro. Con «heart failure», Atención Primaria (S) y Perlas daban unos 40.000 artículos;
+              ahora, unos 95.000.</li>
+            <li><strong>Humanos, Personas adultas o Países OCDE sin ningún término ni otro filtro que los
+                acompañe.</strong> Se obtenía justo lo que debían excluir.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article data-version="3.1" data-fecha="2026-12-30">
+        <h3>3.1 · 30 de diciembre de 2026</h3>
+        <ul>
+          <li>Guía de cuatro pasos que ya no se abre sola, ejemplos para empezar y, en el móvil, botones que no tapan la
+            caja.</li>
+          <li>Aviso si lo escrito parece español, con acceso a DeCS Finder para encontrar los términos en inglés.</li>
+          <li>Al recuperar una búsqueda guardada, los botones muestran los filtros que de verdad se aplican.</li>
+          <li>Aviso cuando la consulta es demasiado larga para abrirla en PubMed con un enlace.</li>
+          <li>Los filtros que llevan dentro un límite de fecha lo dicen en su botón.</li>
+          <li>El filtro MBE pasa a llamarse «MBE (mención o tema)»: reúne artículos que hablan de medicina basada en la
+            evidencia, no los de mejor calidad.</li>
+          <li>Si falla la descarga de un filtro, se reintenta. Cada uno se descarga una sola vez, no dos.</li>
+          <li>Se aclara que la clave propia de NCBI, si la usas, solo se envía a NCBI.</li>
+          <li>Google Analytics solo se activa si aceptas las cookies, en esta página y en todas las del sitio que
+            muestran el aviso.</li>
+        </ul>
+        <p class="novedad-efecto"><strong>¿Cambian tus búsquedas anteriores?</strong> No.</p>
+      </article>
+
+      <article data-version="3.0" data-fecha="2026-10-27">
+        <h3>3.0 · 27 de octubre de 2026</h3>
+        <ul>
+          <li><strong>Análisis de resultados:</strong> qué tipos de estudio hay, qué deja fuera cada filtro y cómo
+            evoluciona el tema, con recuentos de PubMed. Sustituye al diagrama de círculos, que no representaba cifras
+            reales.</li>
+          <li>Desde el 28 de octubre permite cruzar dos filtros, copiar la estrategia y descargar el registro de
+            consultas y cifras.</li>
+          <li>El contador de cada botón muestra lo que se obtiene al activarlo. Con otro filtro de la misma categoría
+            daba una cifra distinta.</li>
+          <li>Si un filtro no se puede descargar, la página lo avisa. Antes quedaba fuera de la consulta sin decirlo.</li>
+        </ul>
+        <p class="novedad-efecto"><strong>¿Cambian tus búsquedas anteriores?</strong> No.</p>
+      </article>
+
+      <article data-version="2.1" data-fecha="2026-10-19">
+        <h3>2.1 · 19 de octubre de 2026</h3>
+        <ul>
+          <li><strong>Trending · PubMed:</strong> limita a artículos con un aumento reciente de visitas.</li>
+          <li>El contador de las listas de revistas se corrige: a veces mostraba la cifra de la búsqueda anterior.</li>
+        </ul>
+        <p class="novedad-efecto"><strong>¿Cambian tus búsquedas anteriores?</strong> No.</p>
+      </article>
+
+      <article data-version="2.0" data-fecha="2026-01-21">
+        <h3>2.0 · 21 de enero de 2026</h3>
+        <ul>
+          <li>Listas de revistas por especialidad.</li>
+        </ul>
+        <p class="novedad-efecto"><strong>¿Cambian tus búsquedas anteriores?</strong> No.</p>
+      </article>
+
+      <article data-version="1.0" data-fecha="2025-01-20">
+        <h3>1.0 · enero de 2025</h3>
+        <ul>
+          <li>Primera versión: filtros metodológicos, clínicos y de ámbito, operadores por categoría y límite de fecha.</li>
+          <li>A lo largo de 2025 se añadieron las búsquedas guardadas, los contadores y el uso de una clave propia de
+            NCBI.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section aria-labelledby="filtros">
+      <h2 id="filtros">Cambios en los filtros</h2>
+      <p>
+        Los filtros se mantienen <a href="https://github.com/ernestobarrera/pubmed-filters" target="_blank"
+          rel="noopener">en su propio repositorio</a> y la página usa siempre el último. Cambian el número de artículos
+        de cualquier búsqueda que los lleve. La diferencia indicada es la de cada filtro solo, sin términos, medida en
+        PubMed el 31 de diciembre de 2026. La lista empieza en la versión 2.0.
+      </p>
+
+      <article data-filtros="2026-12-31">
+        <h3>31 de diciembre de 2026</h3>
+        <ul>
+          <li><strong>Horizon Scanning y Perspectiva Pacientes:</strong> preparados para los descriptores MeSH de 2027.
+            Hoy recuperan prácticamente lo mismo.</li>
+        </ul>
+      </article>
+
+      <article data-filtros="2026-10-19">
+        <h3>19 de octubre de 2026</h3>
+        <ul>
+          <li><strong>28 de las 71 listas de revistas:</strong> PubMed no entendía los nombres con paréntesis y dejaba
+            fuera artículos. En Pediatrics, casi todos: daba unos 7.000 y son más de 261.000. <strong>Si usaste una lista de revistas
+              antes de esta fecha, conviene repetir la búsqueda.</strong>
+            <details>
+              <summary>Listas afectadas</summary>
+              AIDS &amp; HIV, Clinical Lab, Dentistry, Dermatology, Diabetes, Emergency Med, Forensic/Legal Med, Genetics,
+              Geriatrics, Heart Surgery, Palliative, Medicinal Chem, Neurosurgery, Nuclear Med, Obesity, Oncology,
+              Ophthalmology, Orthopedics, Pain, Pediatrics, Pharmacology, Physiology, Public Health, Rheumatology, Surgery,
+              Toxicology, Vascular Med y Virology.
+            </details>
+          </li>
+        </ul>
+      </article>
+
+      <article data-filtros="2026-10-10">
+        <h3>10 de octubre de 2026</h3>
+        <ul>
+          <li><strong>Horizon Scanning:</strong> seis términos estaban mal transcritos. Recupera un 18 % más.</li>
+        </ul>
+      </article>
+
+      <article data-filtros="2026-10-01">
+        <h3>1 de octubre de 2026</h3>
+        <ul>
+          <li><strong>Publicaciones Españolas:</strong> tres erratas corregidas. Recupera un 0,7 % más.</li>
+          <li><strong>GPC, Perlas Clínicas, Comparaciones Indirectas y Reglas Predicción Clínica-AP:</strong> términos que
+            PubMed ignoraba. Recuperan menos de un 0,1 % más.</li>
+        </ul>
+      </article>
+
+      <article data-filtros="2026-05-01">
+        <h3>1 de mayo de 2026</h3>
+        <ul>
+          <li><strong>Rev Sist/Meta-análisis/HTA:</strong> incluye el nuevo tipo de publicación «Evidence Synthesis» de
+            PubMed. Recupera un 8 % más.</li>
+          <li><strong>GPC y Perlas Clínicas:</strong> incluyen «Consensus Statement»; Perlas, también «Evidence Synthesis».
+            Recuperan menos de un 1 % más.</li>
+          <li><strong>Horizon Scanning:</strong> excluye esos dos tipos. Recupera lo mismo.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section aria-labelledby="compromiso">
+      <h2 id="compromiso">Lo que se mantiene</h2>
+      <ul>
+        <li>La dirección de la página.</li>
+        <li>Los enlaces copiados, las búsquedas guardadas en tu navegador y los ficheros exportados se siguen abriendo.</li>
+        <li>Si un cambio hace que la misma selección busque otra cosa, se dice aquí.</li>
+      </ul>
+      <p>
+        Para citar una búsqueda en un trabajo, copia la consulta final con su fecha: es la única copia que no depende de
+        los cambios de esta página ni de los filtros.
+      </p>
+    </section>
+  </main>
+
+  <include src="footer.html"></include>
+  <script src="/assets/js/include.js"></script>
+</body>
+
+</html>
