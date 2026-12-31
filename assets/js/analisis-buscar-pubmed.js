@@ -60,6 +60,18 @@
     + '" target="_blank" rel="noopener" aria-label="' + esc(etiqueta + ": " + num(n) + " registros") + '">' + num(n) + "</a>";
   const barra = (id, extra = "") => '<span class="an-barra an-sin-dato ' + extra + '" aria-hidden="true"><span class="an-relleno" data-barra="' + esc(id) + '"></span></span>';
 
+  // Los filtros de una categoría, en palabras: los que suman o se exigen, y lo que quitan las exclusiones.
+  // Un filtro que no se pudo cargar no está en la consulta: tampoco se dice que esté.
+  function partes(estado, cat) {
+    const mapa = window.filterMap || {};
+    const ids = estado.categorias[cat].filter((f) => estado.activos.has(f) && mapa[f]);
+    const excl = ids.filter((f) => /^NOT/.test(mapa[f]));
+    return {
+      union: ids.filter((f) => !excl.includes(f)).map(window.etiquetaFiltro).join(estado.operadores[cat] === "AND" ? " Y " : " O "),
+      excluido: excl.map((f) => LO_QUE_EXCLUYE[f] || "lo que excluye «" + window.etiquetaFiltro(f) + "»"),
+    };
+  }
+
   function planificarPasos(estado) {
     const cq = window.constructQuery;
     const pasos = [];
@@ -73,9 +85,8 @@
       enCat.forEach((f) => acumulados.add(f));
       const q = cq(estado.termino, { activos: new Set(acumulados), sinTrending: true, sinFecha: true });
       if (!q) return;
-      const op = estado.operadores[cat] === "AND" ? " Y " : " O ";
-      const nombres = enCat.map(window.etiquetaFiltro);
-      pasos.push({ etiqueta: "+ " + (NOMBRE_CATEGORIA[cat] || cat), detalle: nombres.join(op), q });
+      const { union, excluido } = partes(estado, cat);
+      pasos.push({ etiqueta: "+ " + (NOMBRE_CATEGORIA[cat] || cat), detalle: [union, ...excluido.map((t) => "EXCEPTO " + t)].filter(Boolean).join(" "), q });
     });
     if (estado.trending) {
       pasos.push({ etiqueta: "+ Trending", detalle: "trending[sb]", q: cq(estado.termino, { sinFecha: true }) });
@@ -89,22 +100,15 @@
 
   function composicion(estado) {
     const lineas = [];
-    const mapa = window.filterMap || {};
     lineas.push({ op: "", texto: estado.termino ? estado.termino : "(sin términos: todo PubMed)", literal: true });
     Object.keys(estado.categorias).forEach((cat) => {
-      // Un filtro que no se pudo cargar no está en la consulta: tampoco se dice que esté.
-      const enCat = estado.categorias[cat].filter((f) => estado.activos.has(f) && mapa[f]);
-      if (!enCat.length) return;
-      const excl = enCat.filter((f) => /^NOT/.test(mapa[f]));
-      const pos = enCat.filter((f) => !excl.includes(f));
-      if (pos.length) {
-        const op = estado.operadores[cat] === "AND" ? " Y " : " O ";
-        lineas.push({ op: "Y", texto: "(" + pos.map(window.etiquetaFiltro).join(op) + ")", grupo: NOMBRE_CATEGORIA[cat] || cat });
-      }
-      excl.forEach((f) => lineas.push({ op: "EXCEPTO", texto: LO_QUE_EXCLUYE[f] || "lo que excluye «" + window.etiquetaFiltro(f) + "»", grupo: NOMBRE_CATEGORIA[cat] || cat }));
+      const { union, excluido } = partes(estado, cat), grupo = NOMBRE_CATEGORIA[cat] || cat;
+      if (union) lineas.push({ op: "Y", texto: "(" + union + ")", grupo });
+      excluido.forEach((texto) => lineas.push({ op: "EXCEPTO", texto, grupo }));
     });
-    // Si los términos ya lo llevan escrito, constructQuery no lo añade.
-    if (estado.trending && !/trending\[sb\]/i.test(estado.termino)) lineas.push({ op: "Y", texto: "Trending · PubMed", grupo: "Modificador" });
+    // Si los términos ya lo llevan escrito, constructQuery no lo añade. En una nota con «#» no cuenta.
+    const buscado = estado.termino.split("\n").filter((l) => !l.trim().startsWith("#")).join(" ");
+    if (estado.trending && !/trending\[sb\]/i.test(buscado)) lineas.push({ op: "Y", texto: "Trending · PubMed", grupo: "Modificador" });
     if (estado.fecha) lineas.push({ op: "Y", texto: `publicado en los últimos ${estado.fecha} días`, grupo: "Fecha" });
     return lineas;
   }

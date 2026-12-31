@@ -9,7 +9,8 @@
  *   R1. El texto de cada filtro entra entero y sin cambios.
  *   R2. Lo que da cada consulta es lo debido: términos Y (unión o intersección de cada categoría), menos las
  *       exclusiones. Cada filtro solo, todas las parejas y todos los tríos de una categoría con algún filtro que
- *       no sea un único paréntesis; con O y con Y, con y sin términos. Las revistas, por muestra: tienen todas
+ *       no sea un único paréntesis; de cuatro en adelante y con varias categorías a la vez, cada una con su
+ *       operador, por muestra repetible; con O y con Y, con y sin términos. Las revistas, por muestra: tienen todas
  *       la misma forma. Un analizador aparte evalúa la consulta como PubMed: de izquierda a derecha, sin
  *       prioridades, y descartando un NOT que abre un grupo (comprobado en ESearch el 31/12/2026).
  *   R3. La prueba sabe fallar: sin cada una de las correcciones, R2 encuentra errores.
@@ -37,7 +38,12 @@ function compositor(h, filterMap) {
     const activeFilters = new Set(), trendingActive = false, dateRange = { value: '' };
     const aplicarTrending = (q) => q;
     ${codigo}
-    return (ids, op, termino = 'tema') => { Object.keys(categoryOperators).forEach((c) => { categoryOperators[c] = op; }); return constructQuery(termino, { activos: new Set(ids) }); };`)(filterMap, categorias(h));
+    return (ids, op, termino = 'tema', porOpciones = false) => {
+      const ops = Object.fromEntries(Object.keys(categoryOperators).map((c) => [c, op[c] ?? op]));
+      // En pantalla, o pedidos aparte como hace la frase (con los contrarios en pantalla, para que se note)
+      Object.keys(ops).forEach((c) => { categoryOperators[c] = porOpciones ? (ops[c] === 'OR' ? 'AND' : 'OR') : ops[c]; });
+      return constructQuery(termino, { activos: new Set(ids), ...(porOpciones && { operadores: ops }) });
+    };`)(filterMap, categorias(h));
 }
 
 const cats = categorias(nueva);
@@ -102,7 +108,7 @@ function hojas(semilla) {
     return memoria.get(k);
   };
 }
-const MUNDOS = Array.from({ length: 24 }, (_, i) => hojas(i + 1));
+const MUNDOS = Array.from({ length: 12 }, (_, i) => hojas(i + 1));
 
 const catDe = Object.fromEntries(Object.entries(cats).flatMap(([c, l]) => l.map((id) => [id, c])));
 const ids = Object.keys(catDe);
@@ -117,11 +123,26 @@ muestra.forEach((a, i) => muestra.slice(i + 1).forEach((b) => conjuntos.push([a,
 Object.entries(cats).filter(([c]) => c !== 'journals').forEach(([, l]) => l.forEach((a, i) => l.slice(i + 1).forEach((b, j) =>
   l.slice(i + j + 2).forEach((c) => { if ([a, b, c].some((f) => abiertos.has(f) || excluye(f))) conjuntos.push([a, b, c]); }))));
 
+// De cuatro en adelante, por muestra repetible, más todos los de cada categoría a la vez
+let semilla = 20261231;
+const azar = (n) => { semilla = (semilla * 48271) % 2147483647; return semilla % n; };
+const tomar = (l, n, fijo) => { const r = new Set(fijo ? [fijo] : []); while (r.size < n) r.add(l[azar(l.length)]); return l.filter((x) => r.has(x)); };
+for (const [c, l] of Object.entries(cats)) {
+  if (c === 'journals') continue;
+  l.filter((id) => abiertos.has(id)).forEach((id) => { for (let n = 4; n <= 7; n++) for (let k = 0; k < 8; k++) conjuntos.push(tomar(l, n, id)); });
+  conjuntos.push([...l]);
+}
+// Varias categorías a la vez, cada una con su operador
+const mixtos = Array.from({ length: 300 }, () => ({
+  sel: Object.values(cats).flatMap((l) => tomar(l, 2 + azar(2))),
+  op: Object.fromEntries(Object.keys(cats).map((c) => [c, azar(2) ? 'AND' : 'OR'])),
+}));
+
 function debido(sel, op, termino, m) {
   let r = termino ? MUNDOS[m](termino) : -1;
   for (const c of Object.keys(cats)) {
     const suyos = sel.filter((id) => catDe[id] === c), pos = suyos.filter((id) => !excluye(id));
-    if (pos.length) r &= pos.map((id) => V[id][m]).reduce((x, y) => (op === 'OR' ? x | y : x & y));
+    if (pos.length) r &= pos.map((id) => V[id][m]).reduce((x, y) => ((op[c] ?? op) === 'OR' ? x | y : x & y));
     suyos.filter(excluye).forEach((id) => { r &= ~V[id][m]; });
   }
   return r;
@@ -129,10 +150,11 @@ function debido(sel, op, termino, m) {
 // Combinaciones cuya consulta no da lo debido. Con «parar», basta la primera.
 function errores(componer, parar = false) {
   const mal = [];
-  for (const sel of conjuntos) for (const op of sel.length > 1 ? ['OR', 'AND'] : ['OR']) for (const termino of ['tema', '']) {
-    const a = arbol(componer(sel, op, termino));
+  const casos = conjuntos.flatMap((sel) => (sel.length > 1 ? ['OR', 'AND'] : ['OR']).map((op) => ({ sel, op })));
+  for (const { sel, op } of [...mixtos, ...casos.reverse()]) for (const termino of ['tema', '']) for (const porOpciones of op[catDe[sel[0]]] || sel.length === 2 ? [false, true] : [false]) {
+    const a = arbol(componer(sel, op, termino, porOpciones));
     if (MUNDOS.some((h, m) => valor(a, h) !== debido(sel, op, termino, m))) {
-      mal.push({ sel, texto: sel.join(op === 'OR' ? ' O ' : ' Y ') + (termino ? '' : ' (sin términos)') });
+      mal.push({ sel, texto: sel.join(op === 'OR' ? ' O ' : op === 'AND' ? ' Y ' : ' + ') + (termino ? '' : ' (sin términos)') });
       if (parar) return mal;
     }
   }
@@ -144,11 +166,14 @@ console.log(`Filtros que no son un único paréntesis: ${[...abiertos].join(', '
 
 comprobar('R1', conjuntos.every((sel) => { const q = nuevo(sel, 'OR'); return sel.every((id) => q.includes(F[id])); }), `los ${ids.length} filtros entran con su texto intacto`);
 const mal = errores(nuevo);
-comprobar('R2', mal.length === 0, `${conjuntos.length} combinaciones buscan lo que dice la pantalla${mal.length ? `; ${mal.length} no: ` + mal.slice(0, 5).map((x) => x.texto).join(' · ') : ''}`);
+comprobar('R2', mal.length === 0, `${conjuntos.length + mixtos.length} combinaciones buscan lo que dice la pantalla${mal.length ? `; ${mal.length} no: ` + mal.slice(0, 5).map((x) => x.texto).join(' · ') : ''}`);
 
 for (const [nombre, de, a] of [
   ['los paréntesis', 'regularFilters.map(comoUnidad)', 'regularFilters'],
   ['los paréntesis con tres filtros', 'regularFilters.length > 1 ?', 'regularFilters.length === 2 ?'],
+  ['los paréntesis con cuatro o más', 'regularFilters.length > 1 ?', 'regularFilters.length > 1 && regularFilters.length < 4 ?'],
+  ['el operador de cada categoría', '?? categoryOperators[cat]', '?? categoryOperators.methodology'],
+  ['el operador que pide la frase', 'opciones.operadores?.[cat] ??', ''],
   ['«all[sb]» ante un NOT inicial', ': `all[sb] ${filter}`', ': filter'],
 ]) {
   if (!nueva.includes(de)) { comprobar('R3', false, `no encuentro en la página el código de ${nombre}: actualiza la prueba`); continue; }

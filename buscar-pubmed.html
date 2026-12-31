@@ -1574,6 +1574,11 @@ filtros estructurados para profesionales sanitarios
                 filterMap[id] = cleanedFilter.trim(); // Guardar el filtro limpio
                 if (filterMap[id]) filtrosFallidos.delete(id);
                 else filtrosFallidos.add(id); // Fichero vacío: tampoco hay filtro que aplicar
+                // Pulsado antes de llegar su fichero: entra ahora en la consulta, y lo que se ve la sigue
+                if (activeFilters.has(id)) {
+                  mostrarQueryFinal();
+                  window.triggerPubMedCounterUpdate?.();
+                }
 
                 // Parsear los metadatos si existen
                 if (metadataStr) {
@@ -1624,8 +1629,6 @@ filtros estructurados para profesionales sanitarios
           btn.title = "No se pudo cargar este filtro" + (variante ? " (versión " + (variante[1] === "sensible" ? "S" : "E") + ")" : "") + ": si lo activas, no entrará en la consulta.";
         });
         mostrarQueryFinal();
-        // Un filtro pulsado antes de llegar su fichero entra ahora en la consulta: el recuento, también.
-        if (activeFilters.size) window.triggerPubMedCounterUpdate?.();
 
         document
           .querySelectorAll(".filter-button")
@@ -1957,7 +1960,8 @@ filtros estructurados para profesionales sanitarios
         term = term
           .split("\n")
           .filter((line) => !line.trim().startsWith("#"))
-          .join(" ");
+          .join(" ")
+          .trim();
         if (!term && activos.size === 0 && !conTrending) return "";
 
         let query = term;

@@ -138,6 +138,8 @@
     // Antes devolvía solo el número y descartaba la traducción y los avisos de PubMed: una cifra podía
     // salir de una consulta que PubMed ejecutó a medias (una frase no encontrada) sin que nadie lo viera.
     async fetchCount(query, signal) {
+      // Cancelada durante la espera de un reintento: sin esto volvía a salir y retenía la cola.
+      if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
       const baseUrl = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi";
       const baseParams = { db: "pubmed", retmode: "json", retmax: "0" };
       // Tope propio de 20 s: sin él, una respuesta colgada bloqueaba la cola entera.
@@ -459,12 +461,9 @@
         // Si se ocultan los contadores de los botones:
         renderCounters(false); // Elimina los displays de los contadores de los botones.
 
-        // Aborta el ciclo actual para cancelar peticiones pendientes de contadores de botones.
-        if (currentAbortController) {
-          currentAbortController.abort();
-        }
-        // NO llamamos a triggerImmediateUpdate aquí - no tiene sentido hacer peticiones
-        // si los contadores están ocultos. El contador persistente mantiene su último valor.
+        // Cancela las peticiones de los botones y repone los dos contadores que siguen a la vista: van en el
+        // mismo ciclo, y si estaban calculando se quedaban así. Si ya tenían su cifra, sale de la caché.
+        triggerImmediateUpdate();
       }
     });
     console.log("Listener del botón Toggle de contadores (icono) configurado.");
