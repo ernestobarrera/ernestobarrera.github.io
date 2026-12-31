@@ -131,6 +131,12 @@
         .refresh-btn.loading i { animation: spin .8s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
+        .read-note {
+            font-size: .8rem;
+            color: var(--text-muted);
+            margin: -1rem 0 1.5rem;
+        }
+
         /* SECTION NAV */
         .section-nav {
             display: flex;
@@ -1221,6 +1227,7 @@
             <i class="fas fa-sync-alt"></i> Actualizar
         </button>
     </div>
+    <p class="read-note" id="read-note">Cada consulta lee la base de datos de Cloudflare, que tiene un límite diario gratuito. Cuanto más largo el periodo, más lee.</p>
 
     <!-- MAIN CONTENT (se rellena con JS) -->
     <div id="analytics-root">
@@ -1549,9 +1556,9 @@ const GRID_LIGHT  = { color: 'rgba(255,255,255,.06)' };
 const TICK_STYLE  = { color: '#64748b', font: { size: 11 } };
 
 // ─── FETCH ──────────────────────────────────────────────────────────────────────
-async function fetchAnalytics(dias) {
+async function fetchAnalytics(dias, releer = false) {
     const key = localStorage.getItem(GATE_LS_KEY) || '';
-    const res = await fetch(`${WORKER}/analytics?dias=${dias}`, {
+    const res = await fetch(`${WORKER}/analytics?dias=${dias}${releer ? '&releer=1' : ''}`, {
         headers: { 'X-MC-Analytics-Key': key },
     });
     if (res.status === 401) {
@@ -3504,7 +3511,7 @@ function renderDashboard(data) {
 
     // Timestamp
     const ts = document.getElementById('update-ts');
-    if (ts) ts.textContent = `Actualizado: ${new Date().toLocaleTimeString('es-ES')}`;
+    if (ts) ts.textContent = `Actualizado: ${new Date(data.lectura?.ts ?? Date.now()).toLocaleTimeString('es-ES')}`;
 
     // Mount charts after DOM is ready
     requestAnimationFrame(() => mountCharts(data));
@@ -3542,17 +3549,40 @@ function renderDashboard(data) {
     setTimeout(() => enrichNregistroElements(), 300);
 }
 
+// ─── LECTURA DE LA BASE DE DATOS ────────────────────────────────────────────────
+// Filas que el plan gratuito de Cloudflare D1 deja leer al día, entre todo lo que use la cuenta.
+const LIMITE_FILAS_DIA = 5_000_000;
+const NOTA_LECTURA = document.getElementById('read-note').textContent;
+
+/** Lo que ha leído esta carga, medido por Cloudflare. Sin medida no se escribe ninguna cifra. */
+function textoLectura(lectura) {
+    if (!lectura) return '';
+    const hora = new Date(lectura.ts).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const pct = lectura.filas / LIMITE_FILAS_DIA * 100;
+    const coste = Number.isFinite(lectura.filas) && lectura.filas !== null
+        ? `${lectura.filas.toLocaleString('es-ES')} filas de la base de datos, ${pct < 1 ? 'menos del 1' : `el ${Math.round(pct)}`} % del límite diario gratuito de Cloudflare`
+        : '';
+    if (lectura.guardada) {
+        return `Datos guardados el ${hora}: verlos no gasta. «Actualizar» los vuelve a leer${coste ? `: unas ${coste}` : ''}.`;
+    }
+    return coste ? `Esta consulta ha leído ${coste}. Volver a abrirla en las próximas 6 horas no gasta; un periodo más largo lee más.` : '';
+}
+
 // ─── LOAD ───────────────────────────────────────────────────────────────────────
-async function load() {
+async function load(releer = false) {
     const root = document.getElementById('analytics-root');
     const btn  = document.getElementById('refresh-btn');
 
     root.innerHTML = '<div class="state-loading"><i class="fas fa-spinner"></i><p>Cargando datos…</p></div>';
     btn.classList.add('loading');
+    // La cifra del periodo anterior no vale para este, ni si la carga falla.
+    const nota = document.getElementById('read-note');
+    nota.textContent = NOTA_LECTURA;
 
     try {
-        const data = await fetchAnalytics(activeDias);
+        const data = await fetchAnalytics(activeDias, releer);
         renderDashboard(data);
+        nota.textContent = textoLectura(data.lectura) || NOTA_LECTURA;
     } catch (err) {
         root.innerHTML = `
             <div class="state-error">
@@ -3575,7 +3605,7 @@ document.querySelectorAll('.period-btn').forEach(btn => {
     });
 });
 
-document.getElementById('refresh-btn').addEventListener('click', load);
+document.getElementById('refresh-btn').addEventListener('click', () => load(true));
 
 // ─── AUTH GATE ───────────────────────────────────────────────────────────────────
 const GATE_LS_KEY = 'mc_analytics_auth';
