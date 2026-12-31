@@ -11,6 +11,7 @@
  *   A. Fecha y Revistas cambian todas; las que tratan de unas revistas conservan las suyas.
  *   T. El tema: en español si está en la lista, en el título, con su sintaxis si la lleva, y vacío.
  *   V. Cargar una pregunta deja volver a lo que había.
+ *   C. Las preguntas para comparar encienden las cifras de los filtros, y no se apagan las que puso el usuario.
  *   F. Lo que falla se dice: un filtro sin cargar, una palabra que PubMed no encuentra.
  *   M. Móvil, teclado y HTML escrito en el tema.
  *
@@ -87,6 +88,19 @@ await probar('D1', async () => {
   comprobar('D1', mal.length === 0, `todas las preguntas usan lo que la página tiene${mal.length ? `: ${mal.join('; ')}` : ''}`);
 });
 
+await probar('D2', async () => {
+  // El concepto, en el filtro o en el texto, nunca en los dos: escrito además, el filtro deja de hacer nada.
+  const CONCEPTO = {
+    drugs_ae: /safety|adverse|harm|risk/, deprescription: /deprescri|discontinu|withdraw|taper|intensif/, mortality: /mortality|death/,
+    qualitative: /qualitative|experience|perspective/, perspective: /experience|perspective|view/, clinical_examination: /signs|symptoms|examination/,
+    pediatrics: /child|infan|adolescen/, geriatrics: /older|elderly|aged/, gpc: /guideline/, metaanalysis: /review|meta-?analys/,
+    diagnosis: /diagnos/, primary: /primary care|general pract/, clinical_rules: /predict|rule/, palliative: /palliative/,
+  };
+  const mal = await page.evaluate(() => window.BancoPubMed.areas.flatMap((g) => g.preguntas).map((p) => [p.id, p.termino, p.filtros])).then((l) =>
+    l.filter(([, t, f]) => f.some((x) => CONCEPTO[x.replace(/_(sensible|especifico|ap)$/, '')]?.test(t.toLowerCase()))).map(([id]) => id));
+  comprobar('D2', mal.length === 0, `ningún término repite lo que ya hace su filtro${mal.length ? `: ${mal}` : ''}`);
+});
+
 await probar('I1', async () => {
   const distintas = [];
   let total = 0;
@@ -115,7 +129,7 @@ await probar('A1', async () => {
   await page.selectOption('#bancoFecha', '365');
   await page.selectOption('#bancoRevistas', 'jnl_primary_health_care');
   let l = await conCifras(page);
-  comprobar('A1', l.length === 4 && l.every((f) => f.q.endsWith('AND ("last 365 days"[dp])') && f.lleva.endsWith('último año')), 'la fecha elegida se aplica a todas');
+  comprobar('A1', l.length === 4 && l.every((f) => f.q.endsWith('AND ("last 365 days"[dp])') && /último año( · compara filtros)?$/.test(f.lleva)), 'la fecha elegida se aplica a todas');
   comprobar('A2', l.slice(0, 3).every((f) => f.q.includes('(jnl_primary_health_care[tw])')) && !l[3].q.includes('primary_health') && l[3].q.includes('jnl_cardiology'), 'las revistas también, salvo en la pregunta que ya trata de unas');
   await page.selectOption('#bancoFecha', '');
   l = await conCifras(page);
@@ -177,6 +191,29 @@ await probar('V1', async () => {
   await page.click('[data-pregunta="guias"]');
   await page.fill('#searchTerm', 'asthma');
   comprobar('V4', await page.innerText('#avisoBanco') === '', 'al cambiar la búsqueda, el aviso se retira');
+});
+await probar('C1', async () => {
+  const cargar = async (area, id) => {
+    await page.click('#btn_banco');
+    await page.click('[data-modo="areas"]');
+    await page.click(`[data-grupo="${area}"]`);
+    await page.click(`[data-pregunta="${id}"]`);
+    await page.waitForTimeout(150);
+    return page.evaluate(() => ({ ojo: window.contadoresDeFiltros.visibles(), cifras: document.querySelectorAll('.filter-button .result-counter').length, botones: document.querySelectorAll('.filter-button').length }));
+  };
+  let r = await cargar('endocrino', 'isglt2-adversos');
+  comprobar('C1', r.ojo && r.cifras === r.botones, `«compara filtros» enciende la cifra de cada filtro (${r.cifras})`);
+  const tapadas = await page.$$eval('.filter-button.with-toggle', (l) => l.filter((b) => {
+    const c = b.querySelector('.result-counter').getBoundingClientRect(), s = b.querySelector('.versions-toggle').getBoundingClientRect();
+    return c.right > s.left && c.left < s.right && c.bottom > s.top && c.top < s.bottom;
+  }).length);
+  comprobar('C2', tapadas === 0, 'la cifra no tapa las opciones S y E');
+  r = await cargar('endocrino', 'hipotiroidismo-subclinico');
+  comprobar('C3', !r.ojo && r.cifras === 0, 'la siguiente pregunta sin comparar las apaga');
+  await page.evaluate(() => document.getElementById('toggleCountersBtn').click()); // Sin red no hay icono y mide cero
+  await cargar('endocrino', 'isglt2-adversos');
+  r = await cargar('endocrino', 'hipotiroidismo-subclinico');
+  comprobar('C4', r.ojo, 'si las encendió el usuario, siguen encendidas');
 });
 await page.context().close();
 

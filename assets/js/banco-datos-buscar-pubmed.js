@@ -11,6 +11,13 @@
  * fecha (días, un valor de #dateRange), exige (categorías cuyos filtros se unen con Y; las demás, con O),
  * trending y orden («best» si falta; «date» en las de novedades).
  *
+ * En «termino», solo el tema. El concepto (seguridad, retirada, mortalidad, edad…) lo pone su filtro, que
+ * para eso está: con «safety[ti] OR adverse[ti]» escrito, el de efectos adversos ya no quitaba ni un
+ * artículo (31/12/2026). Si el filtro es demasiado amplio para ese tema, texto sin filtro, nunca los dos.
+ *
+ * contadores: al cargarla se encienden las cifras de cada filtro, para comparar;
+ * son unas 120 consultas a PubMed, así que solo en una pregunta por área.
+ *
  * Después de tocar esto: node tests/buscar-pubmed/banco-real.mjs, que cuenta cada una en PubMed.
  */
 window.BancoPubMed = {
@@ -52,7 +59,7 @@ window.BancoPubMed = {
 
   areas: [
     { id: "cardiovascular", nombre: "Cardiovascular", preguntas: [
-      { id: "ta-mayores", texto: "¿Hasta dónde bajar la presión arterial en personas mayores?", termino: "blood pressure[ti] AND (target*[ti] OR intensive[ti])", filtros: ["metaanalysis", "geriatrics_especifico"], fecha: "1825" },
+      { id: "ta-mayores", texto: "¿Hasta dónde bajar la presión arterial en personas mayores?", termino: "blood pressure[ti] AND (target*[ti] OR intensive[ti])", filtros: ["metaanalysis", "geriatrics_especifico"], fecha: "1825", contadores: true },
       { id: "estatinas-mayores", texto: "¿Aportan las estatinas en prevención primaria a partir de los 75 años?", termino: "statin*[ti] AND primary prevention", filtros: ["metaanalysis", "geriatrics_especifico"], fecha: "3650" },
       { id: "isglt2-icfep", texto: "¿Qué aportan los iSGLT2 en la insuficiencia cardiaca con fracción de eyección conservada?", termino: "SGLT2 inhibitors heart failure preserved ejection fraction", filtros: ["metaanalysis"], fecha: "1825" },
       { id: "fa-cardiologia", texto: "¿Qué hay nuevo sobre anticoagulación en la fibrilación auricular en las revistas de Cardiología?", termino: "atrial fibrillation anticoagulation", filtros: ["jnl_cardiology"], fecha: "365", orden: "date" },
@@ -61,16 +68,16 @@ window.BancoPubMed = {
       { id: "epoc-guias", texto: "¿Qué dicen las guías sobre la EPOC?", termino: "COPD[ti] OR chronic obstructive pulmonary disease[ti]", filtros: ["gpc"], fecha: "1825" },
       { id: "asma-demanda", texto: "¿Sirve budesonida-formoterol a demanda en el asma leve?", termino: "mild asthma budesonide formoterol as needed", filtros: ["treatment_especifico"], fecha: "3650" },
       { id: "bronquitis-antibiotico", texto: "¿Aportan algo los antibióticos en la bronquitis aguda?", termino: "(bronchitis[ti] OR respiratory tract infection*[ti]) AND antibiotic*[ti] AND acute", filtros: ["metaanalysis"], fecha: "3650" },
-      { id: "neumonia-exploracion", texto: "¿Se puede sospechar una neumonía solo con la clínica?", termino: "pneumonia[ti] AND (signs[ti] OR symptoms[ti] OR physical examination[tiab])", filtros: ["clinical_examination"], fecha: "3650" },
+      { id: "neumonia-exploracion", texto: "¿Se puede sospechar una neumonía solo con la clínica?", termino: "pneumonia[ti]", filtros: ["clinical_examination", "primary_especifico"], fecha: "3650", contadores: true },
     ] },
     { id: "endocrino", nombre: "Diabetes y endocrino", preguntas: [
       { id: "semaglutida-top", texto: "¿Qué han publicado las revistas más citadas sobre semaglutida y obesidad?", termino: "semaglutide obesity", filtros: ["jnl_top_publications"], fecha: "365", orden: "date" },
-      { id: "diabetes-desintensificar", texto: "¿Cuándo reducir el tratamiento de la diabetes en personas mayores?", termino: "diabetes[ti] AND (deintensif*[tiab] OR de-intensif*[tiab] OR overtreatment[tiab])", filtros: ["deprescription", "geriatrics_especifico"], fecha: "3650" },
-      { id: "isglt2-adversos", texto: "¿Qué efectos adversos tienen los iSGLT2?", termino: "(SGLT2 inhibitor*[ti] OR sodium-glucose cotransporter 2 inhibitor*[ti]) AND (safety[ti] OR adverse[ti] OR risk[ti])", filtros: ["metaanalysis", "drugs_ae"], fecha: "1825" },
+      { id: "diabetes-desintensificar", texto: "¿Cuándo reducir el tratamiento de la diabetes en personas mayores?", termino: "diabetes[ti] AND (deintensif*[tiab] OR de-intensif*[tiab] OR overtreatment[tiab])", filtros: ["geriatrics_especifico"], fecha: "3650" },
+      { id: "isglt2-adversos", texto: "¿Qué efectos adversos tienen los iSGLT2?", termino: "SGLT2 inhibitor*[ti] OR sodium-glucose cotransporter 2 inhibitor*[ti]", filtros: ["metaanalysis", "drugs_ae"], fecha: "365", contadores: true },
       { id: "hipotiroidismo-subclinico", texto: "¿Hay que tratar el hipotiroidismo subclínico?", termino: "subclinical hypothyroidism levothyroxine", filtros: ["metaanalysis"], fecha: "3650" },
     ] },
     { id: "locomotor", nombre: "Locomotor y dolor", preguntas: [
-      { id: "duloxetina-artrosis", texto: "¿Alivia la duloxetina el dolor de la artrosis?", termino: "duloxetine[ti] AND osteoarthritis", filtros: ["metaanalysis"], fecha: "3650" },
+      { id: "duloxetina-artrosis", texto: "¿Alivia la duloxetina el dolor de la artrosis?", termino: "duloxetine[ti] AND osteoarthritis", filtros: ["metaanalysis"], fecha: "3650", contadores: true },
       { id: "lumbalgia-imagen", texto: "¿Cuándo pedir una prueba de imagen en la lumbalgia?", termino: "low back pain[ti] AND (imaging[ti] OR radiograph*[ti] OR MRI[ti])", filtros: ["gpc"], fecha: "3650" },
       { id: "hombro-infiltracion", texto: "¿Alivia la infiltración con corticoide el dolor de hombro?", termino: "shoulder[ti] AND corticosteroid[ti] AND injection*[ti]", filtros: ["metaanalysis"], fecha: "1825" },
       { id: "rodilla-ejercicio", texto: "¿Qué ejercicio ayuda más en la artrosis de rodilla?", termino: "knee osteoarthritis exercise", filtros: ["indirect_comparison"], fecha: "1825" },
@@ -78,42 +85,42 @@ window.BancoPubMed = {
     { id: "infecciosas", nombre: "Infecciosas y vacunas", preguntas: [
       { id: "otitis-guias", texto: "¿Qué dicen las guías sobre la otitis media aguda?", termino: "acute otitis media[ti]", filtros: ["gpc"], fecha: "1825" },
       { id: "cistitis-duracion", texto: "¿Cuántos días de antibiótico en la infección urinaria no complicada?", termino: "uncomplicated urinary tract infection antibiotic duration", filtros: ["metaanalysis"], fecha: "3650" },
-      { id: "faringitis-reglas", texto: "¿Qué regla clínica ayuda a decidir en el dolor de garganta?", termino: "pharyngitis[ti] OR sore throat[ti]", filtros: ["clinical_rules_ap"] },
-      { id: "zoster-vacuna", texto: "¿Cuánto protege la vacuna recombinante del herpes zóster?", termino: "recombinant zoster vaccine effectiveness", filtros: ["metaanalysis"], fecha: "1825" },
+      { id: "faringitis-reglas", texto: "¿Qué regla clínica ayuda a decidir en el dolor de garganta?", termino: "pharyngitis[ti] OR sore throat[ti]", filtros: ["clinical_rules_ap"], contadores: true },
+      { id: "zoster-vacuna", texto: "¿Cuánto protege la vacuna recombinante del herpes zóster?", termino: "recombinant zoster vaccine", filtros: ["metaanalysis"], fecha: "1825" },
     ] },
     { id: "mental", nombre: "Salud mental y sueño", preguntas: [
-      { id: "antidepresivo-retirar", texto: "¿Cómo retirar un antidepresivo?", termino: "antidepressant*[ti] AND (discontinu*[ti] OR withdraw*[ti] OR taper*[ti] OR deprescri*[ti])", filtros: ["deprescription", "primary_especifico"], fecha: "3650" },
-      { id: "benzodiacepinas-retirar", texto: "¿Cómo retirar las benzodiacepinas en personas mayores?", termino: "benzodiazepine*[ti] AND (discontinu*[tiab] OR deprescri*[tiab] OR withdraw*[ti] OR taper*[tiab])", filtros: ["deprescription", "geriatrics_especifico"], fecha: "3650" },
+      { id: "antidepresivo-retirar", texto: "¿Cómo retirar un antidepresivo?", termino: "antidepressant*[ti]", filtros: ["deprescription", "primary_especifico"], fecha: "3650" },
+      { id: "benzodiacepinas-retirar", texto: "¿Cómo retirar las benzodiacepinas en personas mayores?", termino: "benzodiazepine*[ti]", filtros: ["deprescription", "geriatrics_especifico"], fecha: "3650", contadores: true },
       { id: "insomnio-tcc", texto: "¿Funciona la terapia cognitivo-conductual para el insomnio en Atención Primaria?", termino: "insomnia[ti] AND cognitive behavioral therapy", filtros: ["metaanalysis", "primary_especifico"], fecha: "3650" },
-      { id: "depresion-vivencia", texto: "¿Cómo viven la depresión los pacientes de Atención Primaria?", termino: "depression[ti] AND patient*[ti] AND (experience*[ti] OR perspective*[ti] OR view*[ti])", filtros: ["qualitative", "primary_especifico"], fecha: "1825" },
+      { id: "depresion-vivencia", texto: "¿Qué dicen los estudios cualitativos sobre la depresión en las revistas de Atención Primaria?", termino: "depression[ti]", filtros: ["qualitative", "jnl_primary_health_care"], fecha: "3650" },
     ] },
     { id: "digestivo", nombre: "Digestivo", preguntas: [
-      { id: "omeprazol-retirar", texto: "¿Cómo retirar el omeprazol en Atención Primaria?", termino: "proton pump inhibitor*[ti]", filtros: ["deprescription", "primary_especifico"], fecha: "3650" },
+      { id: "omeprazol-retirar", texto: "¿Cómo retirar el omeprazol en Atención Primaria?", termino: "proton pump inhibitor*[ti]", filtros: ["deprescription", "primary_especifico"], fecha: "3650", contadores: true },
       { id: "helicobacter-guias", texto: "¿Qué dicen las guías sobre Helicobacter pylori?", termino: "helicobacter pylori[ti]", filtros: ["gpc"], fecha: "1825" },
       { id: "sangre-heces", texto: "¿Sirve el test de sangre oculta en heces en pacientes con síntomas?", termino: "faecal immunochemical[ti] AND symptom*[tiab]", filtros: ["primary_especifico"], fecha: "1825" },
       { id: "colon-irritable-dieta", texto: "¿Ayuda la dieta baja en FODMAP en el colon irritable?", termino: "irritable bowel syndrome FODMAP diet", filtros: ["metaanalysis"], fecha: "1825" },
     ] },
     { id: "mujer", nombre: "Salud de la mujer", preguntas: [
-      { id: "menopausia-terapia", texto: "¿Qué riesgos tiene la terapia hormonal de la menopausia?", termino: "hormone therapy[ti] AND menopaus*[tiab] AND risk[ti]", filtros: ["metaanalysis"], fecha: "1825" },
+      { id: "menopausia-terapia", texto: "¿Qué riesgos tiene la terapia hormonal de la menopausia?", termino: "hormone therapy[ti] AND menopaus*[ti]", filtros: ["metaanalysis", "drugs_ae"], fecha: "1825", contadores: true },
       { id: "itu-recurrente", texto: "¿Cómo prevenir las infecciones urinarias de repetición?", termino: "recurrent urinary tract infection*[ti] AND prevent*", filtros: ["metaanalysis"], fecha: "1825" },
-      { id: "bifosfonatos-descanso", texto: "¿Cuándo suspender los bifosfonatos?", termino: "(bisphosphonate*[ti] OR osteoporosis[ti]) AND (drug holiday*[tiab] OR discontinu*[ti])", filtros: ["deprescription"], fecha: "3650" },
+      { id: "bifosfonatos-descanso", texto: "¿Cuándo suspender los bifosfonatos?", termino: "bisphosphonate*[ti]", filtros: ["deprescription"], fecha: "3650" },
       { id: "migrana-anticonceptivos", texto: "¿Son seguros los anticonceptivos hormonales con migraña?", termino: "migraine[ti] AND contracepti*[ti]", filtros: [], fecha: "3650" },
     ] },
     { id: "infancia", nombre: "Infancia", preguntas: [
       { id: "fiebre-lactante", texto: "¿Qué reglas ayudan ante un lactante con fiebre sin foco?", termino: "(fever[ti] OR febrile[ti]) AND infant*[ti]", filtros: ["clinical_rules_sensible"], fecha: "3650" },
       { id: "bronquiolitis-guias", texto: "¿Qué dicen las guías sobre la bronquiolitis?", termino: "bronchiolitis[ti]", filtros: ["gpc", "pediatrics"], fecha: "3650" },
-      { id: "pantallas", texto: "¿Cómo afectan las pantallas al desarrollo infantil?", termino: "screen time[ti] AND child*[ti]", filtros: ["metaanalysis"], fecha: "1825" },
-      { id: "tdah-adversos", texto: "¿Qué efectos adversos tiene el metilfenidato?", termino: "methylphenidate[ti] AND (child*[ti] OR adolescen*[ti] OR attention deficit[ti])", filtros: ["metaanalysis", "drugs_ae"], fecha: "3650" },
+      { id: "pantallas", texto: "¿Cómo afectan las pantallas al desarrollo infantil?", termino: "screen time[ti]", filtros: ["metaanalysis", "pediatrics"], fecha: "1825" },
+      { id: "tdah-adversos", texto: "¿Qué efectos adversos tiene el metilfenidato?", termino: "methylphenidate[ti]", filtros: ["metaanalysis", "drugs_ae", "pediatrics"], fecha: "3650", contadores: true },
     ] },
     { id: "mayores", nombre: "Mayores y paliativos", preguntas: [
-      { id: "polifarmacia", texto: "¿Mejora la salud retirar medicación innecesaria?", termino: "deprescribing[ti]", filtros: ["metaanalysis", "geriatrics_especifico"], fecha: "1825" },
-      { id: "caidas", texto: "¿Qué previene las caídas en quien vive en su casa?", termino: "falls[ti] AND prevent*[ti] AND community", filtros: ["metaanalysis"], fecha: "1825" },
-      { id: "antipsicoticos-demencia", texto: "¿Cómo retirar los antipsicóticos en la demencia?", termino: "antipsychotic*[ti] AND dementia[tiab] AND (discontinu*[tiab] OR deprescri*[tiab] OR withdraw*[ti] OR taper*[tiab])", filtros: ["deprescription"], fecha: "3650" },
+      { id: "polifarmacia", texto: "¿Qué consigue la deprescripción en las personas mayores?", termino: "deprescribing[ti]", filtros: ["metaanalysis", "geriatrics_especifico"], fecha: "1825", contadores: true },
+      { id: "caidas", texto: "¿Qué previene las caídas en las personas mayores?", termino: "falls[ti] AND prevent*[ti]", filtros: ["metaanalysis", "geriatrics_especifico"], fecha: "1825" },
+      { id: "antipsicoticos-demencia", texto: "¿Cómo retirar los antipsicóticos en la demencia?", termino: "antipsychotic*[ti] AND dementia[ti]", filtros: ["deprescription"], fecha: "3650" },
       { id: "disnea-opioides", texto: "¿Alivian los opioides la disnea en cuidados paliativos?", termino: "(dyspnea[ti] OR breathlessness[ti]) AND opioid*", filtros: ["metaanalysis", "palliative_especifico"], fecha: "3650" },
     ] },
     { id: "consulta", nombre: "La consulta", preguntas: [
       { id: "ia-ap", texto: "¿Qué se publica sobre IA generativa en Atención Primaria?", termino: "", filtros: ["ai_especifico", "primary_especifico"], exige: ["scope"], fecha: "365", orden: "date" },
-      { id: "continuidad", texto: "¿Reduce la mortalidad tener siempre el mismo médico?", termino: "continuity of care[ti] AND mortality", filtros: ["primary_especifico"], fecha: "3650" },
+      { id: "continuidad", texto: "¿Reduce la mortalidad tener siempre el mismo médico?", termino: "continuity of care[ti]", filtros: ["mortality", "primary_especifico"], fecha: "3650", contadores: true },
       { id: "decisiones", texto: "¿Qué dicen las revistas de Atención Primaria sobre las decisiones compartidas?", termino: "shared decision making[ti]", filtros: ["jnl_primary_health_care"], fecha: "365", orden: "date" },
       { id: "desgaste-espana", texto: "¿Qué se ha publicado en España sobre el desgaste profesional en Atención Primaria?", termino: "burnout", filtros: ["primary_especifico", "spanish"], exige: ["scope"], fecha: "3650", orden: "date" },
     ] },

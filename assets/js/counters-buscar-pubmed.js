@@ -444,30 +444,38 @@
         return;
       }
 
-      countersVisible = !countersVisible; // Cambia el estado
-      toggleCountersBtn.classList.toggle("active", countersVisible);
-      toggleCountersBtn.innerHTML = countersVisible
-        ? '<i class="fas fa-eye"></i>'
-        : '<i class="fas fa-eye-slash"></i>';
-      toggleCountersBtn.title = countersVisible
-        ? 'Ocultar contadores de resultados'
-        : 'Mostrar contadores de resultados';
-
-      if (countersVisible) {
-        // Si se hacen visibles los contadores de los botones:
-        renderCounters(true); // Añade/prepara los displays en los botones.
-        triggerImmediateUpdate(); // Lanza una actualización completa para todo.
-      } else {
-        // Si se ocultan los contadores de los botones:
-        renderCounters(false); // Elimina los displays de los contadores de los botones.
-
-        // Cancela las peticiones de los botones y repone los dos contadores que siguen a la vista: van en el
-        // mismo ciclo, y si estaban calculando se quedaban así. Si ya tenían su cifra, sale de la caché.
-        triggerImmediateUpdate();
-      }
+      ponerContadores(!countersVisible);
     });
     console.log("Listener del botón Toggle de contadores (icono) configurado.");
   }
+
+  function ponerContadores(visibles) {
+    if (!toggleCountersBtn || !filtersLoaded || visibles === countersVisible) return;
+    countersVisible = visibles;
+    toggleCountersBtn.classList.toggle("active", countersVisible);
+    toggleCountersBtn.innerHTML = countersVisible
+      ? '<i class="fas fa-eye"></i>'
+      : '<i class="fas fa-eye-slash"></i>';
+    toggleCountersBtn.title = countersVisible
+      ? 'Ocultar contadores de resultados'
+      : 'Mostrar contadores de resultados';
+
+    if (countersVisible) {
+      // Si se hacen visibles los contadores de los botones:
+      renderCounters(true); // Añade/prepara los displays en los botones.
+      triggerImmediateUpdate(); // Lanza una actualización completa para todo.
+    } else {
+      // Si se ocultan los contadores de los botones:
+      renderCounters(false); // Elimina los displays de los contadores de los botones.
+
+      // Cancela las peticiones de los botones y repone los dos contadores que siguen a la vista: van en el
+      // mismo ciclo, y si estaban calculando se quedaban así. Si ya tenían su cifra, sale de la caché.
+      triggerImmediateUpdate();
+    }
+  }
+
+  // Para el banco de preguntas, que los enciende en las que merece la pena comparar filtros.
+  window.contadoresDeFiltros = { visibles: () => countersVisible, poner: ponerContadores };
 
   // --- Habilitar botón Icono Toggle --- (AJUSTADO)
   // DENTRO DE counters-buscar-pubmed.js
@@ -544,7 +552,9 @@
       .result-counter.low  { background-color: #cfe2ff; color: #052c65; border-color: #b6d4fe; }
       .result-counter.vlow { background-color: #f8d7da; color: #58151c; border-color: #f1aeb5; }
       .result-counter.zero { background-color: #f8f9fa; color: #6c757d; border-color: #dee2e6; font-style: italic; }
-      .filter-button.with-toggle .result-counter { right: 50px; }
+      .filter-button.with-toggle .result-counter { position: static; transform: none; flex: none; order: 1; min-width: 38px; margin-left: auto; }
+      .filter-button.with-toggle .versions-toggle { order: 2; }
+      .filter-button.with-toggle:has(.result-counter) .versions-toggle { margin-left: 0; }
 
       /* Estilo opcional para el botón icono toggle cuando está activo */
        #toggleCountersBtn.active {

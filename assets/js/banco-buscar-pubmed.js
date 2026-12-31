@@ -23,7 +23,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const PROPIA = "propia"; // La fecha de cada pregunta; vacío es «sin límite», como en #dateRange
   const TODAS = [...BANCO.momentos, ...BANCO.areas].flatMap((g) => g.preguntas);
   const elegido = { modo: "areas", momentos: BANCO.momentos[0].id, areas: BANCO.areas[0].id };
-  let control, controlEjemplos, espera, consultaCargada = null, terminoCargado = null;
+  let control, controlEjemplos, espera, consultaCargada = null, terminoCargado = null, contadoresDelBanco = false;
 
   const crear = (etiqueta, texto, clase) => Object.assign(document.createElement(etiqueta), { textContent: texto ?? "", className: clase ?? "" });
   const num = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -82,11 +82,20 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   const articulos = (n) => `${num(n)} ${n === 1 ? "artículo" : "artículos"}`;
 
+  // Enciende las cifras de cada filtro en las preguntas que lo piden, y solo apaga las que encendió él.
+  function ponerContadores(encender) {
+    const c = window.contadoresDeFiltros;
+    if (encender === c.visibles() || (!encender && !contadoresDelBanco)) return;
+    c.poner(encender);
+    contadoresDelBanco = encender;
+  }
+
   // Pone la pregunta en la página. Si había algo escrito, queda a mano para volver.
   async function cargar(p, b, sigueVacia = () => true) {
     await window.filtrosCargados; // Con red lenta tardan segundos, y sin ellos saldría sin filtrar
     if (!sigueVacia()) return;
     const anterior = window.busquedaEnPantalla();
+    ponerContadores(!!p.contadores); // Antes de cambiar la búsqueda, para que solo cuente la nueva
     window.aplicarBusqueda(b);
     if (banco.open) banco.close();
     terminoCargado = b.termino;
@@ -96,13 +105,16 @@ document.addEventListener("DOMContentLoaded", function () {
       const volver = crear("button", "Volver a lo que tenía");
       volver.type = "button";
       volver.addEventListener("click", () => {
+        ponerContadores(false);
         window.aplicarBusqueda(anterior);
         $("searchTerm").focus();
       });
       avisoCarga.append(`Has cargado «${p.texto}». `, volver);
     }
     $("persistentSearchCountContainer").focus({ preventScroll: true });
-    window.mostrarToast("Pregunta cargada. Cambia lo que quieras y pulsa «Buscar en PubMed».", undefined, 6000);
+    window.mostrarToast(p.contadores
+      ? "Cada filtro dirá cuántos artículos tendrías al añadirlo. Las cifras se ocultan con el ojo."
+      : "Pregunta cargada. Cambia lo que quieras y pulsa «Buscar en PubMed».", undefined, 6000);
   }
 
   // --- La ventana ---
@@ -145,6 +157,7 @@ document.addEventListener("DOMContentLoaded", function () {
       boton.type = "button";
       boton.dataset.pregunta = p.id;
       boton.append(crear("span", p.texto, "banco-texto"), crear("span", loQueLleva(b), "banco-lleva"));
+      if (p.contadores) boton.lastChild.append(" · ", crear("strong", "compara filtros"));
       boton.addEventListener("click", () => {
         if (!falta) return cargar(p, b);
         aviso.textContent = "Escribe antes tu tema.";
