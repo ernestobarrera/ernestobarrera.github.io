@@ -12,6 +12,7 @@
  *   T. El tema: en español si está en la lista, en el título, con su sintaxis si la lleva, y vacío.
  *   V. Cargar una pregunta deja volver a lo que había.
  *   C. Las preguntas para comparar encienden las cifras de los filtros, y no se apagan las que puso el usuario.
+ *   G. Las guardadas: solo si hay, contadas como se cargarán, igual que con «Recuperar» y sin tocar lo guardado.
  *   F. Lo que falla se dice: un filtro sin cargar, una palabra que PubMed no encuentra.
  *   M. Móvil, teclado y HTML escrito en el tema.
  *
@@ -216,6 +217,92 @@ await probar('C1', async () => {
   comprobar('C4', r.ojo, 'si las encendió el usuario, siguen encendidas');
 });
 await page.context().close();
+
+await probar('G', async () => {
+  const p = await abrir();
+  const mias = '[data-modo="mias"]';
+  const consulta = () => p.evaluate(() => document.getElementById('finalQuery').textContent);
+  const guardar = (g) => p.evaluate((x) => { document.getElementById('resetButton').click(); localStorage.setItem('saved_searches', JSON.stringify(x)); }, g);
+  const ir = async () => { await p.click('#btn_banco'); await p.click(mias); return conCifras(p); };
+  const aviso = () => p.innerText('#toastContainer');
+
+  await p.click('#btn_banco');
+  comprobar('G1', !(await p.isVisible(mias)), 'sin búsquedas guardadas no hay apartado');
+  await p.click('#bancoCerrar');
+
+  // Guardada con los botones de la página
+  await p.fill('#searchTerm', '# para la sesión\ngout[ti]');
+  await p.click('[data-type="mbe"]');
+  await p.click('[data-type="gpc"]');
+  await p.selectOption('[data-category="methodology"]', 'AND');
+  await p.selectOption('#dateRange', '1825');
+  const original = await consulta();
+  await p.click('#btn_guardar');
+  await p.fill('#nombreNuevaBusqueda', 'Gota <img src=x>');
+  await p.click('#guardarBusquedaConfirm');
+  comprobar('G2', /Mis búsquedas/.test(await aviso()), 'al guardar se dice dónde queda');
+  const suya = await p.evaluate(() => window.obtenerBúsquedasGuardadas());
+
+  const huella = 'huella-de-otra-consulta';
+  const todas = {
+    vieja: { termino: 'asthma', filtros: ['gpc', 'metaanalysis'], fecha: '', orden: 'date' },
+    ajustada: { termino: 'copd', filtros: ['no_existe', 'treatment_sensible', 'treatment_especifico'], fecha: '77', orden: 'date' },
+    cambiada: { termino: 'croup', filtros: ['gpc'], fecha: '365', orden: 'date', huella },
+    trending: { termino: 'sepsis', filtros: ['jnl_cardiology'], fecha: '', orden: 'best', trending: true },
+    vacia: { termino: '# solo notas', filtros: [], fecha: '365' },
+    rota: null, otra: 7,
+    ...suya,
+  };
+  await guardar(todas);
+  let l = await ir();
+  const nombres = await p.$$eval('#bancoLista .banco-texto', (x) => x.map((e) => e.textContent));
+  comprobar('G3', nombres.join() === 'Gota <img src=x>,vacia,trending,cambiada,ajustada,vieja' && await p.locator('#banco img').count() === 0, `la última primero, sin las ilegibles y con el nombre como texto (${nombres})`);
+  comprobar('G4', l[0].q === original && l[0].lleva.startsWith('gout[ti] · ') && !l[0].lleva.includes('sesión'), `se cuenta la consulta que se guardó y se ve su tema: ${l[0].lleva}`);
+  comprobar('G5', l[1].cifra === 'Vacía' && l[1].q === null, 'una sin nada que buscar lo dice');
+  comprobar('G6', !(await p.isVisible('#bancoGrupos')) && !(await p.isVisible('#bancoConTema')) && await p.isVisible('#bancoMias') && !(await p.isVisible('#bancoNotaPreguntas')), 'sin grupos, tema ni la nota de las preguntas');
+
+  const distintas = [];
+  for (const [i, nombre] of nombres.entries()) {
+    if (nombre === 'vacia') continue;
+    await p.evaluate(() => { document.getElementById('banco').close(); document.getElementById('resetButton').click(); document.getElementById('toastContainer').textContent = ''; });
+    const fila = (await ir())[i];
+    await p.click(`[data-pregunta="mia-${i}"]`);
+    const banco = [await consulta(), await p.inputValue('#searchTerm'), await p.inputValue('#sortMode')], textoBanco = await aviso();
+    await p.evaluate((n) => {
+      document.getElementById('resetButton').click();
+      document.getElementById('toastContainer').textContent = '';
+      document.getElementById('btn_recuperar').click();
+      document.getElementById('recuperarSelect').value = n;
+      document.getElementById('recuperarBusquedaConfirm').click();
+    }, nombre);
+    const recuperar = [await consulta(), await p.inputValue('#searchTerm'), await p.inputValue('#sortMode')], textoRecuperar = await aviso();
+    await p.evaluate(() => document.getElementById('modalRecuperarFondo').classList.remove('show'));
+    const conCambios = /recuperada con cambios/.test(textoRecuperar);
+    if (fila.q !== banco[0] || String(banco) !== String(recuperar) || (conCambios && textoBanco !== textoRecuperar) || conCambios !== /recuperada con cambios/.test(textoBanco) || conCambios !== ['ajustada', 'cambiada'].includes(nombre)) distintas.push(nombre);
+  }
+  comprobar('G7', !distintas.length, `contada, cargada y recuperada, la misma, con los mismos avisos${distintas.length ? `; distintas: ${distintas}` : ''}`);
+
+  await guardar(todas);
+  await p.evaluate(() => { document.getElementById('banco').close(); document.getElementById('toastContainer').textContent = ''; });
+  await p.click('#btn_banco');
+  await p.click(mias);
+  await p.selectOption('#bancoFecha', '30');
+  await p.selectOption('#bancoRevistas', 'jnl_primary_health_care');
+  l = await conCifras(p);
+  comprobar('G8', l.filter((f) => f.q).every((f) => f.q.includes('"last 30 days"')) && l[3].q.includes('jnl_primary_health_care') && !l[2].q.includes('jnl_primary') && l[2].q.includes('jnl_cardiology'), 'fecha y revistas se aplican, y la que ya tenía revistas conserva las suyas');
+  await p.click('[data-pregunta="mia-3"]');
+  comprobar('G9', await consulta() === l[3].q && !/ya no es idéntica/.test(await aviso()), 'con otra fecha no dice que la consulta haya cambiado por sus filtros');
+  comprobar('G10', await p.evaluate((t) => localStorage.getItem('saved_searches') === JSON.stringify(t), todas), 'lo guardado no se toca');
+
+  await p.evaluate(() => { document.getElementById('resetButton').click(); localStorage.removeItem('saved_searches'); });
+  await p.click('#btn_banco');
+  comprobar('G11', !(await p.isVisible(mias)) && (await conCifras(p)).length > 0 && await p.getAttribute('[data-modo="areas"]', 'aria-pressed') === 'true', 'borrada la última, vuelve a las preguntas de consulta');
+  await p.click('#bancoCerrar');
+  await p.evaluate(() => localStorage.setItem('saved_searches', '{mal'));
+  await p.click('#btn_banco');
+  comprobar('G12', !(await p.isVisible(mias)) && (await conCifras(p)).length > 0, 'si no se pueden leer, el banco funciona igual');
+  await p.context().close();
+});
 
 await probar('F2', async () => {
   const p = await abrir({ movil: true, sinFiltro: 'gpc' });

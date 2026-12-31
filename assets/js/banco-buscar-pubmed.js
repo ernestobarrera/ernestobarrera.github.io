@@ -2,8 +2,9 @@
  * El banco de preguntas de buscar-pubmed.html y los ejemplos que hay bajo la caja. Las preguntas están en
  * banco-datos-buscar-pubmed.js.
  *
- * Dos maneras de entrar: preguntas de consulta ya hechas, o un tema del usuario aplicado a preguntas
- * genéricas. Cada una enseña lo que lleva y cuántos artículos da: la cifra abre PubMed y la pregunta se
+ * Tres maneras de entrar: preguntas de consulta ya hechas, un tema del usuario aplicado a preguntas
+ * genéricas, o las búsquedas que él guardó, si tiene. Estas son las de «Guardar» y «Recuperar»: aquí ni se
+ * copian ni se cambian. Cada una enseña lo que lleva y cuántos artículos da: la cifra abre PubMed y la pregunta se
  * carga en la página para ajustarla. Fecha y Revistas cambian todas a la vez.
  *
  * Aquí no se compone ninguna consulta: la hace constructQuery y la cuenta la cola de los contadores, que
@@ -30,6 +31,8 @@ document.addEventListener("DOMContentLoaded", function () {
   const sinEmoji = (t) => t.replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D]+\s*/gu, "").trim();
   const llano = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
   const esRevista = (id) => id.startsWith("jnl_");
+  const sinNotas = (t) => t.split("\n").filter((l) => !l.trim().startsWith("#")).join(" ").trim();
+  const recortado = (t) => (t.length > 90 ? t.slice(0, 89).trimEnd() + "…" : t);
   const textoFecha = (dias) => $("dateRange").querySelector(`option[value="${dias}"]`).textContent.trim().toLowerCase();
 
   // --- De una pregunta a su búsqueda ---
@@ -40,8 +43,28 @@ document.addEventListener("DOMContentLoaded", function () {
     return BANCO.temas.find(([, es]) => llano(es) === llano(escrito))?.[0] ?? escrito;
   }
 
+  // Las guardadas, la última primero. Si no se pueden leer, el banco funciona igual sin ellas.
+  function misBusquedas() {
+    try {
+      return Object.entries(window.obtenerBúsquedasGuardadas()).filter(([, g]) => g && typeof g === "object").reverse()
+        .map(([nombre, guardada], i) => ({ id: `mia-${i}`, texto: nombre, guardada }));
+    } catch {
+      return [];
+    }
+  }
+
+  // Una guardada, como la recupera la página. Con otra fecha u otras revistas ya no es la que se guardó, y su
+  // huella no sirve para avisar de que la consulta ha cambiado.
+  function guardadaDe({ guardada }, revista, fecha) {
+    const { filtros, fecha: suya } = window.busquedaRecuperable(guardada);
+    const conRevista = revista && !filtros.some(esRevista), conFecha = fecha !== PROPIA && fecha !== suya;
+    if (!conRevista && !conFecha) return guardada;
+    return { ...guardada, filtros: [].concat(guardada.filtros ?? [], conRevista ? revista : []), fecha: conFecha ? fecha : guardada.fecha, huella: "" };
+  }
+
   function busquedaDe(p) {
     const revista = $("bancoRevistas").value, fecha = $("bancoFecha").value;
+    if (p.guardada) return guardadaDe(p, revista, fecha);
     // Una pregunta sobre unas revistas concretas se queda con las suyas: con otras sería otra pregunta.
     const conRevista = revista && !p.filtros.some(esRevista);
     const enIngles = p.termino ?? temaEnIngles();
@@ -75,6 +98,7 @@ document.addEventListener("DOMContentLoaded", function () {
     await window.filtrosCargados;
     if (signal.aborted) return null;
     if (window.filtrosNoAplicados(new Set(b.filtros)).length) return "Filtro sin cargar";
+    if (!consultaDe(b)) return "Vacía";
     const pedir = () => window.PubMedConsultas.contar(consultaDe(b), signal);
     // NCBI rechaza alguna petición suelta cuando van varias seguidas: un reintento la recupera.
     return pedir().catch(() => new Promise((ok) => setTimeout(ok, 1500)).then(() => (signal.aborted ? null : pedir())))
@@ -96,10 +120,10 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!sigueVacia()) return;
     const anterior = window.busquedaEnPantalla();
     ponerContadores(!!p.contadores); // Antes de cambiar la búsqueda, para que solo cuente la nueva
-    window.aplicarBusqueda(b);
+    const ajustes = window.aplicarBusqueda(b);
     if (banco.open) banco.close();
-    terminoCargado = b.termino;
-    consultaCargada = window.constructQuery(b.termino);
+    terminoCargado = window.estadoBusqueda().termino;
+    consultaCargada = window.constructQuery(terminoCargado);
     avisoCarga.textContent = "";
     if (anterior.termino || anterior.filtros.length || anterior.trending) {
       const volver = crear("button", "Volver a lo que tenía");
@@ -112,9 +136,10 @@ document.addEventListener("DOMContentLoaded", function () {
       avisoCarga.append(`Has cargado «${p.texto}». `, volver);
     }
     $("persistentSearchCountContainer").focus({ preventScroll: true });
+    if (ajustes.length) return window.mostrarToast(`Búsqueda "${p.texto}" recuperada con cambios. ${ajustes.join(" ")}`, "aviso", 12000);
     window.mostrarToast(p.contadores
       ? "Cada filtro dirá cuántos artículos tendrías al añadirlo. Las cifras se ocultan con el ojo."
-      : "Pregunta cargada. Cambia lo que quieras y pulsa «Buscar en PubMed».", undefined, 6000);
+      : `${p.guardada ? "Búsqueda" : "Pregunta"} cargada. Cambia lo que quieras y pulsa «Buscar en PubMed».`, undefined, 6000);
   }
 
   // --- La ventana ---
@@ -134,15 +159,21 @@ document.addEventListener("DOMContentLoaded", function () {
     control?.abort();
     control = new AbortController();
     const { signal } = control;
+    const mias = misBusquedas();
+    if (elegido.modo === "mias" && !mias.length) elegido.modo = "areas"; // Ha borrado la última
     const { modo } = elegido, conTema = modo === "momentos", falta = conTema && !tema.value.trim();
-    const grupo = BANCO[modo].find((g) => g.id === elegido[modo]);
+    const grupos = BANCO[modo] ?? [], grupo = grupos.find((g) => g.id === elegido[modo]);
 
+    banco.querySelector('[data-modo="mias"]').hidden = !mias.length;
+    $("bancoMias").hidden = modo !== "mias";
+    $("bancoNotaPreguntas").hidden = modo === "mias";
+    $("bancoGrupos").hidden = !grupo;
     banco.querySelectorAll("[data-modo]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.modo === modo)));
     $("bancoConTema").hidden = !conTema;
     const conSintaxis = !falta && BANCO.enTitulo(temaEnIngles()) === null;
     enTitulo.disabled = conSintaxis;
     $("bancoSintaxis").hidden = !conSintaxis;
-    $("bancoGrupos").replaceChildren(...BANCO[modo].map((g) => {
+    $("bancoGrupos").replaceChildren(...grupos.map((g) => {
       const b = crear("button", g.nombre);
       b.type = "button";
       b.dataset.grupo = g.id;
@@ -151,15 +182,16 @@ document.addEventListener("DOMContentLoaded", function () {
     }));
     pintarAviso();
 
-    lista.replaceChildren(...grupo.preguntas.map((p) => {
-      const b = busquedaDe(p);
+    lista.replaceChildren(...(grupo?.preguntas ?? mias).map((p) => {
+      const pedida = busquedaDe(p), b = window.busquedaRecuperable(pedida); // Se cuenta lo que se va a cargar
+      const lleva = [p.guardada && recortado(sinNotas(b.termino)), loQueLleva(b)].filter(Boolean).join(" · ");
       const fila = crear("li"), boton = crear("button", "", "banco-pregunta"), cifra = crear("span", falta ? "" : "…", "banco-cifra");
       boton.type = "button";
       boton.dataset.pregunta = p.id;
-      boton.append(crear("span", p.texto, "banco-texto"), crear("span", loQueLleva(b), "banco-lleva"));
+      boton.append(crear("span", p.texto, "banco-texto"), crear("span", lleva, "banco-lleva"));
       if (p.contadores) boton.lastChild.append(" · ", crear("strong", "compara filtros"));
       boton.addEventListener("click", () => {
-        if (!falta) return cargar(p, b);
+        if (!falta) return cargar(p, pedida);
         aviso.textContent = "Escribe antes tu tema.";
         tema.focus();
       });
@@ -190,7 +222,7 @@ document.addEventListener("DOMContentLoaded", function () {
   function abrir() {
     // Lo que haya en la caja pasa a ser el tema, salvo que lo pusiera el propio banco.
     const { termino } = window.estadoBusqueda();
-    const escrito = termino.split("\n").filter((l) => !l.trim().startsWith("#")).join(" ").trim();
+    const escrito = sinNotas(termino);
     if (escrito && termino !== terminoCargado) {
       tema.value = escrito;
       elegido.modo = "momentos";

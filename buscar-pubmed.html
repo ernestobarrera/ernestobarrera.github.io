@@ -37,7 +37,7 @@ filtros estructurados para profesionales sanitarios
   <link rel="stylesheet" href="/assets/css/footer.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/introjs.min.css" />
-  <link rel="stylesheet" href="/assets/css/buscar-pubmed.css?v=20261231-4" />
+  <link rel="stylesheet" href="/assets/css/buscar-pubmed.css?v=20261231-5" />
   <link rel="stylesheet" href="/assets/css/analisis-buscar-pubmed.css?v=20261028-2" />
 
   <!-- libreria tooltip con metadatos del filtro -->
@@ -979,8 +979,8 @@ filtros estructurados para profesionales sanitarios
             más ajustados. <strong>CQ</strong> son los filtros de Clinical Queries de PubMed.</li>
           <li><strong>Orden:</strong> «Por fecha» pone primero lo más reciente; «Best match», lo que PubMed considera más relevante.</li>
           <li><strong>Contadores en los filtros</strong> (icono del ojo): cuántos artículos quedarían con cada filtro.</li>
-          <li><strong>Guardar:</strong> las búsquedas se quedan solo en este navegador y se pierden si borras sus
-            datos. Con Exportar e Importar haces una copia o las llevas a otro dispositivo.</li>
+          <li><strong>Guardar:</strong> las búsquedas aparecen en el banco de preguntas, en «Mis búsquedas», con sus
+            artículos de hoy. Se quedan solo en este navegador y se pierden si borras sus datos. Con Exportar e Importar haces una copia o las llevas a otro dispositivo.</li>
           <li><strong>Copiar enlace:</strong> crea una dirección que abre esta misma búsqueda en otro equipo, para
             enviarla o ponerla en una clase. Quien la reciba verá tus términos. Los filtros se actualizan: si la
             consulta ya no fuera la misma, la página lo avisa. Para citarla en un trabajo, copia también la
@@ -992,7 +992,7 @@ filtros estructurados para profesionales sanitarios
       </div>
 
       <!-- Lo escribe tests/buscar-pubmed/novedades.mjs --sellar; la fuente es buscar-pubmed-novedades.html -->
-      <p class="pie-version" id="pieVersion" data-filtros="4c0e7966">Versión 4.3 · <span>Filtros del 31/12/2026</span> ·
+      <p class="pie-version" id="pieVersion" data-filtros="4c0e7966">Versión 4.4 · <span>Filtros del 31/12/2026</span> ·
         <a href="buscar-pubmed-novedades.html" target="_blank" rel="noopener">Novedades</a></p>
     </div>
   </main>
@@ -1056,7 +1056,7 @@ filtros estructurados para profesionales sanitarios
           const búsquedas = obtenerBúsquedasGuardadas();
           búsquedas[nombre] = búsquedaActual;
           guardarBúsquedasGuardadas(búsquedas);
-          mostrarToast(`Búsqueda "${nombre}" guardada correctamente.`);
+          mostrarToast(`Búsqueda "${nombre}" guardada correctamente. También la tienes en «Banco de preguntas», en «Mis búsquedas».`, undefined, 6000);
           cerrarModal("modalGuardarFondo");
         });
 
@@ -1913,33 +1913,26 @@ filtros estructurados para profesionales sanitarios
       // Pone en pantalla una búsqueda completa: guardada, de ejemplo o de un enlace. Devuelve lo que hubo
       // que ajustar.
       function aplicarBusqueda(estado) {
-        searchTerm.value = estado.termino || "";
+        const b = busquedaRecuperable(estado), { ajustes } = b;
+        searchTerm.value = b.termino;
         autoResizeTextarea.call(searchTerm);
-        dateRange.value = estado.fecha || "";
-        sortMode.value = estado.orden || "date";
-        setTrending(estado.trending === true); // Las guardadas antes de Trending no tienen el campo
+        dateRange.value = b.fecha;
+        sortMode.value = b.orden;
+        setTrending(b.trending);
 
-        // Las guardadas sin operadores usan OR, el valor de partida: si no, heredarían el que hubiera
-        // puesto en pantalla.
         document.querySelectorAll(".category-operator").forEach((select) => {
-          select.value = estado.operadores?.[select.dataset.category] === "AND" ? "AND" : "OR";
+          select.value = b.operadores[select.dataset.category];
         });
         leerOperadores();
 
-        const { filtros, ajustes } = filtrosRecuperables(estado.filtros || []);
         activeFilters.clear();
-        filtros.forEach((filtro) => activeFilters.add(filtro));
+        b.filtros.forEach((filtro) => activeFilters.add(filtro));
         pintarFiltros();
 
         updateFilterCounterDisplay();
         mostrarQueryFinal();
         if (typeof window.triggerPubMedCounterUpdate === "function") {
           window.triggerPubMedCounterUpdate();
-        }
-        if ((estado.fecha || "") !== dateRange.value) {
-          dateRange.value = "";
-          mostrarQueryFinal();
-          ajustes.push("Pedía un límite de fecha que esta página no tiene: queda sin límite.");
         }
         // Con un ajuste o con un filtro sin cargar, la diferencia ya está explicada.
         const actual = busquedaEnPantalla().huella;
@@ -1949,6 +1942,30 @@ filtros estructurados para profesionales sanitarios
           );
         }
         return ajustes;
+      }
+
+      // Una búsqueda guardada tal como quedará en pantalla, con lo que haya que ajustar. No toca nada: el
+      // banco la usa para contar la misma consulta que se cargará.
+      function busquedaRecuperable(estado) {
+        const { filtros, ajustes } = filtrosRecuperables(Array.isArray(estado.filtros) ? estado.filtros : []);
+        const pedida = String(estado.fecha || "");
+        const fecha = [...dateRange.options].some((o) => o.value === pedida) ? pedida : "";
+        if (fecha !== pedida) ajustes.push("Pedía un límite de fecha que esta página no tiene: queda sin límite.");
+        const operadores = {};
+        // Las guardadas sin operadores usan OR, el valor de partida: si no, heredarían el que hubiera
+        // puesto en pantalla.
+        document.querySelectorAll(".category-operator").forEach(({ dataset: { category } }) => {
+          operadores[category] = estado.operadores?.[category] === "AND" ? "AND" : "OR";
+        });
+        return {
+          termino: String(estado.termino || ""),
+          filtros,
+          fecha,
+          orden: estado.orden || "date",
+          operadores,
+          trending: estado.trending === true, // Las guardadas antes de Trending no tienen el campo
+          ajustes,
+        };
       }
 
       // De una lista guardada, los filtros que la pantalla puede representar. Lo que se ajusta se dice.
@@ -2309,8 +2326,9 @@ filtros estructurados para profesionales sanitarios
 
         mostrarQueryFinal();
       });
-      // 14. Banco de preguntas y ejemplos: assets/js/banco-buscar-pubmed.js, con estas dos funciones
+      // 14. Banco de preguntas y ejemplos: assets/js/banco-buscar-pubmed.js, con estas tres funciones
       window.busquedaEnPantalla = busquedaEnPantalla;
+      window.busquedaRecuperable = busquedaRecuperable;
       window.aplicarBusqueda = aplicarBusqueda;
 
       // 15. Aviso de idioma. Espera a que se deje de escribir: a media palabra saltaría sin motivo.
@@ -2972,6 +2990,7 @@ filtros estructurados para profesionales sanitarios
       <div class="banco-modos" role="group" aria-label="Qué preguntas">
         <button type="button" data-modo="areas">Preguntas de consulta</button>
         <button type="button" data-modo="momentos">Preguntas sobre mi tema</button>
+        <button type="button" data-modo="mias" hidden>Mis búsquedas</button>
       </div>
       <div id="bancoConTema" hidden>
         <label for="bancoTema">Tema, en inglés. Si está en la lista, también en español</label>
@@ -2983,16 +3002,17 @@ filtros estructurados para profesionales sanitarios
         <p class="banco-nota" id="bancoSintaxis" hidden>Tu tema ya lleva operadores o campos: se busca tal como está escrito.</p>
       </div>
       <p class="banco-aviso" id="bancoAviso" role="status"></p>
+      <p class="banco-nota" id="bancoMias" hidden>Las que has guardado en este navegador, la última primero.</p>
       <div class="banco-grupos" id="bancoGrupos" role="group" aria-label="Apartados"></div>
       <div class="banco-ajustes">
         <label>Fecha <select id="bancoFecha"></select></label>
         <label>Revistas <select id="bancoRevistas"></select></label>
       </div>
       <ul class="banco-lista" id="bancoLista"></ul>
-      <p class="banco-nota">La cifra abre los artículos en PubMed. La pregunta se carga en la página, para que la
-        ajustes; las que dicen «compara filtros» encienden además la cifra de cada filtro. Las preguntas sobre tu tema parten de la
-        <a href="https://doi.org/10.1136/bmj.321.7258.429" target="_blank" rel="noopener">clasificación de Ely</a>, hecha
-        con preguntas reales de médicos de familia.</p>
+      <p class="banco-nota">La cifra abre los artículos en PubMed. El texto la carga en la página, para que la
+        ajustes. <span id="bancoNotaPreguntas">Las que dicen «compara filtros» encienden además la cifra de cada filtro. Las
+        preguntas sobre tu tema parten de la <a href="https://doi.org/10.1136/bmj.321.7258.429" target="_blank"
+          rel="noopener">clasificación de Ely</a>, hecha con preguntas reales de médicos de familia.</span></p>
     </div>
   </dialog>
 
@@ -3289,7 +3309,7 @@ filtros estructurados para profesionales sanitarios
   <script defer src="/assets/js/analisis-buscar-pubmed.js?v=20261231-1"></script>
   <script defer src="/assets/js/frase-buscar-pubmed.js?v=20261231-1"></script>
   <script defer src="/assets/js/banco-datos-buscar-pubmed.js?v=20261231-1"></script>
-  <script defer src="/assets/js/banco-buscar-pubmed.js?v=20261231-1"></script>
+  <script defer src="/assets/js/banco-buscar-pubmed.js?v=20261231-2"></script>
 </body>
 
 </html>
