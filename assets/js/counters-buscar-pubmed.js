@@ -423,8 +423,10 @@
   function setupSearchInputListener() {
     if (!searchInput) return;
     searchInput.addEventListener("input", debouncedUpdateCounters);
-    // Mientras se escribe, la cifra que hay es la de la consulta anterior.
+    // Mientras se escribe, la cifra que hay es la de la consulta anterior. Se aborta también la que esté en
+    // camino: si llegara durante la espera, se pintaría junto a los términos nuevos.
     searchInput.addEventListener("input", () => {
+      currentAbortController?.abort();
       if (persistentSearchCountDisplay) persistentSearchCountDisplay.textContent = 'Calculando resultados...';
     });
     console.log("Listener del input de búsqueda configurado.");

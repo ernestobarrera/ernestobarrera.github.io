@@ -9,9 +9,9 @@
   const NOMBRE_CATEGORIA = { methodology: "Metodología", clinical: "Clínico", scope: "Ámbito", journals: "Revistas" };
   // Estos filtros se llaman como lo que dejan, pero actúan quitando lo contrario: «EXCEPTO Humanos» sería falso.
   const LO_QUE_EXCLUYE = {
-    humans: "estudios solo en animales",
-    adults: "estudios solo en menores",
-    ocde: "estudios solo en países de fuera de la OCDE",
+    humans: "artículos identificados con animales y no con humanos",
+    adults: "artículos identificados con menores y no con adultos",
+    ocde: "artículos identificados con países de fuera de la OCDE y no de dentro",
   };
   const TIPOS = [
     { id: "guia", nombre: "Guías de práctica clínica", uso: "Orientarte en recomendaciones", q: "(guideline[pt] OR practice guideline[pt])", criterio: "Etiquetas de guía de PubMed. Un cero no descarta guías sin esta etiqueta ni recomendaciones de otras fuentes." },
@@ -103,7 +103,8 @@
       }
       excl.forEach((f) => lineas.push({ op: "EXCEPTO", texto: LO_QUE_EXCLUYE[f] || "lo que excluye «" + window.etiquetaFiltro(f) + "»", grupo: NOMBRE_CATEGORIA[cat] || cat }));
     });
-    if (estado.trending) lineas.push({ op: "Y", texto: "Trending · PubMed", grupo: "Modificador" });
+    // Si los términos ya lo llevan escrito, constructQuery no lo añade.
+    if (estado.trending && !/trending\[sb\]/i.test(estado.termino)) lineas.push({ op: "Y", texto: "Trending · PubMed", grupo: "Modificador" });
     if (estado.fecha) lineas.push({ op: "Y", texto: `publicado en los últimos ${estado.fecha} días`, grupo: "Fecha" });
     return lineas;
   }

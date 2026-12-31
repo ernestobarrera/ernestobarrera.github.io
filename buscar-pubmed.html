@@ -1624,6 +1624,8 @@ filtros estructurados para profesionales sanitarios
           btn.title = "No se pudo cargar este filtro" + (variante ? " (versión " + (variante[1] === "sensible" ? "S" : "E") + ")" : "") + ": si lo activas, no entrará en la consulta.";
         });
         mostrarQueryFinal();
+        // Un filtro pulsado antes de llegar su fichero entra ahora en la consulta: el recuento, también.
+        if (activeFilters.size) window.triggerPubMedCounterUpdate?.();
 
         document
           .querySelectorAll(".filter-button")
@@ -1927,16 +1929,18 @@ filtros estructurados para profesionales sanitarios
       // PubMed lee de izquierda a derecha, sin prioridad entre operadores. Un filtro con un operador fuera
       // de paréntesis (Perlas acaba en «AND "last 5 years"[dp]») aplicaba ese trozo también a los filtros que
       // llevaba delante: sumar Perlas a Atención Primaria bajaba de 83.152 a 40.184 (31/12/2026, «heart failure»).
-      // Solo se envuelve al unir dos o más, para que las demás consultas salgan idénticas.
+      // Solo se envuelve al unir dos o más. Queda sin envolver el que ya es un único paréntesis de principio
+      // a fin; ante cualquier duda (comillas sin cerrar, otra sintaxis) se envuelve, que nunca cambia nada.
       function comoUnidad(filtro) {
-        let nivel = 0, comillas = false, fuera = "";
-        for (const c of filtro) {
+        let nivel = 0, comillas = false;
+        for (let i = 0; i < filtro.length; i++) {
+          const c = filtro[i];
           if (c === '"') comillas = !comillas;
           else if (!comillas && c === "(") nivel++;
           else if (!comillas && c === ")") nivel--;
-          fuera += nivel === 0 && !comillas && c !== ")" && c !== '"' ? c : " ";
+          if (nivel === 0) return i > 0 && i === filtro.length - 1 ? filtro : `(${filtro})`;
         }
-        return /\b(?:AND|OR|NOT)\b|\|/.test(fuera) ? `(${filtro})` : filtro;
+        return `(${filtro})`;
       }
 
       // opciones.sinRevistas: la misma consulta sin la categoría de revistas. La usa el contador
@@ -1980,8 +1984,10 @@ filtros estructurados para profesionales sanitarios
                 : categoryQuery;
             }
 
+            // PubMed descarta un NOT que abre la consulta y busca justo lo excluido: «Humanos» sin términos
+            // daba los 5,8 millones de artículos de animales. all[sb] es todo PubMed.
             notFilters.forEach((filter) => {
-              query = query ? `(${query}) ${filter}` : filter;
+              query = query ? `(${query}) ${filter}` : `all[sb] ${filter}`;
             });
           }
         });

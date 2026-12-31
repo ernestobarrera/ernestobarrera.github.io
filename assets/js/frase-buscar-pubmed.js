@@ -33,11 +33,12 @@
     return limpio.length > LARGO_MAXIMO ? limpio.slice(0, LARGO_MAXIMO).trimEnd() + "…" : limpio;
   }
 
-  function pintarFrase(estado) {
+  function pintarFrase(estado, consulta) {
     const termino = terminoVisible(estado.termino);
-    const lineas = window.__analisisPubMed.composicion({ ...estado, termino }).slice(1);
+    const lineas = window.__analisisPubMed.composicion(estado).slice(1);
     frase.textContent = "";
-    frase.hidden = lineas.length === 0; // Con los términos solos repetiría la caja
+    // Con los términos solos repetiría la caja, y sin consulta (solo una fecha) no hay nada que buscar.
+    frase.hidden = lineas.length === 0 || !consulta;
     if (frase.hidden) return;
     frase.append("Vas a buscar: ", crear("span", termino ? `«${termino}»` : "todo PubMed", "frase-termino"));
     lineas.forEach((l) => {
@@ -89,40 +90,44 @@
     deTipo(d.avisos, "quotedphrasesnotfound").forEach((t) => textos.push(
       `PubMed no encuentra la frase exacta ${t}` + (traduccion.includes(t.toLowerCase()) ? "." : " y ha buscado sus palabras sueltas.")));
     deTipo(d.errores, "fieldsnotfound").forEach((t) => textos.push(`PubMed no reconoce el campo «${t}».`));
+    deTipo(d.avisos, "outputmessages").filter((t) => !/^No items found\.?$/i.test(t)).forEach((t) => textos.push(`Aviso de PubMed: ${t}`));
     return textos;
   }
 
-  async function actualizarAvisos(estado, consulta) {
-    control?.abort();
+  async function actualizarAvisos(lista, consulta) {
     control = new AbortController();
     const { signal } = control;
-    avisos.textContent = "";
     if (!consulta) return;
     const contar = (q) => window.PubMedConsultas.contar(q, signal).catch(() => null);
-    const pintados = grupos(estado).map((g) => ({ g, ...pintarGrupo(g) }));
+    const pintados = lista.map((g) => ({ g, ...pintarGrupo(g) }));
 
     const d = await contar(consulta);
     if (signal.aborted) return;
     const cifra = (r) => (r ? num(r.count) : "sin calcular");
     pintados.forEach((p) => { p.actual.textContent = cifra(d); });
-    if (d) avisos.prepend(...textosDeAviso(d).map((t) => crear("p", "⚠ " + t, "frase-aviso")));
+    const dichos = d ? textosDeAviso(d) : [];
+    avisos.prepend(...dichos.map((t) => crear("p", "⚠ " + t, "frase-aviso")));
 
     for (const p of pintados) {
       const r = await contar(p.g.consulta);
       if (signal.aborted) return;
-      p.alternativa.textContent = cifra(r);
+      // Con un aviso que la otra cifra no tiene, PubMed no ha ejecutado lo mismo: no son comparables.
+      p.alternativa.textContent = cifra(r && textosDeAviso(r).every((t) => dichos.includes(t)) ? r : null);
     }
   }
 
   function alCambiar(e) {
+    const { consulta } = e.detail;
     const estado = window.estadoBusqueda();
-    pintarFrase(estado);
+    pintarFrase(estado, consulta);
+    // Se componen ya, con los mismos filtros que la consulta: tras la espera podría haber llegado otro fichero.
+    const lista = grupos(estado);
     control?.abort(); // Las cifras de la consulta anterior no pueden quedarse junto a la frase nueva
     avisos.textContent = "";
     clearTimeout(espera);
     const escribiendo = estado.termino !== terminoAnterior;
     terminoAnterior = estado.termino;
-    espera = setTimeout(() => actualizarAvisos(estado, e.detail.consulta), escribiendo ? ESPERA_AL_ESCRIBIR_MS : ESPERA_AL_PULSAR_MS);
+    espera = setTimeout(() => actualizarAvisos(lista, consulta), escribiendo ? ESPERA_AL_ESCRIBIR_MS : ESPERA_AL_PULSAR_MS);
   }
 
   frase = document.getElementById("fraseBusqueda");

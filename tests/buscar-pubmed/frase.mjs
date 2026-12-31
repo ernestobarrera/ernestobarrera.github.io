@@ -10,7 +10,8 @@
  *   G. Con dos filtros de una categoría da las cifras de O y de Y, de las consultas exactas, y el botón cambia
  *      el operador de verdad. El O de partida no cambia.
  *   W. Lo que PubMed no encuentra se dice sin abrir el panel.
- *   V. Una cifra de la consulta anterior nunca queda junto a la frase nueva.
+ *   V. Una cifra de la consulta anterior nunca queda junto a la frase nueva, aunque llegue tarde.
+ *   L. Con filtros a medio cargar, las dos cifras salen de los mismos filtros, y al llegar se recalculan.
  *
  * QUÉ NO PRUEBA: PubMed. Los filtros son ficticios y las respuestas, inventadas con la forma de las reales
  * (vistas el 31/12/2026).
@@ -40,6 +41,7 @@ const NO_CARGA = 'qualitative';
 const recuento = (q) => [...q].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 90007, 7) + 10000; // Distinto para cada consulta
 const cifra = (q) => String(recuento(q)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const enviadas = [];
+let retener = null; // { si: texto que retiene la respuesta, soltar }
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
@@ -52,13 +54,14 @@ await page.route('**/pubmed-filters/filters/**', (r) => {
   if (id === NO_CARGA) return r.fulfill({ status: 404, body: '' });
   return r.fulfill({ contentType: 'text/plain', body: `${EXCLUSIONES.includes(id) ? 'NOT ' : ''}(${id}[tw])` });
 });
-await page.route('**/eutils.ncbi.nlm.nih.gov/**', (r) => {
+await page.route('**/eutils.ncbi.nlm.nih.gov/**', async (r) => {
   const term = new URLSearchParams(r.request().postData() ?? new URL(r.request().url()).search).get('term');
   enviadas.push(term);
+  if (retener && term.includes(retener.si)) await new Promise((ok) => { retener.soltar = ok; });
   const res = { count: String(recuento(term)), querytranslation: term };
   if (term.includes('zzpalabra')) Object.assign(res, { querytranslation: 'gout', errorlist: { phrasesnotfound: ['zzpalabra'], fieldsnotfound: [] } });
   if (term.includes('zzfrase')) Object.assign(res, { querytranslation: 'gout AND (zzfrase[All Fields] AND rara[All Fields])', warninglist: { phrasesignored: ['the'], quotedphrasesnotfound: ['"zzfrase rara"'], outputmessages: ['No items found.'] } });
-  r.fulfill({ contentType: 'application/json', body: JSON.stringify({ esearchresult: res }) });
+  await r.fulfill({ contentType: 'application/json', body: JSON.stringify({ esearchresult: res }) }).catch(() => {}); // La pudo abortar la página
 });
 await page.goto(`http://127.0.0.1:${servidor.address().port}/buscar-pubmed.html`);
 await page.waitForFunction(() => Object.keys(window.filterMap ?? {}).length >= 120);
@@ -113,7 +116,7 @@ await filtro('jnl_cardiology'); await filtro('jnl_neurology');
 await filtro('pediatrics');
 await conCifras();
 r = await leer();
-comprobar('F5', r.frase === 'Vas a buscar: «heart failure» Y (Atención Primaria (S) O Geriatría (S) O Pediatría) EXCEPTO estudios solo en animales Y revistas (Cardiology O Neurology) Y Trending · PubMed Y últimos 5 años', r.frase);
+comprobar('F5', r.frase === 'Vas a buscar: «heart failure» Y (Atención Primaria (S) O Geriatría (S) O Pediatría) EXCEPTO artículos identificados con animales y no con humanos Y revistas (Cardiology O Neurology) Y Trending · PubMed Y últimos 5 años', r.frase);
 comprobar('F9', await page.evaluate((ids) => ids.every((f) => {
   const { categorias, operadores } = window.estadoBusqueda();
   const l = window.__analisisPubMed.composicion({ termino: 'x', activos: new Set([f]), categorias, operadores })[1];
@@ -140,10 +143,74 @@ comprobar('V2', await page.textContent('#persistentSearchCountText') === 'Calcul
 await page.waitForSelector('.frase-aviso');
 r = await leer();
 comprobar('W2', r.avisos.join() === '⚠ PubMed no encuentra la frase exacta "zzfrase rara" y ha buscado sus palabras sueltas.', r.avisos.join('|'));
+await pulsar('#resetButton');
+await filtro('humans');
+r = await leer();
+comprobar('F10', r.frase === 'Vas a buscar: todo PubMed EXCEPTO artículos identificados con animales y no con humanos' && r.consulta === 'all[sb] NOT (humans[tw])',
+  `una exclusión sin términos resta de todo PubMed, y así se envía: ${r.consulta}`);
+await pulsar('#resetButton');
+await page.selectOption('#dateRange', '7');
+r = await leer();
+comprobar('F11', r.frase === '' && r.consulta === '', 'con solo una fecha no hay consulta, y no se anuncia ninguna');
+await pulsar('#resetButton');
+await escribir('gout[ti] OR trending[sb]');
+await pulsar('#btn_trending');
+r = await leer();
+comprobar('F12', r.frase === '' && r.consulta === 'gout[ti] OR trending[sb]', 'Trending ya escrito: no se anuncia como añadido');
+
+await pulsar('#resetButton');
+retener = { si: 'tardona' };
+await escribir('tardona');
+await page.waitForFunction(() => document.getElementById('persistentSearchCountText').textContent === 'Calculando resultados...');
+for (let i = 0; i < 40 && !retener.soltar; i++) await page.waitForTimeout(100);
+await escribir('heart attack');
+const soltada = !!retener.soltar;
+retener.soltar?.(); retener = null;
+await page.waitForTimeout(500); // Menos que la espera al escribir: la nueva aún no se ha pedido
+const tardio = await page.textContent('#persistentSearchCountText');
+comprobar('V3', soltada && !/\d/.test(tardio), `la respuesta tardía de lo anterior no se pinta: «${tardio}»`);
+await page.waitForFunction((c) => document.getElementById('persistentSearchCountText').textContent.startsWith(c), cifra('heart attack')).then(() => true, () => false)
+  .then((ok) => comprobar('V4', ok, 'y después sale la de lo nuevo'));
+
+await pulsar('#resetButton');
 await escribir('<img src=x onerror=alert(1)>');
 await filtro('pediatrics');
 comprobar('W3', await page.locator('#fraseBusqueda img').count() === 0, 'lo escrito se muestra como texto');
 comprobar('E', errores.filter((e) => /frase/.test(e)).length === 0, `sin errores de JavaScript propios (${errores.length} en la página)`);
+
+// Otra carga, con un filtro que tarda y otro que tarda más
+{
+  const p = await browser.newPage();
+  const sueltas = {};
+  await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, (x) => x.abort());
+  await p.route('**/pubmed-filters/filters/**', async (x) => {
+    const id = x.request().url().split('/').pop().replace('.txt', '');
+    if (id === 'pediatrics' || id === 'spanish') await new Promise((ok) => { sueltas[id] = ok; });
+    await x.fulfill({ contentType: 'text/plain', body: `(${id}[tw])` });
+  });
+  const pedidas = [];
+  await p.route('**/eutils.ncbi.nlm.nih.gov/**', (x) => {
+    const term = new URLSearchParams(x.request().postData() ?? new URL(x.request().url()).search).get('term');
+    pedidas.push(term);
+    x.fulfill({ contentType: 'application/json', body: JSON.stringify({ esearchresult: { count: String(recuento(term)), querytranslation: term } }) });
+  });
+  await p.goto(`http://127.0.0.1:${servidor.address().port}/buscar-pubmed.html`);
+  await p.waitForFunction(() => Object.keys(window.filterMap ?? {}).length >= 118);
+  await p.evaluate(() => {
+    document.getElementById('searchTerm').value = 'gout';
+    for (const s of ['[data-base="primary"]', '[data-base="geriatrics"]', '[data-type="pediatrics"]']) document.querySelector('.filter-button' + s).click();
+  });
+  sueltas.pediatrics(); // Llega durante la espera de la frase
+  await p.waitForFunction(() => !!window.filterMap.pediatrics);
+  await p.waitForFunction(() => { const g = [...document.querySelectorAll('.frase-grupo b')]; return g.length && g.every((b) => b.textContent !== '…'); }).catch(() => {});
+  const g1 = await p.textContent('.frase-grupo').catch(() => '');
+  const [dosO, dosY] = ['OR', 'AND'].map((o) => `(gout) AND ((primary_sensible[tw]) ${o} (geriatrics_sensible[tw]))`);
+  comprobar('L1', g1.includes(cifra(dosO)) && g1.includes(cifra(dosY)), `las dos cifras, de los mismos dos filtros: ${g1}`);
+  sueltas.spanish();
+  const tres = dosO.replace('))', ') OR (pediatrics[tw]))');
+  const ok = await p.waitForFunction((c) => document.getElementById('persistentSearchCountText').textContent.startsWith(c) && document.querySelector('.frase-grupo b')?.textContent === c, cifra(tres), { timeout: 8000 }).then(() => true, () => false);
+  comprobar('L2', ok, `al completarse la carga, recuento y frase pasan a los tres: ${await p.textContent('#persistentSearchCountText')}`);
+}
 
 await browser.close();
 servidor.close();

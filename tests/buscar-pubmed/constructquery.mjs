@@ -273,7 +273,7 @@ if (!hayTrending) {
     const antes = { ...window.filterMap };
     window.filterMap.pearls = '(pearls[tw]) AND "last 5 years"[dp]';
     window.filterMap.nursing = '(nursing[tw]) NOT "a (b OR c"[ti]';
-    window.filterMap.geriatrics_sensible = '"aged OR old"[ti]'; // El operador va entre comillas: no cuenta
+    window.filterMap.geriatrics_sensible = '"aged OR old"[ti]';
     const q = (...f) => window.constructQuery('gout', { activos: new Set(f) });
     const r = { dos: q('primary_sensible', 'pearls'), uno: q('pearls'), tres: q('primary_sensible', 'nursing', 'geriatrics_sensible') };
     Object.assign(window.filterMap, antes);
@@ -282,8 +282,8 @@ if (!hayTrending) {
   comprobar('P1', conOperadorFuera.dos === '(gout) AND ((primary_sensible[tw]) OR ((pearls[tw]) AND "last 5 years"[dp]))',
     `junto a otro, va como una unidad: ${conOperadorFuera.dos}`);
   comprobar('P2', conOperadorFuera.uno === '(gout) AND ((pearls[tw]) AND "last 5 years"[dp])', `solo, sale como antes: ${conOperadorFuera.uno}`);
-  comprobar('P3', conOperadorFuera.tres === '(gout) AND ((primary_sensible[tw]) OR ((nursing[tw]) NOT "a (b OR c"[ti]) OR "aged OR old"[ti])',
-    `lo que va entre comillas no cuenta: ${conOperadorFuera.tres}`);
+  comprobar('P3', conOperadorFuera.tres === '(gout) AND ((primary_sensible[tw]) OR ((nursing[tw]) NOT "a (b OR c"[ti]) OR ("aged OR old"[ti]))',
+    `unos paréntesis entre comillas no engañan, y ante la duda se envuelve: ${conOperadorFuera.tres}`);
 }
 
 await browser.close();
