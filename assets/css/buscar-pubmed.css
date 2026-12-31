@@ -1367,6 +1367,14 @@ a.banco-cifra {
   font-weight: bold;
 }
 
+.banco-lista[inert] {
+  opacity: 0.5;
+}
+
+a.banco-cifra.banco-pendiente {
+  font-weight: normal;
+}
+
 a.banco-cifra i {
   font-size: 0.75rem;
 }

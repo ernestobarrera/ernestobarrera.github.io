@@ -2,11 +2,12 @@
  * Atrás y adelante entre las búsquedas de buscar-pubmed.html, con las flechas de la página o las del navegador.
  *
  * Cada cambio (un filtro, la fecha, el orden, una pregunta del banco, «Limpiar») es un paso. Lo que se escribe
- * cuenta como uno solo cuando se deja de escribir. La dirección es siempre la de la búsqueda en pantalla, con
+ * de un tirón es uno solo: se abre con la primera letra y se va poniendo al día. La dirección es siempre la de la búsqueda en pantalla, con
  * el formato de enlace-buscar-pubmed.js; las notas (#) no van en ella, sino en el estado que el navegador
  * guarda de cada paso.
  *
- * Lo guarda el navegador con la pestaña: aguanta una recarga y se pierde al cerrarla. Aquí no hay copia de las
+ * Lo guarda el navegador con la pestaña: aguanta una recarga y suele perderse al cerrarla, salvo que restaure
+ * la sesión. Aquí no hay copia de las
  * búsquedas, solo el número del último paso, para saber si hay adelante. Los enlaces los abre la página
  * (abrirEnlace): un paso con estado propio no es un enlace.
  */
@@ -14,7 +15,8 @@
 document.addEventListener("DOMContentLoaded", async function () {
   "use strict";
 
-  const ESPERA_AL_ESCRIBIR_MS = 1000;
+  const FIN_DEL_TIRON_MS = 1000;
+  const AL_DIA_MS = 400; // Safari admite unos 100 cambios de dirección cada 30 segundos
   const CLAVE_ULTIMO = "buscar_pubmed_ultimo_paso";
   const atras = document.getElementById("btn_atras"), adelante = document.getElementById("btn_adelante");
   const caja = document.getElementById("searchTerm");
@@ -24,7 +26,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   // La huella depende de que los filtros hayan cargado, no de lo que se ha elegido
   const clave = (b) => JSON.stringify({ ...b, huella: "" });
   let paso = 0, ultimo = 0, anotada = enPantalla(), vista = anotada;
-  let listo = false, aplicando = false, tecleando = false, textoPendiente = false, espera;
+  let listo = false, aplicando = false, tecleando = false, tiron = false, espera, puestaAlDia, finDelTiron;
 
   function leerUltimo() {
     try { return Number(sessionStorage.getItem(CLAVE_ULTIMO)) || 0; } catch { return 0; }
@@ -43,39 +45,71 @@ document.addEventListener("DOMContentLoaded", async function () {
     return enlace && !enlace.desconocido ? location.pathname + location.search : location.href;
   }
 
+  // Un paso nuevo o, si no, el que hay puesto al día. Si el navegador no lo admite, no se cuenta.
   function escribir(b, nuevo) {
+    const numero = nuevo ? paso + 1 : paso;
     try {
-      history[nuevo ? "pushState" : "replaceState"]({ busqueda: b, paso }, "", direccion(b));
-    } catch { /* Safari limita cuántos admite por minuto: ese paso no se podrá recuperar */ }
+      history[nuevo ? "pushState" : "replaceState"]({ busqueda: b, paso: numero }, "", direccion(b));
+    } catch {
+      return false;
+    }
+    if (nuevo) ultimo = numero;
+    paso = numero;
     anotada = b;
     pintar();
+    return true;
   }
+
+  const sinAnotar = () => clave(vista) !== clave(anotada);
 
   function anotar() {
     clearTimeout(espera);
-    textoPendiente = false;
-    const mia = !!history.state?.busqueda;
-    if (mia && clave(vista) === clave(anotada)) return;
-    ultimo = ++paso;
-    escribir(vista, mia); // Un enlace pegado en la barra ya ha abierto su paso: solo falta anotarlo
-    if (mia) document.getElementById("avisoEnlace").textContent = "";
+    if (!history.state?.busqueda) { // Un enlace pegado en la barra ya ha abierto su paso: solo falta anotarlo
+      ultimo = ++paso;
+      escribir(vista, false);
+    } else if (sinAnotar()) {
+      escribir(vista, true);
+      document.getElementById("avisoEnlace").textContent = "";
+    }
+  }
+
+  function soltarTiron() {
+    clearTimeout(puestaAlDia);
+    clearTimeout(finDelTiron);
+    puestaAlDia = undefined;
+    tiron = false;
+  }
+  function cerrarTiron() {
+    if (tiron && sinAnotar()) escribir(vista, false);
+    soltarTiron();
+  }
+
+  function alEscribir() {
+    if (!tiron) {
+      anotar();
+      tiron = !sinAnotar(); // Si no se ha podido abrir, lo intentará la letra siguiente
+    } else {
+      puestaAlDia ??= setTimeout(() => {
+        puestaAlDia = undefined;
+        if (sinAnotar()) escribir(vista, false);
+      }, AL_DIA_MS);
+    }
+    clearTimeout(finDelTiron);
+    finDelTiron = setTimeout(cerrarTiron, FIN_DEL_TIRON_MS);
   }
 
   function alCambiar() {
     if (!listo || aplicando) return;
     const ahora = enPantalla();
     if (clave(ahora) === clave(vista) && history.state?.busqueda) return;
-    if (textoPendiente && !tecleando) anotar(); // Lo escrito es un paso y lo que viene después, otro
+    if (!tecleando) cerrarTiron(); // Lo escrito es un paso y lo que viene después, otro
     vista = ahora;
-    textoPendiente = tecleando;
+    if (tecleando) return alEscribir();
     clearTimeout(espera);
-    // Al pulsar, tras el cambio entero: poner una búsqueda completa avisa más de una vez
-    espera = setTimeout(anotar, tecleando ? ESPERA_AL_ESCRIBIR_MS : 0);
+    espera = setTimeout(anotar, 0); // Tras el cambio entero: poner una búsqueda completa avisa más de una vez
   }
 
   function recuperar(b) {
-    clearTimeout(espera);
-    textoPendiente = false;
     aplicando = true;
     document.dispatchEvent(new Event("busqueda-recuperada"));
     const ajustes = window.aplicarBusqueda(b);
@@ -86,11 +120,13 @@ document.addEventListener("DOMContentLoaded", async function () {
   }
 
   caja.addEventListener("input", () => { tecleando = true; setTimeout(() => { tecleando = false; }, 0); }, true);
-  caja.addEventListener("change", () => { if (textoPendiente) anotar(); });
-  document.addEventListener("visibilitychange", () => { if (document.hidden && textoPendiente) anotar(); });
+  caja.addEventListener("change", cerrarTiron);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) cerrarTiron(); });
   document.addEventListener("consulta-cambiada", alCambiar);
 
   window.addEventListener("popstate", (e) => {
+    clearTimeout(espera);
+    soltarTiron(); // El navegador ya está en otro paso: poner al día sería escribir encima de él
     if (!listo || !e.state?.busqueda) return; // Un enlace pegado o un ancla de la página
     paso = e.state.paso;
     document.getElementById("banco").close(); // Abierto, taparía el cambio
@@ -99,7 +135,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   });
 
   const mover = (boton, cuanto) => boton.addEventListener("click", () => {
-    if (textoPendiente) anotar();
+    cerrarTiron();
     if (boton.getAttribute("aria-disabled") !== "true") history.go(cuanto);
   });
   mover(atras, -1);

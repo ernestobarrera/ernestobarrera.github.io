@@ -4,12 +4,14 @@
  * Usa la red y se lanza a mano al tocar assets/js/banco-datos-buscar-pubmed.js:
  *
  *   node tests/buscar-pubmed/banco-real.mjs [--titulos] [--tema "gout"] [id…]
+ *   node tests/buscar-pubmed/banco-real.mjs --temas        los temas, uno a uno (un minuto)
  *
  * Con --titulos, los tres primeros por relevancia: la cifra no dice si la pregunta está bien traducida.
  * Falla una pregunta concreta sin resultados, que PubMed no entiende entera o que no cabe en un enlace, un
- * tema sin resultados y un descriptor que PubMed no conoce (MeSH cambia cada año). Las genéricas se cuentan con --tema y solo se muestran.
+ * descriptor que PubMed no conoce (MeSH cambia cada año) y una pregunta que no encuentra su referencia:
+ * un artículo que la responde, elegido por su título y no con la propia búsqueda. Las genéricas se cuentan con --tema y solo se muestran.
  *
- * QUÉ NO PRUEBA: que los artículos respondan a la pregunta. Eso se lee.
+ * QUÉ NO PRUEBA: que los demás artículos respondan a la pregunta. Eso se lee.
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -29,8 +31,15 @@ const window = {};
 Function('window', readFileSync(join(ROOT, 'assets/js/banco-datos-buscar-pubmed.js'), 'utf8'))(window);
 const BANCO = window.BancoPubMed;
 
+// Sin su fecha: la ventana avanza cada día y la referencia no
+const REFERENCIAS = {
+  'continuidad': 40355250, 'omeprazol-retirar': 35183361, 'isglt2-icfep': 36041474, 'caidas': 38833246, 'antidepresivo-retirar': 33886130,
+  'itu-recurrente': 37068952, 'hierro-alterno': 29032957, 'cervix-autotoma': 30518635, 'psa-cribado': 30185521, 'conjuntivitis-antibiotico': 36912752,
+  'helicobacter-guias': 39626064, 'epoc-guias': 41198528, 'bronquitis-antibiotico': 28626858, 'asma-demanda': 29768149,
+};
+
 const genericas = BANCO.momentos.flatMap((g) => g.preguntas), concretas = BANCO.areas.flatMap((g) => g.preguntas);
-const lista = (tema ? genericas.map((p) => ({ ...p, termino: BANCO.estrategia(tema) ?? tema })) : concretas).filter((p) => !ids.length || ids.includes(p.id));
+const lista = (tema ? genericas.map((p) => ({ ...p, termino: p.acota ? `(${BANCO.estrategia(tema) ?? tema}) AND ${p.acota}` : BANCO.estrategia(tema) ?? tema })) : concretas).filter((p) => !ids.length || ids.includes(p.id));
 
 const filterMap = {};
 const categoriaDe = (id) => Object.keys(categories).find((c) => categories[c].includes(id));
@@ -65,6 +74,15 @@ async function pedir(servicio, campos) {
 }
 
 let fallos = 0;
+if (args.includes('--temas')) {
+  await Promise.all(BANCO.temas.map(async (t) => {
+    const r = (await pedir('esearch', { term: t.termino, retmax: '0' })).esearchresult;
+    const mal = Number(r.count) < 50 || r.errorlist?.phrasesnotfound?.length;
+    if (mal) { fallos++; console.log(`FAIL ${r.count}  ${t.id}  ${r.errorlist?.phrasesnotfound ?? ''}`); }
+  }));
+  console.log(`${BANCO.temas.length} temas, ${fallos} fallos`);
+  process.exit(fallos ? 1 : 0);
+}
 const lineas = await Promise.all(lista.map(async (p) => {
   const r = (await pedir('esearch', { term: componer(p), retmax: titulos ? '3' : '0', sort: 'relevance' })).esearchresult;
   // Lo que PubMed no encuentra de los filtros no es cosa de la pregunta: solo cuenta lo de sus términos.
@@ -82,9 +100,15 @@ const lineas = await Promise.all(lista.map(async (p) => {
 }));
 console.log(lineas.join('\n'));
 if (!tema && !ids.length) {
+  await Promise.all(Object.entries(REFERENCIAS).map(async ([id, pmid]) => {
+    const p = concretas.find((q) => q.id === id);
+    const r = (await pedir('esearch', { term: `(${componer({ ...p, fecha: '' })}) AND ${pmid}[pmid]`, retmax: '0' })).esearchresult;
+    if (Number(r.count) !== 1) { fallos++; console.log(`FAIL ${id}: no encuentra su referencia, PMID ${pmid}`); }
+  }));
+  console.log(`${Object.keys(REFERENCIAS).length} referencias comprobadas`);
   // Todos los descriptores en una sola consulta: el que PubMed no conoce no sale traducido a sí mismo.
   const llano = (t) => t.toLowerCase().replace(/-/g, ' ');
-  const nombres = [...new Set([...concretas.map((p) => p.termino), ...BANCO.temas.map((t) => t[3])].flatMap((q) => [...q.matchAll(/"([^"/]+)(?:\/[^"]+)?"\[(?:majr|mh)/g)].map((m) => m[1])))];
+  const nombres = [...new Set([...concretas.map((p) => p.termino), ...BANCO.temas.map((t) => t.termino)].flatMap((q) => [...q.matchAll(/"([^"/]+)(?:\/[^"]+)?"\[(?:majr|mh)/g)].map((m) => m[1])))];
   const traducida = llano((await pedir('esearch', { term: nombres.map((n) => `"${n}"[mh]`).join(' OR '), retmax: '0' })).esearchresult.querytranslation);
   const mal = nombres.filter((n) => !traducida.includes(`"${llano(n)}"[mesh terms]`)).map((n) => `FAIL descriptor «${n}»: PubMed no lo conoce`);
   console.log(`${nombres.length - mal.length} de ${nombres.length} descriptores reconocidos`);

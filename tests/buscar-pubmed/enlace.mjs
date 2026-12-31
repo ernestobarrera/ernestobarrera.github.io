@@ -203,6 +203,17 @@ const pruebas = [
     await cerrar(p);
   }),
 
+  () => probar('D9', async () => {
+    const p = await equipo({ hash: '#v=1&q=copd&f=gpc', retraso: 1200, esperar: false });
+    await p.waitForFunction(() => /Abriendo/.test(document.getElementById('avisoEnlace').textContent));
+    await p.fill('#searchTerm', 'asthma');
+    await listo(p);
+    await p.waitForTimeout(100);
+    const v = await ver(p);
+    comprobar('D9', v.consulta === 'asthma' && /para no borrar/.test(v.aviso) && /q=asthma/.test(v.hash), 'lo escrito mientras se abre un enlace no se borra, y se dice');
+    await cerrar(p);
+  }),
+
   // --- Dirección y pantalla
   () => probar('P1', async () => {
     const p = await equipo({ hash: '#v=1&q=asthma&f=gpc' });

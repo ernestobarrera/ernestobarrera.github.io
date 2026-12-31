@@ -128,7 +128,7 @@ for (const movil of [true, false]) {
 
   if (!movil) await probar('E1', async () => {
     const ESPERADO = {
-      'otitis-guias': '((acute otitis media[ti] OR ("Otitis Media"[majr:noexp] AND "Acute Disease"[mh])) AND ((gpc[tw]))) AND ("last 1825 days"[dp])',
+      'otitis-guias': '((acute otitis media[ti] OR ("Otitis Media"[majr:noexp] AND "Acute Disease"[mh])) AND (practice guideline[pt] OR guideline[pt] OR consensus statement[pt] OR guideline*[ti] OR consensus[ti] OR recommendation*[ti])) AND ("last 1825 days"[dp])',
       'duloxetina-artrosis': '(((duloxetine[ti] OR "Duloxetine Hydrochloride"[majr]) AND (osteoarthritis[ti] OR "Osteoarthritis"[majr])) AND ((metaanalysis[tw]))) AND ("last 3650 days"[dp])',
       'omeprazol-retirar': '(((proton pump inhibitor*[ti] OR "Proton Pump Inhibitors"[majr]) AND ((deprescription[tw]))) AND ((primary_especifico[tw]))) AND ("last 3650 days"[dp])',
     };
@@ -138,7 +138,7 @@ for (const movil of [true, false]) {
       await vacio();
       await page.click(`[data-ejemplo="${id}"]`);
       const r = await page.evaluate(() => ({ q: document.getElementById('finalQuery').textContent, n: document.querySelectorAll('.filter-button.active').length, a: window.estadoBusqueda().activos.size }));
-      comprobar(`E2 ${id}`, r.q === consulta && r.n === r.a && r.n > 0, `consulta exacta y ${r.n} filtro(s) encendido(s)${r.q === consulta ? '' : `: ${r.q}`}`);
+      comprobar(`E2 ${id}`, r.q === consulta && r.n === r.a, `consulta exacta y ${r.n} filtro(s) encendido(s)${r.q === consulta ? '' : `: ${r.q}`}`);
       comprobar(`E3 ${id}`, !(await page.isVisible('#ejemplos')), 'al cargarlo, los ejemplos se retiran');
     }
     await vacio();
@@ -149,11 +149,11 @@ for (const movil of [true, false]) {
 
 await probar('E5', async () => {
   const page = await abrir(false, 2000);
-  await page.click('[data-ejemplo="otitis-guias"]');
+  await page.click('[data-ejemplo="duloxetina-artrosis"]');
   const durante = await page.evaluate(() => document.getElementById('finalQuery').textContent);
   await page.waitForFunction(() => document.getElementById('finalQuery').textContent !== '', null, { timeout: 15000 });
   const q = await page.evaluate(() => document.getElementById('finalQuery').textContent);
-  comprobar('E5', durante === '' && q.includes('gpc[tw]'), 'con red lenta espera a los filtros, no carga la búsqueda a medias');
+  comprobar('E5', durante === '' && q.includes('metaanalysis[tw]'), 'con red lenta espera a los filtros, no carga la búsqueda a medias');
   await page.context().close();
 });
 await probar('E6', async () => {
