@@ -1919,12 +1919,28 @@ filtros estructurados para profesionales sanitarios
 
       // 9. Funciones de construcción de consultas
 
+      // PubMed lee de izquierda a derecha, sin prioridad entre operadores. Un filtro con un operador fuera
+      // de paréntesis (Perlas acaba en «AND "last 5 years"[dp]») aplicaba ese trozo también a los filtros que
+      // llevaba delante: sumar Perlas a Atención Primaria bajaba de 83.152 a 40.184 (31/12/2026, «heart failure»).
+      // Solo se envuelve al unir dos o más, para que las demás consultas salgan idénticas.
+      function comoUnidad(filtro) {
+        let nivel = 0, comillas = false, fuera = "";
+        for (const c of filtro) {
+          if (c === '"') comillas = !comillas;
+          else if (!comillas && c === "(") nivel++;
+          else if (!comillas && c === ")") nivel--;
+          fuera += nivel === 0 && !comillas && c !== ")" && c !== '"' ? c : " ";
+        }
+        return /\b(?:AND|OR|NOT)\b|\|/.test(fuera) ? `(${filtro})` : filtro;
+      }
+
       // opciones.sinRevistas: la misma consulta sin la categoría de revistas. La usa el contador
       // comparativo de revistas, para que su «de N en total» respete operadores y exclusiones NOT.
       // opciones.activos: otro conjunto de filtros en lugar de los activos. Así el contador de un botón
       // y el panel de análisis componen sus variantes con ESTE constructor, no con una copia: con OR
       // dentro de una categoría, «consulta actual AND filtro» no es lo que da activar el filtro.
       // opciones.sinTrending / opciones.sinFecha: omiten esos modificadores (pasos del panel).
+      // opciones.operadores: { categoría: "AND" | "OR" } en lugar de los de pantalla.
       function constructQuery(term, opciones = {}) {
         const activos = opciones.activos || activeFilters;
         const conTrending = trendingActive && !opciones.sinTrending;
@@ -1939,7 +1955,7 @@ filtros estructurados para profesionales sanitarios
 
         Object.keys(categories).forEach(function (cat) {
           if (opciones.sinRevistas && cat === "journals") return;
-          const operator = categoryOperators[cat];
+          const operator = opciones.operadores?.[cat] ?? categoryOperators[cat];
           // Un filtro que no se pudo cargar queda vacío y no entra en la consulta; no se oculta:
           // filtrosNoAplicados() lo declara y la página lo avisa junto a la consulta final.
           const activeInCat = categories[cat]
@@ -1952,9 +1968,8 @@ filtros estructurados para profesionales sanitarios
             const regularFilters = activeInCat.filter((f) => !/^NOT/.test(f));
 
             if (regularFilters.length > 0) {
-              const categoryQuery = `(${regularFilters.join(
-                ` ${operator} `
-              )})`;
+              const partes = regularFilters.length > 1 ? regularFilters.map(comoUnidad) : regularFilters;
+              const categoryQuery = `(${partes.join(` ${operator} `)})`;
               query = query
                 ? `(${query}) AND ${categoryQuery}`
                 : categoryQuery;

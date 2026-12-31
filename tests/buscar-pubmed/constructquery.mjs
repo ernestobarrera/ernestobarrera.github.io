@@ -17,6 +17,7 @@
  *   2. Con Trending encendido, comprueba la semántica: se añade con AND a todo lo demás, nunca
  *      dentro del OR de una categoría, antes de la fecha, sin duplicarse si ya está escrito, cuenta
  *      en «Filtros activos», se apaga con Limpiar, se guarda y se recupera, y llega a los contadores.
+ *   3. Al unir filtros, cada uno va como una unidad aunque lleve un operador fuera de paréntesis.
  *
  * QUÉ NO PRUEBA. No usa el contenido real de los filtros: cada fichero de pubmed-filters se sustituye
  * por una cadena fija (`(id[tw])`, o `NOT (id[tw])` en los tres filtros de exclusión), para que la
@@ -263,6 +264,26 @@ if (!hayTrending) {
   comprobar('C1', enviados.includes(sinRevistas),
     `con AND y una exclusión NOT, el total comparado es la consulta sin revistas, y se recalcula al pulsar filtros que no son de revistas: ${sinRevistas}${
       enviados.includes(sinRevistas) ? '' : `\n      enviadas: ${JSON.stringify(enviados)}`}`);
+}
+
+// 4. Un filtro con un operador fuera de paréntesis no contagia a sus vecinos: PubMed lee de izquierda a
+// derecha y «(primary OR pearls AND 5 años)» limitaba también Atención Primaria a 5 años.
+{
+  const conOperadorFuera = await page.evaluate(() => {
+    const antes = { ...window.filterMap };
+    window.filterMap.pearls = '(pearls[tw]) AND "last 5 years"[dp]';
+    window.filterMap.nursing = '(nursing[tw]) NOT "a (b OR c"[ti]';
+    window.filterMap.geriatrics_sensible = '"aged OR old"[ti]'; // El operador va entre comillas: no cuenta
+    const q = (...f) => window.constructQuery('gout', { activos: new Set(f) });
+    const r = { dos: q('primary_sensible', 'pearls'), uno: q('pearls'), tres: q('primary_sensible', 'nursing', 'geriatrics_sensible') };
+    Object.assign(window.filterMap, antes);
+    return r;
+  });
+  comprobar('P1', conOperadorFuera.dos === '(gout) AND ((primary_sensible[tw]) OR ((pearls[tw]) AND "last 5 years"[dp]))',
+    `junto a otro, va como una unidad: ${conOperadorFuera.dos}`);
+  comprobar('P2', conOperadorFuera.uno === '(gout) AND ((pearls[tw]) AND "last 5 years"[dp])', `solo, sale como antes: ${conOperadorFuera.uno}`);
+  comprobar('P3', conOperadorFuera.tres === '(gout) AND ((primary_sensible[tw]) OR ((nursing[tw]) NOT "a (b OR c"[ti]) OR "aged OR old"[ti])',
+    `lo que va entre comillas no cuenta: ${conOperadorFuera.tres}`);
 }
 
 await browser.close();
