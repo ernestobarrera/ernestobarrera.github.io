@@ -71,7 +71,7 @@
         #ayuda dt { font-size: .78rem; font-weight: 600; color: var(--primary); margin-top: .6rem; }
         #ayuda dd { margin: .1rem 0 0; }
         #ayuda .boton { margin-top: .9rem; }
-        :is(button, a, summary, input):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+        :is(button, a, summary, input, textarea):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
         /* Tabla */
         .tabla-caja { overflow-x: auto; }
@@ -113,6 +113,20 @@
         .pruebas-switch { display: flex; gap: .75rem; align-items: flex-start; font-size: .88rem; line-height: 1.5; cursor: pointer; }
         .pruebas-switch input { margin-top: .2rem; width: 1.1rem; height: 1.1rem; accent-color: var(--primary); }
 
+        /* Preguntas */
+        .pregunta { margin: 0 0 1rem; font-size: .9rem; line-height: 1.6; color: var(--text-secondary); }
+        .pregunta dt { font-size: .8rem; font-weight: 600; color: var(--primary); margin-top: .8rem; }
+        .pregunta dt:first-child { margin-top: 0; }
+        .pregunta dd { margin: .1rem 0 0; }
+        .pregunta ul { margin: 0; padding-left: 1.1rem; }
+        .pregunta strong { color: var(--text-primary); }
+        .pronto { margin-bottom: 1rem; }
+        .ia-acciones .btn { min-height: 2.35rem; padding: .5rem .8rem; border-radius: 8px; font-size: .85rem; }
+        .ia-aviso { font-size: .8rem; color: var(--text-muted); margin: .6rem 0; }
+        .ia-texto { font-size: .85rem; color: var(--text-secondary); }
+        .ia-texto label { margin: .75rem 0 0; }
+        .ia-texto textarea { width: 100%; box-sizing: border-box; margin-top: .75rem; padding: .8rem; border: 1px solid var(--border-hover); border-radius: 8px; background: var(--bg-dark); color: var(--text-primary); font: inherit; font-size: .82rem; line-height: 1.5; resize: vertical; }
+
         /* Panel de un medicamento o término */
         .drug-panel-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); z-index: 400; opacity: 0; pointer-events: none; transition: opacity .2s; }
         .drug-panel-overlay.open { opacity: 1; pointer-events: auto; }
@@ -142,12 +156,12 @@
             .cifras { grid-template-columns: 1fr 1fr; }
             .cifra { padding: .85rem .9rem; }
             .tarjeta { padding: 1rem; }
-            .tab-bar { gap: 0; justify-content: space-between; }
-            .tab-btn { padding: .7rem .45rem; font-size: .84rem; }
+            .tab-bar { gap: 0; justify-content: space-between; flex-wrap: wrap; }
+            .tab-btn { padding: .7rem .25rem; font-size: .8rem; }
         }
         @media print {
             :root[data-tema="oscuro"] { --bg-dark: #fff; --bg-surface: #fff; --text-primary: #111827; --text-secondary: #374151; --text-muted: #4b5563; --border-default: #d1d5db; --border-hover: #9ca3af; --primary: #036399; }
-            #analytics-gate, .period-bar, .tab-bar, .back-link, .dashboard-actions, .ayuda-btn, .como-tabla, #ayuda, .drug-panel { display: none !important; }
+            #analytics-gate, .period-bar, .tab-bar, .back-link, .dashboard-actions, .ayuda-btn, .como-tabla, .ia-acciones, .ia-aviso, .ia-texto, #ayuda, .drug-panel { display: none !important; }
             .analytics-layout { max-width: none; padding: 0; }
             .tab-panel { display: block !important; }
             .tarjeta, .cifra { break-inside: avoid; }
@@ -418,12 +432,12 @@ const TARJETAS = {
     modo: { icono: 'keyboard', titulo: '¿Cómo se busca?', frase: 'Qué tipo de dato se escribió en la caja.',
         cuenta: 'Solo búsquedas que encontraron algo.', ejemplo: '«Sintrom» es un nombre; «654321», un código nacional.',
         ojo: 'Quedan fuera los clics de Indicaciones y lo que MedCheck pide por su cuenta.' },
-    repetidos: { icono: 'rotate-right', titulo: '¿Qué se consulta una y otra vez?', frase: 'Lo que se buscó o abrió en dos o más días distintos.',
+    repetidos: { icono: 'rotate-right', titulo: '¿Qué se consulta una y otra vez?', frase: 'Cada palabra buscada y cada ficha abierta en dos o más días distintos.',
         cuenta: 'Las veces en total y en cuántos días distintos. Salen como mucho 20, con tres veces o más.', ejemplo: 'Abrir una ficha dos veces el lunes y una el jueves: 3 veces en 2 días.',
-        ojo: 'Repetir puede ser interés, costumbre o una prueba: el dato no lo distingue.' },
-    areas: { icono: 'layer-group', titulo: '¿Qué áreas se consultan en Indicaciones?', frase: 'Los grandes grupos de medicamentos que se pidieron al elegir un problema de salud.',
-        cuenta: 'Cada grupo de medicamentos que pide Indicaciones, según la clasificación ATC de la OMS, que los ordena por órgano o sistema.', ejemplo: 'Elegir «hipertensión» pide varios grupos, y todos suman en «Cardiovascular».',
-        ojo: 'Un clic puede sumar mucho si el problema abarca muchos grupos. Casi todo sale de Indicaciones: lo demás no suele guardar el grupo.' },
+        ojo: 'Dos marcas del mismo medicamento salen por separado: juntas están en «¿Sobre qué grupos se abren fichas?». Repetir puede ser interés, costumbre o una prueba.' },
+    areas: { icono: 'layer-group', titulo: '¿Sobre qué grupos se abren fichas?', frase: 'Los quince grupos de medicamentos a los que se vuelve en más días distintos.',
+        cuenta: 'El grupo de cada medicamento cuya ficha se abrió, según la clasificación ATC de la OMS. Cuenta días distintos y fichas: un medicamento abierto un día es una.', ejemplo: 'Abrir hoy semaglutida y metformina, y mañana metformina: «Antidiabéticos», 2 días y 3 fichas.',
+        ojo: 'Abrir una ficha no demuestra una duda. La pestaña con la que se abre también cuenta; por eso no se dice cuándo la más vista es Datos del medicamento.' },
     situaciones: { icono: 'user-shield', titulo: '¿Qué se consulta sobre embarazo, riñón o edad avanzada?', frase: 'Los medicamentos más consultados en cada situación del paciente.',
         cuenta: 'Lo que se pide al elegir un tema, como «Embarazo», en la pestaña Seguridad. Salen hasta siete por tema.', ejemplo: 'Abrir Seguridad en la ficha del ibuprofeno y elegir «Embarazo».',
         ojo: 'No se sabe si había un paciente delante. Los números salen altos, porque un solo clic puede pedir varios apartados. Antes la situación se marcaba para toda la aplicación, y eso también contaba.' },
@@ -455,15 +469,25 @@ const TARJETAS = {
     copiar: { icono: 'copy', titulo: '¿Qué se copia o se comparte?', frase: 'Por apartado de la ficha técnica: un fragmento o el apartado entero.',
         cuenta: 'Pulsaciones de los botones Copiar y Compartir de la ficha.', ejemplo: 'Copiar dos frases de Posología suma en «Copiar un fragmento».',
         ojo: 'No cuenta lo copiado con el ratón o el teclado, ni se guarda el texto.' },
-    financiacion: { icono: 'euro-sign', titulo: '¿De qué medicamentos se mira la financiación?', frase: 'Hasta seis: los que más veces se abrieron en la pestaña Financiación.',
-        cuenta: 'Veces que se abrió la pestaña en cada medicamento.', ejemplo: 'Abrirla dos veces en el mismo medicamento suma 2.',
+    financiacion: { icono: 'euro-sign', titulo: '¿De qué medicamentos se mira la financiación?', frase: 'Hasta seis: los que en más días se abrieron en la pestaña Financiación.',
+        cuenta: 'En cuántos días distintos se abrió la pestaña de cada medicamento.', ejemplo: 'Abrirla dos veces hoy y una mañana en el mismo medicamento suma 2.',
         ojo: 'Mirar el precio no dice por qué se miró.' },
+    // Preguntas
+    tema: { icono: 'bullseye', titulo: '¿Qué tema merece quedar resuelto?', frase: 'Aquello a lo que se vuelve en muchos días distintos.',
+        cuenta: 'Los grupos abiertos en más días. Para que no mande una tarde de pruebas, se recuenta sin los tres días de más actividad, y solo salen los que aguantan.', ejemplo: 'Un grupo con 50 fichas en una sola tarde no sale; otro con 12 fichas en 12 días, sí.',
+        ojo: 'No dice por qué se vuelve. El texto pide a la IA preguntas para averiguarlo, no que lo suponga.' },
+    silencio: { icono: 'eye-slash', titulo: '¿Qué no estamos viendo?', frase: 'Lo que casi nadie abre aunque se recete mucho, y lo que esta página no puede medir.',
+        cuenta: 'Compara las fichas abiertas con las dosis dispensadas con receta del SNS en todo el país. Sale un grupo si se abre menos de una cuarta parte de lo que daría un reparto igual al de las dosis, tiene cinco fichas o menos y el periodo suma al menos 15 días con fichas abiertas.', ejemplo: 'Un grupo entre los más recetados y ninguna ficha en 90 días.',
+        ojo: 'No hay ninguna razón para que un grupo deba abrirse tanto como se receta: esto solo elige dónde mirar. No es un fallo ni una carencia.' },
+    mejora: { icono: 'screwdriver-wrench', titulo: '¿Qué convendría cambiar en MedCheck?', frase: 'Cómo acaban las búsquedas, si se usan las funciones nuevas y si se termina la guía.',
+        cuenta: 'Reúne cifras que ya están en «Qué se busca» y «Qué se usa».', ejemplo: 'Una función a la vista durante un mes y sin un solo uso.',
+        ojo: 'Usarse poco no es motivo para quitar algo. Y si aún no se ha medido un mes, un cero no significa nada.' },
     // Ajustes
     pruebas: { icono: 'flask-vial', titulo: 'No contar este navegador', frase: 'Para que las pruebas no se mezclen con el uso de verdad.',
         cuenta: 'Nada de lo que se haga en MedCheck con este navegador mientras esté marcado.', ejemplo: 'Marcarlo en el ordenador donde se programa y no en el de la consulta.',
         ojo: 'Vale solo para este navegador y desde que se vuelva a abrir MedCheck. No borra lo ya contado.' },
     exportar: { icono: 'file-export', titulo: 'Llevarse los datos', frase: 'Los del periodo elegido, para una hoja de cálculo o para otro programa.',
-        cuenta: 'El CSV lleva una selección de las cifras; el JSON, todas, incluidas algunas que aquí no se ven. Son sumas: no hay una línea por visita.', ejemplo: 'El CSV se abre con Excel; el JSON lo leen otros programas.',
+        cuenta: 'El CSV lleva una selección de las cifras; el JSON, todas, incluidas algunas que aquí no se ven. No hay una línea por visita, pero el JSON dice qué fichas se abrieron cada día.', ejemplo: 'El CSV se abre con Excel; el JSON lo leen otros programas.',
         ojo: 'Los dos ficheros llevan lo que se escribió en el buscador. Repásalos antes de compartirlos.' },
     registro: { icono: 'list-check', titulo: 'Qué se anota', frase: 'Búsquedas, fichas abiertas y peticiones de datos, separando lo que hace una persona de lo que la aplicación pide por su cuenta.',
         cuenta: 'Anotaciones del periodo, por tipo. «Con resultado» dice en cuántas se encontró algo.', ejemplo: 'Abrir una ficha suma una pestaña (persona) y varias peticiones de datos (MedCheck).',
@@ -721,9 +745,11 @@ function renderRepetidos(data) {
         'Nada se repitió en dos días distintos.'));
 }
 function renderAreas(data) {
-    const n1 = [...(data.por_atc_nivel1 || [])].sort((a, b) => b.consultas - a.consultas), total = n1.reduce((s, a) => s + a.consultas, 0);
-    return tarjeta('areas', tabla(['Área', 'Peticiones', 'Del total'],
-        n1.map(a => ({ nombre: escapeHtml(ATC_LEVEL1[a.nivel1]?.name || 'Otra'), desc: `Grupo ${escapeHtml(a.nivel1)} de la clasificación ATC`, peso: a.consultas, valores: [num(a.consultas), pct(a.consultas, total)] }))));
+    const r = resumirFichas(data), sin = r.total - r.conGrupo;
+    return tarjeta('areas', CATALOGO ? tabla(['Grupo', 'Días distintos', 'Fichas'], r.grupos.slice(0, 15).map(g => ({
+        nombre: escapeHtml(g.nombre), desc: g.pestanas.length ? `Lo que más días se abrió: ${g.pestanas.slice(0, 3).map(p => `${nombrePestana(p.vista)} (${num(p.dias)})`).join(', ')}` : 'Solo Datos del medicamento',
+        peso: g.dias, valores: [num(g.dias), num(g.fichas)],
+    }))) : `<p class="vacio">${SIN_CATALOGO}</p>`, CATALOGO && sin ? `${plural(sin, 'ficha queda', 'fichas quedan')} fuera porque no consta su grupo.` : '');
 }
 function renderSituaciones(data) {
     const filas = Object.entries(CONTEXTS).flatMap(([k, info]) => {
@@ -813,17 +839,245 @@ function renderCopiar(data) {
     return tarjeta('copiar', tabla(['Apartado', 'Copiar un fragmento', 'Copiar entero', 'Compartir un fragmento', 'Compartir entero'], filas, 'No se copió ni compartió nada con los botones.'), notaFunciones(data));
 }
 function renderFinanciacion(data) {
-    const grouped = new Map();
-    getTypedVistaTerms(data).filter(t => t.vista === 'modal-financing' && t.tipo_busqueda === 'ui_modal_tab').forEach(t => {
-        const g = grouped.get(t.termino) || { ...t, consultas: 0 };
-        g.consultas += t.consultas || 0;
-        grouped.set(t.termino, g);
-    });
-    const terms = [...grouped.values()].sort((a, b) => b.consultas - a.consultas);
-    const fichas = getModalViews(data).find(p => p.vista === 'modal-financing')?.fichas_dia ?? terms.length;
+    const dias = new Map();
+    (data.fichas || []).filter(f => f.pestanas.split(',').includes('modal-financing')).forEach(f => dias.set(f.nregistro, (dias.get(f.nregistro) || 0) + 1));
+    const terms = [...dias].sort((a, b) => b[1] - a[1]), fichas = terms.reduce((s, [, n]) => s + n, 0);
     const bruto = (data.por_vista_tecnica || []).find(v => v.vista === 'modal-financing')?.consultas || 0;
-    return tarjeta('financiacion', tabla(['Medicamento', 'Veces'], terms.slice(0, 6).map(t => ({ nombre: termino(t), peso: t.consultas, valores: [num(t.consultas)] })), 'No hay detalle por medicamento en este periodo.'),
+    return tarjeta('financiacion', tabla(['Medicamento', 'Días'], terms.slice(0, 6).map(([nr, n]) => ({ nombre: termino({ termino: nr, term_kind: 'nregistro' }), peso: n, valores: [num(n)] })), data.fichas ? 'No se abrió en este periodo.' : 'No hay detalle por medicamento.'),
         fichas ? `La pestaña se abrió en ${plural(fichas, 'ficha', 'fichas')}. MedCheck hizo por su cuenta ${plural(bruto, 'petición', 'peticiones')} para mostrarlo, porque pregunta por cada envase.` : '');
+}
+
+// ─── PREGUNTAS ─────────────────────────────────────────────────────────────
+// La página calcula; la IA de fuera solo interpreta. Reglas de lo que se envía, que vigila
+// scripts/medcheck-test-analitica-preguntas.mjs:
+//   1. Nunca lo que se escribió en el buscador, ni fechas, ni la situación del paciente.
+//   2. Por defecto, grupos de medicamentos. Los principios activos, solo si se marca la casilla.
+//   3. No va en la dirección web: se copia y se pega. Antes se puede leer y cambiar.
+//   4. Una pestaña abierta es una pestaña abierta: aquí no se la llama duda.
+let CATALOGO = null; // { atc: nregistro → código ATC, arbol: código ATC → { n: nombre, niv, dhd } }
+async function cargarCatalogo() {
+    if (CATALOGO) return;
+    try {
+        const [atc, arbol] = await Promise.all([
+            fetch('assets/data/atc-index.json').then(r => r.json()),
+            fetch(`${WORKER}/utilizacion/tree`, { headers: { 'X-MC-Autocomplete': '1' } }).then(r => r.json()), // no suma uso
+        ]);
+        if (atc.atc && arbol.nodos) CATALOGO = { atc: atc.atc, arbol: arbol.nodos };
+    } catch { /* sin él, las tarjetas que agrupan medicamentos dicen que no han podido */ }
+}
+const SIN_CATALOGO = 'No se ha podido cargar la lista que dice a qué grupo pertenece cada medicamento. Prueba a recargar la página.';
+function nombreGrupo(cod) {
+    const n = CATALOGO?.arbol[cod]?.n;
+    return ATC_LEVEL2[cod] || (n ? n[0] + n.slice(1).toLowerCase() : `Grupo ${cod}`);
+}
+const DIAS_FUERTES = 3;
+/** Un mes midiendo: antes, un cero en una función nueva no significa nada. */
+const MES_MEDIDO = 28;
+/** Con menos días con fichas abiertas, que un grupo no salga es casualidad: en una semana faltan casi todos. */
+const DIAS_SILENCIO = 15;
+
+/**
+ * Agrupa las fichas abiertas. Se ordena por días distintos y no por fichas: una tarde de pruebas abre
+ * cien fichas en un día, y volver a un tema veinte días no se hace sin querer. Por lo mismo se
+ * recuenta sin los tres días de más actividad.
+ */
+function resumirFichas(data) {
+    const fichas = data.fichas || [], porDia = new Map();
+    fichas.forEach(f => porDia.set(f.dia, (porDia.get(f.dia) || 0) + 1));
+    const fuertes = new Set([...porDia].sort((a, b) => b[1] - a[1]).slice(0, DIAS_FUERTES).map(([d]) => d));
+    const r = { total: fichas.length, dias: porDia.size, enFuertes: fichas.filter(f => fuertes.has(f.dia)).length, conGrupo: 0, grupos: [], principios: [], callados: [] };
+    if (!CATALOGO) return r;
+    const junta = (mapa, cod, f) => {
+        const g = mapa.get(cod) || mapa.set(cod, { cod, fichas: 0, dias: new Set(), pestanas: new Map() }).get(cod);
+        g.fichas++; g.dias.add(f.dia);
+        f.pestanas.split(',').forEach(p => (g.pestanas.get(p) || g.pestanas.set(p, new Set()).get(p)).add(f.dia));
+    };
+    const grupos = new Map(), principios = new Map();
+    fichas.forEach(f => {
+        const atc = CATALOGO.atc[f.nregistro];
+        if (!atc) return;
+        r.conGrupo++;
+        junta(grupos, atc.slice(0, 3), f);
+        if (atc.length === 7) junta(principios, atc, f);
+    });
+    const cierra = (mapa, nombre) => [...mapa.values()].map(g => ({
+        cod: g.cod, nombre: nombre(g.cod), fichas: g.fichas, dias: g.dias.size, sinFuertes: [...g.dias].filter(d => !fuertes.has(d)).length,
+        // «Datos del medicamento» se abre sola: decir que es la más vista no informa.
+        pestanas: [...g.pestanas].filter(([p]) => p !== 'modal-info').map(([p, d]) => ({ vista: p, dias: d.size })).sort((a, b) => b.dias - a.dias),
+    })).sort((a, b) => b.dias - a.dias || b.fichas - a.fichas);
+    r.grupos = cierra(grupos, nombreGrupo);
+    r.principios = cierra(principios, c => CATALOGO.arbol[c]?.n).filter(p => p.nombre && p.dias >= 3);
+    // Grupos muy recetados que apenas se abren. La proporción solo sirve de criba, y no se enseña: no hay
+    // ninguna razón para que un grupo deba abrirse tanto como se receta. Evita llamar silencio al azar.
+    const niv2 = Object.entries(CATALOGO.arbol).filter(([, n]) => n.niv === 2 && n.dhd > 0).sort((a, b) => b[1].dhd - a[1].dhd);
+    const dosis = niv2.reduce((s, [, n]) => s + n.dhd, 0);
+    r.callados = niv2.map(([cod, n], i) => ({ cod, nombre: nombreGrupo(cod), puesto: i + 1, fichas: grupos.get(cod)?.fichas || 0, aProporcion: r.conGrupo * n.dhd / dosis }))
+        .filter(g => g.aProporcion >= 5 && g.fichas <= 5 && g.fichas < g.aProporcion / 4)
+        .sort((a, b) => a.fichas - b.fichas || a.puesto - b.puesto);
+    return r;
+}
+function nombrePestana(v) { return TAXONOMY[v]?.label || nombreParte(v); }
+function enLista(xs) { return xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}`; }
+function veces(n) { return plural(n, 'día', 'días'); }
+
+/** Lo que recorta la confianza en cualquier conclusión. Sale arriba y viaja en los tres textos. */
+function cautelas(data, r) {
+    const nav = data.navegadores;
+    return [
+        'Incluye el uso y las pruebas del propio autor, que no se pueden separar del resto.',
+        nav ? `Navegadores distintos: ${num(nav.distintos)}, que se cuentan desde hace ${veces(Math.floor((Date.now() - Date.parse(`${nav.desde}T00:00:00`)) / 864e5) + 1)}. No son personas.` : 'No se sabe cuántas personas lo usan.',
+        r.total ? `Los ${DIAS_FUERTES} días de más actividad suman el ${pct(r.enFuertes, r.total)} de las fichas abiertas.` : 'No se abrió ninguna ficha en este periodo.',
+        'Abrir una pestaña no demuestra una duda, y a veces se abre sola.',
+    ];
+}
+function diasConFuncionesMedidas() { return Math.max(0, Math.floor((Date.now() - USO_NUEVO_DESDE) / 864e5)) + 1; }
+function hechosMejora(data) {
+    const suma = (ev, filtro = () => true) => (data.ui_eventos || []).filter(f => f.evento === ev && filtro(f.valor)).reduce((s, f) => s + f.n, 0);
+    return {
+        busquedas: suma('buscar'), nada: suma('buscar', v => v.startsWith('nada')),
+        guiaIni: suma('guia_inicio'), guiaFin: suma('guia_fin'),
+        // Lo que cubre el periodo elegido, no lo que se lleva midiendo: en 7 días un cero tampoco dice nada.
+        diasMidiendo: Math.min(data.periodo_dias || activeDias, diasConFuncionesMedidas()),
+        nuevas: USO_NUEVO.flatMap(ev => Object.entries(UI_EVENT_LABELS[ev].valores).map(([v, [nombre]]) => ({
+            titulo: UI_EVENT_LABELS[ev].titulo, nombre, ...valorUi(data, ev, v),
+            ofertas: ['errata', 'a_indicaciones', 'filtros_cero'].includes(ev) ? valorUi(data, ev, 'vista').n : null,
+        }))),
+    };
+}
+
+// Cada pregunta: qué se ve (calculado aquí), qué otra explicación cabe, para qué sirve y qué se envía.
+const PREGUNTAS = {
+    tema: {
+        listo: r => r.grupos.some(g => g.sinFuertes >= 4),
+        pronto: 'Nada ha vuelto en bastantes días distintos. Prueba con 90 días.',
+        ve: r => [
+            ...r.grupos.filter(g => g.sinFuertes >= 4).slice(0, 3).map(g => `<strong>${escapeHtml(g.nombre)}</strong>: en ${num(g.dias)} de ${veces(r.dias)} con fichas abiertas; quitando los ${DIAS_FUERTES} de más actividad, ${num(g.sinFuertes)}.${g.pestanas[0] ? ` La pestaña que más días se abrió: ${nombrePestana(g.pestanas[0].vista)} (${num(g.pestanas[0].dias)}).` : ''}`),
+            ...(r.principios.length ? [`Los principios activos que más vuelven: ${enLista(r.principios.slice(0, 3).map(p => `${escapeHtml(p.nombre.toLowerCase())} (${veces(p.dias)})`))}.`] : []),
+        ],
+        otra: 'Volver a un tema puede ser una duda sin cerrar, pero también costumbre, un dato que no merece memorizarse o una prueba de la herramienta. Solo lo sabe quien lo abrió.',
+        para: 'Elegir un solo tema y dejarlo resuelto: una frase en una plantilla, una chuleta o una sesión corta.',
+        datos: (r, d, conPrincipios) => [
+            'GRUPOS DE MEDICAMENTOS QUE MÁS VUELVEN (días distintos | sin los 3 días de más actividad | fichas | pestañas por días)',
+            ...r.grupos.slice(0, 12).map(g => `- ${g.nombre} (${g.cod}): ${g.dias} | ${g.sinFuertes} | ${g.fichas} | ${g.pestanas.slice(0, 4).map(p => `${nombrePestana(p.vista)} ${p.dias}`).join(', ') || 'solo la inicial'}`),
+            ...(conPrincipios && r.principios.length ? ['', 'PRINCIPIOS ACTIVOS ABIERTOS EN 3 O MÁS DÍAS (días distintos)', ...r.principios.slice(0, 12).map(p => `- ${p.nombre}: ${p.dias}`)] : []),
+        ],
+        tarea: `Quiero elegir UN tema que merezca quedar resuelto para no volver a buscarlo. Trabaja así:
+1. Propón como máximo tres candidatos. Para cada uno, di qué fila lo sostiene y dos motivos distintos por los que alguien volvería a él.
+2. Escribe la pregunta que debo hacerme la próxima vez que lo abra para saber cuál de los dos motivos es. No supongas la respuesta. Tampoco concretes más que los datos: si una fila solo nombra un grupo, no elijas tú un medicamento ni una enfermedad.
+3. Aparte, y sin dar por hecho que sea lo que busco, mira si en los dos últimos años ha cambiado algo sobre ese grupo en fuentes oficiales o guías (AEMPS, EMA, Ministerio de Sanidad, sociedades científicas), con enlace y fecha. Si no lo encuentras, dilo. No des recomendaciones de tratamiento.
+4. Di cuál es el formato más pequeño que lo resolvería: una frase en una plantilla, una chuleta de una página o una sesión de diez minutos. Y cómo sabría dentro de un mes si sirvió.
+5. Termina con uno solo, el primero que abordarías, y por qué los otros no.`,
+    },
+    silencio: {
+        listo: r => r.dias >= DIAS_SILENCIO && r.callados.length > 0,
+        pronto: 'Con tan pocos días o fichas, que un grupo no aparezca puede ser casualidad. Prueba con 90 días.',
+        ve: r => [
+            `Muy recetados en España y casi sin abrir aquí: ${enLista(r.callados.slice(0, 6).map(g => `<strong>${escapeHtml(g.nombre)}</strong> (${g.puesto}.º en dosis dispensadas; ${g.fichas ? plural(g.fichas, 'ficha', 'fichas') : 'ninguna ficha'})`))}.`,
+            'Tampoco se ve aquí lo que se resolvió de memoria o en otra fuente, lo que se buscó sin éxito ni si la respuesta sirvió.',
+        ],
+        otra: 'Un silencio puede ser seguridad bien fundada, otra fuente mejor, que bastó con ver la lista de Buscar sin abrir la ficha, o algo que no se sabe que ha cambiado. No indica que MedCheck falle ni que falte conocimiento.',
+        para: 'Encontrar una pregunta que nadie se ha hecho y comprobarla en unos minutos.',
+        datos: r => [
+            'GRUPOS MUY RECETADOS EN ESPAÑA Y CASI SIN ABRIR AQUÍ (puesto por dosis dispensadas con receta del SNS | fichas abiertas)',
+            ...r.callados.map(g => `- ${g.nombre} (${g.cod}): ${g.puesto}.º | ${g.fichas}`),
+            '', 'PARA COMPARAR, LOS QUE MÁS SE ABREN (fichas)', ...[...r.grupos].sort((a, b) => b.fichas - a.fichas).slice(0, 6).map(g => `- ${g.nombre} (${g.cod}): ${g.fichas}`),
+            '', 'LO QUE NO SE MIDE: las dudas resueltas de memoria o en otra fuente; el texto de lo que no se encontró; si la respuesta sirvió; qué profesional o qué tipo de consulta había detrás.',
+        ],
+        tarea: `No me des respuestas: busca lo que no estoy viendo. Trabaja así:
+1. De los grupos casi sin abrir, busca cuáles han tenido en los tres últimos años un cambio que un médico de familia podría no saber que se ha perdido: nota de seguridad, cambio de ficha técnica o de guía. Solo fuentes oficiales o guías, con enlace y fecha. Como máximo tres. Si no hay, dilo. No des recomendaciones de tratamiento.
+2. Busca qué tipos de pregunta sobre medicamentos describen los estudios en atención primaria y di cuáles no dejan ningún rastro en estos datos. Cita el estudio.
+3. Escribe tres preguntas sobre estos datos que no me haya hecho. Cada una con la comprobación más barata: qué miraría, dónde y en cuánto tiempo.
+4. Termina con la que empezarías tú, y con lo que tendrías que ver para abandonarla.`,
+    },
+    mejora: {
+        listo: (r, d) => hechosMejora(d).diasMidiendo >= MES_MEDIDO,
+        pronto: () => diasConFuncionesMedidas() >= MES_MEDIDO ? 'En tan pocos días, que una función no se use no dice nada. Elige 30 o 90 días.' : `Las funciones nuevas se miden desde el 1/1/2027. Hasta el ${new Date(USO_NUEVO_DESDE + MES_MEDIDO * 864e5).toLocaleDateString('es-ES')} no habrá cuatro semanas, y antes un cero no dice nada.`,
+        ve: (r, d) => {
+            const h = hechosMejora(d), sinUso = h.nuevas.filter(f => !f.n && f.ofertas === null), rechazadas = h.nuevas.filter(f => f.ofertas > 0);
+            return [
+                h.busquedas ? `De ${plural(h.busquedas, 'búsqueda anotada', 'búsquedas anotadas')}, ${num(h.nada)} no ${h.nada === 1 ? 'encontró' : 'encontraron'} nada. Se anotan desde el 31/12/2026.` : 'Todavía no hay búsquedas anotadas con su final. Se anotan desde el 31/12/2026.',
+                h.guiaIni || h.guiaFin ? `Recorridos de la guía empezados: ${num(h.guiaIni)}. Terminados: ${num(h.guiaFin)}.` : 'No consta que se abriera la guía.',
+                ...(h.diasMidiendo >= MES_MEDIDO && sinUso.length ? [`Funciones nuevas a la vista y sin usos registrados: ${enLista(sinUso.map(f => `«${f.nombre}»`))}.`] : []),
+                ...rechazadas.map(f => `${f.titulo}: se ofreció ${plural(f.ofertas, 'vez', 'veces')} y ${f.n ? `se aceptó ${num(f.n)}` : 'no se aceptó ninguna'}.`),
+            ];
+        },
+        otra: 'Algo puede usarse poco porque no se ve, porque no hace falta a menudo o porque no sirve. El uso mide costumbre, no valor: lo que se abre una vez al mes puede ser lo más útil.',
+        para: 'Decidir una cosa de MedCheck: dejarla igual, hacerla más visible, simplificarla o comprobar algo antes.',
+        datos: (r, d) => {
+            const h = hechosMejora(d), total = d.uso?.fichas_dia || 0;
+            return [
+                'CÓMO ACABAN LAS BÚSQUEDAS (desde el 31/12/2026)', ...Object.entries(UI_EVENT_LABELS.buscar.valores).map(([v, [n]]) => `- ${n}: ${valorUi(d, 'buscar', v).n}`),
+                '', `PESTAÑAS DE LA FICHA (fichas en que se abrió, de ${total})`, ...getModalViews(d).map(v => `- ${nombrePestana(v.vista)}: ${v.fichas_dia}`),
+                '', `FUNCIONES NUEVAS (${veces(h.diasMidiendo)} medidos | usos | días distintos | veces que se ofreció)`,
+                ...h.nuevas.map(f => `- ${f.titulo}, «${f.nombre}»: ${f.n} | ${f.dias} | ${f.ofertas === null ? 'siempre a la vista' : f.ofertas}`),
+                '', 'GUÍA (empezados | terminados | dejados a medias). Está comprobado que el final se anota bien.',
+                ...(Object.entries(UI_GUIA_TOURS).map(([t, n]) => [n, ...['guia_inicio', 'guia_fin', 'guia_salida'].map(ev => valorUi(d, ev, t).n)]).filter(f => f[1] + f[2] + f[3]).map(([n, ...v]) => `- ${n}: ${v.join(' | ')}`)),
+            ];
+        },
+        tarea: `Quiero decidir una sola cosa sobre MedCheck. Trabaja así:
+1. Devuelve una tabla de tres filas como máximo: observación con su cifra | explicación más probable | otra explicación, incluidas pruebas o costumbre | decisión (dejar igual, hacer más visible, simplificar o comprobar) | qué dato la desmentiría.
+2. Con menos de ${MES_MEDIDO} días midiéndose o menos de 5 días distintos de uso, la única decisión posible es «comprobar».
+3. Distingue un cero medido de algo que no se mide. Poco uso no basta para proponer quitar nada.
+4. MedCheck muestra el texto oficial y no opina sobre él: no propongas que valore, ordene por gravedad ni recomiende medicamentos.
+5. Termina con la decisión que tomarías primero. Si ninguna se sostiene, responde «Sin decisión posible» y qué falta por medir.`,
+    },
+};
+/** El texto que se copia. Solo sale de aquí: lo que no esté en `datos` no se envía. */
+function textoParaIA(id, data, r, conPrincipios = false) {
+    const p = PREGUNTAS[id];
+    return [
+        'Ayúdame a interpretar cómo se usa MedCheck, una página web que reúne la información oficial de los medicamentos en España para médicos de familia. Soy quien la mantiene. Las cifras ya están calculadas: no las recalcules ni estimes las que falten.',
+        '', `PERIODO: últimos ${data.periodo_dias || activeDias} días. Fichas abiertas: ${r.total}, en ${r.dias} días distintos. Una ficha es un medicamento abierto un día, aunque se vuelva a él.`,
+        '', 'CUÁNTO SE PUEDE CREER', ...cautelas(data, r).map(c => `- ${c.replace(/\u00a0/g, ' ')}`),
+        ...(p.listo(r, data) ? [] : [`- Los datos son escasos para esta pregunta. ${typeof p.pronto === 'function' ? p.pronto() : p.pronto}`]),
+        '', ...p.datos(r, data, conPrincipios),
+        '', 'QUÉ NECESITO', p.tarea,
+        '', 'Separa lo que dicen los datos, lo que supones y lo que has buscado. Responde en español, con frases cortas y sin introducción.',
+    ].join('\n');
+}
+const DESTINOS_IA = { claude: ['Claude', 'https://claude.ai/new'], chatgpt: ['ChatGPT', 'https://chatgpt.com/'], perplexity: ['Perplexity', 'https://www.perplexity.ai/'] };
+function renderFiarse(data, r) {
+    return `<div class="lectura" id="sec-fiarse"><p><strong>Cuánto se puede creer.</strong> ${cautelas(data, r).join(' ')}</p></div>`;
+}
+function renderPregunta(id, data, r) {
+    const p = PREGUNTAS[id], falta = !CATALOGO && id !== 'mejora', listo = !falta && p.listo(r, data);
+    const pronto = typeof p.pronto === 'function' ? p.pronto() : p.pronto, ve = falta ? [] : p.ve(r, data);
+    const hayQueVer = listo || id === 'mejora';
+    // Sin datos para la pregunta no se ofrece llevarla a una IA: contestaría igual, y sobre casualidades.
+    return tarjeta(id, falta ? `<p class="vacio">${SIN_CATALOGO}</p>` : `
+        ${listo ? '' : `<p class="vacio pronto"><strong>Es pronto.</strong> ${pronto}</p>`}
+        <dl class="pregunta">
+            ${hayQueVer ? `<dt>Qué se ve</dt><dd><ul>${ve.map(f => `<li>${f}</li>`).join('')}</ul></dd>` : ''}
+            <dt>Qué más puede ser</dt><dd>${p.otra}</dd>
+            <dt>Para qué preguntarlo</dt><dd>${p.para}</dd>
+        </dl>${!hayQueVer ? '' : `
+        <div class="acciones ia-acciones">
+            ${Object.entries(DESTINOS_IA).map(([d, [nombre]]) => `<button type="button" class="btn btn-sm btn-ai-${d}" data-ia="${id}:${d}"><i class="fas fa-up-right-from-square" aria-hidden="true"></i> ${nombre}</button>`).join('')}
+            <button type="button" class="boton" data-ia="${id}:copiar"><i class="fas fa-clipboard" aria-hidden="true"></i> Solo copiar</button>
+        </div>
+        <p class="ia-aviso" role="status" id="ia-aviso-${id}">Se copia el texto y se abre la página: pégalo con Ctrl+V.</p>
+        <details class="ia-texto"><summary>Leer o cambiar lo que se envía</summary>
+            ${id === 'tema' && r.principios.length ? '<label class="pruebas-switch"><input type="checkbox" id="ia-principios"><span>Añadir los principios activos que más vuelven<span class="fila-desc">Afina la respuesta, pero dice más de quien consulta. Rehace el texto y borra los cambios que hayas escrito.</span></span></label>' : ''}
+            <textarea id="ia-texto-${id}" rows="14" aria-label="Texto que se envía" spellcheck="false">${escapeHtml(textoParaIA(id, data, r))}</textarea>
+        </details>`}`);
+}
+function initPreguntas(data) {
+    const r = resumirFichas(data);
+    document.getElementById('ia-principios')?.addEventListener('change', e => { document.getElementById('ia-texto-tema').value = textoParaIA('tema', data, r, e.target.checked); });
+    document.querySelectorAll('[data-ia]').forEach(b => b.addEventListener('click', async () => {
+        const [id, destino] = b.dataset.ia.split(':'), caja = document.getElementById(`ia-texto-${id}`), aviso = document.getElementById(`ia-aviso-${id}`), d = DESTINOS_IA[destino];
+        let copia;
+        try { copia = navigator.clipboard.writeText(caja.value); } catch (e) { copia = Promise.reject(e); }
+        if (d) window.open(d[1], '_blank', 'noopener,noreferrer'); // en el mismo clic: después el navegador la bloquea
+        try {
+            await copia;
+            aviso.textContent = d ? `Texto copiado y ${d[0]} abierto: pégalo con Ctrl+V.` : 'Texto copiado.';
+        } catch {
+            caja.closest('details').open = true;
+            caja.focus(); caja.select();
+            aviso.textContent = 'El navegador no ha dejado copiar. El texto está seleccionado debajo: cópialo con Ctrl+C.';
+        }
+    }));
 }
 
 // ─── AJUSTES Y DETALLE TÉCNICO ───────────────────────────────────────────────────
@@ -1018,6 +1272,10 @@ const PESTANAS = [
         `<div class="dos">${renderResultado(d)}${renderModo(d)}</div>`, renderRepetidos(d), renderAreas(d), renderSituaciones(d)]],
     ['tab-uso', 'Qué se usa', 'Qué partes de MedCheck se abren y qué se hace en ellas.', d => [
         renderVistas(d), renderPestanas(d), renderNuevas(d), `<div class="dos">${renderOrigen(d)}${renderFinanciacion(d)}</div>`, renderAtajo(d), renderEvidencia(d), renderIa(d), renderGuia(d), renderCopiar(d)]],
+    ['tab-preguntas', 'Preguntas', 'Tres preguntas que se pueden llevar a una IA. En cada una, lo que ya se ve aquí, qué otra explicación cabe y para qué sirve la respuesta.', d => {
+        const r = resumirFichas(d);
+        return [renderFiarse(d, r), ...Object.keys(PREGUNTAS).map(id => renderPregunta(id, d, r))];
+    }],
     ['tab-sistema', 'Ajustes', 'Opciones de esta página y detalle técnico: lo que MedCheck hace por dentro.', d => [
         renderPruebas(), renderExportar(), renderRegistro(d), renderDirecciones(d), renderSecciones(d)]],
 ];
@@ -1033,6 +1291,7 @@ function renderDashboard(data) {
     _drugIndex = buildDrugIndex(data);
     initTabs(data);
     initInterruptorPruebas();
+    initPreguntas(data);
     initDetallePantallas();
     if (!document.getElementById('drug-panel')) {
         const ov = Object.assign(document.createElement('div'), { id: 'drug-panel-overlay', className: 'drug-panel-overlay' });
@@ -1127,7 +1386,7 @@ async function load(releer = false) {
     btn.classList.add('loading');
     nota.textContent = NOTA_LECTURA; // la cifra del periodo anterior no vale para este, ni si la carga falla
     try {
-        const data = await fetchAnalytics(activeDias, releer);
+        const [data] = await Promise.all([fetchAnalytics(activeDias, releer), cargarCatalogo()]);
         if (esta !== _carga) return; // se ha elegido otro periodo mientras llegaba este
         renderDashboard(data);
         nota.textContent = textoLectura(data.lectura) || NOTA_LECTURA;

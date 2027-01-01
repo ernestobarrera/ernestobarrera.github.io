@@ -47,7 +47,8 @@ const caja = {
 };
 vm.createContext(caja);
 const guion = PAGINA.slice(PAGINA.lastIndexOf('<script>') + 8, PAGINA.lastIndexOf('</script>'));
-vm.runInContext(`${guion}\n;globalThis.P = { TAXONOMY, CONTEXTS, UI_EVENT_LABELS, UI_GUIA_TOURS, UI_IA_ALCANCES, FT_SECTIONS, TIPOS, CIFRAS, TARJETAS, DIRECCIONES, renderDashboard, renderCifras };`, caja);
+vm.runInContext(`${guion}\n;globalThis.P = { TAXONOMY, CONTEXTS, UI_EVENT_LABELS, UI_GUIA_TOURS, UI_IA_ALCANCES, FT_SECTIONS, TIPOS, CIFRAS, TARJETAS, DIRECCIONES, renderDashboard, renderCifras };
+CATALOGO = { atc: { 12345: 'C09AA02' }, arbol: { C09: { n: 'RENINA', niv: 2, dhd: 9 }, C09AA02: { n: 'Enalapril', niv: 5, dhd: 9 } } };`, caja);
 const P = caja.P;
 
 const hoy = new Date().toLocaleDateString('en-CA');
@@ -67,6 +68,7 @@ const DATOS = {
   por_contexto: Object.fromEntries(Object.keys(P.CONTEXTS).map(k => [k, 2])),
   vistas_dias: Object.keys(P.TAXONOMY).filter(v => !v.startsWith('modal-')).map(vista => ({ vista, dias: 2 })),
   pestanas: Object.keys(P.TAXONOMY).filter(v => v.startsWith('modal-')).map(vista => ({ vista, aperturas: 9, fichas_dia: 8, fichas_dia_atajo: 2, dias: 3 })),
+  fichas: Array.from({ length: 9 }, (_, i) => ({ nregistro: '12345', dia: `2027-01-0${i + 1}`, pestanas: Object.keys(P.TAXONOMY).filter(v => v.startsWith('modal-')).join() })),
   por_vista_tecnica: [{ vista: 'modal-financing', consultas: 90 }], por_fuente: { app: 30, bookmarklet: 5, atajo_visita: 4 },
   top_por_vista_clinico: [{ vista: 'modal-financing', ...t('ui_modal_tab', '12345') }, { vista: 'buscar', ...t('nombre', 'enalapril') }],
   ui_desde: '2026-10-20T10:00:00Z', guia_pasos: [{ valor: 'core', paso: 3, n: 2 }],
@@ -82,7 +84,7 @@ const DATOS = {
 const pintar = datos => { P.renderDashboard(structuredClone(datos)); return el('analytics-root').innerHTML; };
 const visible = html => html.replace(/<(style|script)[\s\S]*?<\/\1>/g, ' ').replace(/<code>[\s\S]*?<\/code>/g, ' ').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
 const lleno = pintar(DATOS), vacio = pintar({ periodo_dias: 30, uso: { dias_con_uso: 0, fichas_dia: 0, medicamentos_abiertos: 0, atajo_dias: 0 }, navegadores: null });
-ok('la página se pinta entera', visible(lleno).length > 5000 && (lleno.match(/role="tabpanel"/g) || []).length === 4, String(visible(lleno).length));
+ok('la página se pinta entera', visible(lleno).length > 5000 && (lleno.match(/role="tabpanel"/g) || []).length === 5, String(visible(lleno).length));
 
 // ─── 1. Ayudas ────────────────────────────────────────────────────────────────────────────────
 for (const [nombre, html] of [['con datos', lleno], ['sin datos', vacio]]) {
