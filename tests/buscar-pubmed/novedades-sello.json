@@ -1,9 +1,9 @@
 {
  "version": "4.6",
- "pagina": "ab1b1af3",
+ "pagina": "05ec1e61",
  "filtros": {
-  "fecha": "2026-12-31",
-  "huella": "4c0e7966",
+  "fecha": "2027-01-01",
+  "huella": "ae0880af",
   "cada": {
    "NNT_NNH": "13c916eb",
    "adults": "9c49879e",
@@ -26,6 +26,7 @@
    "geriatrics_especifico": "617867bd",
    "geriatrics_sensible": "2d91e939",
    "gpc": "fc7f67d6",
+   "gpc_especifico": "cecbdc20",
    "horizon": "45e94adc",
    "humans": "9b221021",
    "indirect_comparison": "0e21c048",

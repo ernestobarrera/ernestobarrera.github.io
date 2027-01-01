@@ -28,7 +28,7 @@
  *   - Solo el tema. El concepto (seguridad, retirada, mortalidad, edad, guías…) lo pone su filtro, que para eso
  *     está y se ve encendido: con «safety[ti] OR adverse[ti]» escrito, el de efectos adversos ya no quitaba ni un
  *     artículo. Si un filtro trae demasiado, se cruza con otro antes que escribir su concepto: «Deprescripción»
- *     sola daba 143 artículos dispersos sobre el omeprazol; con «GPC (E)», 31 y las guías delante.
+ *     sola daba 143 artículos dispersos sobre el omeprazol; con «GPC (E)», 43 y las guías delante.
  *
  * contadores: al cargarla se encienden las cifras de cada filtro, para comparar;
  * son unas 120 consultas a PubMed, así que solo en algunas.
