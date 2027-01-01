@@ -1,8 +1,14 @@
-name: Novedades de buscar-pubmed
+name: Pruebas de buscar-pubmed
 
-# Publicar: ningún cambio de la página sin subir la versión y contarlo en Novedades.
-# Cada lunes: los filtros viven en otro repositorio y cambian sin pasar por aquí; si han cambiado y no
-# constan en Novedades, sale en rojo y GitHub avisa por correo. Qué hacer: cabecera de novedades.mjs.
+# En cada publicación (push a main) y en cada propuesta de cambio que toque la página:
+#   novedades   ningún cambio sin subir la versión y contarlo en Novedades.
+#   navegador   la página real en Chromium, con PubMed y los filtros simulados, en dos tandas a la vez. Qué se
+#               lanza y qué queda fuera, y por qué: tests/buscar-pubmed/todas.mjs.
+#   filtros     con los filtros publicados de verdad. Además, cada lunes: viven en otro repositorio y cambian sin
+#               pasar por aquí. Si han cambiado y no constan en Novedades, sale en rojo y GitHub avisa por correo.
+#               Qué hacer: cabecera de novedades.mjs.
+#
+# GitHub Pages publica sin esperar a esto: el rojo avisa de que lo publicado falla, no lo impide.
 # Va aparte de pruebas.yml porque un ETL de MedCheck no debe pararse por esto.
 
 on:
@@ -12,8 +18,28 @@ on:
       - 'buscar-pubmed*.html'
       - 'assets/js/*buscar-pubmed*.js'
       - 'assets/js/api-key-manager.js'
+      - 'assets/js/include.js'
+      - 'assets/js/cookie-consent.js'
       - 'assets/css/*buscar-pubmed*.css'
-      - 'tests/buscar-pubmed/novedades*'
+      - 'assets/css/main.css'
+      - 'assets/css/header.css'
+      - 'assets/css/components.css'
+      - 'assets/css/footer.css'
+      - 'tests/buscar-pubmed/**'
+      - '.github/workflows/buscar-pubmed.yml'
+  pull_request:
+    paths:
+      - 'buscar-pubmed*.html'
+      - 'assets/js/*buscar-pubmed*.js'
+      - 'assets/js/api-key-manager.js'
+      - 'assets/js/include.js'
+      - 'assets/js/cookie-consent.js'
+      - 'assets/css/*buscar-pubmed*.css'
+      - 'assets/css/main.css'
+      - 'assets/css/header.css'
+      - 'assets/css/components.css'
+      - 'assets/css/footer.css'
+      - 'tests/buscar-pubmed/**'
       - '.github/workflows/buscar-pubmed.yml'
   schedule:
     - cron: '23 6 * * 1'
@@ -24,6 +50,7 @@ permissions:
 
 jobs:
   novedades:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -32,5 +59,41 @@ jobs:
         with:
           node-version: '24'
       - run: node tests/buscar-pubmed/novedades.mjs
+
+  filtros:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node tests/buscar-pubmed/novedades.mjs --filtros
+      # Compara con la página publicada; en una propuesta de cambio, la copia no trae main
       - if: always()
-        run: node tests/buscar-pubmed/novedades.mjs --filtros
+        run: |
+          git fetch --no-tags --depth=1 origin +main:refs/remotes/origin/main
+          node tests/buscar-pubmed/composicion-real.mjs
+      - if: always()
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.64.1
+          npx playwright install --with-deps --only-shell chromium
+          node tests/buscar-pubmed/pie.mjs
+
+  navegador:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        tanda: ['1/2', '2/2']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      # Versión fija: un cambio de Playwright o de Chromium no debe poner en rojo una publicación.
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.64.1
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: node tests/buscar-pubmed/todas.mjs --tanda ${{ matrix.tanda }}

@@ -128,7 +128,8 @@ async function visitante(decision) {
   const otra = await v.contexto.newPage();
   await otra.goto(new URL('/politica-cookies.html', PAGINA).href);
   await otra.evaluate(() => localStorage.setItem('cookie_consent', 'rechazado'));
-  await v.page.waitForTimeout(500);
+  // El aviso entre pestañas no tiene plazo: se espera a que ocurra, no un tiempo fijo que con el equipo cargado no basta
+  for (let i = 0; i < 50 && await v.cookies(); i++) await v.page.waitForTimeout(100);
   const trasRetirar = await v.cookies();
   await otra.close();
   const antes = v.visitas;
