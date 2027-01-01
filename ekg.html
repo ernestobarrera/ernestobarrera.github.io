@@ -924,7 +924,7 @@
             Guía de interpretación de ECG <span class="badge">v2.7</span>
           </h1>
           <p class="subtitulo">
-            Herramienta educativa y de apoyo a la redacción del informe.
+            Herramienta educativa para la lectura sistemática del ECG.
           </p>
         </div>
 
@@ -948,6 +948,16 @@
         </div>
       </header>
 
+      <section class="disclaimer" id="aviso_revision" role="note">
+        <strong>Informes automáticos y asistente de bloqueos AV: en revisión</strong><br />
+        Se han retirado porque podían dar textos erróneos: el informe para la
+        historia clínica escribía «Sin hallazgos relevantes» con un QTc
+        prolongado, una bradicardia o taquicardia extremas o una probable
+        fibrilación auricular, y el asistente podía clasificar un Mobitz II como
+        bloqueo de primer grado.
+        <strong>No utilice textos que haya copiado de esta página</strong> sin
+        comprobarlos con el trazado.
+      </section>
       <h2 class="titulo-seccion" id="tit_param">Parámetros básicos</h2>
 
       <section class="barra-controles" id="controles">
@@ -1324,96 +1334,7 @@
               </details>
             </div>
 
-            <div id="bav_box" class="pistas oculto">
-              <div id="bav_paso1" class="grupo">
-                <p>
-                  PR anómalo. ¿Es <strong>constante</strong> o
-                  <strong>variable/ausente</strong>?
-                </p>
-                <div class="radios">
-                  <div class="radio">
-                    <input
-                      id="pr_constante"
-                      name="pr_comp"
-                      type="radio"
-                      value="const"
-                    />
-                    <label for="pr_constante" class="lbl-kb" tabindex="0"
-                      >Constante</label
-                    >
-                  </div>
-                  <div class="radio">
-                    <input
-                      id="pr_variable"
-                      name="pr_comp"
-                      type="radio"
-                      value="var"
-                    />
-                    <label for="pr_variable" class="lbl-kb" tabindex="0"
-                      >Variable</label
-                    >
-                  </div>
-                </div>
-              </div>
-              <div id="bav_paso2" class="grupo oculto">
-                <p>
-                  PR variable. ¿Se alarga progresivamente hasta que una P no
-                  conduce?
-                </p>
-                <div class="radios">
-                  <div class="radio">
-                    <input
-                      id="wenckebach_si"
-                      name="wenck"
-                      type="radio"
-                      value="si"
-                    />
-                    <label for="wenckebach_si" class="lbl-kb" tabindex="0"
-                      >Sí</label
-                    >
-                  </div>
-                  <div class="radio">
-                    <input
-                      id="wenckebach_no"
-                      name="wenck"
-                      type="radio"
-                      value="no"
-                    />
-                    <label for="wenckebach_no" class="lbl-kb" tabindex="0"
-                      >No</label
-                    >
-                  </div>
-                </div>
-              </div>
-              <div id="bav_paso3" class="grupo oculto">
-                <p>¿Hay disociación completa P–QRS?</p>
-                <div class="radios">
-                  <div class="radio">
-                    <input
-                      id="disocia_si"
-                      name="disocia"
-                      type="radio"
-                      value="si"
-                    />
-                    <label for="disocia_si" class="lbl-kb" tabindex="0"
-                      >Sí</label
-                    >
-                  </div>
-                  <div class="radio">
-                    <input
-                      id="disocia_no"
-                      name="disocia"
-                      type="radio"
-                      value="no"
-                    />
-                    <label for="disocia_no" class="lbl-kb" tabindex="0"
-                      >No</label
-                    >
-                  </div>
-                </div>
-              </div>
-              <div id="bav_res" class="resultado oculto"></div>
-
+            <div id="bav_box" class="pistas">
               <details class="caja-edu">
                 <summary>Referencia rápida: claves de BAV</summary>
                 BAV 1.º: PR &gt; 200 ms con todas las P conducidas. Mobitz I: PR
@@ -2060,79 +1981,13 @@
       </section>
 
       <section class="acciones" id="sec_acciones">
-        <button id="btn_informe" class="btn btn-prim">
-          📊 Informe ampliado
-        </button>
-        <button id="btn_copiar_hce" class="btn btn-ok">
-          📋 Copiar informe para la HCE
-        </button>
         <button id="btn_limpiar" class="btn btn-sec">🔄 Limpiar todo</button>
       </section>
       <section class="disclaimer">
         <strong>⚠️ Herramienta educativa — no diagnóstica</strong><br />
-        Para formación y estructurar el informe; no sustituye el juicio clínico.
-        El análisis final debe ser revisado por un profesional sanitario.
+        Para formación; no sustituye el juicio clínico. La interpretación final
+        corresponde a un profesional sanitario.
       </section>
-    </div>
-
-    <div
-      id="modal"
-      class="modal"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Informe ampliado"
-    >
-      <div class="contenido-modal">
-        <div class="encabezado-modal">
-          <h2>Informe de interpretación ECG — ampliado</h2>
-          <p>
-            Detalle educativo basado en los parámetros introducidos (el botón
-            HCE genera el resumen para historia clínica).
-          </p>
-        </div>
-
-        <div id="crit_box" class="alerta-crit oculto">
-          <h4>⚠️ Hallazgos críticos</h4>
-          <ul id="crit_lista"></ul>
-        </div>
-
-        <section>
-          <h3>📊 Parámetros</h3>
-          <div id="grid_param" class="grid-param"></div>
-        </section>
-
-        <section style="margin-top: 12px">
-          <h3>🔍 Hallazgos</h3>
-          <ul id="lista_resumen" class="lista"></ul>
-        </section>
-
-        <section style="margin-top: 12px">
-          <h3>📝 Resumen narrativo</h3>
-          <div
-            id="narrativo"
-            style="
-              background: var(--g50);
-              padding: 14px;
-              border-radius: 8px;
-              font-size: 14px;
-            "
-          ></div>
-        </section>
-
-        <div class="acciones" style="margin-top: 14px">
-          <button id="btn_copiar_largo" class="btn btn-ok">
-            📋 Copiar informe ampliado
-          </button>
-          <button id="btn_imprimir" class="btn btn-prim">
-            🖨️ Imprimir PDF
-          </button>
-          <button id="btn_cerrar" class="btn btn-sec">✖️ Cerrar</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="noti_copia" class="noti-copia" role="status" aria-live="polite">
-      ✓ Copiado al portapapeles
     </div>
 
     <script>
@@ -2167,10 +2022,7 @@
         eje: null,
         eje_grados: null,
         hemibloqueo: null,
-        hallazgos: [],
-        criticos: [],
         diag_ritmo: null,
-        diag_bav: null,
         bbb: null,
         lvh_sokolow: null,
         lvh_cornell: null,
@@ -2292,15 +2144,7 @@
           mostrar("cornell_box", true);
         });
 
-        $("#btn_informe").addEventListener("click", generar_informe);
         $("#btn_limpiar").addEventListener("click", limpiar_todo);
-        $("#btn_cerrar").addEventListener("click", () =>
-          $("#modal").classList.remove("activa")
-        );
-        $("#btn_imprimir").addEventListener("click", () => window.print());
-        $("#btn_copiar_largo").addEventListener("click", () => copiar("largo"));
-        $("#btn_copiar_hce").addEventListener("click", copiar_hce);
-
         $("#chips_resumen").addEventListener("click", (e) => {
           const item = e.target.closest(".chip");
           if (!item) return;
@@ -2325,7 +2169,6 @@
         calcular_lvh();
 
         actualizar_ayudas_ritmo();
-        actualizar_ayuda_bav();
         actualizar_conduccion();
         actualizar_hemibloqueo();
         actualizar_patrones();
@@ -2430,7 +2273,7 @@
             ecg[e.destino] = ms;
 
             let extra = "";
-            if (e.nombre === "PR" && ms > pr_max) extra = " (BAV 1°)";
+            if (e.nombre === "PR" && ms > pr_max) extra = " (prolongado)";
             if (e.nombre === "QRS") {
               if (ms >= qrs_max) extra = " (ancho)";
               else if (ms >= qrs_lim_inf && ms < qrs_max)
@@ -2717,55 +2560,6 @@
         }
       }
 
-      function actualizar_ayuda_bav() {
-        const pr = ecg.pr_ms;
-        const fuera = pr !== null && (pr < pr_min || pr > pr_max);
-        mostrar("bav_box", !!fuera);
-        if (!fuera) {
-          ecg.diag_bav = null;
-          mostrar("bav_res", false);
-          return;
-        }
-
-        const comp = valor_radio("pr_comp");
-        mostrar("bav_paso2", comp === "var");
-        mostrar("bav_paso3", comp === "var" && valor_radio("wenck") === "no");
-
-        const wenck = valor_radio("wenck");
-        const dis = valor_radio("disocia");
-        const res = $("#bav_res");
-        let diag = null,
-          clase = "resultado";
-
-        if (pr > pr_max) {
-          if (comp === "const") {
-            diag = "Bloqueo AV de 1er grado";
-            clase += " warn";
-          } else if (comp === "var" && wenck === "si") {
-            diag = "BAV 2º grado Mobitz I (Wenckebach)";
-            clase += " warn";
-          }
-        }
-        if (comp === "var" && wenck === "no") {
-          if (dis === "si") {
-            diag = "BAV 3er grado (completo)";
-            clase += " crit";
-          } else if (dis === "no") {
-            diag = "BAV 2º grado Mobitz II";
-            clase += " crit";
-          }
-        }
-
-        ecg.diag_bav = diag;
-        if (diag) {
-          res.textContent = diag;
-          res.className = clase;
-          mostrar(res, true);
-        } else {
-          mostrar(res, false);
-        }
-      }
-
       function actualizar_patrones() {
         const p = valor_radio("patron_otro");
         ecg.patron_otro = p && p !== "ninguno" ? p : null;
@@ -2803,10 +2597,6 @@
         if (ecg.eje && !ecg.eje.includes("Normal"))
           items.push({ t: ecg.eje, s: "warn" });
         if (ecg.diag_ritmo) items.push({ t: ecg.diag_ritmo, s: "warn" });
-        if (ecg.diag_bav) {
-          const sev = /3er|Mobitz II/.test(ecg.diag_bav) ? "crit" : "warn";
-          items.push({ t: ecg.diag_bav, s: sev });
-        }
         if (ecg.bbb)
           items.push({
             t: `${
@@ -2849,292 +2639,6 @@
           mostrar(carta, false);
           lista.innerHTML = "";
         }
-      }
-
-      function generar_informe() {
-        analizar_hallazgos();
-
-        const grid = $("#grid_param");
-        grid.innerHTML = "";
-        const param = {
-          FC: ecg.fc ? `${ecg.fc} lpm` : "-",
-          PR: ecg.pr_ms ? `${ecg.pr_ms} ms` : "-",
-          QRS: ecg.qrs_ms ? `${ecg.qrs_ms} ms` : "-",
-          QT: ecg.qt_ms ? `${ecg.qt_ms} ms` : "-",
-          QTc: ecg.qtc_ms
-            ? `${ecg.qtc_ms} ms (${$("#formula_qtc").value})`
-            : "-",
-          "Eje (cuadrantes)": ecg.eje || "-",
-          "Eje (grados)":
-            ecg.eje_grados !== null && ecg.eje_grados !== undefined
-              ? `${ecg.eje_grados}°`
-              : "-",
-        };
-        Object.entries(param).forEach(([k, v]) => {
-          grid.innerHTML += `<div class="param"><div class="etq">${k}</div><div class="val">${v}</div></div>`;
-        });
-
-        const lista = $("#lista_resumen");
-        lista.innerHTML = ecg.hallazgos.length
-          ? ecg.hallazgos
-              .map(
-                (f) =>
-                  `<li class="item ${f.sev === "crit" ? "crit" : "warn"}">${
-                    f.txt
-                  }</li>`
-              )
-              .join("")
-          : `<li class="item">✓ Sin hallazgos patológicos en los parámetros analizados</li>`;
-
-        const cl = $("#crit_lista");
-        if (ecg.criticos.length) {
-          cl.innerHTML = ecg.criticos.map((x) => `<li>${x}</li>`).join("");
-          mostrar("crit_box", true);
-        } else {
-          mostrar("crit_box", false);
-          cl.innerHTML = "";
-        }
-
-        $("#narrativo").textContent = narrativo();
-        $("#modal").classList.add("activa");
-      }
-
-      function analizar_hallazgos() {
-        ecg.hallazgos = [];
-        ecg.criticos = [];
-
-        if (ecg.fc && ecg.fc < fc_min)
-          ecg.hallazgos.push({
-            txt: `Bradicardia (${ecg.fc} lpm)`,
-            sev: "warn",
-          });
-        if (ecg.fc && ecg.fc > fc_max)
-          ecg.hallazgos.push({
-            txt: `Taquicardia (${ecg.fc} lpm)`,
-            sev: "warn",
-          });
-
-        if (ecg.diag_ritmo)
-          ecg.hallazgos.push({ txt: ecg.diag_ritmo, sev: "warn" });
-
-        if (ecg.pr_ms && ecg.pr_ms > pr_max && !ecg.diag_bav)
-          ecg.hallazgos.push({
-            txt: `BAV de 1er grado (PR ${ecg.pr_ms} ms)`,
-            sev: "warn",
-          });
-        if (ecg.diag_bav) {
-          const s = /3er|Mobitz II/.test(ecg.diag_bav) ? "crit" : "warn";
-          ecg.hallazgos.push({ txt: ecg.diag_bav, sev: s });
-        }
-
-        const qlim =
-          $("#sexo_paciente").value === "F" ? qtc_norm_f : qtc_norm_m;
-        if (ecg.qtc_ms && ecg.qtc_ms > qlim)
-          ecg.criticos.push(
-            `QTc prolongado (${ecg.qtc_ms} ms) — riesgo de Torsades de Pointes`
-          );
-
-        if (ecg.eje && !ecg.eje.includes("Normal"))
-          ecg.hallazgos.push({ txt: ecg.eje, sev: "warn" });
-        if (ecg.hemibloqueo)
-          ecg.hallazgos.push({ txt: ecg.hemibloqueo, sev: "warn" });
-        if (ecg.bbb)
-          ecg.hallazgos.push({
-            txt: `${
-              ecg.bbb === "BRD"
-                ? "Bloqueo de rama derecha"
-                : "Bloqueo de rama izquierda"
-            }`,
-            sev: "warn",
-          });
-
-        const elev = valores_check("st_elev");
-        if (elev.length)
-          ecg.criticos.push(
-            `Elevación ST en ${elev.join(", ")} (${territorio(
-              elev
-            )}): compatible con IAMCEST`
-          );
-        const dep = valores_check("st_dep");
-        if (dep.length)
-          ecg.hallazgos.push({
-            txt: `Depresión ST en ${dep.join(", ")} (${territorio(
-              dep
-            )}): compatible con isquemia subendocárdica`,
-            sev: "warn",
-          });
-        const qpat = valores_check("qpat");
-        if (qpat.length)
-          ecg.hallazgos.push({
-            txt: `Ondas Q patológicas en ${qpat.join(", ")} (${territorio(
-              qpat
-            )}): sugieren infarto antiguo`,
-            sev: "warn",
-          });
-
-        if (ecg.lvh_sokolow?.positivo)
-          ecg.hallazgos.push({
-            txt: `Criterios Sokolow-Lyon positivos para HVI (suma ${ecg.lvh_sokolow.suma} mm)`,
-            sev: "warn",
-          });
-        if (ecg.lvh_cornell?.positivo)
-          ecg.hallazgos.push({
-            txt: `Criterios Cornell positivos para HVI (suma ${ecg.lvh_cornell.suma} mm)`,
-            sev: "warn",
-          });
-
-        const brug = valor_radio("brug_tipo");
-        if (ecg.patron_otro === "brugada" && brug === "1")
-          ecg.criticos.push("Patrón Brugada tipo 1: alto riesgo arrítmico");
-        if (ecg.patron_otro === "brugada" && brug === "2")
-          ecg.hallazgos.push({
-            txt: "Patrón Brugada tipo 2: sugestivo, requiere valoración",
-            sev: "warn",
-          });
-        if (ecg.patron_otro === "pericarditis")
-          ecg.hallazgos.push({
-            txt: "Signos sugerentes de pericarditis aguda",
-            sev: "warn",
-          });
-        if (ecg.patron_otro === "wellens")
-          ecg.criticos.push(
-            "Patrón de Wellens: posible oclusión crítica de ADA"
-          );
-        if (ecg.patron_otro === "hiperk")
-          ecg.criticos.push(
-            "Signos de hiperpotasemia: correlacionar con analítica"
-          );
-        if (ecg.patron_otro === "wpw")
-          ecg.hallazgos.push({
-            txt: "Patrón de preexcitación (WPW) probable",
-            sev: "warn",
-          });
-      }
-
-      function narrativo() {
-        const tipo = valor_radio("tipo_ritmo");
-        const txt_ritmo =
-          tipo === "irregular" ? "irregular" : tipo ? tipo : "sinusal regular";
-        const base = `ECG con ritmo ${txt_ritmo} a ${ecg.fc ?? "N/A"} lpm.`;
-        const otros = [];
-
-        const todos = [
-          ...ecg.criticos.map((t) => t.split(":")[0]),
-          ...ecg.hallazgos.map((h) => h.txt),
-        ].filter((x) => x);
-
-        const filtrados = todos.filter((t) => {
-          const s = t.toLowerCase();
-          return (
-            !s.includes("desviación") &&
-            !s.startsWith("bradi") &&
-            !s.startsWith("taqui")
-          );
-        });
-
-        if (filtrados.length) otros.push(`Hallazgos: ${filtrados.join(", ")}.`);
-
-        const contexto = [];
-        if (ecg.pr_ms && ecg.qrs_ms)
-          contexto.push(`PR ${ecg.pr_ms} ms y QRS ${ecg.qrs_ms} ms.`);
-        if (ecg.eje_grados !== null && ecg.eje_grados !== undefined)
-          contexto.push(`Eje ${ecg.eje_grados}°.`);
-        else if (
-          ecg.eje &&
-          (ecg.eje_grados === null || ecg.eje_grados === undefined)
-        )
-          contexto.push(`Eje ${ecg.eje.toLowerCase()}.`);
-        if (contexto.length) otros.push(contexto.join(" "));
-
-        if (!ecg.hallazgos.length && !ecg.criticos.length)
-          return "Interpretación dentro de límites normales según los datos introducidos.";
-        return [base, ...otros].join(" ");
-      }
-
-      function texto_hce() {
-        const ritmo_sel = valor_radio("tipo_ritmo");
-        let ritmo_txt = "Sinusal regular";
-        if (ritmo_sel === "irregular") ritmo_txt = "Irregular";
-        if (ritmo_sel === "bigeminismo") ritmo_txt = "Bigeminismo";
-        if (ritmo_sel === "trigeminismo") ritmo_txt = "Trigeminismo";
-
-        const eje_txt =
-          ecg.eje_grados !== null && ecg.eje_grados !== undefined
-            ? `${ecg.eje_grados}°`
-            : ecg.eje
-            ? ecg.eje.replace(/\(.*\)/, "").trim()
-            : "-";
-
-        const hall = [];
-        if (ecg.diag_bav) hall.push(ecg.diag_bav.replace("Bloqueo ", "B."));
-        if (ecg.bbb) hall.push(ecg.bbb === "BRD" ? "BRD" : "BRI");
-        if (ecg.hemibloqueo) hall.push(ecg.hemibloqueo);
-        const elev = valores_check("st_elev");
-        const dep = valores_check("st_dep");
-        const qpat = valores_check("qpat");
-        if (elev.length) hall.push(`ST↑ ${territorio(elev)}`);
-        if (dep.length) hall.push(`ST↓ ${territorio(dep)}`);
-        if (qpat.length) hall.push(`Q ${territorio(qpat)}`);
-        if (ecg.lvh_sokolow?.positivo || ecg.lvh_cornell?.positivo)
-          hall.push("HVI");
-        if (ecg.patron_otro === "brugada" && valor_radio("brug_tipo") === "1")
-          hall.push("Brugada 1");
-        if (ecg.patron_otro === "wellens") hall.push("Wellens");
-        if (ecg.patron_otro === "pericarditis") hall.push("Pericarditis");
-        if (ecg.patron_otro === "hiperk") hall.push("HiperK");
-        if (ecg.patron_otro === "wpw") hall.push("WPW");
-
-        const hall_str = hall.length
-          ? hall.join("; ")
-          : "Sin hallazgos relevantes";
-
-        const lineas = [
-          "ECG",
-          "--------------------------------------",
-          `Ritmo: ${ritmo_txt}`,
-          `FC: ${ecg.fc ?? "-"} lpm`,
-          `PR: ${ecg.pr_ms ?? "-"} ms`,
-          `QRS: ${ecg.qrs_ms ?? "-"} ms`,
-          `QTc: ${ecg.qtc_ms ?? "-"} ms`,
-          `Eje: ${eje_txt}`,
-          `Hallazgos: ${hall_str}`,
-        ];
-        return lineas.join("\n");
-      }
-
-      function copiar(tipo) {
-        let texto = "";
-        if (tipo === "largo") {
-          texto += "INFORME ECG (educativo, ampliado)\n\n";
-          if (ecg.criticos.length)
-            texto +=
-              "HALLAZGOS CRÍTICOS:\n" +
-              ecg.criticos.map((x) => "• " + x).join("\n") +
-              "\n\n";
-          if (ecg.hallazgos.length)
-            texto +=
-              "HALLAZGOS GENERALES:\n" +
-              ecg.hallazgos.map((x) => "• " + x.txt).join("\n") +
-              "\n\n";
-          texto += "RESUMEN NARRATIVO:\n" + narrativo();
-        }
-        navigator.clipboard.writeText(texto).then(() => {
-          toast("✓ Copiado al portapapeles");
-        });
-      }
-
-      function copiar_hce() {
-        const texto = texto_hce();
-        navigator.clipboard.writeText(texto).then(() => {
-          toast("✓ Formato HCE copiado");
-        });
-      }
-
-      function toast(msg) {
-        const n = $("#noti_copia");
-        n.textContent = msg;
-        n.classList.add("mostrar");
-        setTimeout(() => n.classList.remove("mostrar"), 1600);
       }
 
       function guardar_estado() {
@@ -3185,10 +2689,7 @@
           eje: null,
           eje_grados: null,
           hemibloqueo: null,
-          hallazgos: [],
-          criticos: [],
           diag_ritmo: null,
-          diag_bav: null,
           bbb: null,
           lvh_sokolow: null,
           lvh_cornell: null,
@@ -3297,12 +2798,7 @@
           {
             element: document.querySelector("#hallazgos_vivos"),
             intro:
-              "Hallazgos en tiempo real: desviaciones, BAV, QRS ancho, ST, etc.",
-          },
-          {
-            element: document.querySelector("#sec_acciones"),
-            intro:
-              "Acciones: informe ampliado (con narrativa) y botón directo para copiar el resumen para HCE.",
+              "Hallazgos en tiempo real: frecuencia, eje, bloqueos de rama, ST, etc.",
           },
         ].filter((p) => p.element && p.element.offsetParent !== null);
 

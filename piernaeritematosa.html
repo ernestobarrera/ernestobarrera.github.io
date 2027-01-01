@@ -3,9 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>
-      Asistente de Decisión Clínica 3.0: Celulitis vs. Pseudocelulitis
-    </title>
+    <title>Pierna eritematosa: celulitis vs. pseudocelulitis</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link
       rel="stylesheet"
@@ -78,76 +76,6 @@
       .item-check.seleccionado .icono {
         background: #4f46e5;
         color: #fff;
-      }
-      .pestaña-seleccionada {
-        border-bottom: 3px solid #4f46e5;
-        color: #4f46e5;
-        font-weight: 700;
-      }
-      .pestaña {
-        cursor: pointer;
-      }
-      .btn-copiar {
-        position: absolute;
-        top: 0.5rem;
-        right: 0.5rem;
-        background: #e5e7eb;
-        color: #4b5563;
-        border: none;
-        padding: 0.25rem 0.5rem;
-        font-size: 0.75rem;
-        border-radius: 0.375rem;
-        cursor: pointer;
-        opacity: 0.3;
-        transition: opacity 0.2s ease;
-      }
-      .relative:hover .btn-copiar {
-        opacity: 1;
-      }
-      .medidor {
-        width: 100%;
-        max-width: 300px;
-        margin: 0 auto;
-      }
-      .medidor__cuerpo {
-        width: 100%;
-        height: 0;
-        padding-bottom: 50%;
-        background: #e5e7eb;
-        position: relative;
-        border-top-left-radius: 150px 150px;
-        border-top-right-radius: 150px 150px;
-        overflow: hidden;
-      }
-      .medidor__relleno {
-        position: absolute;
-        top: 100%;
-        left: 0;
-        width: inherit;
-        height: 100%;
-        background: #ef4444;
-        transform-origin: center top;
-        transform: rotate(0.5turn);
-        transition: transform 0.3s ease-out, background 0.2s ease;
-      }
-      .medidor__cobertura {
-        width: 75%;
-        height: 150%;
-        background: #f0f2f5;
-        border-radius: 50%;
-        position: absolute;
-        top: 25%;
-        left: 50%;
-        transform: translateX(-50%);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-direction: column;
-        padding-bottom: 25%;
-        box-sizing: border-box;
-      }
-      #diagnostico-principal {
-        font-size: 1.1rem;
       }
       details summary {
         cursor: pointer;
@@ -235,7 +163,7 @@
             ></path>
           </svg>
           <h1 class="text-3xl md:text-4xl font-extrabold text-gray-800">
-            Asistente de Decisión Clínica 3.0
+            Pierna eritematosa
           </h1>
         </div>
         <p class="text-lg text-gray-500 mt-2">
@@ -756,7 +684,7 @@
                   id="alt70-interpretacion"
                   class="text-sm mt-2 font-medium text-blue-900"
                 >
-                  Introduzca valores para calcular.
+                  Introduzca los cuatro datos para calcular.
                 </p>
 
                 <p class="text-xs text-blue-800 mt-3 leading-relaxed">
@@ -1000,50 +928,25 @@
 
         <!-- Columna de resultados -->
         <div class="space-y-6">
-          <div class="bg-white p-6 rounded-xl shadow-lg">
-            <h2 class="text-2xl font-bold text-gray-800 mb-4 text-center">
-              Estimación diagnóstica
+          <div
+            id="aviso-revision"
+            class="bg-amber-50 border-l-4 border-amber-500 text-amber-900 p-6 rounded-xl shadow-lg"
+            role="note"
+          >
+            <h2 class="text-xl font-bold mb-2">
+              Estimación, plan y texto para la historia: en revisión
             </h2>
-            <div class="medidor mx-auto">
-              <div class="medidor__cuerpo">
-                <div class="medidor__relleno" id="medidor-relleno"></div>
-                <div class="medidor__cobertura">
-                  <p class="text-base font-semibold text-gray-500 mb-1">
-                    Diagnóstico principal
-                  </p>
-                  <p
-                    id="diagnostico-principal"
-                    class="font-bold text-gray-800 text-center"
-                  >
-                    —
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div
-              class="flex justify-between items-center text-sm font-bold mt-2 max-w-sm mx-auto"
-            >
-              <span class="text-red-600">Celulitis</span>
-              <span class="text-blue-600">Pseudocelulitis</span>
-            </div>
-            <p
-              id="etiqueta-prob"
-              class="text-center text-sm text-gray-600 mt-2"
-            >
-              —
+            <p class="text-sm">
+              Se han retirado porque podían ser erróneos: en algunos casos con
+              fiebre y afectación unilateral aconsejaban evitar antibióticos, el
+              plan no incluía señales de alarma y el texto para la historia
+              indicaba siempre la pierna izquierda.
             </p>
-            <details class="mt-3 text-xs text-gray-600">
-              <summary class="cursor-pointer text-indigo-700 font-semibold">
-                Nota metodológica
-              </summary>
-              <div class="mt-2 leading-relaxed">
-                La “estimación” de esta herramienta se basa en un balance
-                heurístico de hallazgos; no es una probabilidad calibrada. La
-                alta tasa de diagnóstico erróneo de celulitis procede de
-                metaanálisis que agrupan casos reclasificados como
-                pseudocelulitis tras segunda evaluación clínica especializada.
-              </div>
-            </details>
+            <p class="text-sm mt-2">
+              <strong>No utilice textos ni planes que haya copiado de esta
+              página</strong> sin comprobarlos. Esta página no orienta sobre
+              gravedad ni sobre derivación urgente.
+            </p>
           </div>
 
           <div
@@ -1068,70 +971,6 @@
               Perlas clínicas
             </h3>
             <div id="lista-perlas" class="space-y-2"></div>
-          </div>
-
-          <div class="bg-white rounded-xl shadow-lg overflow-hidden">
-            <div class="flex border-b bg-gray-50 p-1">
-              <div
-                id="pest-hce"
-                class="pestaña pestaña-seleccionada px-4 py-2 flex-1 text-center"
-                onclick="cambiar_pestana('hce')"
-              >
-                Historia clínica
-              </div>
-              <div
-                id="pest-plan"
-                class="pestaña px-4 py-2 text-gray-500 flex-1 text-center"
-                onclick="cambiar_pestana('plan')"
-              >
-                Plan de actuación
-              </div>
-            </div>
-
-            <div class="p-6">
-              <div id="contenido-hce" class="space-y-4">
-                <div class="relative">
-                  <h4 class="font-semibold text-gray-700 mb-1">
-                    Visto (cursograma):
-                  </h4>
-                  <div
-                    id="salida-cursograma"
-                    class="text-sm bg-gray-100 p-3 rounded-md font-mono text-gray-800"
-                  >
-                    Seleccione hallazgos…
-                  </div>
-                  <button
-                    onclick="copiar_al_portapapeles('salida-cursograma', this)"
-                    class="btn-copiar"
-                  >
-                    Copiar
-                  </button>
-                </div>
-                <div class="relative">
-                  <h4 class="font-semibold text-gray-700 mb-1">
-                    Texto para HCE (evolutivo):
-                  </h4>
-                  <div
-                    id="salida-hce"
-                    class="text-sm bg-gray-100 p-3 rounded-md text-gray-800"
-                  >
-                    Seleccione hallazgos…
-                  </div>
-                  <button
-                    onclick="copiar_al_portapapeles('salida-hce', this)"
-                    class="btn-copiar"
-                  >
-                    Copiar
-                  </button>
-                </div>
-              </div>
-
-              <div id="contenido-plan" class="hidden">
-                <ul id="salida-plan" class="space-y-3 text-gray-700">
-                  <li>Seleccione hallazgos para generar un plan.</li>
-                </ul>
-              </div>
-            </div>
           </div>
 
           <div
@@ -1178,45 +1017,7 @@
     </div>
 
     <script>
-      // pesos
-      const puntajes = {
-        sintomas_sistemicos: { cel: 3.0, pts: -2.0 },
-        inicio_agudo: { cel: 2.5, pts: -1.0 },
-        afectacion_unilateral: { cel: 1.5, pts: -1.0 },
-        eritema_delimitado: { cel: 3.0, pts: -2.0 },
-        bilateral: { cel: -4.0, pts: 3.5 },
-        antecedente_tvp: { cel: -3.0, pts: 4.0 },
-        signos_estasis: { cel: -2.0, pts: 3.0 },
-        prurito: { cel: -1.0, pts: 2.0 },
-        dolor_calor: { cel: 2.0, pts: -1.0 },
-        curso_cronico: { cel: -1.0, pts: 2.0 },
-        mejora_elevacion: { cel: -0.5, pts: 1.5 },
-        puerta_entrada: { cel: 1.5, pts: -0.5 },
-        calcioantagonista: { cel: -0.5, pts: 0.5 },
-      };
-
-      const descripciones = {
-        sintomas_sistemicos: "síntomas sistémicos (fiebre/malestar)",
-        inicio_agudo: "inicio agudo (<72 h)",
-        afectacion_unilateral: "afectación unilateral",
-        eritema_delimitado: "eritema con bordes netos",
-        bilateral: "afectación bilateral",
-        antecedente_tvp: "antecedente de TVP ipsilateral",
-        signos_estasis:
-          "signos de insuficiencia venosa crónica (ocre/eccema/atrofia)",
-        prurito: "prurito predominante",
-        dolor_calor: "dolor y calor a la palpación",
-        curso_cronico: "curso crónico (≥ semanas)",
-        mejora_elevacion: "mejora con elevación",
-        puerta_entrada: "puerta de entrada (tinea/grietas)",
-        calcioantagonista: "uso de calcioantagonistas (amlodipino, etc.)",
-      };
-
       const perlas = {
-        base_cel:
-          "Si no hay mejoría tras 48–72 h de antibiótico, reconsidere el diagnóstico de celulitis.",
-        base_pts:
-          "La dermatitis por estasis es el imitador más frecuente de celulitis y explica gran parte del sobrediagnóstico.",
         bilateral:
           "La celulitis es casi siempre unilateral; la afectación bilateral sugiere estasis/otra causa sistémica.",
         antecedente_tvp:
@@ -1237,9 +1038,6 @@
       let perlas_mostradas = new Set();
 
       function actualizar_resultados() {
-        let punt_cel = 5;
-        let punt_pts = 5;
-
         const form = document.getElementById("form-clinico");
         const datos = new FormData(form);
         const hallazgos = [];
@@ -1252,8 +1050,6 @@
           .forEach((el) => el.setAttribute("aria-pressed", "false"));
 
         for (const [clave] of datos.entries()) {
-          punt_cel += puntajes[clave]?.cel || 0;
-          punt_pts += puntajes[clave]?.pts || 0;
           hallazgos.push(clave);
           const lab = document.getElementById(`etiqueta-${clave}`);
           if (lab) {
@@ -1262,52 +1058,15 @@
           }
         }
 
-        const cel_norm = Math.max(1, punt_cel);
-        const pts_norm = Math.max(1, punt_pts);
-        const total = cel_norm + pts_norm;
-        const prob_pts = pts_norm / total;
-
-        const relleno = document.getElementById("medidor-relleno");
-        const lbl_diag = document.getElementById("diagnostico-principal");
-        const lbl_prob = document.getElementById("etiqueta-prob");
-
-        const rotacion_deg = prob_pts * 180;
-        relleno.style.transform = `rotate(${rotacion_deg / 180}turn)`;
-
-        let diagnostico = "Diagnóstico incierto";
-        let clase_diag = "text-gray-800";
-        let color_medidor = "#f59e0b";
-        let clave_base = "base_neutral";
-
-        if (rotacion_deg > 110) {
-          diagnostico = "Pseudocelulitis (estasis/SPT)";
-          clase_diag = "text-blue-600";
-          color_medidor = "#3b82f6";
-          clave_base = "base_pts";
-        } else if (rotacion_deg < 70) {
-          diagnostico = "Celulitis infecciosa";
-          clase_diag = "text-red-600";
-          color_medidor = "#ef4444";
-          clave_base = "base_cel";
-        }
-        lbl_diag.className = `font-bold text-center ${clase_diag}`;
-        lbl_diag.textContent = diagnostico;
-        relleno.style.background = color_medidor;
-
-        const pct_pts = Math.round(prob_pts * 100);
-        const pct_cel = 100 - pct_pts;
-        lbl_prob.textContent = `Estimación: Celulitis ${pct_cel}% · Pseudocelulitis ${pct_pts}%`;
-
-        actualizar_perlas(hallazgos, clave_base);
-        generar_texto_hce(hallazgos, diagnostico);
-        generar_plan(hallazgos, diagnostico);
+        actualizar_perlas(hallazgos);
+        calcular_alt70_actual();
 
         localStorage.setItem("cdc30_estado", JSON.stringify(hallazgos));
         guardar_alt70();
         actualizar_indicador_asimetria();
       }
 
-      function actualizar_perlas(hallazgos, clave_base) {
+      function actualizar_perlas(hallazgos) {
         const contenedor = document.getElementById("contenedor-perlas");
         const lista = document.getElementById("lista-perlas");
         lista.innerHTML = "";
@@ -1324,184 +1083,10 @@
         };
 
         hallazgos.forEach((h) => añadir(h));
-        if (clave_base === "base_cel") añadir("base_cel");
-        else if (clave_base === "base_pts") añadir("base_pts");
 
         contenedor.style.display = perlas_mostradas.size ? "block" : "none";
       }
 
-      function generar_texto_hce(hallazgos, diagnostico) {
-        const el_cur = document.getElementById("salida-cursograma");
-        const el_hce = document.getElementById("salida-hce");
-
-        if (!hallazgos.length) {
-          el_cur.textContent =
-            "Seleccione hallazgos clínicos para generar texto.";
-          el_hce.textContent =
-            "Seleccione hallazgos clínicos para generar texto.";
-          return;
-        }
-        const texto_hallazgos = hallazgos
-          .map((k) => descripciones[k])
-          .filter(Boolean)
-          .join(", ");
-        el_cur.textContent = `Eritema/edema MII con: ${texto_hallazgos}. JD: ${diagnostico}.`;
-
-        const r_alt = calcular_alt70_actual();
-        const ap_alt =
-          r_alt.puntuacion !== null
-            ? ` Escala ALT-70=${r_alt.puntuacion} (${r_alt.frase}).`
-            : "";
-        el_hce.textContent = `Paciente con eritema y edema en miembro inferior. A la exploración destacan: ${texto_hallazgos}. Con los datos disponibles, el diagnóstico de mayor probabilidad es ${diagnostico}.${ap_alt} Se establece plan y reevaluación.`;
-      }
-
-      function generar_plan(hallazgos, diagnostico) {
-        const el = document.getElementById("salida-plan");
-        let html = "";
-        const en_ccb = hallazgos.includes("calcioantagonista");
-
-        const li = (icono, texto) =>
-          `<li class="flex items-start"><span class="mr-3 text-lg">${icono}</span><span>${texto}</span></li>`;
-        const criterios_derivar = `
-        <div class="mt-4 pt-4 border-t border-gray-200">
-          <h4 class="font-bold text-gray-700 mb-2">Cuándo derivar a Cirugía Vascular</h4>
-          <ul class="list-disc list-inside space-y-1 text-sm">
-            <li><strong>Puntuación de Villalta ≥10</strong> (moderado–severo) o <strong>≥15</strong> (severo) <em>o</em> úlcera venosa activa.</li>
-            <li><strong>Fracaso del tratamiento conservador óptimo</strong> tras ≥3 meses con compresión <strong>30–40&nbsp;mmHg</strong> bien ajustada y medidas de estilo de vida.</li>
-            <li><strong>Claudicación venosa / dolor invalidante</strong> que limita actividad pese a manejo conservador.</li>
-            <li>Sospecha de <strong>obstrucción iliofemoral significativa</strong> (valorar imagen/derivación para estudio endovascular).</li>
-          </ul>
-        </div>`;
-
-        const r_alt = calcular_alt70_actual(); // { puntuacion, frase, tramo }
-        const r_vil = calcular_villalta_actual();
-        const linea_villalta =
-          r_vil.puntuacion === null
-            ? ""
-            : li(
-                "📏",
-                `Villalta=${r_vil.puntuacion} — ${
-                  r_vil.dx === "ausente"
-                    ? "PTS ausente"
-                    : "PTS " + r_vil.etiqueta
-                }.`
-              );
-
-        const linea_alt70 =
-          r_alt.puntuacion === null
-            ? ""
-            : r_alt.tramo === "bajo"
-            ? li(
-                "🧮",
-                `ALT-70=${r_alt.puntuacion} — Baja probabilidad (0–2). Revalúe diagnóstico; evite antibióticos si no hay otros datos de infección.`
-              )
-            : r_alt.tramo === "inter"
-            ? li(
-                "🧮",
-                `ALT-70=${r_alt.puntuacion} — Probabilidad intermedia (3–4). Considere interconsulta Dermatología / Infecciosas.`
-              )
-            : li(
-                "🧮",
-                `ALT-70=${r_alt.puntuacion} — Alta probabilidad (5–7). Trate como celulitis.`
-              );
-
-        if (diagnostico === "Celulitis infecciosa") {
-          html = `
-                <li class="font-bold text-lg mb-2 text-red-600">Plan sugerido (alta sospecha de celulitis)</li>
-                ${li(
-                  "💊",
-                  "<strong>Antibioterapia empírica oral</strong> frente a S. pyogenes y S. aureus MSSA (p. ej., cloxacilina, amoxicilina-clavulánico o cefadroxilo)."
-                )}
-                ${li(
-                  "📐",
-                  "<strong>Marcar la extensión del eritema</strong> para objetivar evolución en 24–48 h."
-                )}
-                ${li(
-                  "🦵",
-                  "<strong>Reposo relativo y elevación</strong> del miembro para reducir edema."
-                )}
-                ${li(
-                  "🗓️",
-                  "<strong>Reevaluación en 48–72 h</strong>. Si no mejora, reconsiderar diagnóstico/derivación."
-                )}
-                ${li(
-                  "🩸",
-                  "Valorar <strong>Eco-Doppler</strong> si hay factores de riesgo o edema desproporcionado."
-                )}
-                ${linea_alt70}
-                ${
-                  en_ccb
-                    ? li(
-                        "💊⚖️",
-                        "<strong>Revisar medicación antihipertensiva</strong> si toma calcioantagonistas y hay edema maleolar; valorar cambio a IECA/ARA-II si procede."
-                      )
-                    : ""
-                }
-              `;
-        } else if (diagnostico === "Pseudocelulitis (estasis/SPT)") {
-          html = `
-                <li class="font-bold text-lg mb-2 text-blue-600">Plan sugerido (alta sospecha de pseudocelulitis)</li>
-                ${li(
-                  "🚫💊",
-                  "<strong>Evitar antibióticos de rutina</strong>; la base del manejo es hemodinámica/inflamatoria."
-                )}
-                ${li(
-                  "🩺",
-                  "<strong>Eco-Doppler venoso</strong> para descartar TVP aguda y cuantificar insuficiencia venosa."
-                )}
-                   ${li(
-                     "🩹",
-                     "<strong>Estasis venosa:</strong> compresión <strong>30–40&nbsp;mmHg</strong> si no hay isquemia."
-                   )}
-
-
-                ${li(
-                  "🧴",
-                  "<strong>Emolientes</strong> y <strong>corticoides tópicos</strong> de potencia media en brotes."
-                )}
-                ${li(
-                  "🚶",
-                  "Fomentar <strong>movilización/ejercicio</strong> y elevación regular."
-                )}
-                ${li(
-                  "✨",
-                  "Venoactivos (p. ej., FFPM/diosmina, sulodexida) como adyuvantes a compresión si síntomas persisten."
-                )}
-                ${
-                  en_ccb
-                    ? li(
-                        "💊⚖️",
-                        "<strong>Si toma calcioantagonistas</strong> y hay edema maleolar, valorar ajuste (IECA/ARA-II) según perfil."
-                      )
-                    : ""
-                }
-                  ${criterios_derivar}
-        ${linea_villalta}
-        ${linea_alt70}
-     
-
-              `;
-        } else {
-          html = `
-                <li class="font-bold text-lg mb-2 text-amber-600">Plan sugerido (diagnóstico incierto)</li>
-                ${li(
-                  "🔬",
-                  "Solicitar <strong>hemograma y PCR</strong> y <strong>Eco-Doppler venoso</strong>."
-                )}
-                ${li("🛌", "<strong>Elevación y analgesia</strong> inicial.")}
-                ${li(
-                  "🧮",
-                  "Calcular <strong>ALT-70</strong> con asimetría, leucocitos, FC y edad como apoyo a la decisión."
-                )}
-                ${linea_alt70}
-                ${li(
-                  "🔄",
-                  "<strong>Reevaluar en 24–48 h</strong> según evolución y resultados."
-                )}
-              `;
-        }
-        el.innerHTML = html;
-      }
       // aceptar coma decimal y validar rangos
       function leer_num(id) {
         const raw = (document.getElementById(id).value || "")
@@ -1527,9 +1112,13 @@
           'input[name="afectacion_unilateral"]'
         ).checked;
         if (!badge) return;
-        badge.textContent = asim
-          ? "Asimetría: sí (desde checklist superior)"
-          : "Asimetría: no (desde checklist superior)";
+        const bil = document.querySelector('input[name="bilateral"]').checked;
+        badge.textContent =
+          asim === bil
+            ? "Asimetría: sin dato (marque unilateral o bilateral)"
+            : asim
+            ? "Asimetría: sí (desde checklist superior)"
+            : "Asimetría: no (desde checklist superior)";
         badge.className =
           "text-xs px-2 py-1 rounded-full " +
           (asim ? "bg-green-600 text-white" : "bg-slate-400 text-white");
@@ -1538,47 +1127,40 @@
       // ALT-70: asimetría (+3), edad ≥70 (+2), leucocitos ≥10.000/µL (+1), FC ≥90 lpm (+1) => 0–7
       // ALT-70: asimetría (+3), edad ≥70 (+2), leucocitos ≥10 (×10³/µL) (+1), FC ≥90 lpm (+1) => 0–7
       function calcular_alt70_actual() {
-        const asim = document.querySelector(
+        // La asimetría solo cuenta como dato si se marcó unilateral o bilateral
+        const uni = document.querySelector(
           'input[name="afectacion_unilateral"]'
-        ).checked
-          ? 1
-          : 0;
+        ).checked;
+        const bil = document.querySelector('input[name="bilateral"]').checked;
 
         const leucos = leer_num("alt70-leucos"); // en ×10³/µL (p. ej., 9,8)
         const fc = leer_num("alt70-fc"); // lpm
         const edad = leer_num("alt70-edad"); // años
 
-        // rangos plausibles; si se salen, el campo queda marcado y el dato se ignora
+        // rangos plausibles; si se salen, el campo queda marcado y no hay puntuación
         const ok_leu = marcar_validez("alt70-leucos", leucos, 0, 50);
         const ok_fc = marcar_validez("alt70-fc", fc, 20, 250);
         const ok_edad = marcar_validez("alt70-edad", edad, 0, 120);
 
-        let puntuacion = 0;
-        let hubo_dato = false;
-
-        if (asim) {
-          puntuacion += 3;
-          hubo_dato = true;
-        }
-        if (ok_edad && edad !== null && edad >= 70) {
-          puntuacion += 2;
-          hubo_dato = true;
-        }
-        if (ok_leu && leucos !== null && leucos >= 10) {
-          puntuacion += 1;
-          hubo_dato = true;
-        }
-        if (ok_fc && fc !== null && fc >= 90) {
-          puntuacion += 1;
-          hubo_dato = true;
-        }
-
         actualizar_indicador_asimetria();
 
-        if (!hubo_dato) {
-          actualizar_chip_alt70(null, "—", null);
-          return { puntuacion: null, frase: "incompleta", tramo: null };
+        // Con un dato ausente o fuera de rango no hay puntuación: contarlo como
+        // cero daría una probabilidad falsamente baja.
+        const faltan = [];
+        if (uni === bil) faltan.push("afectación unilateral o bilateral");
+        if (leucos === null || !ok_leu) faltan.push("leucocitos");
+        if (fc === null || !ok_fc) faltan.push("frecuencia cardiaca");
+        if (edad === null || !ok_edad) faltan.push("edad");
+        if (faltan.length) {
+          actualizar_chip_alt70(null, faltan, null);
+          return;
         }
+
+        let puntuacion = 0;
+        if (uni) puntuacion += 3;
+        if (edad >= 70) puntuacion += 2;
+        if (leucos >= 10) puntuacion += 1;
+        if (fc >= 90) puntuacion += 1;
 
         let frase = "probabilidad intermedia (3–4). Valorar interconsulta.";
         let tramo = "inter";
@@ -1592,7 +1174,6 @@
         }
 
         actualizar_chip_alt70(puntuacion, frase, tramo);
-        return { puntuacion, frase, tramo };
       }
       function leer_sel_int(id) {
         const v = document.getElementById(id).value;
@@ -1691,64 +1272,8 @@
             : "bg-amber-600");
         const p = document.getElementById("alt70-interpretacion");
         if (puntuacion === null)
-          p.textContent = "Introduzca valores para calcular.";
+          p.textContent = `Sin puntuación. Falta o está fuera de rango: ${frase.join(", ")}.`;
         else p.textContent = `Resultado: ${texto} — ${frase}`;
-      }
-
-      function copiar_al_portapapeles(id_elemento, boton) {
-        const texto = document.getElementById(id_elemento).innerText;
-        if (navigator.clipboard && window.isSecureContext) {
-          navigator.clipboard
-            .writeText(texto)
-            .then(() => {
-              const t = boton.textContent;
-              boton.textContent = "¡Copiado!";
-              setTimeout(() => {
-                boton.textContent = t;
-              }, 1500);
-            })
-            .catch(() => copia_respaldo(texto, boton));
-        } else {
-          copia_respaldo(texto, boton);
-        }
-      }
-      function copia_respaldo(texto, boton) {
-        const ta = document.createElement("textarea");
-        ta.value = texto;
-        ta.setAttribute("readonly", "");
-        ta.style.position = "absolute";
-        ta.style.left = "-9999px";
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-        const t = boton.textContent;
-        boton.textContent = "¡Copiado!";
-        setTimeout(() => {
-          boton.textContent = t;
-        }, 1500);
-      }
-
-      function cambiar_pestana(nombre) {
-        const es_hce = nombre === "hce";
-        document
-          .getElementById("contenido-hce")
-          .classList.toggle("hidden", !es_hce);
-        document
-          .getElementById("contenido-plan")
-          .classList.toggle("hidden", es_hce);
-        document
-          .getElementById("pest-hce")
-          .classList.toggle("pestaña-seleccionada", es_hce);
-        document
-          .getElementById("pest-hce")
-          .classList.toggle("text-gray-500", !es_hce);
-        document
-          .getElementById("pest-plan")
-          .classList.toggle("pestaña-seleccionada", !es_hce);
-        document
-          .getElementById("pest-plan")
-          .classList.toggle("text-gray-500", es_hce);
       }
 
       // accesibilidad y eventos
@@ -1846,7 +1371,7 @@
         cargar_estado();
         actualizar_resultados();
       };
-      /* Tour cognitivo Dx-Tx para Celulitis vs. Pseudocelulitis */
+      /* Guía interactiva */
       document.addEventListener("DOMContentLoaded", function () {
         var btn_tour = document.getElementById("btn_tour");
 
@@ -1855,37 +1380,22 @@
             {
               element: document.querySelector("#form-clinico"),
               intro:
-                "Checklist clínico: activa solo lo que ves. Esto alimenta el estimador y el texto para HCE.",
+                "Checklist clínico: activa solo lo que ves. Alimenta la asimetría del ALT-70 y las perlas.",
             },
             {
               element: document.querySelector("#alt70-chip"),
               intro:
-                "ALT-70: apoya el Dx en extremidad inferior. Se calcula con asimetría, edad, leucocitos y FC.",
+                "ALT-70: apoya el Dx en extremidad inferior. Necesita los cuatro datos: asimetría, edad, leucocitos y FC.",
             },
             {
               element: document.querySelector("#villalta-chip"),
               intro:
-                "Villalta (SPT tras TVP): cuantifica gravedad y dispara criterios de derivación si es moderado-severo.",
-            },
-            {
-              element: document.querySelector(".medidor"),
-              intro:
-                "Estimación heurística de celulitis vs. pseudocelulitis. Úsala con reevaluación a 24–72 h.",
+                "Villalta (SPT tras TVP): cuantifica la gravedad.",
             },
             {
               element: document.querySelector("#contenedor-perlas"),
               intro:
                 "Perlas contextuales según hallazgos: sobrediagnóstico de celulitis, puertas de entrada, fármacos, etc.",
-            },
-            {
-              element: document.querySelector("#pest-hce"),
-              intro:
-                "Salida para HCE: cursograma y texto listo para copiar con ALT-70/Villalta cuando proceda.",
-            },
-            {
-              element: document.querySelector("#contenido-plan"),
-              intro:
-                "Plan de actuación adaptativo: antibióticos cuando toca, compresión y venotonicos si es estasis.",
             },
           ].filter(function (p) {
             return p.element && p.element.offsetParent !== null;
