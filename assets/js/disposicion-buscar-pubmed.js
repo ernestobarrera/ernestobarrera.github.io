@@ -135,18 +135,20 @@ document.addEventListener("DOMContentLoaded", function () {
   // --- 4. Barra de abajo ---
   const barra = $("barraMovil"), principal = $("searchButton"), caja = $("searchTerm");
   const cifra = $("persistentSearchCountText"), filtros = $("filterCount");
-  let principalALaVista = true, escribiendo = false;
+  let escribiendo = false;
+  // Se mide en el momento y no se guarda: el observador puede entregar varios avisos juntos y quedarse con uno viejo
+  const principalALaVista = () => { const r = principal.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
 
   function pintarBarra() {
     $("barraCifra").textContent = cifra.textContent;
     const n = Number(filtros.textContent) || 0;
     $("barraFiltros").textContent = !$("filtrosNoAplicados").hidden ? "⚠ Falta un filtro" : n === 0 ? "Sin filtros" : n === 1 ? "1 filtro" : `${n} filtros`;
-    const visible = ESTRECHA.matches && !principalALaVista && !escribiendo
+    const visible = ESTRECHA.matches && !escribiendo && !principalALaVista()
       && !document.querySelector("dialog[open], .modal-backdrop.show, .guia");
     barra.hidden = !visible;
     document.body.classList.toggle("con-barra", visible);
   }
-  new IntersectionObserver(([e]) => { principalALaVista = e.isIntersecting; pintarBarra(); }).observe(principal);
+  new IntersectionObserver(pintarBarra).observe(principal);
   new MutationObserver(pintarBarra).observe(cifra, { childList: true, characterData: true, subtree: true });
   new MutationObserver(pintarBarra).observe(filtros, { childList: true, characterData: true, subtree: true });
   // Diálogos, ventanas y guía se abren desde muchos sitios: se mira el documento y no cada botón

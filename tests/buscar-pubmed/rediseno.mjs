@@ -271,10 +271,11 @@ const casos = {
     const alto = await page.evaluate(() => document.documentElement.scrollHeight);
     const abiertos = await page.evaluate(() => document.querySelectorAll('.grupo-plegar[aria-expanded="true"]').length);
     comprobar('M2', alto < 3600 && abiertos === 1, `un solo grupo abierto y ${alto} px de página (eran 5.687)`);
+    await page.evaluate(() => document.getElementById('searchButton').scrollIntoView({ block: 'center', behavior: 'instant' }));
     const arriba = await barra();
-    await page.evaluate(() => document.getElementById('vistaFiltros').scrollIntoView());
+    await page.evaluate(() => document.getElementById('grupo-methodology').scrollIntoView({ behavior: 'instant' }));
     const abajo = await barra();
-    comprobar('M3', !arriba && abajo, 'la barra sale solo cuando el botón de buscar no se ve');
+    comprobar('M3', !arriba && abajo, `la barra sale solo cuando el botón de buscar no se ve (arriba ${arriba}, abajo ${abajo})`);
     const textos = await page.evaluate(() => [document.getElementById('barraCifra').textContent === document.getElementById('persistentSearchCountText').textContent, document.getElementById('barraFiltros').textContent].join());
     comprobar('M4', textos === 'true,5 filtros', `con la misma cifra y los filtros puestos (${textos})`);
     await page.click('#barraBuscar');
@@ -285,7 +286,9 @@ const casos = {
     await page.evaluate(() => document.querySelector('.category-operator').focus());
     const escribiendo = await barra();
     await page.evaluate(() => document.activeElement.blur());
-    comprobar('M6', !conVentana && !escribiendo && await barra(), 'se aparta con una ventana abierta o un campo activo, y vuelve');
+    await page.evaluate(() => document.getElementById('grupo-methodology').scrollIntoView({ behavior: 'instant' }));
+    const despues = await barra();
+    comprobar('M6', !conVentana && !escribiendo && despues, `se aparta con una ventana abierta o un campo activo, y vuelve (${conVentana}, ${escribiendo}, ${despues})`);
     await page.click('#barraResumen');
     await page.waitForTimeout(900);
     comprobar('M7', !(await barra()) && await page.evaluate(() => document.getElementById('searchTerm').getBoundingClientRect().top > 0), 'pulsar la cifra lleva a la búsqueda');
