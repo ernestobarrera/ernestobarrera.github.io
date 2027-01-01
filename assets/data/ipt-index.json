@@ -4,21 +4,21 @@
  "source": "AEMPS — Informes de Posicionamiento Terapéutico (lista pública de la web de la AEMPS)",
  "source_url": "https://www.aemps.gob.es/assets/data/IPT/ddbb.json",
  "source_page": "https://www.aemps.gob.es/medicamentos-de-uso-humano/evaluacion-de-tecnologias-sanitarias/informes-de-posicionamiento-terapeutico/",
- "fecha_fuente": "2026-12-02",
- "etag": "W/\"6b0fe8f5-5e6ef\"",
- "generated_at": "2026-12-16",
- "entradas": 844,
+ "fecha_fuente": "2026-12-18",
+ "etag": "W/\"6b254aed-5e91a\"",
+ "generated_at": "2027-01-01",
+ "entradas": 845,
  "versiones_duplicadas_retiradas": 1,
  "de_marca": 838,
  "resueltas": 826,
  "de_clase": 4,
  "verificacion": {
-  "dci": 3015,
+  "dci": 3019,
   "atc": 4
  },
  "consultas_cima": 518,
  "errores_cima": 0,
- "registros_con_ipt": 1540,
+ "registros_con_ipt": 1543,
  "novedades": {
   "nuevos": [],
   "actualizados": []
@@ -111,18 +111,17 @@
  ],
  "sin_parsear": [
   {
-   "t": "IEC de lurbinectedina (Zepzelca®), en combinación con atezolizumab, para el tratamiento de mantenimiento de pacientes adultos con cáncer de pulmón microcítico en estadio extendido (CPM-EE) cuya enfermedad no ha progresado después del tratamiento de inducción de primera línea con atezolizumab, carboplatino y etopósido",
-   "u": "https://www.aemps.gob.es/medicamentosUsoHumano/informesPublicos/docs/2026/IEC-001-Zepzelca-lurbinectedina.pdf",
+   "t": "IECC de lurbinectedina (Zepzelca®), en combinación con atezolizumab, para el tratamiento de mantenimiento de pacientes adultos con cáncer de pulmón microcítico en estadio extendido (CPM-EE) cuya enfermedad no ha progresado después del tratamiento de inducción de primera línea con atezolizumab, carboplatino y etopósido",
+   "u": "https://www.aemps.gob.es/medicamentosUsoHumano/informesPublicos/docs/2026/IECC-001-Zepzelca-lurbinectedina.pdf",
+   "motivo": "título sin patrón conocido"
+  },
+  {
+   "t": "IECC de tarlatamab (Imdylltra®) para el tratamiento de pacientes adultos con cáncer de pulmón microcítico en estadio extendido (CPM‑EE) que requieren tratamiento sistémico tras la progresión de la enfermedad durante o después del tratamiento de primera línea con quimioterapia basada en platino",
+   "u": "https://www.aemps.gob.es/medicamentosUsoHumano/informesPublicos/docs/2026/IECC-002-tarlatamab-imdylltra.pdf",
    "motivo": "título sin patrón conocido"
   }
  ],
- "enlaces_reescritos": [
-  {
-   "t": "Informe de Posicionamiento Terapéutico de teplizumab (Teizeild®) para retrasar el inicio del estadio 3 de la diabetes tipo 1 (DM1), en pacientes adultos y pediátricos a partir de 8 años de edad, con DM1 en estadio 2",
-   "de": "https://pre-webaemps.aemps.es/medicamentosUsoHumano/informesPublicos/docs/2026/IPT-480-teizeild-teplizumab.pdf",
-   "a": "https://www.aemps.gob.es/medicamentosUsoHumano/informesPublicos/docs/2026/IPT-480-teizeild-teplizumab.pdf"
-  }
- ],
+ "enlaces_reescritos": [],
  "apartados": []
 },
 "ipts":{
@@ -2423,6 +2422,7 @@
 "1201479004IP":["ipt-cf8b7f3de3","ipt-4af01c448e","ipt-bb3af2f8c0","ipt-382cab0775"],
 "1201479004IP1":["ipt-cf8b7f3de3","ipt-4af01c448e","ipt-bb3af2f8c0","ipt-382cab0775"],
 "1201480003IP":["ipt-c82b8c1a41","ipt-c26e65ea98"],
+"1201480003IP1":["ipt-c82b8c1a41","ipt-c26e65ea98"],
 "1201494001IP":["ipt-a0e15b1895"],
 "1201502001IP":["ipt-2fc6b849d3"],
 "1201502001IP1":["ipt-2fc6b849d3"],
@@ -2447,8 +2447,10 @@
 "1211608010IP":["ipt-4b07b105b8"],
 "1211608010IP1":["ipt-4b07b105b8"],
 "1211615001IP":["ipt-5294d40e62"],
+"1211615001IP1":["ipt-5294d40e62"],
 "1211615002IP":["ipt-5294d40e62"],
 "1211615002IP1":["ipt-5294d40e62"],
+"1211615002IP2":["ipt-5294d40e62"],
 "121532003IP":["ipt-c4de2440cd"],
 "1221681001IP":["ipt-41d484b2c4","ipt-c85087e6ab"],
 "1221683001IP":["ipt-fd9c6400fd","ipt-4e36baae36"],
