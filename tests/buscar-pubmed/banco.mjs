@@ -238,7 +238,11 @@ async function principal() {
     const modificada = await page.innerText('#avisoBanco');
     await page.evaluate(() => document.querySelector('[data-type="mbe"]').click());
     comprobar('V6', /\(modificada\)/.test(modificada) && !/modificada/.test(await page.innerText('#avisoBanco')), 'con otro filtro lo dice, y al deshacerlo deja de decirlo');
-    for (let i = 0; i < 3; i++) { await page.evaluate(() => document.getElementById('btn_atras').click()); await page.waitForTimeout(120); } // Quitar MBE, ponerlo y la pregunta
+    for (let i = 0; i < 3; i++) { // El navegador cambia de paso cuando puede: con un tiempo fijo fallaba a ratos
+      const paso = await page.evaluate(() => { const p = history.state.paso; document.getElementById('btn_atras').click(); return p; });
+      await page.waitForFunction((p) => history.state.paso === p - 1, paso);
+      await page.waitForTimeout(30);
+    } // Quitar MBE, ponerlo y la pregunta
     const r = await page.evaluate(() => [document.getElementById('finalQuery').textContent, document.getElementById('searchTerm').value, document.getElementById('avisoBanco').textContent]);
     comprobar('V3', r[0] === antes && r[1] === nota && r[2] === '', 'con Atrás se vuelve a lo que había, notas incluidas');
     await page.click('#btn_banco');
@@ -279,19 +283,36 @@ async function principal() {
     await page.click('[data-modo="areas"]');
     await page.click('[data-grupo="mayores"]');
     const edad = await conCifras(page);
-    comprobar('K5', edad.length === 25 && await page.inputValue('#bancoBuscar') === '' && !(await page.isVisible('#bancoTemasZona')), 'elegir un grupo sale de lo buscado, y por edad salen las mismas preguntas');
+    comprobar('K5', edad.length === 24 && await page.inputValue('#bancoBuscar') === '' && !(await page.isVisible('#bancoTemasZona')), 'elegir un grupo sale de lo buscado, y por edad salen las mismas preguntas');
     await page.click('[data-grupo="medicamentos"]');
     const primero = await conCifras(page), cuantas = await page.innerText('[data-grupo="medicamentos"] .banco-cuantas');
     const pedidas = await page.evaluate(() => window.contadas.length);
     await page.click('[data-epigrafe="dejar"]');
     const segundo = await conCifras(page);
     const visto = await page.evaluate(() => ({ foco: document.activeElement.dataset.epigrafe, pulsados: [...document.querySelectorAll('#bancoEpigrafes [aria-pressed="true"]')].map((b) => b.dataset.epigrafe).join(), ayuda: document.getElementById('bancoAyudaEpigrafe').textContent, pedidas: window.contadas.length }));
-    comprobar('E1', primero.some((f) => f.id === 'ieca-tos') && segundo.some((f) => f.id === 'omeprazol-retirar') && !segundo.some((f) => f.id === 'ieca-tos') && Number(cuantas) > primero.length + segundo.length, `Medicamentos reúne las suyas y las de los capítulos, un epígrafe cada vez (${primero.length} y ${segundo.length} de ${cuantas})`);
-    comprobar('E2', visto.foco === 'dejar' && visto.pulsados === 'dejar' && /retirar/.test(visto.ayuda) && visto.pedidas - pedidas === segundo.length, 'el epígrafe elegido conserva el foco, dice qué reúne y solo se cuentan sus preguntas');
+    const esperados = await page.evaluate(() => Object.fromEntries(window.BancoPubMed.areas.find((g) => g.id === 'medicamentos').epigrafes.map((e) => [e.id, e.de.join()])));
+    const ids = (l) => l.map((f) => f.id).join();
+    comprobar('E1', ids(primero) === esperados.causa && ids(segundo) === esperados.dejar && Number(cuantas) === new Set(Object.values(esperados).join().split(',')).size, `Medicamentos reúne las suyas y las de los capítulos, un epígrafe cada vez (${primero.length} y ${segundo.length} de ${cuantas})`);
+    comprobar('E2', visto.foco === 'dejar' && visto.pulsados === 'dejar' && /retirar/.test(visto.ayuda) && visto.pedidas - pedidas === esperados.dejar.split(',').length, 'el epígrafe elegido conserva el foco, dice qué reúne y solo se cuentan sus preguntas');
+    comprobar('E5', /^Medicamentos, ¿Qué pasa al dejarlo\?: \d+ preguntas$/.test(await page.textContent('#bancoEstado')), `se anuncia la lista: ${await page.textContent('#bancoEstado')}`);
+    comprobar('E6', (await buscar('reglas y cuestionarios')).ids.length === 13 && (await buscar('')).ids.join() === esperados.dejar, 'se busca también por epígrafe, y al borrar lo buscado vuelve el que estaba');
+    await page.fill('#bancoBuscar', 'otitis'); // Y antes de que busque, un epígrafe
+    await page.click('[data-epigrafe="bien"]');
+    await page.waitForTimeout(850);
+    comprobar('E7', await page.evaluate(() => document.activeElement.dataset.epigrafe) === 'bien' && await page.inputValue('#bancoBuscar') === '' && ids(await filas(page)) === esperados.bien, 'elegir un epígrafe a medio escribir deja lo que se escribía, y nada lo pisa después');
+    // Una cifra de la lista anterior que llega tarde
+    await page.evaluate(() => { window.contarAntes = window.PubMedConsultas.contar; window.PubMedConsultas.contar = async (q) => { const lenta = document.querySelector('#bancoEpigrafes [aria-pressed="true"]').dataset.epigrafe === 'seguro'; await new Promise((ok) => setTimeout(ok, lenta ? 400 : 20)); return { count: lenta ? 999 : 5, errores: [], avisos: [], traduccion: '' }; }; });
+    await page.click('[data-epigrafe="seguro"]');
+    await page.waitForTimeout(50);
+    await page.click('[data-epigrafe="causa"]');
+    await page.waitForTimeout(600);
+    const tarde = await filas(page);
+    comprobar('E8', ids(tarde) === esperados.causa && tarde.every((f) => f.cifra === '5 artículos'), 'una cifra que llega tarde no cae en otra lista');
+    await page.evaluate(() => { window.PubMedConsultas.contar = window.contarAntes; });
     await page.click('[data-grupo="oido"]');
     comprobar('E3', !(await page.isVisible('#bancoEpigrafes')) && !(await page.isVisible('#bancoAyuda')), 'un capítulo no tiene epígrafes');
-    const bloques = await page.evaluate(() => [[...document.querySelectorAll('#bancoGrupos .banco-separador')].map((p) => p.textContent + '>' + p.nextElementSibling.dataset.grupo).join(), [...document.querySelectorAll('#bancoCapitulo optgroup')].map((o) => o.label + o.children.length).join()]);
-    comprobar('E4', bloques.join('|') === 'La práctica>consulta,Otras vistas>diagnostico|Problemas de salud17,La práctica3,Otras vistas3', `los mismos bloques en la columna y en la lista del móvil (${bloques.join(' | ')})`);
+    const bloques = await page.evaluate(() => [[...document.querySelectorAll('#bancoGrupos .banco-separador')].map((p) => p.textContent + '>' + p.nextElementSibling.dataset.grupo).join(), [...document.querySelectorAll('#bancoCapitulo optgroup')].map((o) => o.label + o.children.length).join(), [...document.querySelectorAll('#bancoCapitulo optgroup option')].map((o) => o.value).join() === [...window.BancoPubMed.areas, ...window.BancoPubMed.cruces].map((g) => g.id).join()]);
+    comprobar('E4', bloques.join('|') === 'La práctica>consulta,Otras vistas>diagnostico|Problemas de salud17,La práctica3,Otras vistas3|true', `los mismos bloques en la columna y en la lista del móvil (${bloques.join(' | ')})`);
     comprobar('K6', /MeSH: Otitis Media · Acute Disease/.test(await page.innerText('[data-pregunta="otitis-guias"]')), 'cada pregunta enseña sus descriptores');
     await page.click('#bancoCerrar');
   });
@@ -443,6 +464,14 @@ async function guardadasYFallos() {
     await p.evaluate(() => window.soltar());
     await p.waitForTimeout(100);
     comprobar('V7', await p.evaluate(() => document.getElementById('banco').open && document.getElementById('finalQuery').textContent) === '', 'cerrar el banco descarta la pregunta que esperaba a los filtros');
+    await p.evaluate(() => { window.filtrosCargados = new Promise((ok) => { window.soltar = ok; }); });
+    await p.click('[data-grupo="medicamentos"]');
+    await p.click('[data-epigrafe="dejar"]');
+    await p.click('[data-pregunta="omeprazol-retirar"]');
+    await p.click('[data-epigrafe="causa"]');
+    await p.evaluate(() => window.soltar());
+    await p.waitForTimeout(100);
+    comprobar('V8', await p.evaluate(() => document.getElementById('banco').open && document.getElementById('finalQuery').textContent) === '', 'cambiar de epígrafe, también');
     await p.context().close();
   });
 

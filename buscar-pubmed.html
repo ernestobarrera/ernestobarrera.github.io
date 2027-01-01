@@ -2893,7 +2893,7 @@ filtros estructurados para profesionales sanitarios
           <label id="bancoCatalogo">Buscar en el catálogo, en español
             <input type="search" id="bancoBuscar" autocomplete="off" spellcheck="false"
               placeholder="otitis, estatinas, personas mayores…" /></label>
-          <label class="banco-capitulo">Capítulo <select id="bancoCapitulo"></select></label>
+          <label class="banco-capitulo">Apartado <select id="bancoCapitulo"></select></label>
           <label id="bancoConTema" hidden>Tu tema, en inglés; en español, si está en la lista
             <input type="text" id="bancoTema" list="bancoTemas" autocomplete="off" spellcheck="false"
               placeholder="gout, heart failure, lumbalgia…" /></label>
@@ -2911,6 +2911,7 @@ filtros estructurados para profesionales sanitarios
           <button type="button" id="btn_importar">Importar</button>
         </div>
         <p class="banco-nota banco-solo-movil">Toca la pregunta para ajustarla aquí, o la cifra para abrir los artículos en PubMed.</p>
+        <p class="banco-oido" id="bancoEstado" role="status"></p>
         <p class="banco-nota" id="bancoAyuda"></p>
         <div class="banco-epigrafes" id="bancoEpigrafes" role="group" hidden></div>
         <p class="banco-nota" id="bancoAyudaEpigrafe"></p>
@@ -2930,8 +2931,8 @@ filtros estructurados para profesionales sanitarios
         <p>Las cifras las pide tu navegador a PubMed en el momento. Con clave de NCBI o sin ella son las mismas: cambia la
           velocidad, hasta 10 por segundo en vez de 3, y que el cupo sea tuyo y no de toda tu red.</p>
         <p>Los capítulos y su orden son los de la CIAP-2, la clasificación de la medicina de familia. «La práctica» no es
-          de la CIAP-2: reúne lo que no es un problema de salud. «Medicamentos» y «Otras vistas» repiten preguntas de los
-          capítulos, no añaden otras. Las preguntas sobre tu tema parten de la <a href="https://doi.org/10.1136/bmj.321.7258.429" target="_blank" rel="noopener">clasificación
+          de la CIAP-2: reúne lo que no es un problema de salud. «Medicamentos» suma a las suyas las de los capítulos que
+          tratan de un fármaco, y «Otras vistas» reúne de otra manera preguntas que ya están en el catálogo. Las preguntas sobre tu tema parten de la <a href="https://doi.org/10.1136/bmj.321.7258.429" target="_blank" rel="noopener">clasificación
           de Ely</a>, hecha con preguntas reales de médicos de familia. Las que dicen «compara filtros» encienden además la
           cifra de cada filtro al cargarlas.</p>
       </details>

@@ -1430,6 +1430,16 @@ html:has(dialog.banco[open]) {
   font-size: 0.9rem;
 }
 
+/* Solo para lectores de pantalla */
+.banco-oido {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 #bancoAyuda:empty,
 #bancoAyudaEpigrafe:empty {
   display: none;

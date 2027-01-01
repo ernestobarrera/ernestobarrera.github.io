@@ -131,7 +131,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!palabras.length) return null;
     return {
       preguntas: PREGUNTAS.filter((p) => {
-        const grupos = GRUPOS.areas.filter((g) => g.preguntas.includes(p)).map((g) => g.nombre);
+        const grupos = GRUPOS.areas.flatMap((g) => [g, ...(g.epigrafes ?? [])]).filter((g) => g.preguntas.includes(p)).map((g) => g.nombre);
         return esta([p.texto, p.alias, ...grupos, ...p.filtros.map(window.etiquetaFiltro), ...descriptores(p.termino)].join(" "));
       }),
       temas: BANCO.temas.filter((t) => esta([t.es, t.en, t.alias, ...descriptores(t.termino)].join(" "))),
@@ -214,6 +214,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function pintar() {
     control?.abort();
+    clearTimeout(espera); // Lo que esperaba a dibujarse se dibuja ahora
     control = new AbortController();
     const { signal } = control;
     const leidas = misBusquedas(), mias = leidas ?? [];
@@ -249,6 +250,9 @@ document.addEventListener("DOMContentLoaded", function () {
       return bloque ? [crear("p", bloque.nombre, "banco-separador"), b] : b;
     }));
     pintarEpigrafes(grupo, epigrafe);
+    // La lista cambia lejos de donde se ha pulsado: quien no la ve necesita oírlo
+    const donde = hallado ? `Resultados de «${buscar.value.trim()}»` : [grupo?.nombre, epigrafe?.nombre].filter(Boolean).join(", ");
+    $("bancoEstado").textContent = modo === "areas" ? `${donde}: ${(hallado ?? epigrafe ?? grupo).preguntas.length} preguntas` : "";
     lista.inert = false;
     $("bancoFecha").classList.toggle("ajustado", $("bancoFecha").value !== PROPIA);
     $("bancoRevistas").classList.toggle("ajustado", $("bancoRevistas").value !== "");
@@ -267,7 +271,7 @@ document.addEventListener("DOMContentLoaded", function () {
       const mesh = p.termino ? descriptores(p.termino) : [];
       if (mesh.length) boton.querySelector(".banco-lleva").append("\u2003", crear("span", "MeSH: " + mesh.join(" · "), "banco-mesh"));
       boton.addEventListener("click", () => {
-        if (!falta) return cargar(p, pedida);
+        if (!falta) return cargar(p, pedida, () => banco.open && !signal.aborted); // Si ha cambiado de lista, ya no la quiere
         aviso.textContent = "Escribe antes tu tema.";
         tema.focus();
       });
@@ -419,6 +423,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (elegido.modo === "areas") buscar.value = ""; // Elegir capítulo sale de lo buscado
     } else if (b?.dataset.epigrafe) {
       elegido.epigrafes[elegido.areas] = b.dataset.epigrafe;
+      buscar.value = ""; // Lo que se estuviera escribiendo lo haría desaparecer
     } else return;
     pintar();
     if (b.dataset.tema) {
