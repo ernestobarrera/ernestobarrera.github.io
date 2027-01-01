@@ -434,7 +434,12 @@ document.addEventListener("DOMContentLoaded", function () {
     if (b.dataset.epigrafe) banco.querySelector(`[data-epigrafe="${b.dataset.epigrafe}"]`).focus();
   });
   // Cerrarlo también descarta la pregunta que estuviera esperando a los filtros
-  banco.addEventListener("close", () => { ultimaCarga++; control?.abort(); clearTimeout(espera); });
+  banco.addEventListener("close", () => {
+    if (banco.open) return; // El aviso llega tarde: ya se ha reabierto, y lo anterior lo anuló pintar()
+    ultimaCarga++;
+    control?.abort();
+    clearTimeout(espera);
+  });
   banco.addEventListener("change", (e) => {
     if (e.target === tema || e.target === buscar) return;
     if (e.target === capitulo) {

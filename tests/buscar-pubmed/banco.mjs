@@ -472,6 +472,16 @@ async function guardadasYFallos() {
     await p.evaluate(() => window.soltar());
     await p.waitForTimeout(100);
     comprobar('V8', await p.evaluate(() => document.getElementById('banco').open && document.getElementById('finalQuery').textContent) === '', 'cambiar de epígrafe, también');
+    // El aviso de cierre llega después: si ya se ha reabierto, no puede anular la lista nueva
+    await p.evaluate(() => {
+      window.filtrosCargados = Promise.resolve();
+      document.getElementById('bancoCerrar').click();
+      document.getElementById('btn_banco').click();
+    });
+    await p.waitForTimeout(100);
+    await p.click('#bancoLista .banco-pregunta');
+    await p.waitForTimeout(100);
+    comprobar('V9', await p.evaluate(() => !document.getElementById('banco').open && document.getElementById('finalQuery').textContent !== ''), 'reabierto en el acto, la pregunta pulsada se carga');
     await p.context().close();
   });
 
