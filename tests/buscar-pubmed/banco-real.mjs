@@ -71,6 +71,12 @@ const REFERENCIAS = {
   'ereccion-cardiovascular': 23300267, 'dolor-escrotal': 35238603, 'hbp-retirar': 14499682, 'telefono': 37624630, 'triple-rinon': 23299844, 'penicilina-alergia': 34223072,
   'corticoide-corto': 28404617, 'antihistaminicos-mayores': 41121962, 'adherencia': 41467772, 'conciliacion': 30136718, 'stopp': 26656020, 'alertas': 35673040,
   'tiempo-hce': 28893811, 'ordenador-consulta': 24629654, 'leer-historia': 33840342, 'decisiones': 38284415,
+  // Las de la 4.10. Nueve salieron de una búsqueda parecida y prueban poco: creatina, levotiroxina, gota, vaginosis,
+  // azúcar, hidratante, suelo pélvico, cannabis y ashwagandha. Las otras quince se eligieron antes de buscar
+  'levotiroxina-alimentos': 33801406, 'gota-dieta': 30485934, 'creatina-rinon': 41199218, 'vaginosis-pareja': 40043236, 'pasos': 35247352, 'alergenos-introducir': 36972063,
+  'vacuna-antitermico': 19837254, 'ashwagandha': 31991029, 'biotina-analisis': 28973622, 'diverticulos-semillas': 18728264, 'denticion-fiebre': 26908659, 'cafe-fa': 41206802,
+  'alcohol-moderado': 37000449, 'cannabis-corazon': 40527600, 'calambres-magnesio': 32956536, 'azucar-conducta': 7474248, 'catarro-vitamina': 23440782, 'lipidos-ayunas': 27122601,
+  'antibiotico-pildora': 28694152, 'pildora-peso': 24477630, 'hidratante-vaginal': 39250810, 'ereccion-suelo': 30979506, 'alcohol-antibiotico': 31871085, 'anticoagulante-ibp': 30512099,
 };
 
 const genericas = BANCO.momentos.flatMap((g) => g.preguntas), concretas = BANCO.areas.flatMap((g) => g.preguntas);

@@ -337,7 +337,7 @@ async function principal() {
     await page.click('[data-grupo="oido"]');
     comprobar('E3', !(await page.isVisible('#bancoEpigrafes')) && !(await page.isVisible('#bancoAyuda')), 'un capítulo no tiene epígrafes');
     const bloques = await page.evaluate(() => [[...document.querySelectorAll('#bancoGrupos .banco-separador')].map((p) => p.textContent + '>' + p.nextElementSibling.dataset.grupo).join(), [...document.querySelectorAll('#bancoCapitulo optgroup')].map((o) => o.label + o.children.length).join(), [...document.querySelectorAll('#bancoCapitulo optgroup option')].map((o) => o.value).join() === [...window.BancoPubMed.areas, ...window.BancoPubMed.cruces].map((g) => g.id).join()]);
-    comprobar('E4', bloques.join('|') === 'La práctica>consulta,Otras vistas>diagnostico|Problemas de salud17,La práctica3,Otras vistas3|true', `los mismos bloques en la columna y en la lista del móvil (${bloques.join(' | ')})`);
+    comprobar('E4', bloques.join('|') === 'La práctica>consulta,Otras vistas>cotidiano|Problemas de salud17,La práctica3,Otras vistas4|true', `los mismos bloques en la columna y en la lista del móvil (${bloques.join(' | ')})`);
     comprobar('K6', /MeSH: Otitis Media · Acute Disease/.test(await page.innerText('[data-pregunta="otitis-guias"]')), 'cada pregunta enseña sus descriptores');
     await page.click('#bancoCerrar');
   });
@@ -531,8 +531,8 @@ async function guardadasYFallos() {
 }
 
 await Promise.all([
-  principal().then(() => consultasIguales('areas', 99, 1)),
-  consultasIguales('areas', 99, 0),
+  principal().then(() => consultasIguales('areas', 111, 1)),
+  consultasIguales('areas', 111, 0),
   consultasIguales('momentos', 23).then(guardadasYFallos),
 ]);
 
