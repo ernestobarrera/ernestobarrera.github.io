@@ -93,6 +93,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      # Alguna prueba compara con la página publicada
+      - run: git fetch --no-tags --depth=1 origin +main:refs/remotes/origin/main
       # Versión fija: un cambio de Playwright o de Chromium no debe poner en rojo una publicación.
       - run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.64.1
       - run: npx playwright install --with-deps --only-shell chromium
