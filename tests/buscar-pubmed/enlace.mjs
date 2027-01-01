@@ -82,10 +82,11 @@ const ver = (page) => page.evaluate(() => ({
   toast: document.getElementById('toastContainer').textContent,
   hash: location.hash,
 }));
-const poner = (page, estado) => page.evaluate((e) => {
+const poner = (page, estado) => page.evaluate(async (e) => {
   localStorage.setItem('saved_searches', JSON.stringify({ x: e }));
   document.getElementById('btn_recuperar').click();
-  document.getElementById('recuperarBusquedaConfirm').click();
+  document.querySelector('[data-pregunta="mia-0"]').click();
+  await new Promise((ok) => setTimeout(ok));
   document.getElementById('toastContainer').textContent = '';
 }, estado);
 const copiar = async (page) => {
@@ -305,17 +306,18 @@ const pruebas = [
       });
       await cerrar(p);
       const q = await equipo({ cambiados });
-      await q.evaluate((b) => {
+      await q.evaluate(async (b) => {
         localStorage.setItem('saved_searches', JSON.stringify({ x: b }));
         document.getElementById('btn_recuperar').click();
-        document.getElementById('recuperarBusquedaConfirm').click();
+        document.querySelector('[data-pregunta="mia-0"]').click();
+        await new Promise((ok) => setTimeout(ok));
       }, guardada);
       const { toast } = await ver(q);
       await cerrar(q);
       return toast;
     };
     const [igual, otra] = await Promise.all([guardar([]), guardar(['gpc'])]);
-    comprobar('G1', /recuperada correctamente/.test(igual) && /ya no es idéntica/.test(otra), 'una guardada avisa si su filtro ha cambiado, y si no, calla');
+    comprobar('G1', /Búsqueda cargada/.test(igual) && /ya no es idéntica/.test(otra), 'una guardada avisa si su filtro ha cambiado, y si no, calla');
   }),
 ];
 

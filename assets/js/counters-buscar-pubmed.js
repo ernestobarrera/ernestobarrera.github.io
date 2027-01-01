@@ -44,9 +44,40 @@
   let journalsResultCounter = null; // Para el contador comparativo de revistas
   let journalsCounterText = null; // Para el texto del contador de revistas
 
+  let trendingCifra = null; // La cifra del botón Trending
+
   let filterMap = null;
   let constructQuery = null;
   let mostrarToast = null;
+
+  /**
+   * -----------------------------------------------------------------------
+   * 0. Con qué se piden las cifras: siempre a NCBI desde este navegador, con la clave del usuario o sin ella.
+   *    La cifra es la misma; cambian la velocidad y de quién es el cupo (sin clave, de toda la conexión).
+   *    Se dice en el botón de la llave y en cada [data-estado-clave], que está al pie del banco.
+   * -----------------------------------------------------------------------
+   */
+  const ESTADOS_CLAVE = {
+    sin: ["Sin clave NCBI", "Cifras de PubMed en directo, sin clave de NCBI.", "Añadir la mía, y llegarán antes"],
+    con: ["Con tu clave NCBI", "Cifras de PubMed en directo, con tu clave de NCBI.", "Ver mi clave"],
+    rechazada: ["Clave rechazada", "NCBI no acepta tu clave: las cifras se están pidiendo sin ella.", "Revisar mi clave"],
+    limite: ["Faltan cifras", "Alguna cifra no ha llegado. Puede ser tu conexión, o que PubMed la esté frenando: sin clave, el cupo se comparte con quien use tu misma red.", "Añadir mi clave"],
+  };
+  let estadoClave = NCBI_API_KEY ? "con" : "sin";
+
+  function ponerEstadoClave(estado) {
+    estadoClave = estado;
+    const [corto, largo, accion] = ESTADOS_CLAVE[estado];
+    document.querySelectorAll("[data-estado-clave]").forEach((el) => {
+      const texto = { largo, accion }[el.dataset.estadoClave];
+      if (el.textContent !== texto) el.textContent = texto; // Sin cambios, el lector de pantalla no lo repite
+    });
+    const boton = document.getElementById("btnApiConfig");
+    if (!boton) return;
+    boton.dataset.estado = estado;
+    boton.dataset.texto = corto;
+    boton.title = largo;
+  }
 
   /**
    * -----------------------------------------------------------------------
@@ -104,13 +135,7 @@
         }
 
         try {
-          // Un 429 (demasiadas peticiones) se reintenta una vez tras una espera; nunca se da por cero.
-          let resultado = await this.fetchCount(query, signal);
-          if (resultado === 'Limite' && !signal.aborted) {
-            await new Promise((r) => setTimeout(r, 1100));
-            resultado = await this.fetchCount(query, signal);
-          }
-          if (resultado === 'Limite') resultado = 'Error';
+          const resultado = await this.fetchConReintento(query, signal);
 
           if (signal.aborted) {
             reject({ filterId, error: new DOMException('Aborted', 'AbortError'), cycleId, aborted: true });
@@ -134,10 +159,43 @@
       this.isRunning = false;
     }
 
-    // Devuelve { count, traduccion, avisos[], errores[], hora } o, si falla, "Error" / "Limite" (429).
+    // NCBI rechaza el exceso de peticiones (429) y una clave que no vale (400) sin cabecera CORS, así que el
+    // navegador no deja leer ni el código: las dos cosas, y estar sin red, llegan como un fallo igual (medido en
+    // Chromium el 01/01/2027). Se distinguen probando: otra vez tras una pausa y, si hay clave, también sin ella.
+    // Solo se da por rechazada si falla, sin ella funciona y con ella vuelve a fallar.
+    async fetchConReintento(query, signal) {
+      const pausa = () => new Promise((ok) => {
+        const t = setTimeout(ok, 1100);
+        signal.addEventListener("abort", () => { clearTimeout(t); ok(); }, { once: true }); // Cancelada, no retiene la cola
+      });
+      const clave = this.apiKey;
+      let r = await this.fetchCount(query, signal, clave);
+      if (r === "Error" && navigator.onLine) {
+        await pausa();
+        r = await this.fetchCount(query, signal, this.apiKey);
+        if (r === "Error" && clave) {
+          await pausa();
+          const otra = this.apiKey !== clave; // Entretanto ha puesto o quitado la suya: se usa la de ahora
+          r = await this.fetchCount(query, signal, otra ? this.apiKey : "");
+          if (r !== "Error" && !otra) {
+            await pausa();
+            if (await this.fetchCount(query, signal, clave) === "Error" && this.apiKey === clave) {
+              this.apiKey = "";
+              this.interval = Math.floor(1000 / 3);
+              ponerEstadoClave("rechazada");
+            }
+          }
+        }
+      }
+      if (r === "Error" && estadoClave === "sin") ponerEstadoClave("limite");
+      if (r !== "Error" && estadoClave === "limite") ponerEstadoClave("sin");
+      return r;
+    }
+
+    // Devuelve { count, traduccion, avisos[], errores[], hora } o, si falla, "Error".
     // Antes devolvía solo el número y descartaba la traducción y los avisos de PubMed: una cifra podía
     // salir de una consulta que PubMed ejecutó a medias (una frase no encontrada) sin que nadie lo viera.
-    async fetchCount(query, signal) {
+    async fetchCount(query, signal, clave) {
       // Cancelada durante la espera de un reintento: sin esto volvía a salir y retenía la cola.
       if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
       const baseUrl = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi";
@@ -152,7 +210,7 @@
       try {
         const params = new URLSearchParams(baseParams);
         params.append("term", query);
-        if (this.apiKey) params.append("api_key", this.apiKey);
+        if (clave) params.append("api_key", clave);
         const urlWithParams = `${baseUrl}?${params.toString()}`;
 
         let response;
@@ -166,7 +224,6 @@
           response = await fetch(baseUrl, fetchOptions);
         }
 
-        if (response.status === 429) return 'Limite';
         if (!response.ok) {
           throw new Error(`Error HTTP! Estado: ${response.status} ${response.statusText}`);
         }
@@ -249,7 +306,7 @@
 
 
     try {
-      const result = await requestQueue.add(`mainSearch_${currentCycleId}`, mainQuery, currentCycleId, signal);
+      const result = await requestQueue.add(`mainSearch_${currentCycleId}`, mainQuery, currentCycleId, signal, { prioridad: true });
 
       if (signal.aborted || result.cycleId !== currentUpdateCycleId) {
         // Si fue abortado o el ciclo es obsoleto, no actualizar, pero no limpiar si ya hay un cálculo.
@@ -268,7 +325,8 @@
           persistentSearchCountDisplay.textContent = `${formatNumber(result.count)} resultados encontrados`;
         }
       } else if (result.count === "Error") {
-        persistentSearchCountDisplay.textContent = 'Error al calcular resultados';
+        // Sin búsqueda, el total de PubMed no lo ha pedido nadie: si falla, no se dice nada
+        persistentSearchCountDisplay.textContent = isShowingTotal ? '' : 'PubMed no ha dado la cifra. Puedes buscar igualmente.';
       } else {
         persistentSearchCountDisplay.textContent = 'N/A (conteo inválido)';
       }
@@ -283,6 +341,27 @@
       }
       console.error("Error al obtener contador principal:", errorData.error || errorData);
       persistentSearchCountDisplay.textContent = 'Error al calcular';
+    }
+  }
+
+  // Cuántos artículos de la búsqueda de pantalla están en Trending, esté puesto o no. Si ya lo está, es la
+  // misma consulta que el contador principal y sale de la caché.
+  function pintarTrending(cifra) {
+    if (!trendingCifra) return;
+    trendingCifra.textContent = typeof cifra === "number" ? formatNumber(cifra) : cifra;
+    trendingCifra.classList.toggle("cero", cifra === 0);
+    const cuantos = typeof cifra !== "number" ? "" : `: ${formatNumber(cifra)} ${cifra === 1 ? "artículo" : "artículos"}`;
+    trendingCifra.closest("button").setAttribute("aria-label", `Trending${cuantos}. Limitar a artículos con un aumento reciente de visitas en PubMed`);
+  }
+
+  async function updateTrendingCounter(cycleId, signal) {
+    if (!trendingCifra) return;
+    pintarTrending("…");
+    try {
+      const { count } = await requestQueue.add(`trending_${cycleId}`, constructQuery(searchInput.value.trim(), { trending: true }), cycleId, signal);
+      if (!signal.aborted) pintarTrending(typeof count === "number" ? count : "?");
+    } catch {
+      if (!signal.aborted) pintarTrending("?");
     }
   }
 
@@ -384,6 +463,7 @@
     filtersLoaded = true;
     enableToggleButton(); // Habilitar botón icono
     setupToggleButtonsListeners(); // Configurar listeners S/E
+    if (currentUpdateCycleId === 0) triggerImmediateUpdate(); // Al abrir la página, las cifras de PubMed entero
   }
 
 
@@ -430,6 +510,7 @@
     searchInput.addEventListener("input", () => {
       currentAbortController?.abort();
       if (persistentSearchCountDisplay) persistentSearchCountDisplay.textContent = 'Calculando resultados...';
+      pintarTrending("…");
     });
     console.log("Listener del input de búsqueda configurado.");
   }
@@ -453,6 +534,7 @@
     if (!toggleCountersBtn || !filtersLoaded || visibles === countersVisible) return;
     countersVisible = visibles;
     toggleCountersBtn.classList.toggle("active", countersVisible);
+    toggleCountersBtn.setAttribute("aria-pressed", String(countersVisible));
     toggleCountersBtn.innerHTML = countersVisible
       ? '<i class="fas fa-eye"></i>'
       : '<i class="fas fa-eye-slash"></i>';
@@ -552,7 +634,8 @@
       .result-counter.low  { background-color: #cfe2ff; color: #052c65; border-color: #b6d4fe; }
       .result-counter.vlow { background-color: #f8d7da; color: #58151c; border-color: #f1aeb5; }
       .result-counter.zero { background-color: #f8f9fa; color: #6c757d; border-color: #dee2e6; font-style: italic; }
-      .filter-button.with-toggle .result-counter { position: static; transform: none; flex: none; order: 1; min-width: 38px; margin-left: auto; }
+      .filter-button:not(.journals) .result-counter { position: static; transform: none; flex: none; margin-left: auto; }
+      .filter-button.with-toggle .result-counter { order: 1; min-width: 38px; }
       .filter-button.with-toggle .versions-toggle { order: 2; }
       .filter-button.with-toggle:has(.result-counter) .versions-toggle { margin-left: 0; }
 
@@ -770,6 +853,7 @@
         // la función sale sin consultar. Antes se omitía al cambiar un filtro que no era de revistas
         // y la cifra se quedaba con el valor anterior (o en ⏳, si este ciclo abortaba el suyo).
         updateJournalsComparativeCounter(cycleToRun, signal);
+        updateTrendingCounter(cycleToRun, signal);
       }
     }, 0);
 
@@ -838,6 +922,7 @@
     // INICIO: Obtener elementos del contador comparativo de revistas
     journalsResultCounter = document.getElementById('journalsResultCounter');
     journalsCounterText = document.getElementById('journalsCounterText');
+    trendingCifra = document.getElementById('trendingCifra');
     // FIN: Obtener elementos del contador comparativo de revistas
 
 
@@ -885,9 +970,12 @@
     // Escuchar cambios en la API key
     if (window.ApiKeyManager) {
       window.ApiKeyManager.onApiKeyChange((newApiKey) => {
+        // La misma cola: con otra nueva, las peticiones en marcha de la anterior doblarían el ritmo
         const rps = newApiKey ? 10 : 3;
-        requestQueue = new RequestQueue(newApiKey, rps);
+        requestQueue.apiKey = newApiKey || "";
+        requestQueue.interval = Math.floor(1000 / rps);
         requestQueue.clearCache();
+        ponerEstadoClave(newApiKey ? 'con' : 'sin');
         console.log(`API Key ${newApiKey ? 'configurada' : 'eliminada'}. Velocidad: ${rps} req/s`);
 
         if (typeof window.triggerPubMedCounterUpdate === 'function') {
@@ -896,6 +984,7 @@
       });
     }
 
+    ponerEstadoClave(estadoClave);
     setupSearchInputListener(); // Configurar listener input
     attachFilters();            // Esperar a los filtros (esto llamará a enableToggleButton al final)
 

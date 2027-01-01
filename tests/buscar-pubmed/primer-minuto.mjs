@@ -36,7 +36,7 @@ let pasan = 0, fallos = 0;
 const comprobar = (id, ok, texto) => { ok ? pasan++ : fallos++; console.log(`  ${ok ? 'pass' : 'FAIL'}  ${id}  ${texto}`); };
 const probar = async (id, f) => { try { await f(); } catch (e) { comprobar(id, false, `no se ha podido probar: ${e.message.split('\n')[0]}`); } };
 
-const ACCIONES = ['btn_guardar', 'btn_recuperar', 'btn_borrar', 'btn_exportar', 'btn_importar', 'toggleCountersBtn', 'btnApiConfig', 'btn_chatgpt', 'btn_trending'];
+const ACCIONES = ['btn_guardar', 'btn_enlace', 'btn_recuperar', 'toggleCountersBtn', 'btnApiConfig', 'btn_chatgpt', 'btn_trending'];
 const browser = await chromium.launch();
 
 async function abrir(movil, retraso = 0) {
@@ -68,7 +68,7 @@ for (const movil of [true, false]) {
     await page.evaluate(() => document.getElementById('startTutorialBtn').click());
     await page.waitForFunction(() => window.guias.length > 0);
     const pasos = await page.evaluate(() => window.guias.at(-1).map((p) => !!p.element?.checkVisibility()));
-    comprobar(`G2 ${donde}`, pasos.length === 4 && pasos.every(Boolean), `cuatro pasos, todos a la vista (${pasos})`);
+    comprobar(`G2 ${donde}`, pasos.length === 5 && pasos.every(Boolean), `cinco pasos, todos a la vista (${pasos})`);
   });
 
   await probar(`B1 ${donde}`, async () => {
@@ -91,17 +91,18 @@ for (const movil of [true, false]) {
       const textos = await page.evaluate(() => [...document.querySelectorAll('#mainIconsContainer button')].map((b) => getComputedStyle(b, '::after').content));
       await page.keyboard.press('Escape');
       const cerrado = await page.evaluate(() => [document.getElementById('btn_mas').getAttribute('aria-expanded'), document.activeElement.id].join());
-      comprobar('B3 móvil', antes.join() === 'btn_guardar,btn_trending' && abierto.length === 9, `Guardar y Trending a la vista; con «Más», las nueve (${abierto.length})`);
-      comprobar('B4 móvil', textos.length === 7 && textos.every((t) => t.length > 5), `cada acción del menú lleva su texto (${textos.length})`);
-      comprobar('B5 móvil', cerrado === 'false,btn_mas' && (await visibles(page)).length === 2, 'Escape cierra el menú y devuelve el foco');
+      comprobar('B3 móvil', antes.join() === 'btn_guardar,btn_enlace,btn_trending' && abierto.length === 7, `Guardar, enlace y Trending a la vista; con «Más», las siete (${abierto.length})`);
+      comprobar('B4 móvil', textos.length === 4 && textos.every((t) => t.length > 5), `cada acción del menú lleva su texto (${textos.length})`);
+      comprobar('B5 móvil', cerrado === 'false,btn_mas' && (await visibles(page)).length === 3, 'Escape cierra el menú y devuelve el foco');
       await page.click('#btn_mas');
       await page.evaluate(() => localStorage.setItem('saved_searches', '{"mía":{"termino":"asthma","filtros":["gpc"]}}'));
       await page.locator('#btn_recuperar').click();
-      const modal = await page.evaluate(() => document.getElementById('modalRecuperarFondo').classList.contains('show'));
-      comprobar('B6 móvil', modal && (await visibles(page)).length === 2, 'una acción del menú se ejecuta y lo cierra');
-      await page.evaluate(() => document.querySelector('[data-close="modalRecuperarFondo"]').click());
+      const mias = await page.evaluate(() => document.getElementById('banco').open && document.querySelector('[data-pregunta="mia-0"] .banco-texto').textContent);
+      await page.click('#bancoCerrar');
+      comprobar('B6 móvil', mias === 'mía' && (await visibles(page)).length === 3, 'una acción del menú se ejecuta y lo cierra: «Mis búsquedas» abre las guardadas');
     } else {
-      comprobar('B3 escritorio', (await visibles(page)).length === 9 && !(await page.isVisible('#btn_mas')), 'las nueve acciones, sin menú');
+      const mudas = await page.evaluate((ids) => ids.filter((id) => { const b = document.getElementById(id); return !(b.innerText.trim() || getComputedStyle(b, '::after').content.length > 5); }), ACCIONES);
+      comprobar('B3 escritorio', (await visibles(page)).length === 7 && !(await page.isVisible('#btn_mas')) && !mudas.length, `las siete acciones, sin menú y con su texto${mudas.length ? `; sin texto: ${mudas}` : ''}`);
     }
   });
 
@@ -130,7 +131,7 @@ for (const movil of [true, false]) {
     const ESPERADO = {
       'otitis-guias': '((acute otitis media[ti] OR ("Otitis Media"[majr:noexp] AND "Acute Disease"[mh])) AND (practice guideline[pt] OR guideline[pt] OR consensus statement[pt] OR guideline*[ti] OR consensus[ti] OR recommendation*[ti])) AND ("last 1825 days"[dp])',
       'duloxetina-artrosis': '(((duloxetine[ti] OR "Duloxetine Hydrochloride"[majr]) AND (osteoarthritis[ti] OR "Osteoarthritis"[majr])) AND ((metaanalysis[tw]))) AND ("last 3650 days"[dp])',
-      'omeprazol-retirar': '(((proton pump inhibitor*[ti] OR "Proton Pump Inhibitors"[majr]) AND ((deprescription[tw]))) AND ((primary_especifico[tw]))) AND ("last 3650 days"[dp])',
+      'benzodiacepinas-retirar': '(((benzodiazepine*[ti] OR "Benzodiazepines"[majr:noexp]) AND ((deprescription[tw]))) AND ((geriatrics_especifico[tw]))) AND ("last 3650 days"[dp])',
     };
     const vacio = () => page.evaluate(() => document.getElementById('resetButton').click());
     comprobar('E1', !(await page.isVisible('#ejemplos')), 'con algo escrito, los ejemplos no están');

@@ -15,7 +15,7 @@
 
   const ESPERA_AL_ESCRIBIR_MS = 1200; // La misma que los contadores: así comparten la consulta y su caché
   const ESPERA_AL_PULSAR_MS = 200;
-  const LARGO_MAXIMO = 140;
+  const LARGO_MAXIMO = 140, LARGO_CON_CAMPOS = 60;
   // Las revistas quedan fuera: cada artículo sale en una sola, y exigir dos listas casi nunca tiene sentido.
   const CATEGORIAS_CON_ELECCION = ["methodology", "clinical", "scope"];
 
@@ -30,6 +30,7 @@
   // Lo escrito, sin las notas que empiezan por «#», que tampoco se buscan.
   function terminoVisible(texto) {
     const limpio = texto.split("\n").filter((l) => !l.trim().startsWith("#")).join(" ").replace(/\s+/g, " ").trim();
+    if (limpio.length > LARGO_CON_CAMPOS && /\[\w+/.test(limpio)) return null; // Repetir la sintaxis no aclara nada
     return limpio.length > LARGO_MAXIMO ? limpio.slice(0, LARGO_MAXIMO).trimEnd() + "…" : limpio;
   }
 
@@ -40,7 +41,7 @@
     // Con los términos solos repetiría la caja, y sin consulta (solo una fecha) no hay nada que buscar.
     frase.hidden = lineas.length === 0 || !consulta;
     if (frase.hidden) return;
-    frase.append("Vas a buscar: ", crear("span", termino ? `«${termino}»` : "todo PubMed", "frase-termino"));
+    frase.append("Vas a buscar: ", crear("span", termino ? `«${termino}»` : termino === null ? "lo escrito en la caja" : "todo PubMed", "frase-termino"));
     lineas.forEach((l) => {
       let texto = sinEmoji(l.texto).replace(/ ([YO]) [\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\s]+/gu, " $1 ");
       if (l.grupo === "Revistas") texto = "revistas " + texto;

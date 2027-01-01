@@ -12,8 +12,9 @@
  *   A. Fecha y Revistas cambian todas; las que tratan de unas revistas conservan las suyas.
  *   T. El tema: en español si está en la lista, en el título, con su sintaxis si la lleva, y vacío.
  *   V. Cargar una pregunta deja volver a lo que había.
+ *      También se dice de qué pregunta viene la búsqueda, y si se ha modificado.
  *   C. Las preguntas para comparar encienden las cifras de los filtros, y no se apagan las que puso el usuario.
- *   G. Las guardadas: solo si hay, contadas como se cargarán, igual que con «Recuperar» y sin tocar lo guardado.
+ *   G. Las guardadas: contadas como se cargarán, sin tocar lo guardado; se borran, se exportan y se importan desde ahí.
  *   F. Lo que falla se dice: un filtro sin cargar, una palabra que PubMed no encuentra.
  *   M. Móvil, teclado y HTML escrito en el tema.
  *
@@ -67,7 +68,7 @@ async function abrir({ movil = false, sinFiltro = null } = {}) {
 const filas = (page) => page.$$eval('#bancoLista li', (l) => l.map((li) => {
   const a = li.querySelector('a');
   const u = a && new URL(a.href);
-  return { id: li.querySelector('button').dataset.pregunta, lleva: li.querySelector('.banco-lleva').textContent, cifra: li.querySelector('.banco-cifra').textContent, q: u?.searchParams.get('term') ?? null, sort: u?.searchParams.get('sort') ?? null };
+  return { id: li.querySelector('button').dataset.pregunta, lleva: [...li.querySelector('.banco-lleva').childNodes].filter((n) => n.className !== 'banco-mesh').map((n) => n.textContent).join('').trim(), cifra: li.querySelector('.banco-cifra').textContent, q: u?.searchParams.get('term') ?? null, sort: u?.searchParams.get('sort') ?? null };
 }));
 const conCifras = async (page) => { await page.waitForFunction(() => { const l = [...document.querySelectorAll('#bancoLista .banco-cifra')]; return l.length && !document.querySelector('#bancoLista .banco-pendiente'); }); return filas(page); };
 const ponerTema = async (page, t) => { await page.fill('#bancoTema', t); await page.waitForTimeout(850); return conCifras(page); };
@@ -160,8 +161,9 @@ async function principal() {
     await page.selectOption('#bancoFecha', '365');
     await page.selectOption('#bancoRevistas', 'jnl_primary_health_care');
     let l = await conCifras(page);
-    comprobar('A1', l.length === 4 && l.every((f) => f.q.endsWith('AND ("last 365 days"[dp])') && /último año( · compara filtros)?$/.test(f.lleva)), 'la fecha elegida se aplica a todas');
+    comprobar('A1', l.length === 4 && l.every((f) => f.q.endsWith('AND ("last 365 days"[dp])') && /último año( · conserva sus revistas)?( · compara filtros)?$/.test(f.lleva)), 'la fecha elegida se aplica a todas');
     comprobar('A2', l.slice(0, 3).every((f) => f.q.includes('(jnl_primary_health_care[tw])')) && !l[3].q.includes('primary_health') && l[3].q.includes('jnl_cardiology'), 'las revistas también, salvo en la pregunta que ya trata de unas');
+    comprobar('A4', /conserva sus revistas/.test(l[3].lleva) && !/conserva/.test(l[0].lleva) && await page.evaluate(() => document.querySelectorAll('.banco-campos select.ajustado').length) === 2, 'esa lo dice, y las dos listas cambiadas se ven marcadas');
     await page.selectOption('#bancoFecha', '');
     l = await conCifras(page);
     comprobar('A3', l.every((f) => !f.q.includes('[dp]') && !/último/.test(f.lleva)), '«Sin límite» quita la fecha de todas');
@@ -219,6 +221,11 @@ async function principal() {
     await page.click('#btn_banco');
     comprobar('V2', await page.inputValue('#bancoTema') === 'heart failure', 'al volver al banco sigue el tema, no lo que puso el banco');
     await page.click('#bancoCerrar');
+    comprobar('V5', /^Del banco: ¿Qué dicen las guías\? · heart failure/.test(await page.innerText('#avisoBanco')), `dice de qué pregunta viene la búsqueda: ${await page.innerText('#avisoBanco')}`);
+    await page.evaluate(() => document.querySelector('[data-type="mbe"]').click());
+    const modificada = await page.innerText('#avisoBanco');
+    await page.evaluate(() => document.querySelector('[data-type="mbe"]').click());
+    comprobar('V6', /\(modificada\)/.test(modificada) && !/modificada/.test(await page.innerText('#avisoBanco')), 'con otro filtro lo dice, y al deshacerlo deja de decirlo');
     await page.click('#avisoBanco button');
     const r = await page.evaluate(() => [document.getElementById('finalQuery').textContent, document.getElementById('searchTerm').value, document.getElementById('avisoBanco').textContent]);
     comprobar('V3', r[0] === antes && r[1] === nota && r[2] === '', 'se puede volver a lo que había, notas incluidas');
@@ -301,8 +308,33 @@ async function guardadasYFallos() {
     const ir = async () => { await p.click('#btn_banco'); await p.click(mias); return conCifras(p); };
     const aviso = () => p.innerText('#toastContainer');
 
-    await p.click('#btn_banco');
-    comprobar('G1', !(await p.isVisible(mias)), 'sin búsquedas guardadas no hay apartado');
+    await p.click('#btn_recuperar');
+    comprobar('G1', await p.getAttribute(mias, 'aria-pressed') === 'true' && /Aún no has guardado/.test(await p.innerText('#bancoMias')) && await p.isVisible('#btn_importar') && !(await p.isVisible('#btn_exportar')) && !(await p.isVisible('#bancoFecha')), 'sin guardadas, «Mis búsquedas» dice cómo se guardan y deja importar');
+    await p.click('#btn_importar');
+    const importando = await p.evaluate(() => [document.getElementById('banco').open, document.getElementById('modalImportarFondo').classList.contains('show'), document.activeElement.id].join());
+    await p.setInputFiles('#importarArchivo', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"traída":{"termino":"croup","filtros":["gpc"]}}') });
+    await p.click('#importarBusquedaConfirm');
+    await p.waitForSelector('#bancoLista [data-pregunta="mia-0"]');
+    comprobar('G13', importando === 'false,true,importarArchivo' && await p.innerText('#bancoLista .banco-texto') === 'traída', `importar sale del banco y vuelve a él con lo importado (${importando})`);
+    await p.click('#btn_importar');
+    await p.keyboard.press('Escape');
+    await p.waitForFunction(() => document.getElementById('banco').open);
+    comprobar('G15', await p.evaluate(() => document.activeElement.id) === 'btn_importar', 'al cancelar, el foco vuelve al botón de donde se salió');
+    const par = { a: { termino: 'gout', filtros: [], orden: 'date' }, b: { termino: 'gout', filtros: [], orden: 'date', trending: true } };
+    await p.click('#btn_importar');
+    await p.setInputFiles('#importarArchivo', { name: 'y.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(par)) });
+    await p.click('#importarBusquedaConfirm');
+    await p.waitForSelector('#bancoLista [data-pregunta="mia-2"]');
+    comprobar('G16', true, 'dos que solo difieren en Trending se importan las dos');
+    await p.evaluate(() => { const g = JSON.parse(localStorage.getItem('saved_searches')); localStorage.setItem('saved_searches', JSON.stringify({ traída: g.traída })); });
+    await p.click('[data-modo="mias"]');
+    let pregunta = '';
+    p.once('dialog', (d) => { pregunta = d.message(); d.dismiss(); });
+    await p.click('.banco-borrar');
+    const sigue = await p.locator('#bancoLista li').count();
+    p.once('dialog', (d) => d.accept());
+    await p.click('.banco-borrar');
+    comprobar('G14', /«traída»/.test(pregunta) && sigue === 1 && await p.locator('#bancoLista li').count() === 0 && await p.evaluate(() => localStorage.getItem('saved_searches')) === '{}', 'borrar pregunta antes, y borra solo esa');
     await p.click('#bancoCerrar');
 
     // Guardada con los botones de la página
@@ -334,7 +366,7 @@ async function guardadasYFallos() {
     comprobar('G3', nombres.join() === 'Gota <img src=x>,vacia,trending,cambiada,ajustada,vieja' && await p.locator('#banco img').count() === 0, `la última primero, sin las ilegibles y con el nombre como texto (${nombres})`);
     comprobar('G4', l[0].q === original && l[0].lleva.startsWith('gout[ti] · ') && !l[0].lleva.includes('sesión'), `se cuenta la consulta que se guardó y se ve su tema: ${l[0].lleva}`);
     comprobar('G5', l[1].cifra === 'Vacía' && l[1].q === null, 'una sin nada que buscar lo dice');
-    comprobar('G6', !(await p.isVisible('#bancoGrupos')) && !(await p.isVisible('#bancoConTema')) && await p.isVisible('#bancoMias') && !(await p.isVisible('#bancoNotaPreguntas')), 'sin grupos, tema ni la nota de las preguntas');
+    comprobar('G6', !(await p.isVisible('#bancoGrupos')) && !(await p.isVisible('#bancoConTema')) && await p.isVisible('#bancoMias'), 'sin grupos ni tema');
 
     const distintas = [];
     for (const [i, nombre] of nombres.entries()) {
@@ -346,16 +378,13 @@ async function guardadasYFallos() {
       await p.evaluate((n) => {
         document.getElementById('resetButton').click();
         document.getElementById('toastContainer').textContent = '';
-        document.getElementById('btn_recuperar').click();
-        document.getElementById('recuperarSelect').value = n;
-        document.getElementById('recuperarBusquedaConfirm').click();
+        window.ajustesDirectos = window.aplicarBusqueda(window.obtenerBúsquedasGuardadas()[n]);
       }, nombre);
-      const recuperar = [await consulta(), await p.inputValue('#searchTerm'), await p.inputValue('#sortMode')], textoRecuperar = await aviso();
-      await p.evaluate(() => document.getElementById('modalRecuperarFondo').classList.remove('show'));
-      const conCambios = /recuperada con cambios/.test(textoRecuperar);
-      if (fila.q !== banco[0] || String(banco) !== String(recuperar) || (conCambios && textoBanco !== textoRecuperar) || conCambios !== /recuperada con cambios/.test(textoBanco) || conCambios !== ['ajustada', 'cambiada'].includes(nombre)) distintas.push(nombre);
+      const directa = [await consulta(), await p.inputValue('#searchTerm'), await p.inputValue('#sortMode')], ajustes = await p.evaluate(() => window.ajustesDirectos);
+      const conCambios = ajustes.length > 0;
+      if (fila.q !== banco[0] || String(banco) !== String(directa) || !ajustes.every((a) => textoBanco.includes(a)) || conCambios !== /recuperada con cambios/.test(textoBanco) || conCambios !== ['ajustada', 'cambiada'].includes(nombre)) distintas.push(nombre);
     }
-    comprobar('G7', !distintas.length, `contada, cargada y recuperada, la misma, con los mismos avisos${distintas.length ? `; distintas: ${distintas}` : ''}`);
+    comprobar('G7', !distintas.length, `contada, cargada y guardada, la misma, y se dice lo que hubo que ajustar${distintas.length ? `; distintas: ${distintas}` : ''}`);
 
     await guardar(todas);
     await p.evaluate(() => { document.getElementById('banco').close(); document.getElementById('toastContainer').textContent = ''; });
@@ -371,11 +400,26 @@ async function guardadasYFallos() {
 
     await p.evaluate(() => { document.getElementById('resetButton').click(); localStorage.removeItem('saved_searches'); });
     await p.click('#btn_banco');
-    comprobar('G11', !(await p.isVisible(mias)) && (await conCifras(p)).length > 0 && await p.getAttribute('[data-modo="areas"]', 'aria-pressed') === 'true', 'borrada la última, vuelve a las preguntas de consulta');
+    comprobar('G11', /Aún no has guardado/.test(await p.innerText('#bancoMias')) && await p.locator('#bancoLista li').count() === 0, 'borrada la última, lo dice');
     await p.click('#bancoCerrar');
     await p.evaluate(() => localStorage.setItem('saved_searches', '{mal'));
     await p.click('#btn_banco');
-    comprobar('G12', !(await p.isVisible(mias)) && (await conCifras(p)).length > 0, 'si no se pueden leer, el banco funciona igual');
+    const ilegibles = await p.innerText('#bancoMias');
+    await p.click('[data-modo="areas"]');
+    comprobar('G12', /No se pueden leer/.test(ilegibles) && (await conCifras(p)).length > 0, 'si no se pueden leer, lo dice y el catálogo funciona igual');
+    await p.context().close();
+  });
+
+  await probar('V7', async () => {
+    const p = await abrir();
+    await p.evaluate(() => { window.filtrosCargados = new Promise((ok) => { window.soltar = ok; }); });
+    await p.click('#btn_banco');
+    await p.click('[data-pregunta="caidas"]');
+    await p.keyboard.press('Escape');
+    await p.click('#btn_banco');
+    await p.evaluate(() => window.soltar());
+    await p.waitForTimeout(100);
+    comprobar('V7', await p.evaluate(() => document.getElementById('banco').open && document.getElementById('finalQuery').textContent) === '', 'cerrar el banco descarta la pregunta que esperaba a los filtros');
     await p.context().close();
   });
 
@@ -388,12 +432,12 @@ async function guardadasYFallos() {
     comprobar('F2', l[2].cifra === 'Filtro sin cargar' && l[2].q === null && l[1].q !== null, 'sin su filtro no hay cifra ni enlace, y las demás siguen');
     const d = await p.evaluate(() => { const c = document.querySelector('.banco-cuerpo'); return [c.scrollWidth - c.clientWidth, document.documentElement.scrollWidth - innerWidth]; });
     comprobar('M3', d.every((x) => x <= 0), `en el móvil no desborda (${d})`);
-    await p.evaluate(() => { window.PubMedConsultas.contar = async () => { throw new Error('sin red'); }; });
+    await p.evaluate(() => { window.PubMedConsultas.contar = async () => { await new Promise((ok) => setTimeout(ok, 1500)); throw new Error('sin red'); }; });
     await p.selectOption('#bancoCapitulo', 'consulta');
     await p.waitForFunction(() => document.querySelectorAll('#bancoLista a.banco-pendiente').length === 4);
     const antes = await filas(p);
     const luego = await conCifras(p);
-    comprobar('F3', antes.every((f) => f.q && f.cifra === 'Abrir en PubMed') && luego.every((f) => f.q && f.cifra === 'Abrir en PubMed'), 'PubMed se puede abrir antes de tener la cifra y aunque no llegue');
+    comprobar('F3', antes.every((f) => f.q && f.cifra === 'Abrir en PubMed') && luego.every((f) => f.q && f.cifra === 'Sin cifra: abrir'), 'PubMed se puede abrir antes de tener la cifra y aunque no llegue');
     await p.context().close();
   });
 }

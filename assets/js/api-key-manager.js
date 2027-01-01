@@ -61,7 +61,7 @@
         return { valid: false, message: 'No se pudo validar la API key' };
       } catch (error) {
         console.error('Error validando API key:', error);
-        return { valid: false, message: 'Error de conexión al validar' };
+        return { valid: false, message: 'NCBI no ha aceptado la clave o no hay conexión. Comprueba que la has copiado entera.' };
       }
     }
 

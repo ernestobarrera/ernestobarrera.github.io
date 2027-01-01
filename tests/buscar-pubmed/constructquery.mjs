@@ -214,10 +214,7 @@ if (!hayTrending) {
 
   const recuperar = async (nombre) => {
     await pulsar('#btn_recuperar');
-    await page.selectOption('#recuperarSelect', nombre);
-    await pulsar('#recuperarBusquedaConfirm');
-    // Sin d3 (CDN bloqueado) el diagrama lanza un error antes de cerrar el modal; se cierra a mano.
-    await page.evaluate(() => document.getElementById('modalRecuperarFondo').classList.remove('show'));
+    await page.locator('#bancoLista .banco-pregunta', { hasText: nombre }).click();
     return leer();
   };
   await pulsar('#resetButton');

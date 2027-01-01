@@ -80,7 +80,7 @@ window.BancoPubMed = {
 
   areas: [
     { id: "general", letra: "A", nombre: "General", preguntas: [
-      { id: "fiebre-lactante", texto: "¿Qué reglas ayudan ante un lactante con fiebre sin foco?", termino: '((fever[ti] OR febrile[ti]) AND infant*[ti]) OR ("Fever"[majr] AND "Infant"[mh] AND "Bacterial Infections"[mh])', filtros: ["clinical_rules_sensible"], fecha: "3650" },
+      { id: "fiebre-lactante", texto: "¿Qué reglas de predicción ayudan ante un lactante con fiebre?", alias: "fiebre sin foco", termino: '((fever[ti] OR febrile[ti]) AND infant*[ti]) OR ("Fever"[majr] AND "Infant"[mh] AND "Bacterial Infections"[mh])', filtros: ["clinical_rules_sensible"], fecha: "3650" },
       { id: "polifarmacia", texto: "¿Qué consigue la deprescripción en las personas mayores?", termino: 'deprescrib*[ti] OR deprescription*[ti] OR "Deprescriptions"[majr]', filtros: ["metaanalysis", "geriatrics_especifico"], fecha: "1825", contadores: true },
       { id: "caidas", texto: "¿Qué previene las caídas en las personas mayores?", termino: '(falls[ti] AND prevent*[ti]) OR "Accidental Falls/prevention and control"[majr]', filtros: ["metaanalysis", "geriatrics_especifico"], fecha: "1825" },
     ] },
@@ -182,7 +182,7 @@ window.BancoPubMed = {
     { id: "mayores", nombre: "Personas mayores", de: ["polifarmacia", "caidas", "ta-mayores", "estatinas-mayores", "diabetes-desintensificar", "benzodiacepinas-retirar", "antipsicoticos-demencia", "soledad", "disnea-opioides"] },
   ],
 
-  ejemplos: ["otitis-guias", "duloxetina-artrosis", "omeprazol-retirar"],
+  ejemplos: ["otitis-guias", "duloxetina-artrosis", "benzodiacepinas-retirar"],
 
   temas: [
     { id: "fiebre-en-la-infancia", capitulo: "general", es: "fiebre en la infancia", en: "childhood fever", termino: '(fever[ti] AND (child*[ti] OR infant*[ti] OR pediatric[ti])) OR ("Fever"[majr] AND ("Child"[mh] OR "Infant"[mh]))', alias: "fiebre en niños" },

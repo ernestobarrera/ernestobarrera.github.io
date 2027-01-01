@@ -67,10 +67,11 @@ await page.goto(`${ORIGEN}/buscar-pubmed.html`);
 await lista();
 
 // Todo por el DOM: sin los CDN los iconos quedan con ancho cero y Playwright no los pulsa.
-const recuperar = (busqueda) => page.evaluate((b) => {
+const recuperar = (busqueda) => page.evaluate(async (b) => {
   localStorage.setItem('saved_searches', JSON.stringify({ x: b }));
   document.getElementById('btn_recuperar').click();
-  document.getElementById('recuperarBusquedaConfirm').click();
+  document.querySelector('[data-pregunta="mia-0"]').click();
+  await new Promise((ok) => setTimeout(ok));
   return {
     activos: [...window.estadoBusqueda().activos],
     consulta: document.getElementById('finalQuery').textContent,
@@ -82,7 +83,7 @@ const recuperar = (busqueda) => page.evaluate((b) => {
 
 // R. Cada filtro: guardar con los botones de la página, limpiar, recuperar y quitar
 {
-  const malos = await page.evaluate(() => {
+  const malos = await page.evaluate(async () => {
     const $ = (s) => document.querySelector(s);
     const malos = [];
     for (const id of Object.values(window.categories).flat()) {
@@ -98,7 +99,8 @@ const recuperar = (busqueda) => page.evaluate((b) => {
       $('#guardarBusquedaConfirm').click();
       $('#resetButton').click();
       $('#btn_recuperar').click();
-      $('#recuperarBusquedaConfirm').click();
+      $('[data-pregunta="mia-0"]').click();
+      await new Promise((ok) => setTimeout(ok));
       const dentro = () => $('#finalQuery').textContent.includes(`(${id}[tw]`);
       const fallos = [];
       if (!dentro()) fallos.push('no se recupera');
