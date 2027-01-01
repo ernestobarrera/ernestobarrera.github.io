@@ -23,12 +23,17 @@ document.addEventListener("DOMContentLoaded", function () {
   const ESPERA_AL_ESCRIBIR_MS = 700;
   const PROPIA = "propia"; // La fecha de cada pregunta; vacío es «sin límite», como en #dateRange
   const PREGUNTAS = BANCO.areas.flatMap((g) => g.preguntas);
-  // Los capítulos, y las mismas preguntas por edad
-  const GRUPOS = {
-    momentos: BANCO.momentos,
-    areas: [...BANCO.areas, ...BANCO.cruces.map((c) => ({ ...c, preguntas: c.de.map((id) => PREGUNTAS.find((p) => p.id === id)) }))],
+  const porId = (ids) => ids.map((id) => PREGUNTAS.find((p) => p.id === id));
+  // Los epígrafes reúnen preguntas de cualquier capítulo: las del grupo son todas las suyas, sin repetir
+  const conEpigrafes = (g) => {
+    const epigrafes = g.epigrafes?.map((e) => ({ ...e, preguntas: porId(e.de) }));
+    return { ...g, epigrafes, preguntas: epigrafes ? [...new Set(epigrafes.flatMap((e) => e.preguntas))] : g.preguntas ?? porId(g.de) };
   };
-  const elegido = { modo: "areas", momentos: BANCO.momentos[0].id, areas: BANCO.areas[0].id };
+  // Los capítulos, «La práctica» y las mismas preguntas vistas de otra manera
+  const GRUPOS = { momentos: BANCO.momentos, areas: [...BANCO.areas, ...BANCO.cruces].map(conEpigrafes) };
+  const BLOQUES = [["Problemas de salud", (g) => g.letra], ["La práctica", (g) => g.letra === ""], ["Otras vistas", (g) => g.letra === undefined]]
+    .map(([nombre, es]) => ({ nombre, grupos: GRUPOS.areas.filter(es) }));
+  const elegido = { modo: "areas", momentos: BANCO.momentos[0].id, areas: BANCO.areas[0].id, epigrafes: {} };
   const buscar = $("bancoBuscar"), capitulo = $("bancoCapitulo");
   let control, controlEjemplos, espera, contadoresDelBanco = false;
 
@@ -125,10 +130,10 @@ document.addEventListener("DOMContentLoaded", function () {
     };
     if (!palabras.length) return null;
     return {
-      preguntas: BANCO.areas.flatMap((g) => g.preguntas.filter((p) => {
-        const cruces = BANCO.cruces.filter((c) => c.de.includes(p.id)).map((c) => c.nombre);
-        return esta([p.texto, p.alias, g.nombre, ...cruces, ...p.filtros.map(window.etiquetaFiltro), ...descriptores(p.termino)].join(" "));
-      })),
+      preguntas: PREGUNTAS.filter((p) => {
+        const grupos = GRUPOS.areas.filter((g) => g.preguntas.includes(p)).map((g) => g.nombre);
+        return esta([p.texto, p.alias, ...grupos, ...p.filtros.map(window.etiquetaFiltro), ...descriptores(p.termino)].join(" "));
+      }),
       temas: BANCO.temas.filter((t) => esta([t.es, t.en, t.alias, ...descriptores(t.termino)].join(" "))),
     };
   }
@@ -215,6 +220,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const { modo } = elegido, conTema = modo === "momentos", falta = conTema && !tema.value.trim();
     const hallado = modo === "areas" ? buscarEnCatalogo(buscar.value) : null;
     const grupos = GRUPOS[modo] ?? [], grupo = hallado ? undefined : grupos.find((g) => g.id === elegido[modo]);
+    const epigrafe = grupo?.epigrafes?.find((e) => e.id === elegido.epigrafes[grupo.id]) ?? grupo?.epigrafes?.[0];
 
     $("bancoMias").hidden = modo !== "mias";
     $("bancoMiasNota").textContent = !leidas ? "No se pueden leer las búsquedas guardadas en este navegador."
@@ -239,16 +245,17 @@ document.addEventListener("DOMContentLoaded", function () {
       b.ariaLabel = `${g.nombre}: ${cuantas} preguntas`;
       b.dataset.grupo = g.id;
       b.setAttribute("aria-pressed", String(g === grupo));
-      // Las de una edad son las mismas preguntas de los capítulos, no otras
-      return g.id === BANCO.cruces[0].id ? [crear("p", "Por edad", "banco-separador"), b] : b;
+      const bloque = BLOQUES.slice(1).find((q) => q.grupos[0] === g);
+      return bloque ? [crear("p", bloque.nombre, "banco-separador"), b] : b;
     }));
+    pintarEpigrafes(grupo, epigrafe);
     lista.inert = false;
     $("bancoFecha").classList.toggle("ajustado", $("bancoFecha").value !== PROPIA);
     $("bancoRevistas").classList.toggle("ajustado", $("bancoRevistas").value !== "");
     pintarAviso();
     if (modo === "areas") pintarTemas(hallado ? hallado.temas : BANCO.temas.filter((t) => t.capitulo === grupo.id), hallado);
 
-    lista.replaceChildren(...(hallado?.preguntas ?? grupo?.preguntas ?? mias).map((p) => {
+    lista.replaceChildren(...(hallado?.preguntas ?? epigrafe?.preguntas ?? grupo?.preguntas ?? mias).map((p) => {
       const pedida = busquedaDe(p), b = window.busquedaRecuperable(pedida); // Se cuenta lo que se va a cargar
       const suyas = $("bancoRevistas").value && !b.filtros.includes($("bancoRevistas").value) && "conserva sus revistas";
       const lleva = [p.guardada && recortado(sinNotas(b.termino)), loQueLleva(b), suyas].filter(Boolean).join(" · ");
@@ -296,6 +303,23 @@ document.addEventListener("DOMContentLoaded", function () {
         }
       });
       return fila;
+    }));
+  }
+
+  // La frase del apartado y, si se divide, sus epígrafes: se ve uno cada vez.
+  function pintarEpigrafes(grupo, epigrafe) {
+    $("bancoAyuda").textContent = grupo?.ayuda ?? "";
+    $("bancoAyudaEpigrafe").textContent = epigrafe?.ayuda ?? "";
+    $("bancoEpigrafes").hidden = !epigrafe;
+    $("bancoEpigrafes").ariaLabel = grupo?.nombre ?? "";
+    $("bancoEpigrafes").replaceChildren(...(grupo?.epigrafes ?? []).map((e) => {
+      const b = crear("button");
+      b.type = "button";
+      b.append(e.nombre + " ", crear("span", e.preguntas.length, "banco-cuantas"));
+      b.ariaLabel = `${e.nombre}: ${e.preguntas.length} preguntas`;
+      b.dataset.epigrafe = e.id;
+      b.setAttribute("aria-pressed", String(e === epigrafe));
+      return b;
     }));
   }
 
@@ -348,7 +372,11 @@ document.addEventListener("DOMContentLoaded", function () {
     .map((b) => new Option(sinEmoji(window.etiquetaFiltro(b.dataset.type)), b.dataset.type)));
   $("bancoTemas").append(...BANCO.temas.map((t) => Object.assign(document.createElement("option"), { value: t.en, label: t.es })));
 
-  capitulo.append(Object.assign(new Option("Resultados de lo buscado", ""), { hidden: true }), ...GRUPOS.areas.map((g) => new Option(g.letra ? `${g.letra} · ${g.nombre}` : g.nombre, g.id)));
+  capitulo.append(Object.assign(new Option("Resultados de lo buscado", ""), { hidden: true }), ...BLOQUES.map(({ nombre, grupos }) => {
+    const bloque = Object.assign(crear("optgroup"), { label: nombre });
+    bloque.append(...grupos.map((g) => new Option(g.letra ? `${g.letra} · ${g.nombre}` : g.nombre, g.id)));
+    return bloque;
+  }));
 
   // Un cuadro de la página queda debajo del banco abierto: se cierra el banco y se vuelve a él al terminar
   function pasarA(cuadro, origen) {
@@ -389,6 +417,8 @@ document.addEventListener("DOMContentLoaded", function () {
     } else if (b?.dataset.grupo) {
       elegido[elegido.modo] = b.dataset.grupo;
       if (elegido.modo === "areas") buscar.value = ""; // Elegir capítulo sale de lo buscado
+    } else if (b?.dataset.epigrafe) {
+      elegido.epigrafes[elegido.areas] = b.dataset.epigrafe;
     } else return;
     pintar();
     if (b.dataset.tema) {
@@ -396,6 +426,7 @@ document.addEventListener("DOMContentLoaded", function () {
       banco.querySelector('[data-modo="momentos"]').focus();
     }
     if (b.dataset.grupo) banco.querySelector(`[data-grupo="${b.dataset.grupo}"]`).focus(); // Se ha vuelto a dibujar
+    if (b.dataset.epigrafe) banco.querySelector(`[data-epigrafe="${b.dataset.epigrafe}"]`).focus();
   });
   // Cerrarlo también descarta la pregunta que estuviera esperando a los filtros
   banco.addEventListener("close", () => { ultimaCarga++; control?.abort(); clearTimeout(espera); });

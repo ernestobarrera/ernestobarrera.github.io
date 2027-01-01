@@ -73,17 +73,22 @@ const filas = (page) => page.$$eval('#bancoLista li', (l) => l.map((li) => {
 const conCifras = async (page) => { await page.waitForFunction(() => { const l = [...document.querySelectorAll('#bancoLista .banco-cifra')]; return l.length && !document.querySelector('#bancoLista .banco-pendiente'); }); return filas(page); };
 const ponerTema = async (page, t) => { await page.fill('#bancoTema', t); await page.waitForTimeout(850); return conCifras(page); };
 
-const consultasIguales = (modo, cuantas) => probar(`I1 ${modo}`, async () => {
+// «mitad» reparte las preguntas en dos tandas, para que no vayan todas en un solo carril
+const consultasIguales = (modo, cuantas, mitad = null) => probar(`I1 ${modo}`, async () => {
   const page = await abrir();
   const distintas = [];
   let total = 0;
   const grupos = await page.evaluate((m) => window.BancoPubMed[m].map((g) => [g.id, g.preguntas.map((p) => p.id)]), modo);
+  let n = 0;
   for (const [grupo, ids] of grupos) for (const id of ids) {
+    if (mitad !== null && n++ % 2 !== mitad) continue;
     await page.evaluate(() => document.getElementById('resetButton').click());
     await page.evaluate(() => document.getElementById('btn_banco').click());
     await page.click(`[data-modo="${modo}"]`);
     if (modo === 'momentos') await page.evaluate(() => { document.getElementById('bancoTema').value = 'heart failure'; });
     await page.click(`[data-grupo="${grupo}"]`);
+    const epigrafe = await page.evaluate(([g, i]) => window.BancoPubMed.areas.find((a) => a.id === g)?.epigrafes?.find((e) => e.de.includes(i))?.id, [grupo, id]);
+    if (epigrafe) await page.click(`[data-epigrafe="${epigrafe}"]`);
     const fila = (await conCifras(page)).find((f) => f.id === id);
     await page.click(`[data-pregunta="${id}"]`);
     const r = await page.evaluate(() => ({ q: document.getElementById('finalQuery').textContent, orden: document.getElementById('sortMode').value, abierto: document.getElementById('banco').open, encendidos: document.querySelectorAll('.filter-button.active').length === window.estadoBusqueda().activos.size, contada: window.contadas }));
@@ -108,7 +113,11 @@ async function principal() {
         ...todas.filter((p) => !fechas.includes(p.fecha ?? '')).map((p) => `${p.id}: fecha ${p.fecha}`),
         ...B.ejemplos.filter((id) => !B.areas.some((g) => g.preguntas.some((p) => p.id === id))).map((id) => `ejemplo ${id}`),
         ...B.areas.flatMap((g) => g.preguntas).filter((p) => p.termino === undefined).map((p) => `${p.id}: sin término`),
-        ...B.cruces.flatMap((c) => c.de.filter((id) => !B.areas.some((g) => g.preguntas.some((p) => p.id === id))).map((id) => `${c.id}: ${id}`)),
+        // Una pregunta de un apartado con epígrafes que no esté en ninguno no se vería nunca
+        ...B.areas.filter((g) => g.epigrafes).flatMap((g) => g.preguntas.filter((p) => !g.epigrafes.some((e) => e.de.includes(p.id))).map((p) => `${p.id}: en ningún epígrafe de ${g.id}`)),
+        ...[...B.areas, ...B.cruces].flatMap((g) => g.epigrafes ?? (g.de ? [g] : [])).flatMap((c) => c.de.filter((id, i) => c.de.indexOf(id) !== i).map((id) => `${c.id}: ${id} repetida`)),
+        ...[...B.areas, ...B.cruces].filter((g) => !g.letra && !g.ayuda).map((g) => `${g.id}: sin frase de ayuda`),
+        ...[...B.areas, ...B.cruces].flatMap((g) => g.epigrafes ?? (g.de ? [g] : [])).flatMap((c) => c.de.filter((id) => !B.areas.some((g) => g.preguntas.some((p) => p.id === id))).map((id) => `${c.id}: ${id}`)),
         ...B.temas.filter((t) => !B.areas.some((g) => g.id === t.capitulo)).map((t) => `tema ${t.id}: capítulo ${t.capitulo}`),
         ...['id', 'es', 'en'].flatMap((i) => B.temas.map((t) => t[i].toLowerCase()).filter((t, n, l) => l.indexOf(t) !== n).map((t) => `tema ${t} repetido`)),
         ...B.areas.filter((g) => !B.temas.some((t) => t.capitulo === g.id)).map((g) => `${g.id}: sin temas`),
@@ -252,7 +261,7 @@ async function principal() {
       }));
     };
     let r = await buscar('OTITIS');
-    comprobar('K1', r.ids.join() === 'otitis-guias,oma-esperar' && ['otitis media aguda', 'otitis externa'].every((t) => r.temas.includes(t)) && r.pulsados === 0, `busca en todos los capítulos, preguntas y temas (${r.ids}; ${r.temas})`);
+    comprobar('K1', r.ids.join() === 'otitis-guias,oma-esperar,otitis-externa' && ['otitis media aguda', 'otitis externa'].every((t) => r.temas.includes(t)) && r.pulsados === 0, `busca en todos los capítulos, preguntas y temas (${r.ids}; ${r.temas})`);
     const casos = [['vacunas', 'zoster-vacuna'], ['anticonceptivo migraña', 'migrana-anticonceptivos'], ['osteoporosis', 'bifosfonatos-descanso'], ['Primary Prevention', 'estatinas-mayores'], ['mayores benzodiacepina', 'benzodiacepinas-retirar'], ['colesterol', 'estatinas-musculo'], ['ozempic', 'glp1-dejar'], ['IBP', 'omeprazol-retirar']];
     const malos = [];
     for (const [t, id] of casos) if (!(await buscar(t)).ids.includes(id)) malos.push(t);
@@ -266,12 +275,23 @@ async function principal() {
     await buscar('gota');
     await page.click('[data-tema="gota"]');
     const l = await conCifras(page);
-    comprobar('K4', l[0].q.startsWith('((gout[ti] OR "Gout"[majr]) AND') && l.length === 5 && !(await page.isVisible('#bancoTemasZona')) && !(await page.isVisible('#bancoCatalogo')), 'elegir un tema abre las preguntas generales ya con él');
+    comprobar('K4', l[0].q.startsWith('((gout[ti] OR "Gout"[majr]) AND') && l.length === 2 && !(await page.isVisible('#bancoTemasZona')) && !(await page.isVisible('#bancoCatalogo')), 'elegir un tema abre las preguntas generales ya con él');
     await page.click('[data-modo="areas"]');
     await page.click('[data-grupo="mayores"]');
     const edad = await conCifras(page);
-    comprobar('K5', edad.length === 18 && await page.inputValue('#bancoBuscar') === '' && !(await page.isVisible('#bancoTemasZona')), 'elegir un grupo sale de lo buscado, y por edad salen las mismas preguntas');
+    comprobar('K5', edad.length === 25 && await page.inputValue('#bancoBuscar') === '' && !(await page.isVisible('#bancoTemasZona')), 'elegir un grupo sale de lo buscado, y por edad salen las mismas preguntas');
+    await page.click('[data-grupo="medicamentos"]');
+    const primero = await conCifras(page), cuantas = await page.innerText('[data-grupo="medicamentos"] .banco-cuantas');
+    const pedidas = await page.evaluate(() => window.contadas.length);
+    await page.click('[data-epigrafe="dejar"]');
+    const segundo = await conCifras(page);
+    const visto = await page.evaluate(() => ({ foco: document.activeElement.dataset.epigrafe, pulsados: [...document.querySelectorAll('#bancoEpigrafes [aria-pressed="true"]')].map((b) => b.dataset.epigrafe).join(), ayuda: document.getElementById('bancoAyudaEpigrafe').textContent, pedidas: window.contadas.length }));
+    comprobar('E1', primero.some((f) => f.id === 'ieca-tos') && segundo.some((f) => f.id === 'omeprazol-retirar') && !segundo.some((f) => f.id === 'ieca-tos') && Number(cuantas) > primero.length + segundo.length, `Medicamentos reúne las suyas y las de los capítulos, un epígrafe cada vez (${primero.length} y ${segundo.length} de ${cuantas})`);
+    comprobar('E2', visto.foco === 'dejar' && visto.pulsados === 'dejar' && /retirar/.test(visto.ayuda) && visto.pedidas - pedidas === segundo.length, 'el epígrafe elegido conserva el foco, dice qué reúne y solo se cuentan sus preguntas');
     await page.click('[data-grupo="oido"]');
+    comprobar('E3', !(await page.isVisible('#bancoEpigrafes')) && !(await page.isVisible('#bancoAyuda')), 'un capítulo no tiene epígrafes');
+    const bloques = await page.evaluate(() => [[...document.querySelectorAll('#bancoGrupos .banco-separador')].map((p) => p.textContent + '>' + p.nextElementSibling.dataset.grupo).join(), [...document.querySelectorAll('#bancoCapitulo optgroup')].map((o) => o.label + o.children.length).join()]);
+    comprobar('E4', bloques.join('|') === 'La práctica>consulta,Otras vistas>diagnostico|Problemas de salud17,La práctica3,Otras vistas3', `los mismos bloques en la columna y en la lista del móvil (${bloques.join(' | ')})`);
     comprobar('K6', /MeSH: Otitis Media · Acute Disease/.test(await page.innerText('[data-pregunta="otitis-guias"]')), 'cada pregunta enseña sus descriptores');
     await page.click('#bancoCerrar');
   });
@@ -447,8 +467,8 @@ async function guardadasYFallos() {
 }
 
 await Promise.all([
-  principal(),
-  consultasIguales('areas', 129),
+  principal().then(() => consultasIguales('areas', 99, 1)),
+  consultasIguales('areas', 99, 0),
   consultasIguales('momentos', 23).then(guardadasYFallos),
 ]);
 

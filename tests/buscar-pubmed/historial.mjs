@@ -210,7 +210,7 @@ const casos = {
     await page.click('#bancoCerrar');
     await boton(page, 'resetButton');
     const vacio = await nombre();
-    await cargar('consulta', 'ia-ap'); // Sin términos: solo filtros
+    await cargar('historia', 'ia-ap'); // Sin términos: solo filtros
     const conIa = await nombre();
     await boton(page, 'resetButton');
     comprobar('B8', vacio === '' && /IA generativa/.test(conIa) && await nombre() === '', 'Limpiar quita el nombre, también en una pregunta sin términos');

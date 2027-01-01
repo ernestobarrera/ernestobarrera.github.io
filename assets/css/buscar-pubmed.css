@@ -1418,7 +1418,37 @@ html:has(dialog.banco[open]) {
   margin: 0;
 }
 
+.banco-como summary {
+  color: var(--text-secondary, #cbd5e1);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.banco-como ol {
+  margin: 0.4rem 0 0;
+  padding-left: 1.4rem;
+  font-size: 0.9rem;
+}
+
+#bancoAyuda:empty,
+#bancoAyudaEpigrafe:empty {
+  display: none;
+}
+
+.banco-epigrafes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.banco-epigrafes button[aria-pressed="true"] {
+  background: rgba(255, 215, 0, 0.16);
+  border-color: #ffd700;
+  color: #ffd700;
+}
+
 .banco-mias button,
+.banco-epigrafes button,
 .banco-temas button {
   min-height: 32px;
   padding: 0.2rem 0.7rem;
@@ -1429,6 +1459,7 @@ html:has(dialog.banco[open]) {
 }
 
 .banco-mias button:hover,
+.banco-epigrafes button:hover,
 .banco-temas button:hover {
   border-color: #ffd700;
 }
@@ -1726,6 +1757,7 @@ a.banco-cifra i {
   }
 
   .banco-mias button,
+  .banco-epigrafes button,
   .banco-temas button {
     min-height: 40px;
   }
