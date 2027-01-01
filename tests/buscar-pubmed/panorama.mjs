@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const js = readFileSync(join(root, 'assets/js/analisis-buscar-pubmed.js'), 'utf8');
 const atlas = readFileSync(join(root, 'assets/js/atlas-buscar-pubmed.js'), 'utf8');
-const css = readFileSync(join(root, 'assets/css/analisis-buscar-pubmed.css'), 'utf8');
+const css = readFileSync(join(root, 'assets/css/buscar-pubmed.css'), 'utf8') + readFileSync(join(root, 'assets/css/analisis-buscar-pubmed.css'), 'utf8');
 const capturas = process.argv.includes('--capturas') ? resolve(process.argv[process.argv.indexOf('--capturas') + 1]) : null;
 if (capturas) mkdirSync(capturas, { recursive: true });
 const A = 'apixaban', B = '(apixaban) AND (Therapy/Narrow[filter])';
@@ -90,27 +90,29 @@ const valoresCruce = (p, valores) => p.evaluate((datos) => {
 try {
   const p = await montar();
   check('P01', await nPedidos(p) === 23, '23 consultas iniciales con filtros, incluido el control de inclusión');
-  check('P02', await p.locator('.an-ruta').count() === 10, 'las diez rutas están visibles sin desplegar secciones');
-  const conjuntos = ['Disponibles', 'Conservados', 'Fuera'];
-  check('C01', JSON.stringify((await p.locator('.an-resumen > div > .an-sub').allTextContents()).slice(0,3)) === JSON.stringify(conjuntos)
+  check('P02', await p.locator('.an-ruta').count() === 10, 'los diez tipos están visibles sin desplegar secciones');
+  const conjuntos = ['Con tus filtros','Solo tus términos','Se quedan fuera'];
+  check('C01', JSON.stringify((await p.locator('.an-cifras > div > .an-sub').allTextContents()).sort()) === JSON.stringify([...conjuntos].sort())
     && JSON.stringify((await p.locator('.an-rutas-cabecera [role="columnheader"]').allTextContents()).slice(-3)) === JSON.stringify(conjuntos)
     && JSON.stringify(await p.locator('.an-ruta').first().locator('.an-label-movil').allTextContents()) === JSON.stringify(conjuntos), 'cabecera, tabla y móvil nombran los mismos conjuntos de la misma forma');
-  check('C02', !/\b[AB]\b/.test(await texto(p,'.an-leyenda'))
-    && JSON.stringify(await p.locator('[data-cruce-universo] option').allTextContents()) === JSON.stringify(conjuntos.slice(0,2))
-    && /Disponibles:.*Conservados:/.test(await texto(p,'.an-conjuntos')), 'A/B queda reservado a las lentes; los universos usan los mismos nombres y tienen definición visible');
+  check('C02', JSON.stringify(await p.locator('[data-cruce-universo] option').allTextContents()) === JSON.stringify([conjuntos[1], conjuntos[0]])
+    && !/Disponibles|Conservad|lente|universo|ruta|Atlas/i.test(await p.locator('#analisisPanel').innerText()), 'comparar dos filtros usa los mismos nombres, y la jerga de antes no vuelve');
   check('P03', /301/.test(await texto(p, ruta('aleatorizado') + ' .an-conserva')) && await texto(p, '[data-fuera="aleatorizado"]') === '0', '301 ensayos conservados y cero fuera; no se confunde proporción con ganancia');
   check('P04', await texto(p, '[data-fuera="guia"]') === '35', '35 guías fuera con esta combinación de filtros');
   check('P05', await p.locator('[data-fuera="guia"]').getAttribute('href') === 'https://pubmed.ncbi.nlm.nih.gov/?term=' + encodeURIComponent(not(and(A, filas[0][1]), B)), 'Fuera enlaza al conjunto literal A∩tipo NOT B');
   await p.click('[data-atlas-modo="conservacion"]');
   check('P06', await p.locator('[data-barra="ruta-aleatorizado"]').evaluate((e) => e.style.width) === '100%', 'en modo conservación, la barra mide la misma fila');
-  await p.click('[data-atlas-modo="volumen"]');
-  const volumen = await p.locator('[data-barra-base="revision"]').evaluate((e) => ({ estilo: e.style.width, ancho: e.getBoundingClientRect().width, pista: e.parentElement.getBoundingClientRect().width }));
-  check('P18', volumen.estilo === '100%', 'volumen usa una escala común para las rutas: ' + JSON.stringify(volumen));
+  check('P20', /100 % se queda/.test(await texto(p, '[data-retencion="aleatorizado"]')), 'y lo dice con palabras');
+  await p.click('[data-atlas-modo="tuyos"]');
+  const parte = await p.locator('[data-barra="ruta-revision"]').evaluate((e) => parseFloat(e.style.width));
+  const total = await p.evaluate(() => window._datos.get(window._final));
+  check('P18', Math.abs(parte - 100 * 57 / total) < 0.01, 'en tus resultados, la barra es la parte de ellos que es de ese tipo: ' + parte);
   check('P07', await p.locator('[data-fuera-total] a').getAttribute('href') === 'https://pubmed.ncbi.nlm.nih.gov/?term=' + encodeURIComponent(not(A, B)), 'el total excluido también abre su conjunto');
   const frase = await texto(p, '[data-frase]');
-  check('H01', /mayor conservación en «Ensayos aleatorizados», 301 de 301/.test(frase)
-    && /Mayor pérdida proporcional en «Guías de práctica clínica»: quedan fuera 35 de 35/.test(frase), 'el destacado contrapone conservación y pérdida, aunque se conserven todos los ensayos');
-  check('H02', await p.locator('[data-frase] a').evaluateAll((els) => els.some((e) => new URL(e.href).searchParams.get('term') === '((apixaban) AND ((guideline[pt] OR practice guideline[pt]))) NOT ((apixaban) AND (Therapy/Narrow[filter]))')), 'la pérdida destacada abre su conjunto exacto en PubMed');
+  check('H01', /Tus filtros dejan 413 artículos; con solo tus términos hay 7\.372: queda 1 de cada 18\. Son 9 páginas/.test(frase)
+    && /0 con etiqueta de guía y 22 de revisión sistemática\. Con solo tus términos hay 35 guías/.test(frase)
+    && /Ninguno de los que quedan lleva etiqueta de: otros ensayos clínicos \(había 72\).*reciente quizá no la lleve/.test(frase), 'el resumen dice cuántos quedan, por dónde empezar y qué desaparece: ' + frase);
+  check('H02', await p.locator('[data-frase] a').evaluateAll((els) => els.some((e) => new URL(e.href).searchParams.get('term') === '(apixaban) AND ((guideline[pt] OR practice guideline[pt]))')), 'las guías que se pierden se pueden abrir en PubMed');
   const enlacesFuera = await p.locator('[data-fuera]').evaluateAll((els) => els.map((e) => [e.dataset.fuera, e.href]));
   check('P17', filas.every(([id,q]) => enlacesFuera.some(([i,h]) => i === id && h === 'https://pubmed.ncbi.nlm.nih.gov/?term=' + encodeURIComponent(not(and(A,q),B)))), 'cada una de las diez diferencias abre su consulta exacta');
   await p.locator(ruta('cohortes') + ' summary').click();
@@ -127,11 +129,11 @@ try {
   check('T04', await p.locator('.an-grafica-anios .an-linea-final').count() === 1
     && await p.locator('.an-grafica-anios .an-linea-base').count() === 0
     && await p.locator('[data-temporal-base]').isHidden()
-    && /Conservados.*escala propia desde cero/.test(await texto(p,'[data-temporal-escala]')), 'la vista inicial permite leer la evolución de conservados con un único eje propio desde cero');
-  check('C03', JSON.stringify(await p.locator('.an-anios thead th').allTextContents()) === JSON.stringify(['Año','Disponibles','Conservados','% conservado']), 'la evolución mantiene la terminología de los conjuntos');
+    && /^Con tus filtros/.test(await texto(p,'[data-temporal-escala]')), 'la vista inicial enseña solo la serie con filtros, con su propio eje desde cero');
+  check('C03', JSON.stringify(await p.locator('.an-anios thead th').allTextContents()) === JSON.stringify(['Año','Solo tus términos','Con tus filtros','% que se queda']), 'la evolución mantiene la terminología de los conjuntos');
   await p.locator('[data-temporal-modo="comparar"]').focus(); await p.keyboard.press('Enter');
   check('T05', await nPedidos(p) === 43 && await p.locator('.an-grafica-anios .an-linea').count() === 2
-    && /escala común desde cero/.test(await texto(p,'[data-temporal-escala]'))
+    && /en la misma escala/.test(await texto(p,'[data-temporal-escala]'))
     && await p.locator('[data-temporal-modo="comparar"]').evaluate(e=>e===document.activeElement && e.getAttribute('aria-pressed')==='true'), 'el teclado cambia a comparación común sin consultas y conserva el foco');
   await p.click('[data-anios="20"]'); await p.waitForFunction(() => window._calls.length === 63); await listo(p);
   await p.click('[data-anios="10"]');
@@ -144,7 +146,7 @@ try {
   await p.locator('[data-seccion="anios"]').evaluate((e) => { e.open = false; });
   await abrir(p, 'anios'); await p.waitForTimeout(50);
   check('P14', await nPedidos(p) === 63, 'reabrir una sección no repite consultas');
-  check('P19', await p.locator('[data-barra-base="revision"]').evaluate((e) => e.style.width) === '100%', 'abrir años no cambia la escala de volumen de las rutas');
+  check('P19', await p.locator('[data-barra="ruta-revision"]').evaluate((e) => parseFloat(e.style.width)) === parte, 'abrir años no cambia las barras de los tipos');
   await p.locator('[data-seccion="anios"]').evaluate((e) => { e.open = false; });
 
   // Álgebra independiente: verdad de cada región para todas las asignaciones Q/A/B.
@@ -177,7 +179,7 @@ try {
   await p.click('[data-calcular-cruce]'); await listo(p);
   check('X07', await nPedidos(p) === antesCruce + 4, 'calcular una pareja pide exactamente cuatro regiones directas');
   check('X08', await p.locator('.an-region > .an-num').allTextContents().then(x=>JSON.stringify(x)===JSON.stringify(['8','27','366','6.971'])), 'los cuatro grupos muestran sus recuentos exactos');
-  check('X09', /suman el universo/.test(await texto(p,'[data-cruce-estado]')) && /2 %/.test(await texto(p,'[data-jaccard]')), 'la partición coherente permite una coincidencia del 2 %');
+  check('X09', /suman el total/.test(await texto(p,'[data-cruce-estado]')) && /De los 401 artículos.* 8 \(2 %\) los encuentran ambos/.test(await texto(p,'[data-jaccard]')), 'con cifras que encajan dice cuántos artículos comparten');
   await p.locator('[data-region="2"]').focus(); await p.keyboard.press('Enter');
   check('X10', await p.locator('[data-region="2"]').getAttribute('aria-pressed') === 'true'
     && await texto(p,'[data-region-consulta]') === await p.locator('.an-region > .an-num').nth(2).getAttribute('data-q'), 'el teclado coordina la región y su inspector literal');
@@ -202,7 +204,7 @@ try {
     for(let i=0;i<10;i++) {const a=new Date().getFullYear()-i;window._datos.set('(apixaban) AND ('+a+'[crdt])',i?100:1000);window._datos.set('((apixaban) AND (Therapy/Narrow[filter])) AND ('+a+'[crdt])',i?20:100);}
   });
   const antesCalendario=await nPedidos(p); await p.selectOption('[data-campo-anios]','crdt'); await listo(p);
-  check('T02', await nPedidos(p)===antesCalendario+20 && /creación del registro/.test(await texto(p,'.an-anios caption'))
+  check('T02', await nPedidos(p)===antesCalendario+20 && /entrada en PubMed/.test(await texto(p,'.an-anios caption'))
     && await p.locator('.an-grafica-anios path').count()===1
     && await p.locator('[data-temporal-modo="conservados"]').getAttribute('aria-pressed')==='true', 'el calendario de creación tiene sus consultas y conserva la vista elegida, sin confundirlo con publicación');
   await p.selectOption('[data-campo-anios]','dp'); await listo(p);
@@ -223,7 +225,7 @@ try {
       const panel = document.querySelector('#analisisPanel'), r = panel.getBoundingClientRect();
       const barras = [...panel.querySelectorAll('.an-ruta-barra .an-barra')];
       return { overflow: panel.scrollWidth > panel.clientWidth + 1 || r.right > innerWidth, barras: barras.every((b) => b.getBoundingClientRect().width > 0),
-        resumen: document.querySelector('.an-panorama').getBoundingClientRect().height };
+        resumen: document.querySelector('.an-rejas').getBoundingClientRect().height };
     });
     check('V' + ancho, !d.overflow && d.barras, 'sin desbordamiento y con diez barras visibles a ' + ancho + ' px (panorama ' + Math.round(d.resumen) + ' px)');
     if (capturas && [1366,390].includes(ancho)) await p.locator('#analisisPanel').screenshot({ path: join(capturas, 'panorama-' + ancho + '.png') });
@@ -234,7 +236,7 @@ try {
   await abrir(s,'anios'); await listo(s);
   check('T09', await nPedidos(s)===21 && await s.locator('[data-temporal-modo]').count()===0
     && await s.locator('.an-grafica-anios .an-linea').count()===1
-    && /Disponibles.*escala propia desde cero/.test(await texto(s,'[data-temporal-escala]')), 'sin filtros hay una sola serie Disponible, con diez recuentos bajo demanda');
+    && /^Tu búsqueda/.test(await texto(s,'[data-temporal-escala]')), 'sin filtros hay una sola serie, con diez recuentos bajo demanda');
   const year = new Date().getFullYear(), serie = Array.from({length:10},(_,i)=>[
     [and(A,(year-i)+'[dp]'),470+i*16], [and(B,(year-i)+'[dp]'),i ? 17+i*2 : 12]
   ]).flat();
@@ -251,7 +253,7 @@ try {
     && await vigilancia.locator('[data-temporal-modo="comparar"]').isVisible(), 'gráfica, etiquetas y selector temporal caben a 320 px');
   const d = await montar({ control: 5 });
   check('F01', await texto(d, '[data-fuera="guia"]') === 'Ver fuera' && await d.locator('[data-comparacion-aviso]').isVisible(), 'si B no está contenido en A, no resta ni publica una falsa pérdida');
-  check('H04', await d.locator('[data-frase]').isHidden(), 'el destacado no deriva pérdidas cuando la inclusión no está verificada');
+  check('H04', !/queda 1 de cada|queda el|lleva etiqueta de:|con solo tus términos/i.test(await texto(d, '[data-frase]')) && /Con tus filtros hay 413/.test(await texto(d, '[data-frase]')), 'el resumen no deriva pérdidas cuando la inclusión no está verificada');
   await d.setViewportSize({ width: 320, height: 844 });
   check('F11', await d.locator('#analisisPanel').evaluate((e) => e.scrollWidth <= e.clientWidth + 1), 'la alternativa de cálculo manual también cabe a 320 px');
   await d.click('[data-medir-fuera="guia"]'); await listo(d);
@@ -280,28 +282,39 @@ try {
   check('F10', await texto(k, ruta('aleatorizado') + ' .an-conserva') === '…', 'una respuesta antigua no pinta durante la espera de recálculo, aunque ignore abort');
   const otro = await montar({ activo: 'diagnosis_especifico' });
   check('H06', await texto(otro, '[data-frase]') === frase && await nPedidos(otro) === 23, 'el mismo resultado destaca las mismas rutas con otro filtro: sin selección por id ni consultas extra');
-  const pequenas = await montar({ cambios: [[and(A, filas[0][1]), 4]] });
-  check('H07', /al menos cinco registros/.test(await texto(pequenas, '[data-frase]'))
-    && /Mayor pérdida proporcional en «Otros ensayos clínicos»/.test(await texto(pequenas, '[data-frase]')), 'el umbral de tamaño se declara y evita destacar una ruta de cuatro registros');
+  const pequenas = await montar({ cambios: [[and(A, filas[4][1]), 4]] });
+  check('H07', !/lleva etiqueta de:/.test(await texto(pequenas, '[data-frase]')), 'un tipo que solo tenía cuatro artículos no se destaca como pérdida');
   const sinGuias = await montar({ cambios: [[and(B, filas[0][1]), null]] });
-  check('H08', /Mayor pérdida proporcional en «Otros ensayos clínicos»/.test(await texto(sinGuias, '[data-frase]'))
-    && !/Guías de práctica clínica/.test(await texto(sinGuias, '[data-frase]')), 'un recuento fallido se excluye del destacado, sin convertirlo en pérdida total');
+  check('H08', /otros ensayos clínicos/.test(await texto(sinGuias, '[data-frase]'))
+    && !/guía/.test(await texto(sinGuias, '[data-frase]')) && await sinGuias.locator('[data-reintentar]').isVisible(), 'un recuento fallido no entra en el resumen ni se da por cero, y se puede reintentar');
+  await sinGuias.evaluate((q) => window._datos.set(q, 3), and(B, filas[0][1]));
+  const antesReintento = await nPedidos(sinGuias);
+  await sinGuias.click('[data-reintentar]'); await listo(sinGuias);
+  check('H11', await nPedidos(sinGuias) === antesReintento + 1 && /3 con etiqueta de guía/.test(await texto(sinGuias, '[data-frase]')) && await sinGuias.locator('[data-reintentar]').isHidden(), 'reintentar pide solo lo que falló y completa el resumen');
   const sinPerdida = await montar({ cambios: [[B,7372], ...filas.map(([,q,a]) => [and(B,q),a])] });
-  check('H09', /No quedan registros fuera en estas rutas/.test(await texto(sinPerdida, '[data-frase]'))
-    && !/Mayor pérdida/.test(await texto(sinPerdida, '[data-frase]')), 'si todas las rutas conservan sus registros, el resumen no inventa una pérdida');
-  const ninguna = await montar({ cambios: filas.map(([,q]) => [and(B,q),0]) });
-  check('H10', /ninguna conserva registros/.test(await texto(ninguna, '[data-frase]'))
-    && /Mayor pérdida proporcional/.test(await texto(ninguna, '[data-frase]')), 'si todas quedan vacías, el mensaje lo dice sin una falsa conservación');
+  check('H09', !/lleva etiqueta de:|1 de cada|queda el|paso que más reduce/.test(await texto(sinPerdida, '[data-frase]')), 'si no se pierde nada, el resumen no inventa una pérdida');
+  const ninguna = await montar({ cambios: [[B, 0], ...filas.map(([,q]) => [and(B,q),0])] });
+  check('H10', /no queda ningún artículo; con solo tus términos hay 7\.372/.test(await texto(ninguna, '[data-frase]'))
+    && !/lleva etiqueta de:/.test(await texto(ninguna, '[data-frase]')), 'con cero resultados lo dice una vez y no enumera los diez tipos');
+  // Dos filtros que dejan 100 cada uno y ninguno juntos: el cero es de la combinación, no del último
+  const resumen = await p.evaluate(() => window.__analisisPubMed.resumir({
+    estado: { termino: 'x' }, base: 'x', final: 'x1y', rutas: ['guia', 'sistematica'].map((id) => ({ id, nombre: id, base: 'b' + id, final: 'f' + id })),
+    pasos: [{ etiqueta: 'x', detalle: '', q: 'x' }, { etiqueta: '+ M', detalle: 'Uno', q: 'x1' }, { etiqueta: '+ A', detalle: 'Otro', q: 'x1y' }],
+    resultados: new Map([['x', 1000], ['x1', 100], ['x1y', 0]].map(([q, n]) => [q, { count: n, traduccion: q }])),
+  }, true).join(' ').replace(/<[^>]*>/g, ''));
+  check('H12', /Se queda en 0 al sumar «Otro» a lo anterior, que daba 100\. Puede ser ese filtro o su combinación/.test(resumen), 'con cero no señala a un culpable: ' + resumen);
+  const cuarenta = await montar({ cambios: [[A, 100], [B, 40]] });
+  check('H13', /queda el 40 %/.test(await texto(cuarenta, '[data-frase]')), '40 de 100 es el 40 %, no «1 de cada 3»');
   const incoherente=await montar(); await abrir(incoherente,'cruces'); await valoresCruce(incoherente,[8,27,366,6972]);
   await incoherente.click('[data-calcular-cruce]'); await listo(incoherente);
-  check('X13', /no encajan/.test(await texto(incoherente,'[data-cruce-estado]')) && /pendiente/.test(await texto(incoherente,'[data-jaccard]')), 'una suma incorrecta no cierra artificialmente la partición');
+  check('X13', /no encajan/.test(await texto(incoherente,'[data-cruce-estado]')) && await texto(incoherente,'[data-jaccard]') === '', 'una suma incorrecta no cierra artificialmente la partición');
   const fallido=await montar(); await abrir(fallido,'cruces'); await valoresCruce(fallido,[null,27,366,6971]);
   await fallido.click('[data-calcular-cruce]'); await listo(fallido);
   check('X14', await texto(fallido,'.an-region:first-child > .an-num')==='fallo'
     && await fallido.locator('.an-particion > .an-sin-dato').count()===4, 'un cruce fallido no dibuja ceros ni proporciones inventadas');
   const avisado=await montar(); await abrir(avisado,'cruces'); await valoresCruce(avisado,[{count:8,traduccion:'',avisos:[],errores:[]},27,366,6971]);
   await avisado.click('[data-calcular-cruce]'); await listo(avisado);
-  check('X15', /⚠/.test(await texto(avisado,'.an-region:first-child > .an-num')) && /pendiente/.test(await texto(avisado,'[data-jaccard]')), 'un aviso de integridad bloquea el Jaccard');
+  check('X15', /⚠/.test(await texto(avisado,'.an-region:first-child > .an-num')) && await texto(avisado,'[data-jaccard]') === '', 'un aviso de integridad bloquea la frase de coincidencia');
   const tardio=await montar({lento:true}); await abrir(tardio,'cruces'); await valoresCruce(tardio,[8,27,366,6971]);
   await tardio.click('[data-calcular-cruce]'); await tardio.selectOption('[data-lente="b"]','ruta:metaanalisis');
   await tardio.evaluate(()=>window._pendientes.splice(0).forEach(ok=>ok())); await tardio.waitForTimeout(100);

@@ -29,7 +29,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   const clave = (b) => JSON.stringify({ ...b, huella: "" });
   const borradores = new Map(); // Por paso: lo escrito que el Atrás del navegador no dejó anotar
   let paso = 0, ultimo = 0, anotada = enPantalla(), vista = anotada;
-  let listo = false, aplicando = false, tecleando = false, tiron = false, espera, puestaAlDia, finDelTiron;
+  let listo = false, aplicando = false, enPausa = false, tecleando = false, tiron = false, espera, puestaAlDia, finDelTiron;
 
   function leerUltimo() {
     try { return Number(sessionStorage.getItem(CLAVE_ULTIMO)) || 0; } catch { return 0; }
@@ -107,7 +107,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   }
 
   function alCambiar() {
-    if (!listo || aplicando) return;
+    if (!listo || aplicando || enPausa) return;
     const ahora = enPantalla();
     if (clave(ahora) === clave(vista) && history.state?.busqueda) {
       if (!tecleando && !sinAnotar()) espera = setTimeout(anotar, 0);
@@ -130,6 +130,13 @@ document.addEventListener("DOMContentLoaded", async function () {
     document.getElementById("avisoEnlace").textContent = "";
     if (ajustes.length) window.mostrarToast(ajustes.join(" "), "aviso", 9000);
   }
+
+  // Para la guía, que enseña con una búsqueda de ejemplo: lo que pase en la pausa no son pasos ni cambia la
+  // dirección. Al salir, si lo que queda es distinto de lo que había, es un solo paso.
+  window.historialDeBusqueda = {
+    pausar() { cerrarTiron(); enPausa = true; },
+    reanudar() { enPausa = false; alCambiar(); },
+  };
 
   caja.addEventListener("input", () => { tecleando = true; setTimeout(() => { tecleando = false; }, 0); }, true);
   caja.addEventListener("change", cerrarTiron);

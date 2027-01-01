@@ -107,6 +107,7 @@ await page.goto(`${ORIGEN}/buscar-pubmed.html`, { waitUntil: 'load' });
 await page.waitForFunction(() => typeof window.constructQuery === 'function'
   && window.filterMap && Object.keys(window.filterMap).length > 50, null, { timeout: 30000 });
 
+if (await page.locator('[aria-controls="grupo-journals"]').count()) await page.click('[aria-controls="grupo-journals"]'); // Las revistas empiezan plegadas
 const hayTrending = await page.locator('#btn_trending').count() > 0;
 
 // Los iconos de la barra son glifos de Font Awesome, que llega por CDN: sin red quedan con ancho cero

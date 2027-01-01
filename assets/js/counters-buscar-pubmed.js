@@ -482,10 +482,6 @@
           const selectedType = radio.value;
           const filterId = window.idDeVersion(button, selectedType);
           button.dataset.query = filterMap[filterId] || "";
-          const ficha = window.filterTooltips?.[filterId];
-          if (ficha && typeof tippy === 'function' && button._tippy) {
-            button._tippy.setContent(ficha);
-          }
           triggerImmediateUpdate();
         });
       });
@@ -600,57 +596,10 @@
 
   /**
    * -----------------------------------------------------------------------
-   * 4. Renderizado y Estilos de Contadores (Sin cambios)
+   * 4. Las cifras de los botones. Su aspecto, en buscar-pubmed.css
    * -----------------------------------------------------------------------
    */
-  function injectCounterStyles() {
-    if (document.getElementById("pubmed-counter-styles")) return;
-    const css = `
-      .filter-button { position: relative; overflow: visible !important; }
-      .result-counter {
-        display: flex !important; justify-content: center; align-items: center;
-        min-width: 26px; height: 18px; padding: 0 5px; border-radius: 9px;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        font-size: 11px; font-weight: 700; line-height: 1;
-        position: absolute; top: 50%; right: 8px; transform: translateY(-50%); z-index: 90;
-        background-color: #e0e0e0; color: #333; border: 1px solid #ccc;
-        white-space: nowrap;
-        transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
-        opacity: 0; pointer-events: none;
-      }
-      .result-counter.visible { opacity: 1; }
-      .result-counter.loading { background-color: #e9ecef; color: #495057; border-color: #ced4da; }
-      .result-counter.error { background-color: #f8d7da; color: #721c24; border-color: #f5c6cb; font-weight: bold; }
-      .result-counter.high { background-color: #d1e7dd; color: #0f5132; border-color: #badbcc; }
-      .result-counter.med  { background-color: #fff3cd; color: #664d03; border-color: #ffecb5; }
-      .result-counter.low  { background-color: #cfe2ff; color: #052c65; border-color: #b6d4fe; }
-      .result-counter.vlow { background-color: #f8d7da; color: #58151c; border-color: #f1aeb5; }
-      .result-counter.zero { background-color: #f8f9fa; color: #6c757d; border-color: #dee2e6; font-style: italic; }
-      .filter-button:not(.journals) .result-counter { position: static; transform: none; flex: none; margin-left: auto; }
-      .filter-button.with-toggle .result-counter { order: 1; min-width: 38px; }
-      .filter-button.with-toggle .versions-toggle { order: 2; }
-      .filter-button.with-toggle:has(.result-counter) .versions-toggle { margin-left: 0; }
-
-      /* Estilo opcional para el botón icono toggle cuando está activo */
-       #toggleCountersBtn.active {
-          /* background-color: var(--accent-color, #007bff); */
-          /* color: white; */
-          /* O quizás solo un borde o sombra diferente */
-          box-shadow: inset 0 2px 4px rgba(0,0,0,0.15);
-        }
-       #toggleCountersBtn:disabled { opacity: 0.5; cursor: not-allowed; }
-       /* Asegurar que los botones icono tengan cursor pointer si no lo heredan */
-       #mainIconsContainer button { cursor: pointer; }
-    `;
-    const styleElement = document.createElement("style");
-    styleElement.id = "pubmed-counter-styles";
-    styleElement.textContent = css;
-    document.head.appendChild(styleElement);
-  }
-
   function renderCounters(show) { /* ... sin cambios ... */
-    injectCounterStyles();
     const buttons = document.querySelectorAll(".filter-button");
     buttons.forEach((button) => {
       let counter = button.querySelector(".result-counter");

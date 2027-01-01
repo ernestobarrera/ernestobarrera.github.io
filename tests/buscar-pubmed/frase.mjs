@@ -119,7 +119,7 @@ await filtro('jnl_cardiology'); await filtro('jnl_neurology');
 await filtro('pediatrics');
 await conCifras();
 r = await leer();
-comprobar('F5', r.frase === 'Vas a buscar: «heart failure» Y (Atención Primaria (S) O Geriatría (S) O Pediatría) EXCEPTO artículos identificados con animales y no con humanos Y revistas (Cardiology O Neurology) Y Trending · PubMed Y últimos 5 años', r.frase);
+comprobar('F5', r.frase === 'Vas a buscar: «heart failure» Y (Atención Primaria (S) O Geriatría (S) O Pediatría) EXCEPTO artículos identificados con animales y no con humanos Y revistas (Cardiología O Neurología) Y Trending · PubMed Y últimos 5 años', r.frase);
 comprobar('F9', await page.evaluate((ids) => ids.every((f) => {
   const { categorias, operadores } = window.estadoBusqueda();
   const l = window.__analisisPubMed.composicion({ termino: 'x', activos: new Set([f]), categorias, operadores })[1];
@@ -187,7 +187,7 @@ comprobar('F14', (await leer()).consulta === 'all[sb] NOT (humans[tw])', `con so
 comprobar('F15', await page.evaluate(() => {
   const { categorias, operadores } = window.estadoBusqueda();
   const paso = window.__analisisPubMed.planificarPasos({ termino: 'x', activos: new Set(['humans', 'pediatrics']), categorias, operadores })[1].detalle;
-  return /^\S+ Pediatría EXCEPTO artículos identificados con animales/.test(paso);
+  return /^Pediatría EXCEPTO artículos identificados con animales/.test(paso);
 }), 'el recorrido del panel tampoco da una exclusión como alternativa');
 
 const recuentoEs = (q) => page.waitForFunction((c) => document.getElementById('persistentSearchCountText').textContent.startsWith(c), cifra(q), { timeout: 6000 }).then(() => true, () => false);

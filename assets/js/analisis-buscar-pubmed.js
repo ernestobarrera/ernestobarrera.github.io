@@ -1,6 +1,9 @@
 /* =======================================================================
- * Análisis de resultados: panorama documental con y sin filtros.
- * Las cifras vienen de la cola compartida; los detalles se consultan al abrirlos.
+ * Análisis de resultados: qué hay en la búsqueda y qué dejan fuera sus filtros, dicho para quien no es
+ * documentalista. De arriba abajo: un resumen en frases, los tipos de estudio, cómo se reduce la búsqueda
+ * paso a paso y, plegado, lo demás.
+ * Los dos conjuntos se llaman igual en todo el panel: «Solo tus términos» y «Con tus filtros».
+ * Las cifras vienen de la cola compartida; lo plegado se consulta al abrirlo.
  * No se atribuye relevancia ni calidad clínica a una etiqueta o un recuento.
  * ======================================================================= */
 (function () {
@@ -33,6 +36,8 @@
     { nombre: "En español", q: "spanish[la]" },
   ];
   const UNIVERSO = "all[sb]";
+  const TUYA = "Con tus filtros", FUERA = "Se quedan fuera", POR_PAGINA = 50;
+  const TODA = (s) => (s.base === s.final ? "Tu búsqueda" : s.estado.termino ? "Solo tus términos" : "Todo PubMed");
   const ESPERA_ESTABLE_MS = 1200;
   const ESPERA_RECALCULO_MS = 900;
   let panel, boton, abierto = false, anios = 10, campoAnio = "dp", actual = null;
@@ -69,6 +74,7 @@
     return {
       union: ids.filter((f) => !excl.includes(f)).map(window.etiquetaFiltro).join(estado.operadores[cat] === "AND" ? " Y " : " O "),
       excluido: excl.map((f) => LO_QUE_EXCLUYE[f] || "lo que excluye «" + window.etiquetaFiltro(f) + "»"),
+      unidos: ids.filter((f) => !excl.includes(f)), excluidos: excl,
     };
   }
 
@@ -102,9 +108,10 @@
     const lineas = [];
     lineas.push({ op: "", texto: estado.termino ? estado.termino : "(sin términos: todo PubMed)", literal: true });
     Object.keys(estado.categorias).forEach((cat) => {
-      const { union, excluido } = partes(estado, cat), grupo = NOMBRE_CATEGORIA[cat] || cat;
-      if (union) lineas.push({ op: "Y", texto: "(" + union + ")", grupo });
-      excluido.forEach((texto) => lineas.push({ op: "EXCEPTO", texto, grupo }));
+      const { union, excluido, unidos, excluidos } = partes(estado, cat), grupo = NOMBRE_CATEGORIA[cat] || cat;
+      // «filtros»: los ids de esa línea, para poder quitarlos uno a uno desde la frase de la búsqueda
+      if (union) lineas.push({ op: "Y", texto: "(" + union + ")", grupo, filtros: unidos, une: estado.operadores[cat] === "AND" ? "Y" : "O" });
+      excluido.forEach((texto, i) => lineas.push({ op: "EXCEPTO", texto, grupo, filtros: [excluidos[i]] }));
     });
     // Si los términos ya lo llevan escrito, constructQuery no lo añade. En una nota con «#» no cuenta.
     const buscado = estado.termino.split("\n").filter((l) => !l.trim().startsWith("#")).join(" ");
@@ -122,74 +129,65 @@
   }
 
   function panorama(s) {
-    const comparar = s.base !== s.final;
-    let h = '<section class="an-panorama" aria-labelledby="an-panorama-titulo">'
-      + '<div class="an-titulo-fila"><h4 id="an-panorama-titulo">Qué puedes explorar</h4>'
-      + '<span class="an-etiqueta">Sin valorar calidad clínica</span></div>'
-      + '<p class="an-intro">Abre las cifras para explorar los artículos. Las rutas se solapan; no sumes sus recuentos.</p>'
-      + '<div class="an-contexto"><span class="an-contexto-etiqueta">Tus términos</span><span class="an-tema">' + esc(s.estado.termino || "Sin términos: todo PubMed") + '</span></div>'
-      + '<div class="an-resumen">';
-    h += '<div><span class="an-sub">Disponibles</span>' + celda(s.base, "an-grande", "Disponibles: artículos sin los filtros añadidos") + '</div>';
+    const comparar = s.base !== s.final, toda = TODA(s);
+    let h = '<div class="an-resumen"><h4>En resumen</h4><ul class="an-frase" data-frase hidden></ul>'
+      + '<p class="an-nota" data-frase-espera>Contando en PubMed…</p>'
+      + '<p class="an-alerta" data-comparacion-aviso hidden></p></div>';
     if (comparar) {
-      h += '<div><span class="an-sub">Conservados</span>' + celda(s.final, "an-grande", "Conservados: artículos con tus filtros") + '</div>'
-        + '<div><span class="an-sub">Fuera</span><span data-fuera-total>…</span></div>';
+      h += '<div class="an-cifras"><div><span class="an-sub">' + toda + '</span>' + celda(s.base, "an-grande", toda) + '</div>'
+        + '<div><span class="an-sub">' + TUYA + '</span>' + celda(s.final, "an-grande an-conserva", TUYA) + '</div>'
+        + '<div><span class="an-sub">' + FUERA + '</span><span class="an-grande" data-fuera-total>…</span></div></div>';
     }
-    h += '</div><details class="an-definicion"><summary>Qué se compara</summary><p class="an-nota">' + (comparar
-      ? "«Disponibles» mantiene los mismos términos y omite los filtros, Trending y la fecha añadidos en esta página. «Conservados» aplica tu consulta efectiva. «Fuera» resta disponibles menos conservados solo tras comprobar que la búsqueda filtrada no añade registros a la inicial. Las consultas se ejecutan por separado, no en una instantánea del índice."
-      : "Al activar un filtro, verás también cuántos conserva y qué queda fuera en cada fila.") + '</p></details>'
-      + '<p class="an-frase" data-frase hidden></p><p class="an-alerta" data-comparacion-aviso hidden></p>'
-      + '<div class="an-leyenda">' + (comparar
-        ? '<span><i class="an-marca an-marca-conserva" aria-hidden="true"></i>Conservados</span><span><i class="an-marca an-marca-fuera" aria-hidden="true"></i>Fuera</span><span>Cada barra = el 100 % de su fila sin filtros</span>'
-        : '<span><i class="an-marca an-marca-conserva" aria-hidden="true"></i>Proporción de tu búsqueda en esta ruta</span>') + '</div>'
-      + '<div class="an-rutas' + (comparar ? " an-compara" : "") + '" role="table" aria-label="Rutas documentales y conservación por tipo">'
-      + '<div class="an-rutas-cabecera" role="row"><span role="columnheader">Ruta documental</span><span role="columnheader">' + (comparar ? "Qué conservan tus filtros" : "Proporción") + '</span>'
-      + '<span role="columnheader">Disponibles</span>' + (comparar ? '<span role="columnheader">Conservados</span><span role="columnheader">Fuera</span>' : "") + '</div>';
+    h += '<div class="an-rejas' + (s.pasos.length > 1 ? "" : " an-una") + '"><section class="an-carta an-carta-rutas" aria-labelledby="an-tipos-titulo"><div class="an-titulo-fila">'
+      + '<h4 id="an-tipos-titulo">Qué tipos de estudio hay</h4>'
+      + (comparar ? '<div class="an-selector" role="group" aria-label="Qué enseñan las barras"><button type="button" data-atlas-modo="tuyos" aria-pressed="true">En tus resultados</button><button type="button" data-atlas-modo="conservacion" aria-pressed="false">Cuántos se quedan</button></div>' : "") + '</div>'
+      + '<p class="an-nota" data-escala></p>'
+      + '<div class="an-rutas' + (comparar ? " an-compara" : "") + '" role="table" aria-label="Tipos de estudio">'
+      + '<div class="an-rutas-cabecera" role="row"><span role="columnheader">Tipo</span><span role="columnheader" data-titulo-barra></span>'
+      + (comparar ? '<span role="columnheader">' + TUYA + '</span><span role="columnheader">' + toda + '</span><span role="columnheader">' + FUERA + '</span>' : '<span role="columnheader">' + toda + '</span>') + '</div>';
     s.rutas.forEach((t) => {
-      h += '<div class="an-ruta" role="row" data-ruta="' + t.id + '"><div class="an-ruta-nombre" role="rowheader"><strong>' + esc(t.nombre) + '</strong>'
-        + '<span class="an-sub">' + esc(t.uso) + '</span><details class="an-criterio"><summary>Qué cuenta</summary><p>' + esc(t.criterio) + '</p></details></div>'
-        + '<div class="an-ruta-barra" role="cell">' + barra("ruta-" + t.id) + '<span class="an-sub" data-retencion="' + t.id + '">Pendiente de recuento</span></div>'
-        + '<div class="an-ruta-numero" role="cell"><span class="an-label-movil">Disponibles</span>' + (t.base ? celda(t.base, "", t.nombre + ", disponibles sin filtros") : '<span class="an-fallo">Filtro no disponible</span>') + '</div>';
-      if (comparar) {
-        h += '<div class="an-ruta-numero" role="cell"><span class="an-label-movil">Conservados</span>' + (t.final ? celda(t.final, "an-conserva", t.nombre + ", conservados con tus filtros") : '<span class="an-fallo">No calculado</span>') + '</div>'
-          + '<div class="an-ruta-numero" role="cell"><span class="an-label-movil">Fuera</span>' + (t.base
-            ? '<a class="an-num an-fuera" data-fuera="' + t.id + '" href="' + esc(urlPubMed(salvo(t.base, s.final))) + '" target="_blank" rel="noopener" aria-label="' + esc(t.nombre + ", fuera de tu búsqueda filtrada") + '">…</a><button type="button" class="an-medir" data-medir-fuera="' + t.id + '" hidden>Calcular (+1)</button>'
-            : '<span class="an-fallo">No calculado</span>') + '</div>';
-      }
-      h += '</div>';
+      const numero = (rotulo, contenido) => '<div class="an-ruta-numero" role="cell"><span class="an-label-movil">' + rotulo + '</span>' + contenido + '</div>';
+      const enTodo = numero(toda, t.base ? celda(t.base, "", t.nombre + ", " + toda.toLowerCase()) : '<span class="an-fallo">Filtro no disponible</span>');
+      h += '<div class="an-ruta" role="row" data-ruta="' + t.id + '"><div class="an-ruta-nombre" role="rowheader"><details class="an-criterio"><summary><strong>' + esc(t.nombre) + '</strong></summary><p>' + esc(t.uso + ". " + t.criterio) + '</p></details>'
+        + (t.id === "cohortes" ? '<span class="an-sub">' + esc(t.uso) + '</span>' : "") + '</div>'
+        + '<div class="an-ruta-barra" role="cell">' + barra("ruta-" + t.id) + '<span class="an-sub" data-retencion="' + t.id + '">…</span></div>'
+        + (comparar
+          ? numero(TUYA, t.final ? celda(t.final, "an-conserva", t.nombre + ", con tus filtros") : '<span class="an-fallo">No calculado</span>') + enTodo
+            + numero(FUERA, t.base
+              ? '<a class="an-num an-fuera" data-fuera="' + t.id + '" href="' + esc(urlPubMed(salvo(t.base, s.final))) + '" target="_blank" rel="noopener" aria-label="' + esc(t.nombre + ", se quedan fuera") + '">…</a><button type="button" class="an-medir" data-medir-fuera="' + t.id + '" hidden>Contar</button>'
+              : '<span class="an-fallo">No calculado</span>')
+          : enTodo) + '</div>';
     });
-    return h + '</div><p class="an-nota">Los registros recientes pueden carecer de etiquetas. Cada ruta explica sus límites en «Qué cuenta». Más artículos no significa mejor evidencia.</p></section>';
+    h += '</div><p class="an-nota">Pulsa un tipo para saber qué cuenta. Un artículo puede estar en varios: no sumes las filas. Los más recientes pueden no llevar aún su etiqueta.</p></section>';
+    if (s.pasos.length > 1) h += pasosHTML(s);
+    return h + '</div>';
   }
 
-  function filtrosHTML(s) {
-    const { pasos, base, final } = s;
-    let h = '<h4>Qué hacen tus filtros</h4>';
-    if (pasos.length > 1) {
-      h += '<table class="an-tabla an-cascada"><caption class="an-oculto">Artículos tras cada paso de la consulta</caption><thead><tr><th scope="col">Paso</th><th scope="col" class="an-col-barra">Proporción</th><th scope="col">Artículos</th><th scope="col">Cambio</th></tr></thead><tbody>';
-      pasos.forEach((p, i) => {
-        h += '<tr><th scope="row">' + esc(p.etiqueta) + (p.detalle ? '<span class="an-sub">' + esc(p.detalle) + '</span>' : "")
-          + '</th><td>' + barra("paso" + i) + '</td><td>' + celda(p.q) + '</td><td class="an-delta" data-delta="' + i + '">' + (i ? "…" : "") + '</td></tr>';
-      });
-      h += '</tbody></table><p class="an-nota">Orden del constructor, no aportaciones independientes. Los saltos dependen de ese orden; no deben sumarse como efecto de cada filtro.</p>';
-    } else h += '<p class="an-nota">No hay filtros añadidos que cambien esta consulta.</p>';
-    if (s.antes && s.antes !== final) {
-      h += '<div class="an-cambio"><h5>Último cambio</h5><p>Antes ' + celda(s.antes) + ' · ahora ' + celda(final)
-        + ' · <strong>salen</strong> ' + celda(salvo(s.antes, final), "an-sale") + ' · <strong>entran</strong> ' + celda(salvo(final, s.antes), "an-entra")
-        + '</p><p class="an-nota">Salen: estaban antes y ya no. Entran: no estaban antes. Cada cifra abre su conjunto en PubMed.</p></div>';
-    }
-    return h;
+  function pasosHTML(s) {
+    return '<section class="an-carta an-flujo" aria-labelledby="an-pasos-titulo"><h4 id="an-pasos-titulo">Cómo se reduce tu búsqueda</h4><ol class="an-pasos">'
+      + s.pasos.map((p, i) => '<li><strong class="an-paso-nombre">' + esc(p.etiqueta) + '</strong>' + (p.detalle ? '<span class="an-sub">' + esc(p.detalle) + '</span>' : "")
+        + '<div class="an-paso-datos">' + celda(p.q, "", "Artículos tras el paso " + p.etiqueta) + '<span class="an-delta" data-delta="' + i + '"></span></div>' + barra("paso" + i) + '</li>').join("")
+      + '</ol><p class="an-nota">Cada paso parte de lo que dejó el anterior: en otro orden, el mismo filtro quitaría otra cantidad.</p>' + ultimoCambioHTML(s) + '</section>';
+  }
+
+  function ultimoCambioHTML(s) {
+    if (!s.antes || s.antes === s.final) return "";
+    return seccion("filtros", "Tu último cambio", '<div class="an-cambio"><p>Antes ' + celda(s.antes) + ' · ahora ' + celda(s.final)
+      + '</p><p><strong>Salen</strong> ' + celda(salvo(s.antes, s.final), "an-sale") + ' · <strong>entran</strong> ' + celda(salvo(s.final, s.antes), "an-entra")
+      + '</p><p class="an-nota">Salen: estaban antes y ya no. Entran: no estaban antes. Cada cifra abre sus artículos en PubMed.</p></div>');
   }
 
   function aniosHTML(s) {
-    const comparar = s.base !== s.final;
-    let h = '<div class="an-titulo-fila"><h4>Evolución por año</h4><div class="an-selector" role="group" aria-label="Años mostrados">'
+    const comparar = s.base !== s.final, toda = TODA(s);
+    let h = '<div class="an-titulo-fila"><p class="an-nota">Ojo al leerla: PubMed entero crece cada año, así que casi todos los temas suben.</p><div class="an-selector" role="group" aria-label="Años mostrados">'
       + [10, 20].map((n) => '<button type="button" data-anios="' + n + '" aria-pressed="' + (anios === n) + '">' + n + ' años</button>').join("") + '</div></div>'
-      + '<label class="an-fecha-serie">Calendario de la gráfica<select data-campo-anios><option value="dp"' + (campoAnio === "dp" ? " selected" : "") + '>Publicación [dp]</option><option value="crdt"' + (campoAnio === "crdt" ? " selected" : "") + '>Creación del registro [crdt]</option></select></label>'
-      + (comparar ? '<div class="an-selector an-temporal-selector" role="group" aria-label="Vista de la evolución"><button type="button" data-temporal-modo="conservados" aria-pressed="true">Conservados</button><button type="button" data-temporal-modo="comparar" aria-pressed="false">Comparar volúmenes</button></div>' : '')
-      + '<p class="an-nota" data-temporal-escala></p><div class="an-temporal-leyenda"><span>── ' + (comparar ? "Conservados" : "Disponibles") + '</span><span data-temporal-base hidden>┄┄ Disponibles</span></div><div data-grafica-anios class="an-grafica-anios"></div>'
-      + '<p class="an-nota">' + new Date().getFullYear() + ': año en curso, incompleto. Se muestra con puntos huecos y separado de la línea de los años completos.</p>'
-      + '<table class="an-tabla an-anios"><caption>Datos y consultas de la gráfica · ' + (campoAnio === "dp" ? "publicación" : "creación del registro en PubMed") + '</caption><thead><tr><th scope="col">Año</th>'
-      + (comparar ? '<th scope="col">Disponibles</th>' : "") + '<th scope="col">' + (comparar ? "Conservados" : "Disponibles") + '</th>'
-      + (comparar ? '<th scope="col">% conservado</th>' : "") + '</tr></thead><tbody>';
+      + '<label class="an-fecha-serie">Qué fecha se cuenta<select data-campo-anios><option value="dp"' + (campoAnio === "dp" ? " selected" : "") + '>Publicación</option><option value="crdt"' + (campoAnio === "crdt" ? " selected" : "") + '>Entrada en PubMed</option></select></label>'
+      + (comparar ? '<div class="an-selector an-temporal-selector" role="group" aria-label="Vista de la evolución"><button type="button" data-temporal-modo="conservados" aria-pressed="true">' + TUYA + '</button><button type="button" data-temporal-modo="comparar" aria-pressed="false">Comparar con ' + toda.toLowerCase() + '</button></div>' : '')
+      + '<p class="an-nota" data-temporal-escala></p><div class="an-temporal-leyenda"><span>── ' + (comparar ? TUYA : toda) + '</span><span data-temporal-base hidden>┄┄ ' + toda + '</span></div><div data-grafica-anios class="an-grafica-anios"></div>'
+      + '<p class="an-nota">' + new Date().getFullYear() + ': año sin terminar. Va aparte, con el punto hueco, para que no parezca una caída.</p>'
+      + '<table class="an-tabla an-anios"><caption>Los datos de la gráfica, por fecha de ' + (campoAnio === "dp" ? "publicación" : "entrada en PubMed") + '</caption><thead><tr><th scope="col">Año</th>'
+      + (comparar ? '<th scope="col">' + toda + '</th>' : "") + '<th scope="col">' + (comparar ? TUYA : toda) + '</th>'
+      + (comparar ? '<th scope="col">% que se queda</th>' : "") + '</tr></thead><tbody>';
     for (let a = new Date().getFullYear(); a > new Date().getFullYear() - anios; a--) {
       h += '<tr><th scope="row">' + a + (a === new Date().getFullYear() ? '<span class="an-sub">en curso · incompleto</span>' : "") + '</th>'
         + (comparar ? '<td>' + barra("aB" + a, "an-gris") + celda(y(s.base, a + "[" + campoAnio + "]")) + '</td>' : "")
@@ -198,13 +196,13 @@
     }
     return h + '</tbody></table><p class="an-nota">' + (campoAnio === "dp"
       ? "Fecha de publicación; un artículo puede contar en dos años por sus fechas electrónica e impresa."
-      : "Fecha de creación del registro en PubMed; no equivale a publicación ni a indexación MeSH.") + ' Las barras de la tabla comparten escala.</p>';
+      : "Fecha en que el artículo entró en PubMed, que no es la de publicación.") + ' Las barras de la tabla comparten escala.</p>';
   }
 
   function alcanceHTML(s) {
     const comparar = s.base !== s.final;
-    let h = '<h4>Acceso y alcance</h4><table class="an-tabla"><caption class="an-oculto">Acceso, indexación, población e idioma</caption><thead><tr><th scope="col">Característica</th><th scope="col">' + (comparar ? "Conservados" : "Disponibles") + '</th>'
-      + (comparar ? '<th scope="col">Disponibles</th>' : "") + '</tr></thead><tbody>';
+    let h = '<table class="an-tabla"><caption class="an-oculto">Acceso, indexación, población e idioma</caption><thead><tr><th scope="col">Característica</th><th scope="col">' + (comparar ? TUYA : TODA(s)) + '</th>'
+      + (comparar ? '<th scope="col">' + TODA(s) + '</th>' : "") + '</tr></thead><tbody>';
     ALCANCE.forEach((t, i) => {
       h += '<tr><th scope="row">' + esc(t.nombre) + '</th><td>' + celda(y(s.final, t.q)) + ' <span class="an-pct" data-pct="alcF' + i + '"></span></td>'
         + (comparar ? '<td>' + celda(y(s.base, t.q)) + ' <span class="an-pct" data-pct="alcB' + i + '"></span></td>' : "") + '</tr>';
@@ -213,34 +211,33 @@
   }
 
   function consultaHTML(s) {
-    let h = '<h4>Composición de la búsqueda</h4><ol class="an-composicion">';
+    let h = '<h5>De qué se compone tu búsqueda</h5><ol class="an-composicion">';
     composicion(s.estado).forEach((l) => {
       h += '<li>' + (l.op ? '<span class="an-op">' + esc(l.op) + '</span>' : "") + '<span class="' + (l.literal ? "an-literal" : "") + '">' + esc(l.texto) + '</span>'
         + (l.grupo ? '<span class="an-sub">' + esc(l.grupo) + '</span>' : "") + '</li>';
     });
     return h + '</ol><div class="an-traduccion"><h5>Lo que ejecutó PubMed</h5><p>Consulta enviada:</p><pre>' + esc(s.final)
       + '</pre><p>Cómo la interpretó PubMed:</p><pre data-traduccion>…</pre><ul class="an-avisos" data-avisos></ul>'
-      + (s.controlInclusion ? '<p>Artículos conservados que no están entre los disponibles: ' + celda(s.controlInclusion) + '. Este control no certifica una instantánea del índice.</p>' : "")
+      + (s.controlInclusion ? '<p>Artículos con tus filtros que no están con solo tus términos: ' + celda(s.controlInclusion) + '. Este control no certifica una instantánea del índice.</p>' : "")
       + '</div>';
   }
 
   const seccion = (id, titulo, contenido) => '<details class="an-detalle" data-seccion="' + id + '"><summary><span>' + titulo
-    + '</span><span class="an-coste" data-coste>Sin consultas adicionales</span></summary><div class="an-detalle-contenido">' + contenido + '</div></details>';
+    + '</span><span class="an-coste" data-coste></span></summary><div class="an-detalle-contenido">' + contenido + '</div></details>';
+
+  const CERRAR = '<button type="button" class="an-accion" data-cerrar-analisis>Cerrar análisis</button>';
 
   function esqueleto(s) {
     const noAplicados = typeof window.filtrosNoAplicados === "function" ? window.filtrosNoAplicados() : [];
-    const filtros = [...s.estado.activos].map(window.etiquetaFiltro);
     let h = '<header class="an-cabecera"><h3>Análisis de resultados</h3>'
-      + '<p class="an-estado" role="status" aria-live="polite" data-estado>Preparando recuentos…</p></header>';
-    if (noAplicados.length) h += '<p class="an-alerta">No se pudieron cargar estos filtros seleccionados y no forman parte de las cifras: ' + esc(noAplicados.map(window.etiquetaFiltro).join(", ")) + '.</p>';
-    h += '<p class="an-filtros-actuales"><strong>Filtros activos:</strong> ' + esc(filtros.join(" · ") || "Ninguno")
-      + (s.estado.trending ? " · Trending" : "") + (s.estado.fecha ? " · Últimos " + esc(s.estado.fecha) + " días" : "") + '</p>'
-      + panorama(s) + '<div class="an-detalles"><h4>Explorar más, cuando lo necesites</h4><p class="an-nota">Abrir una sección calcula solo sus recuentos pendientes. La consulta de arriba no cambia.</p>'
-      + seccion("filtros", "Tus filtros y el último cambio", filtrosHTML(s))
-      + seccion("anios", "Evolución por año", aniosHTML(s))
-      + seccion("alcance", "Acceso e indexación", alcanceHTML(s))
-      + seccion("consulta", "Composición y consulta ejecutada", consultaHTML(s))
-      + '</div><footer class="an-pie">Recuentos de PubMed en el momento de cada consulta, no muestras. Bibliometría descriptiva: no valora calidad, relevancia ni aplicabilidad clínica.</footer>';
+      + '<p class="an-estado" role="status" aria-live="polite" data-estado>Contando…</p><button type="button" class="an-accion" data-reintentar hidden>Reintentar</button>' + CERRAR + '</header>';
+    if (noAplicados.length) h += '<p class="an-alerta">No se pudieron cargar estos filtros y no forman parte de las cifras: ' + esc(noAplicados.map(window.etiquetaFiltro).join(", ")) + '.</p>';
+    h += panorama(s) + '<div class="an-detalles"><h4>Si quieres saber más</h4>' + (s.pasos.length > 1 ? "" : ultimoCambioHTML(s))
+      + seccion("anios", "¿Cómo evoluciona el tema?", aniosHTML(s))
+      + seccion("alcance", "¿Cuántos puedo leer gratis o en español?", alcanceHTML(s))
+      + seccion("consulta", "Detalles técnicos y descarga", consultaHTML(s))
+      + '</div><footer class="an-pie"><p>Cada cifra es un recuento de PubMed en este momento y abre sus artículos. Describen el conjunto: no dicen si los artículos son buenos ni si sirven para tu paciente.</p>'
+      + '<button type="button" class="an-accion" data-a-filtros>Cambiar los filtros</button> ' + CERRAR + '</footer>';
     return h;
   }
 
@@ -262,11 +259,12 @@
     const el = panel.querySelector("[data-estado]");
     const hechas = s.resultados.size, total = s.solicitadas.size;
     if (el && (forzar || hechas === total || hechas % 5 === 0)) {
-      el.textContent = hechas < total ? "Consultando PubMed: " + hechas + " de " + total + "…"
+      el.textContent = hechas < total ? "Contando en PubMed: " + hechas + " de " + total + "…"
         : total + " recuentos · " + new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })
-          + (s.fallos ? " · " + s.fallos + " con fallo" : "") + (s.revisar ? " · " + s.revisar + " por revisar" : "");
+          + (s.fallos ? " · " + s.fallos + " sin cifra" : "") + (s.revisar ? " · " + s.revisar + " por revisar" : "");
     }
-    panel.querySelector(".an-panorama")?.setAttribute("aria-busy", String([...s.iniciales].some((q) => !s.resultados.has(q))));
+    panel.querySelector("[data-reintentar]").hidden = !s.fallos || hechas < total;
+    panel.querySelector(".an-rejas")?.setAttribute("aria-busy", String([...s.iniciales].some((q) => !s.resultados.has(q))));
   }
 
   function costes(s) {
@@ -274,13 +272,13 @@
       const consultas = Array.from({ length: anios }, (_, i) => new Date().getFullYear() - i)
         .flatMap((a) => [y(s.base, a + "[" + op.value + "]"), y(s.final, a + "[" + op.value + "]")]);
       const n = [...new Set(consultas)].filter((q) => !s.solicitadas.has(q)).length;
-      op.textContent = (op.value === "dp" ? "Publicación [dp]" : "Creación del registro [crdt]")
-        + (op.value === campoAnio ? "" : n ? " · +" + n + " recuentos" : " · sin consultas adicionales");
+      op.textContent = (op.value === "dp" ? "Publicación" : "Entrada en PubMed")
+        + (op.value === campoAnio ? "" : n ? " · " + n + " recuentos" : "");
     });
     panel.querySelectorAll("[data-seccion]").forEach((el) => {
       if (el.querySelector("[data-coste-propio]")) return;
       const n = consultasEn(el).filter((q) => !s.solicitadas.has(q)).length;
-      el.querySelector("[data-coste]").textContent = n ? "Calcular " + n + " recuentos" : "Sin consultas adicionales";
+      el.querySelector("[data-coste]").textContent = n ? "Hace " + n + " recuentos" : "";
     });
   }
 
@@ -341,6 +339,65 @@
     el.href = urlPubMed(q);
   }
 
+  // Las frases del resumen. Reglas, las mismas para cualquier tema y cualquier filtro:
+  //   1. cuántos artículos quedan y de cuántos, y cuántas páginas de PubMed son;
+  //   2. qué paso reduce más en proporción, si hay más de uno. Con un cero no dice de quién es: dos filtros pueden
+  //      dejar cien cada uno y ninguno juntos, o dejarlo en cero uno solo, y el recorrido no los distingue;
+  //   3. cuántos llevan etiqueta de guía o de revisión sistemática, porque es por donde se suele empezar a leer;
+  //   4. qué etiquetas de tipo de estudio desaparecen del todo, si con solo los términos había cinco o más. Son
+  //      etiquetas y no estudios: lo reciente puede no llevarla.
+  // Sin una cifra fiable, la frase que la necesita no sale. Ninguna dice si eso está bien o mal.
+  function resumir(s, inclusion) {
+    const a = numero(s, s.base), b = numero(s, s.final), comparar = s.base !== s.final, frases = [];
+    const articulos = (n) => (n === 1 ? " artículo" : " artículos");
+    const ver = (q, n, que) => enlaceValor(q, n, que);
+    const ruta = (id) => { const t = s.rutas.find((r) => r.id === id); return { ...t, a: numero(s, t.base), b: numero(s, t.final) }; };
+    const paginas = esNumero(b) && b > POR_PAGINA ? " Son " + num(Math.ceil(b / POR_PAGINA)) + " páginas de " + POR_PAGINA + " en PubMed." : "";
+
+    if (!comparar) {
+      if (esNumero(a)) frases.push("Tu búsqueda recupera " + ver(s.base, a, "Tu búsqueda") + articulos(a) + "." + paginas + (a ? " Aún no lleva filtros: añade uno y aquí verás qué deja fuera." : ""));
+    } else if (inclusion && esNumero(a) && esNumero(b) && b <= a) {
+      const de = s.estado.termino ? "con solo tus términos hay " : "en todo PubMed hay ";
+      frases.push(b === 0
+        ? "Con todo lo que has elegido <strong>no queda ningún artículo</strong>; " + de + ver(s.base, a, TODA(s)) + "."
+        : "Tus filtros dejan <strong>" + ver(s.final, b, TUYA) + articulos(b) + "</strong>; " + de + ver(s.base, a, TODA(s))
+          + (a / b >= 10 ? ": queda 1 de cada " + num(Math.round(a / b)) : a > b ? ": queda el " + pct(b, a) : "") + "." + paginas);
+    } else if (esNumero(b)) {
+      frases.push("Con tus filtros hay " + ver(s.final, b, TUYA) + articulos(b) + "." + paginas);
+    }
+
+    const cifras = s.pasos.map((p) => numero(s, p.q));
+    if (s.pasos.length > 2 && cifras.every(esNumero)) {
+      const nombre = (p) => "«" + esc(p.detalle || p.etiqueta.replace(/^\+ /, "")) + "»";
+      const vacio = cifras.findIndex((n, i) => i > 0 && n === 0 && cifras[i - 1] > 0);
+      if (vacio > 0) {
+        frases.push("Se queda en 0 al sumar " + nombre(s.pasos[vacio]) + " a lo anterior, que daba " + ver(s.pasos[vacio - 1].q, cifras[vacio - 1], "Antes de ese paso") + ". Puede ser ese filtro o su combinación con los demás: quítalos de uno en uno y mira la cifra.");
+      } else {
+        let mayor = 0;
+        for (let i = 1; i < cifras.length; i++) {
+          if (cifras[i] < cifras[i - 1] && (!mayor || cifras[i] / cifras[i - 1] < cifras[mayor] / cifras[mayor - 1])) mayor = i;
+        }
+        if (mayor) frases.push("En este orden, el paso que más reduce en proporción es " + nombre(s.pasos[mayor]) + ": de " + ver(s.pasos[mayor - 1].q, cifras[mayor - 1], "Antes de ese paso") + " a " + ver(s.pasos[mayor].q, cifras[mayor], "Después de ese paso") + ".");
+      }
+    }
+
+    const guias = ruta("guia"), revisiones = ruta("sistematica");
+    const hay = comparar ? "b" : "a", enlace = comparar ? "final" : "base";
+    if (b !== 0 && esNumero(guias[hay]) && esNumero(revisiones[hay])) {
+      frases.push((guias[hay] + revisiones[hay] === 0
+        ? "Ninguno lleva etiqueta de guía ni de revisión sistemática."
+        : "Para empezar a leer: " + ver(guias[enlace], guias[hay], guias.nombre) + " con etiqueta de guía y "
+          + ver(revisiones[enlace], revisiones[hay], revisiones.nombre) + " de revisión sistemática.")
+        + (comparar && inclusion && guias.b === 0 && guias.a > 0 ? " Con solo tus términos hay " + ver(guias.base, guias.a, guias.nombre) + (guias.a === 1 ? " guía." : " guías.") : ""));
+    }
+
+    if (comparar && inclusion && b > 0) {
+      const perdidas = s.rutas.map((t) => ruta(t.id)).filter((t) => esNumero(t.a) && t.a >= 5 && t.b === 0 && t.id !== "guia");
+      if (perdidas.length) frases.push("Ninguno de los que quedan lleva etiqueta de: " + perdidas.map((t) => t.nombre.toLowerCase() + " (había " + ver(t.base, t.a, t.nombre) + ")").join(", ") + ". Puede ser justo lo que buscas; lo más reciente quizá no la lleve aún.");
+    }
+    return frases;
+  }
+
   function derivar(s) {
     if (!vigente(s)) return;
     const a = numero(s, s.base), b = numero(s, s.final);
@@ -350,11 +407,11 @@
     const controlTerminado = !comparar || s.resultados.has(s.controlInclusion);
     if (aviso) {
       aviso.hidden = !comparar || !controlTerminado || inclusion;
-      aviso.textContent = "No se pudo confirmar que la búsqueda filtrada esté contenida en la inicial. «Fuera» se mide por separado cuando lo solicites.";
+      aviso.textContent = "PubMed no ha confirmado que tus filtros solo quiten artículos, así que no se calcula lo que queda fuera. Puedes contarlo fila a fila.";
     }
     const totalFuera = panel.querySelector("[data-fuera-total]");
     if (totalFuera) totalFuera.innerHTML = inclusion && esNumero(a) && esNumero(b) && b <= a
-      ? enlaceValor(salvo(s.base, s.final), a - b, "Artículos fuera de tu búsqueda filtrada") : '<span class="an-sub">Sin verificar</span>';
+      ? enlaceValor(salvo(s.base, s.final), a - b, FUERA) : controlTerminado && s.resultados.has(s.base) && s.resultados.has(s.final) ? '<span class="an-sub">Sin comprobar</span>' : "…";
 
     s.rutas.forEach((t) => {
       const disponible = t.base ? numero(s, t.base) : undefined;
@@ -374,42 +431,35 @@
         }
         medir.hidden = esNumero(medido) || restaValida || !controlTerminado || s.solicitadas.has(qFuera);
       }
-      if (!t.q) { texto.textContent = "No calculado: falta el filtro"; return; }
+      if (!t.q) { texto.textContent = "Falta el filtro"; return; }
       if (comparar && restaValida) {
         ancho("ruta-" + t.id, disponible ? conservado / disponible : undefined);
-        texto.textContent = disponible ? pct(conservado, disponible) + " conservado" : "Sin registros en esta fila";
+        texto.textContent = disponible ? pct(conservado, disponible) + " se queda" : "No hay ninguno";
       } else if (!comparar && esNumero(disponible) && esNumero(a) && disponible <= a) {
         ancho("ruta-" + t.id, a ? disponible / a : undefined);
-        texto.textContent = a ? pct(disponible, a) + " de tu búsqueda" : "Sin registros en esta búsqueda";
+        texto.textContent = a ? pct(disponible, a) + " de tu búsqueda" : "No hay ninguno";
       } else {
         ancho("ruta-" + t.id, undefined);
-        texto.textContent = esNumero(disponible) && esNumero(conservado) ? "Conservación sin verificar"
-          : s.resultados.has(t.base) && s.resultados.has(t.final) ? "Sin recuento verificable" : "Pendiente de recuento";
+        texto.textContent = esNumero(disponible) && esNumero(conservado) ? "Sin comprobar"
+          : s.resultados.has(t.base) && s.resultados.has(t.final) ? "Sin cifra fiable" : "…";
       }
     });
 
     const elFrase = panel.querySelector("[data-frase]");
-    const verificadas = s.rutas.map((t) => ({ ...t, disponibles: numero(s, t.base), conservados: numero(s, t.final) }))
-      .filter((t) => esNumero(t.disponibles) && t.disponibles >= 5 && esNumero(t.conservados) && t.conservados <= t.disponibles);
     // Esperar a toda la primera vista evita destacar la primera respuesta que llega.
-    const resumenCompleto = [...s.iniciales].every((q) => s.resultados.has(q));
-    elFrase.hidden = !comparar || !inclusion || !resumenCompleto || !verificadas.length;
-    if (!elFrase.hidden) {
-      const proporcion = (t) => t.conservados / t.disponibles;
-      const mejor = verificadas.reduce((m, t) => proporcion(t) > proporcion(m)
-        || (proporcion(t) === proporcion(m) && t.disponibles > m.disponibles) ? t : m);
-      // En pérdidas empatadas se mantiene el orden visible de las rutas, sin un veredicto clínico.
-      const perdida = verificadas.reduce((m, t) => proporcion(t) < proporcion(m) ? t : m);
-      const fuera = perdida.disponibles - perdida.conservados;
-      elFrase.innerHTML = "Entre rutas verificadas con al menos cinco registros: "
-        + (mejor.conservados ? "mayor conservación en «" + esc(mejor.nombre) + "», "
-          + enlaceValor(mejor.final, mejor.conservados, mejor.nombre + ", conservados") + " de "
-          + enlaceValor(mejor.base, mejor.disponibles, mejor.nombre + ", disponibles") + " (" + pct(mejor.conservados, mejor.disponibles) + ")."
-          : "ninguna conserva registros.")
-        + (fuera ? " Mayor pérdida proporcional en «" + esc(perdida.nombre) + "»: quedan fuera "
-          + enlaceValor(salvo(perdida.base, s.final), fuera, perdida.nombre + ", fuera") + " de "
-          + enlaceValor(perdida.base, perdida.disponibles, perdida.nombre + ", disponibles") + " (" + pct(fuera, perdida.disponibles) + ")."
-          : " No quedan registros fuera en estas rutas.");
+    if ([...s.iniciales].every((q) => s.resultados.has(q))) {
+      const frases = resumir(s, inclusion);
+      const html = frases.map((f) => "<li>" + f + "</li>").join("");
+      if (elFrase.dataset.html !== html) { // Sin cambios no se toca; con ellos, quien esté en un enlace sigue en él
+        const enfocado = elFrase.contains(document.activeElement) ? document.activeElement.href : "";
+        elFrase.dataset.html = html;
+        elFrase.innerHTML = html;
+        if (enfocado) ([...elFrase.querySelectorAll("a")].find((e) => e.href === enfocado) ?? panel.querySelector("[data-cerrar-analisis]")).focus({ preventScroll: true });
+      }
+      elFrase.hidden = !frases.length;
+      const espera = panel.querySelector("[data-frase-espera]");
+      espera.hidden = frases.length > 0;
+      espera.textContent = "PubMed no ha dado cifras con las que se pueda resumir esta búsqueda.";
     }
 
     s.pasos.forEach((p, i) => {
@@ -453,7 +503,7 @@
     const estado = window.estadoBusqueda(), final = window.constructQuery(estado.termino);
     if (!final) {
       actual = null;
-      panel.innerHTML = '<header class="an-cabecera"><h3>Análisis de resultados</h3></header><p class="an-vacio">Escribe un término o activa un filtro. Podrás explorar los documentos, sus tipos y qué conservan tus filtros.</p>'; return;
+      panel.innerHTML = '<header class="an-cabecera"><h3>Análisis de resultados</h3>' + CERRAR + '</header><p class="an-vacio">Escribe un tema o elige un filtro. Aquí verás qué tipos de estudio hay, cuántos son guías o revisiones y qué dejan fuera tus filtros.</p>'; return;
     }
     if (!window.PubMedConsultas) { panel.innerHTML = '<p class="an-alerta">Los recuentos de PubMed no están disponibles.</p>'; return; }
     const pasos = planificarPasos(estado), base = pasos[0].q;
@@ -462,15 +512,15 @@
     s.rutas = rutas(estado, base, final); actual = s;
     panel.innerHTML = esqueleto(s);
     window.PubMedAtlas?.montar(panel, s, { esc, celda, num, pct, urlPubMed, pintar,
-      numero: (q) => numero(s, q), solicitar: (qs) => solicitar(qs, s), vigente: () => vigente(s) });
+      nombres: { toda: TODA(s), tuya: TUYA }, numero: (q) => numero(s, q), solicitar: (qs) => solicitar(qs, s), vigente: () => vigente(s), derivar: () => derivar(s) });
     panel.querySelectorAll("[data-seccion]").forEach((el) => el.addEventListener("toggle", () => {
       if (el.open && el.dataset.seccion !== "cruces" && vigente(s)) solicitar(consultasEn(el), s);
     }));
-    // El recorrido y los cruces muestran consultas, pero su cálculo sigue siendo bajo demanda.
     const iniciales = [...new Set([base, final, ...s.rutas.flatMap((t) => [t.base, t.final]).filter(Boolean)])];
     if (s.controlInclusion) iniciales.push(s.controlInclusion);
     s.iniciales = new Set(iniciales);
-    solicitar(iniciales, s);
+    // El recorrido va detrás: son pocas consultas más y es lo que dice qué ha dejado la búsqueda sin artículos.
+    solicitar(iniciales, s).then(() => { if (vigente(s)) solicitar(s.pasos.map((p) => p.q), s); });
     window.PubMedAtlas?.actualizar(panel, s);
   }
 
@@ -478,7 +528,7 @@
     abierto = !abierto; panel.hidden = !abierto;
     boton.classList.toggle("active", abierto); boton.setAttribute("aria-expanded", String(abierto));
     const rotulo = boton.querySelector("span");
-    if (rotulo) rotulo.textContent = abierto ? "Ocultar análisis" : "Análisis de resultados";
+    if (rotulo) rotulo.textContent = abierto ? "Cerrar análisis" : "Analizar resultados";
     if (abierto) {
       analizar();
       panel.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
@@ -510,6 +560,16 @@
       campoAnio = e.target.value; refrescarAnios("[data-campo-anios]");
     });
     panel.addEventListener("click", (e) => {
+      if (e.target.closest("[data-cerrar-analisis]")) { alternar(); boton.scrollIntoView({ block: "center" }); boton.focus({ preventScroll: true }); return; }
+      if (e.target.closest("[data-reintentar]") && actual && vigente(actual)) {
+        const fallidas = [...actual.resultados].filter(([, d]) => !d).map(([q]) => q);
+        fallidas.forEach((q) => { actual.resultados.delete(q); actual.solicitadas.delete(q); });
+        actual.fallos = 0;
+        panel.querySelectorAll(".an-num.an-fallo[data-q]").forEach((el) => { el.textContent = "…"; el.classList.remove("an-fallo"); });
+        solicitar(fallidas, actual);
+        return;
+      }
+      if (e.target.closest("[data-a-filtros]")) { document.getElementById("vistaFiltros")?.scrollIntoView({ block: "start" }); return; }
       const b = e.target.closest("button[data-anios], button[data-medir-fuera]");
       if (!b || !actual || !vigente(actual)) return;
       if (b.dataset.anios) {
@@ -526,5 +586,5 @@
     });
   }
   document.addEventListener("DOMContentLoaded", init);
-  window.__analisisPubMed = { planificarPasos, composicion, TIPOS, ALCANCE, utilizable };
+  window.__analisisPubMed = { planificarPasos, composicion, TIPOS, ALCANCE, utilizable, resumir };
 })();

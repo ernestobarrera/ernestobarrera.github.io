@@ -15,12 +15,14 @@
     <meta name="description"
         content="Tips avanzados para optimizar búsquedas bibliográficas en PubMed con filtros estructurados" />
     <link rel="icon" href="/assets/images/icon.webp" />
+    <meta name="color-scheme" content="dark light" />
+    <script src="/assets/js/tema-buscar-pubmed.js?v=20270101-3"></script>
     <link rel="stylesheet" href="assets/css/main.css" />
     <link rel="stylesheet" href="assets/css/header.css" />
     <link rel="stylesheet" href="assets/css/components.css" />
     <link rel="stylesheet" href="assets/css/footer.css" />
-    <link rel="stylesheet" href="assets/css/buscar-pubmed.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="assets/css/buscar-pubmed.css?v=20270101-3" />
+    <link rel="stylesheet" href="/assets/fuentes/fontawesome-6.7.1/css/all.min.css" />
     <style>
         .tips-container {
             max-width: 1200px;
@@ -32,7 +34,7 @@
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            color: var(--accent-color, #ffd700);
+            color: var(--accent-color);
             text-decoration: none;
             font-weight: 500;
             margin-bottom: 1.5rem;
@@ -44,17 +46,17 @@
         }
 
         .tips-header {
-            background: var(--card-bg, #2a3b4d);
+            background: var(--card-bg);
             padding: 1.5rem;
             border-radius: 12px;
             margin-bottom: 1.5rem;
-            border-left: 4px solid var(--accent-color, #ffd700);
+            border-left: 4px solid var(--accent-color);
         }
 
         .tips-header h1 {
             margin: 0;
             font-size: 1.8rem;
-            color: var(--accent-color, #ffd700);
+            color: var(--accent-color);
             display: flex;
             align-items: center;
             gap: 0.75rem;
@@ -62,7 +64,7 @@
 
         .tips-header p {
             margin: 0.75rem 0 0;
-            color: var(--text-secondary, #94a3b8);
+            color: var(--text-secondary);
         }
 
         .tips-grid {
@@ -111,8 +113,8 @@
                         </div>
                         <div class="tip-section">
                             <strong>Cómo aprovecharlo con nuestros filtros:</strong>
-                            1. Realiza tu búsqueda inicial usando los filtros metodológicos (como GPC o
-                            Meta-análisis)<br />
+                            1. Realiza tu búsqueda inicial usando los filtros metodológicos (como guías o
+                            metaanálisis)<br />
                             2. Selecciona "Best match" en el ordenamiento de resultados<br />
                             3. Revisa los primeros 10-20 resultados para identificar:<br />
                             &nbsp;&nbsp;• Términos MeSH relevantes<br />
@@ -155,7 +157,7 @@
                         <div class="tip-section">
                             <strong>Uso con nuestros filtros:</strong>
                             Combina la búsqueda por proximidad con filtros clínicos para mayor precisión:<br />
-                            • Con filtro de Tratamiento-CQ: mayor especificidad en resultados terapéuticos<br />
+                            • Con filtro de Tratamiento (CQ): mayor especificidad en resultados terapéuticos<br />
                             • Con filtro de Efectos Adversos: mejor detección de complicaciones
                         </div>
                         <div class="pro-tip">
@@ -186,9 +188,9 @@
                         </div>
                         <div class="example-box">
                             Ejemplo para búsqueda sobre diagnóstico de diabetes:<br />
-                            1. Inicia con "Diagnóstico-CQ (S)" + términos básicos<br />
+                            1. Inicia con "Diagnóstico (CQ) (S)" + términos básicos<br />
                             2. Identifica términos clave en resultados<br />
-                            3. Refina usando "Diagnóstico-CQ (E)" + términos identificados
+                            3. Refina usando "Diagnóstico (CQ) (E)" + términos identificados
                         </div>
                         <div class="pro-tip">
                             💡 Pro-tip: Combina versiones Sensibles para temas poco estudiados y Específicas para temas
@@ -211,17 +213,17 @@
                         </div>
                         <div class="tip-section">
                             <strong>Uso óptimo en nuestra herramienta:</strong>
-                            • Diagnóstico-CQ: Para pruebas diagnósticas y screening<br />
-                            • Tratamiento-CQ: Para intervenciones terapéuticas<br />
-                            • Etiología-CQ: Para factores de riesgo y causas<br />
-                            • Pronóstico-CQ: Para evolución y resultados
+                            • Diagnóstico (CQ): Para pruebas diagnósticas y screening<br />
+                            • Tratamiento (CQ): Para intervenciones terapéuticas<br />
+                            • Etiología (CQ): Para factores de riesgo y causas<br />
+                            • Pronóstico (CQ): Para evolución y resultados
                         </div>
                         <div class="example-box">
                             Para estudio sobre tratamiento nuevo:<br />
-                            "nuevo fármaco" + Tratamiento-CQ (E) + Efectos Adversos Medicamentos
+                            "nuevo fármaco" + Tratamiento (CQ) (E) + Efectos Adversos Medicamentos
                         </div>
                         <div class="pro-tip">
-                            💡 Pro-tip: Combina CQ con filtros de ámbito para contextos específicos (ej: Tratamiento-CQ
+                            💡 Pro-tip: Combina CQ con filtros de ámbito para contextos específicos (ej: Tratamiento (CQ)
                             + Atención Primaria).
                         </div>
                     </div>

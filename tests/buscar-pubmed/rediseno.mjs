@@ -1,0 +1,306 @@
+#!/usr/bin/env node
+/**
+ * Cómo se ve y se maneja buscar-pubmed.html, con la página real en Chromium.
+ *
+ *   node tests/buscar-pubmed/rediseno.mjs
+ *
+ * Requisitos: los de constructquery.mjs.
+ *
+ *   T. Tema: sigue al equipo, se elige y se recuerda, también en los consejos y las novedades. Todo el texto a la
+ *      vista se lee en los dos (contraste 4,5; 3 si es grande), con el análisis, el banco, una ficha y una
+ *      ventana abiertos. Ningún color suelto fuera de la paleta, que es lo que rompería uno de los dos.
+ *   P. La página no pide nada a servidores ajenos, salvo los filtros y PubMed (la cabecera del sitio, aparte).
+ *   C. La consulta: plegada, se copia entera, y si el navegador no deja copiar queda seleccionada.
+ *   F. Filtros: se quitan desde la frase, las revistas se buscan, la ficha no los activa, ningún botón lleva otro
+ *      control dentro, y uno que no carga no deja buscar sin avisar.
+ *   M. Móvil: sin desborde de 320 a 1024 px, zonas de toque suficientes y la barra de abajo cuando toca.
+ *
+ * QUÉ NO PRUEBA: PubMed, un iPhone de verdad ni un lector de pantalla. El contraste no mira iconos ni gráficas.
+ */
+import { createServer } from 'node:http';
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, extname, join, normalize, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' };
+const servidor = createServer((req, res) => {
+  const fichero = join(ROOT, normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)));
+  if (!fichero.startsWith(ROOT) || !existsSync(fichero) || statSync(fichero).isDirectory()) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'content-type': TIPOS[extname(fichero)] ?? 'application/octet-stream' });
+  res.end(readFileSync(fichero));
+});
+await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
+const BASE = `http://127.0.0.1:${servidor.address().port}/`;
+
+let pasan = 0, fallos = 0;
+const comprobar = (id, ok, texto) => { ok ? pasan++ : fallos++; console.log(`  ${ok ? 'pass' : 'FAIL'}  ${id}  ${texto}`); };
+const browser = await chromium.launch();
+
+async function abrir({ ancho = 1366, alto = 768, movil = false, color = 'light', roto = null, portapapeles = true, hash = '', pagina = 'buscar-pubmed.html' } = {}) {
+  const contexto = await browser.newContext({ viewport: { width: ancho, height: alto }, isMobile: movil, hasTouch: movil, colorScheme: color, permissions: portapapeles ? ['clipboard-read', 'clipboard-write'] : [] });
+  const page = await contexto.newPage();
+  page.setDefaultTimeout(8000);
+  page.setDefaultNavigationTimeout(25000);
+  page.ajenas = []; page.errores = []; page.roto = roto;
+  page.on('pageerror', (e) => page.errores.push(e.message));
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => { page.ajenas.push(new URL(r.request().url()).host); return r.abort(); });
+  await page.route('**/pubmed-filters/filters/**', (r) => {
+    const id = r.request().url().split('/').pop().replace('.txt', '');
+    if (id === page.roto) return r.fulfill({ status: 503, body: '' });
+    return r.fulfill({ contentType: 'text/plain', body: `(${id}[tw]${id === 'metaanalysis' ? ' OR larga[tw]'.repeat(60) : ''})\n@@@FILTER_METADATA@@@\n{"validation":{"reference":"Ref ${id}"}}` });
+  });
+  await page.route('**/eutils.ncbi.nlm.nih.gov/**', (r) => {
+    const q = new URLSearchParams(r.request().postData() ?? new URL(r.request().url()).search).get('term') ?? '';
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ esearchresult: { count: String(/\) NOT \(/.test(q) ? 0 : Math.max(0, 90000 - q.length * 40)), querytranslation: q } }) });
+  });
+  await page.addInitScript(() => {
+    localStorage.getItem('cookie_consent') ?? localStorage.setItem('cookie_consent', 'rechazado');
+    window.abiertas = [];
+    window.open = (u) => { window.abiertas.push(u); return {}; };
+  });
+  await page.goto(BASE + pagina + hash);
+  if (pagina === 'buscar-pubmed.html') {
+    await page.evaluate(() => window.filtrosCargados);
+    await page.waitForFunction(() => !document.getElementById('toggleCountersBtn').disabled);
+  }
+  return page;
+}
+const consulta = (page) => page.evaluate(() => document.getElementById('finalQuery').textContent);
+const tema = (page) => page.evaluate(() => document.documentElement.dataset.tema);
+
+// Texto a la vista con poco contraste. Compone los fondos translúcidos hasta el primero opaco.
+const pocoContraste = (page, raiz) => page.evaluate((raiz) => {
+  const lienzo = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const rgba = (c) => { lienzo.clearRect(0, 0, 1, 1); lienzo.fillStyle = c; lienzo.fillRect(0, 0, 1, 1); const [r, g, b, a] = lienzo.getImageData(0, 0, 1, 1).data; return [r, g, b, a / 255]; };
+  const sobre = (f, b) => [0, 1, 2].map((i) => f[i] * f[3] + b[i] * (1 - f[3]));
+  const luz = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const fondoDe = (el) => {
+    const capas = [];
+    for (let e = el; e; e = e.parentElement) { const c = rgba(getComputedStyle(e).backgroundColor); if (c[3] > 0) capas.push(c); if (c[3] === 1) break; }
+    return capas.reverse().reduce((b, c) => sobre(c, b), [255, 255, 255]);
+  };
+  const malos = new Map();
+  const nodos = document.createTreeWalker(document.querySelector(raiz), NodeFilter.SHOW_TEXT);
+  for (let n = nodos.nextNode(); n; n = nodos.nextNode()) {
+    const el = n.parentElement;
+    if (!n.textContent.trim() || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest('option, [aria-disabled="true"], :disabled, script')) continue;
+    const s = getComputedStyle(el), fondo = fondoDe(el), a = luz(sobre(rgba(s.color), fondo)), b = luz(fondo);
+    const razon = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), px = parseFloat(s.fontSize);
+    if (razon < (px >= 24 || (px >= 18.66 && s.fontWeight >= 700) ? 3 : 4.5) - 0.01) malos.set((el.id || el.className || el.tagName) + '', `${razon.toFixed(1)} «${n.textContent.trim().slice(0, 25)}»`);
+  }
+  return [...malos].map(([k, v]) => `${k}: ${v}`);
+}, raiz);
+
+const BUSQUEDA = '#v=1&q=heart%20failure&f=metaanalysis,treatment_especifico,primary_sensible,pediatrics,jnl_cardiology';
+
+const casos = {
+  async T_eleccion() {
+    const page = await abrir({ color: 'light' });
+    const auto = await tema(page);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.waitForFunction(() => document.documentElement.dataset.tema === "oscuro", null, { timeout: 3000 }).catch(() => {}); // El aviso del navegador no es inmediato
+    const cambia = await tema(page);
+    await page.selectOption('[data-selector-tema]', 'claro');
+    const elegido = await tema(page);
+    await page.reload();
+    comprobar('T1', auto === 'claro' && cambia === 'oscuro', `en automático sigue al equipo, también si cambia (${auto} → ${cambia})`);
+    comprobar('T2', elegido === 'claro' && await tema(page) === 'claro' && await page.inputValue('[data-selector-tema]') === 'claro', 'lo elegido manda y se recuerda');
+    const otras = [];
+    for (const p of ['buscar-pubmed-tips.html', 'buscar-pubmed-novedades.html']) {
+      await page.goto(BASE + p);
+      await page.waitForTimeout(200);
+      otras.push(`${await tema(page)}${(await pocoContraste(page, 'main')).join('; ')}`);
+    }
+    comprobar('T3', otras.every((o) => o === 'claro'), `consejos y novedades usan el mismo tema y se leen (${otras})`);
+    const otra = await page.context().newPage();
+    await otra.addInitScript(() => { window.temas = []; new MutationObserver(() => window.temas.push(document.documentElement.dataset.tema)).observe(document, { attributes: true, subtree: true, attributeFilter: ['data-tema'] }); });
+    await otra.goto(BASE + 'buscar-pubmed.html');
+    comprobar('T4', await otra.evaluate(() => window.temas.every((t) => t === 'claro')), 'no se pinta en un tema para pasar al otro');
+  },
+
+  async T_contraste() {
+    await Promise.all(['light', 'dark'].map(async (color) => {
+      const page = await abrir({ color, hash: BUSQUEDA });
+      await page.click('[aria-controls="grupo-journals"]');
+      await page.click('#toggleCountersBtn');
+      await page.fill('#searchTerm', 'dolor lumbar tratamiento'); // Saca también el aviso de idioma
+      await page.click('#toggleAnalisisButton');
+      await page.waitForFunction(() => document.querySelectorAll('[data-frase] li').length > 1, null, { timeout: 20000 });
+      await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
+      await page.waitForTimeout(600);
+      const malos = await pocoContraste(page, 'main');
+      await page.click('#btn_banco');
+      await page.waitForTimeout(600);
+      malos.push(...await pocoContraste(page, '#banco'));
+      await page.click('#bancoCerrar');
+      await page.click('#infoModeToggle');
+      await page.click('.filter-button[data-type="mbe"]');
+      malos.push(...await pocoContraste(page, '#fichaFiltro'));
+      await page.click('#fichaCerrar');
+      await page.click('#btnApiConfig');
+      malos.push(...await pocoContraste(page, '#modalApiKey'));
+      comprobar(`T5 ${color}`, malos.length === 0, `todo el texto se lee${malos.length ? `; no: ${malos.slice(0, 8).join(' | ')}` : ''}`);
+      comprobar(`E1 ${color}`, page.errores.length === 0, `sin errores de JavaScript${page.errores.length ? ': ' + page.errores[0] : ''}`);
+    }));
+  },
+
+  async T_colores() {
+    const css = readFileSync(join(ROOT, 'assets/css/buscar-pubmed.css'), 'utf8');
+    const sueltos = [];
+    const color = /#[0-9a-f]{3,8}\b(?![^{]*\{)|\b(?:rgb|hsl)a?\([^)]*\)/gi;
+    for (const [nombre, texto] of [
+      ['buscar-pubmed.css', css.slice(css.indexOf('\nbody {'))],
+      ['analisis-buscar-pubmed.css', readFileSync(join(ROOT, 'assets/css/analisis-buscar-pubmed.css'), 'utf8')],
+      ['buscar-pubmed.html (estilos en línea)', [...readFileSync(join(ROOT, 'buscar-pubmed.html'), 'utf8').matchAll(/style="([^"]*)"|\.style\.[a-zA-Z]+ = [^;]*;/g)].map((m) => m[0]).join('\n')],
+    ]) sueltos.push(...(texto.match(color) ?? []).map((c) => `${nombre}: ${c}`));
+    comprobar('T6', sueltos.length === 0, `ningún color fuera de la paleta${sueltos.length ? `: ${sueltos.slice(0, 5)}` : ''}`);
+    const nombres = (bloque) => new Set([...bloque.matchAll(/(--bp-[\w-]+):/g)].map((m) => m[1]));
+    const oscuro = nombres(css.slice(0, css.indexOf(':root[data-tema="claro"]'))), claro = nombres(css.slice(css.indexOf(':root[data-tema="claro"]'), css.indexOf('\nbody {')));
+    const usados = new Set([...(css + readFileSync(join(ROOT, 'assets/css/analisis-buscar-pubmed.css'), 'utf8')).matchAll(/var\((--bp-[\w-]+)/g)].map((m) => m[1]));
+    comprobar('T7', [...oscuro].every((n) => claro.has(n)) && oscuro.size === claro.size && [...usados].every((n) => oscuro.has(n)), `los ${oscuro.size} colores están en los dos temas y no se usa ninguno que no exista`);
+  },
+
+  async C_consulta() {
+    const page = await abrir({ hash: BUSQUEDA });
+    await page.waitForFunction(() => !document.getElementById('btn_ver_consulta').hidden);
+    const alto = () => page.evaluate(() => document.getElementById('finalQuery').clientHeight);
+    const plegada = await alto();
+    await page.click('#btn_copiar_consulta');
+    const copiada = await page.evaluate(() => navigator.clipboard.readText());
+    const q = await consulta(page);
+    await page.click('#btn_ver_consulta');
+    comprobar('C1', plegada < 50 && copiada === q && q.length > 800, `plegada a dos líneas (${plegada} px), se copia entera (${q.length} caracteres)`);
+    comprobar('C2', await alto() > plegada * 2 && await page.getAttribute('#btn_ver_consulta', 'aria-expanded') === 'true', 'y se puede ver entera');
+    // La cabecera común del sitio (assets/components/header.html) pide sus iconos a cdnjs. Los de esta página no dependen de eso.
+    const ajenas = [...new Set(page.ajenas)].filter((h) => h !== 'cdnjs.cloudflare.com');
+    comprobar('P1', ajenas.length === 0, `la página no pide nada a servidores ajenos${ajenas.length ? `: ${ajenas}` : ''}`);
+    await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('no')); });
+    await page.click('#btn_copiar_consulta');
+    comprobar('C3', await page.evaluate(() => getSelection().toString().replace(/\s/g, '').length) > 800, 'si el navegador no deja copiar, queda seleccionada');
+    await page.click('#resetButton');
+    comprobar('C4', !(await page.isVisible('#consulta')), 'sin búsqueda no hay consulta que enseñar');
+  },
+
+  async F_filtros() {
+    const page = await abrir({ hash: BUSQUEDA });
+    const dentro = await page.evaluate(() => document.querySelectorAll('button button, button input, button select, button a, a button').length);
+    comprobar('F1', dentro === 0, `ningún botón lleva otro control dentro (${dentro})`);
+    const pulsado = (s) => page.getAttribute(s, 'aria-pressed');
+    comprobar('F2', await pulsado('[data-type="metaanalysis"]') === 'true' && await pulsado('[data-base="treatment"] .filtro-nombre') === 'true' && await pulsado('[data-type="mbe"]') === 'false', 'cada filtro dice si está puesto');
+    await page.click('button[aria-label="Quitar Tratamiento (CQ) (E)"]');
+    comprobar('F3', !(await consulta(page)).includes('treatment') && await pulsado('[data-base="treatment"] .filtro-nombre') === 'false' && await page.evaluate(() => document.activeElement.id) === 'fraseBusqueda', 'se quita desde la frase, su botón lo sigue y el foco no se pierde');
+    await page.selectOption('#dateRange', '1825');
+    await page.click('button[aria-label="Quitar el límite de fecha"]');
+    comprobar('F4', !(await consulta(page)).includes('1825') && await page.inputValue('#dateRange') === '', 'también la fecha');
+    await page.focus('[data-base="geriatrics"] .filtro-nombre');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowRight');
+    comprobar('F5', (await consulta(page)).includes('geriatrics_especifico'), 'con el teclado se pone un filtro y se pasa a E');
+
+    await page.click('[aria-controls="grupo-journals"]');
+    await page.fill('#buscarRevistas', 'neumologia');
+    const vistas = await page.evaluate(() => [...document.querySelectorAll('.filter-button.journals')].filter((b) => b.checkVisibility()).map((b) => b.textContent.trim()));
+    comprobar('F6', vistas.join() === 'Cardiología,Neumología', `buscar «neumologia» sin tilde deja esa y la ya elegida (${vistas})`);
+
+    const antes = await consulta(page);
+    await page.click('#infoModeToggle');
+    await page.click('[data-type="mbe"]');
+    const ficha = await page.evaluate(() => [document.getElementById('fichaFiltro').open, document.getElementById('fichaTexto').textContent.includes('Ref mbe')].join());
+    comprobar('F7', ficha === 'true,true' && await consulta(page) === antes, 'con los detalles puestos, pulsar un filtro enseña su ficha y no lo activa');
+    await page.click('#fichaUsar');
+    comprobar('F8', (await consulta(page)).includes('mbe[tw]') && !(await page.evaluate(() => document.getElementById('fichaFiltro').open)), 'y desde la ficha se añade');
+    const sinTocar = await consulta(page);
+    await page.click('[data-base="primary"] input[value="especifico"]');
+    const deE = await page.evaluate(() => [document.getElementById('fichaTitulo').textContent, document.getElementById('fichaUsar').textContent].join());
+    comprobar('F15', deE === 'Atención Primaria (E),Cambiar a esta versión' && await consulta(page) === sinTocar, `pulsar E enseña la ficha de E sin cambiar la búsqueda (${deE})`);
+    await page.click('#fichaUsar');
+    comprobar('F16', (await consulta(page)).includes('primary_especifico') && !(await consulta(page)).includes('primary_sensible'), 'y desde ella se cambia');
+    comprobar('F9', await page.evaluate(() => document.querySelectorAll('.filter-button').length) === 107, 'los 107 botones siguen en la página aunque no se vean');
+  },
+
+  async F_caido() {
+    const page = await abrir({ roto: 'pediatrics', hash: '#v=1&q=asthma&f=pediatrics' });
+    await page.click('#searchButton');
+    const primera = await page.evaluate(() => [window.abiertas.length, document.activeElement.textContent].join());
+    comprobar('F10', primera === '0,Reintentar' && /NO forma parte/.test(await page.innerText('#filtrosNoAplicados')), `con un filtro caído no busca sin avisar (${primera})`);
+    await page.click('#filtrosNoAplicados button:last-child');
+    comprobar('F11', await page.evaluate(() => window.abiertas.length === 1 && !window.abiertas[0].includes('pediatrics')), '«Buscar sin él» busca sin él');
+    await page.fill('#searchTerm', 'diabetes');
+    await page.click('#searchButton');
+    comprobar('F13', await page.evaluate(() => window.abiertas.length) === 1, 'el permiso vale para esa consulta: con otra, vuelve a preguntar');
+    await page.fill('#searchTerm', '');
+    await page.click('#filtrosNoAplicados button:last-child');
+    comprobar('F14', /un filtro que no se ha cargado/.test(await page.innerText('#toastContainer')), 'si no hay nada más que buscar, dice por qué');
+    page.roto = null;
+    await page.click('#filtrosNoAplicados button:first-of-type');
+    await page.waitForFunction(() => document.getElementById('filtrosNoAplicados').hidden);
+    comprobar('F12', (await consulta(page)).includes('pediatrics[tw]') && await page.locator('.filter-failed').count() === 0, '«Reintentar» lo trae y entra en la consulta');
+  },
+
+  async M_anchos() {
+    const malos = [];
+    for (const ancho of [320, 360, 390, 768, 1024]) {
+      const page = await abrir({ ancho, alto: 800, movil: ancho < 900, hash: BUSQUEDA });
+      await page.click('#toggleAnalisisButton');
+      await page.waitForFunction(() => document.querySelectorAll('[data-frase] li').length > 1, null, { timeout: 20000 });
+      await page.evaluate(() => document.querySelectorAll('.grupo-plegar[aria-expanded="false"]').forEach((b) => b.click()));
+      await page.waitForTimeout(200);
+      malos.push(...await page.evaluate((ancho) => {
+        const r = [];
+        if (document.documentElement.scrollWidth > innerWidth) r.push(`${ancho}: desborda ${document.documentElement.scrollWidth - innerWidth}`);
+        [...document.querySelectorAll('main *')].filter((e) => e.checkVisibility() && e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('pre, .an-oculto')).slice(0, 3).forEach((e) => r.push(`${ancho}: se sale ${e.id || e.className || e.tagName}`));
+        document.querySelectorAll('main :is(button, select, input)').forEach((e) => {
+          const c = e.getBoundingClientRect();
+          if (e.checkVisibility() && (c.width < 24 || c.height < 24)) r.push(`${ancho}: ${Math.round(c.width)}×${Math.round(c.height)} ${e.id || e.className || e.tagName}`);
+        });
+        return r;
+      }, ancho));
+      await page.context().close();
+    }
+    comprobar('M1', malos.length === 0, `de 320 a 1024 px nada se sale y todo se puede tocar${malos.length ? `; ${malos.slice(0, 6).join(' | ')}` : ''}`);
+  },
+
+  async M_barra() {
+    const page = await abrir({ ancho: 390, alto: 844, movil: true, hash: BUSQUEDA });
+    await page.waitForFunction(() => /\d/.test(document.getElementById('persistentSearchCountText').textContent));
+    const barra = async () => { await page.waitForTimeout(150); return page.isVisible('#barraMovil'); };
+    const alto = await page.evaluate(() => document.documentElement.scrollHeight);
+    const abiertos = await page.evaluate(() => document.querySelectorAll('.grupo-plegar[aria-expanded="true"]').length);
+    comprobar('M2', alto < 3600 && abiertos === 1, `un solo grupo abierto y ${alto} px de página (eran 5.687)`);
+    const arriba = await barra();
+    await page.evaluate(() => document.getElementById('vistaFiltros').scrollIntoView());
+    const abajo = await barra();
+    comprobar('M3', !arriba && abajo, 'la barra sale solo cuando el botón de buscar no se ve');
+    const textos = await page.evaluate(() => [document.getElementById('barraCifra').textContent === document.getElementById('persistentSearchCountText').textContent, document.getElementById('barraFiltros').textContent].join());
+    comprobar('M4', textos === 'true,5 filtros', `con la misma cifra y los filtros puestos (${textos})`);
+    await page.click('#barraBuscar');
+    comprobar('M5', await page.evaluate(() => window.abiertas.length) === 1, 'y busca');
+    await page.click('#btnApiConfig');
+    const conVentana = await barra();
+    await page.click('#modalApiKey .close-modal');
+    await page.evaluate(() => document.querySelector('.category-operator').focus());
+    const escribiendo = await barra();
+    await page.evaluate(() => document.activeElement.blur());
+    comprobar('M6', !conVentana && !escribiendo && await barra(), 'se aparta con una ventana abierta o un campo activo, y vuelve');
+    await page.click('#barraResumen');
+    await page.waitForTimeout(900);
+    comprobar('M7', !(await barra()) && await page.evaluate(() => document.getElementById('searchTerm').getBoundingClientRect().top > 0), 'pulsar la cifra lleva a la búsqueda');
+  },
+};
+
+// De tres en tres: todas a la vez saturaban el equipo y fallaban por tiempo
+const cola = Object.entries(casos);
+await Promise.all([1, 2, 3].map(async () => {
+  for (let c = cola.shift(); c; c = cola.shift()) {
+    try { await c[1](); } catch (e) { comprobar(c[0], false, `no se ha podido probar: ${e.message.split('\n').slice(0, 3).join(' ')}`); }
+  }
+}));
+
+await browser.close();
+servidor.close();
+console.log(`\n${pasan} pasan, ${fallos} fallan`);
+process.exitCode = fallos ? 1 : 0;

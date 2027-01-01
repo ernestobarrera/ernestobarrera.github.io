@@ -121,7 +121,7 @@ const recuperar = (busqueda) => page.evaluate(async (b) => {
   comprobar('R2', r.activos.join() === 'treatment_sensible,gpc' && r.encendidos === 2 && /S y en E a la vez/.test(r.avisos),
     `S y E guardados a la vez: queda S y se dice (${r.activos})`);
   r = await recuperar({ termino: 'asthma', filtros: ['gpc_especifico', 'gpc'] });
-  comprobar('R4', r.activos.join() === 'gpc' && r.encendidos === 1 && /GPC \(S\)/.test(r.avisos), `también en GPC, cuya S se llama «gpc» (${r.activos})`);
+  comprobar('R4', r.activos.join() === 'gpc' && r.encendidos === 1 && /Guías de práctica clínica \(S\)/.test(r.avisos), `también en GPC, cuya S se llama «gpc» (${r.activos})`);
   r = await recuperar({ termino: 'asthma', filtros: ['no_existe', 'jnl_veterinary_medicine', 'gpc'] });
   comprobar('R3', r.activos.join() === 'gpc' && r.contador === '1' && /no_existe.*jnl_veterinary/.test(r.avisos),
     `un filtro sin botón no cuenta como activo y se dice (${r.activos}; ${r.contador})`);

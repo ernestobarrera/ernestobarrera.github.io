@@ -136,8 +136,7 @@ await page.waitForTimeout(1500);
 await pulsar('#toggleAnalisisButton');
 // Los detalles se calculan al abrirlos; el panorama es la única carga inicial.
 await page.locator('#analisisPanel [data-seccion]').evaluateAll((els) => els.forEach((el) => { el.open = true; }));
-await page.locator('[data-completar-flujo]').evaluate((el) => el.click());
-await page.waitForFunction(() => {
+await page.waitForFunction(() => { // El recorrido se cuenta solo, sin pedirlo
   const n = [...document.querySelectorAll('#analisisPanel .an-num')].filter((el) => !el.closest('[data-seccion="cruces"]'));
   return n.length > 20 && n.every((el) => el.textContent !== '…');
 }, null, { timeout: 120000 });
@@ -171,12 +170,18 @@ await pulsar('.filter-button[data-type="horizon"]');
 // se abrían las secciones del panel anterior.
 await page.waitForFunction(() => document.querySelector('#analisisPanel .an-traduccion pre')?.textContent === document.getElementById('finalQuery').textContent, null, { timeout: 15000 });
 await page.locator('#analisisPanel [data-seccion]').evaluateAll((els) => els.forEach((el) => { el.open = true; }));
-await page.locator('[data-completar-flujo]').evaluate((el) => el.click());
 await page.waitForFunction((p) => {
   const n = [...document.querySelectorAll('#analisisPanel .an-num')].filter((el) => !el.closest('[data-seccion="cruces"]'));
   const f = document.getElementById('finalQuery').textContent;
   return f !== p && n.length > 20 && n.every((el) => el.textContent !== '…') && n.some((el) => el.dataset.q === `(${p}) NOT (${f})`);
 }, previa, { timeout: 120000 }).then(() => true, () => false).then((ok) => comprobar('C11', ok, 'con el panel abierto, el último cambio compara con la consulta de justo antes'));
+
+// Cambiar de tema sin filtros también dice qué sale y qué entra.
+await pulsar('#resetButton');
+await page.fill('#searchTerm', 'gota');
+await page.waitForTimeout(1500);
+await page.fill('#searchTerm', 'gota aguda');
+comprobar('C12', await page.waitForFunction(() => [...document.querySelectorAll('#analisisPanel .an-cambio .an-num')].some((e) => e.dataset.q === '(gota) NOT (gota aguda)'), null, { timeout: 15000 }).then(() => true, () => false), 'sin filtros, el último cambio compara los dos temas');
 
 // Sin términos ni filtros, el panel no consulta y lo explica.
 await pulsar('#resetButton');

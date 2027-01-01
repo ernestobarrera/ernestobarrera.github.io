@@ -31,49 +31,53 @@ filtros estructurados para profesionales sanitarios
     content="Herramienta para construir y refinar búsquedas reproducibles en PubMed mediante filtros metodológicos, clínicos y de población." />
   <meta name="twitter:image" content="https://ernestobarrera.github.io/assets/og-buscar-pubmed.png" />
   <link rel="icon" href="/assets/images/icon.webp" />
+  <meta name="color-scheme" content="dark light" />
+  <!-- Antes que los estilos: decide el tema sin que la página cambie de color al pintarse -->
+  <script src="/assets/js/tema-buscar-pubmed.js?v=20270101-3"></script>
   <link rel="stylesheet" href="/assets/css/main.css" />
   <link rel="stylesheet" href="/assets/css/header.css" />
   <link rel="stylesheet" href="/assets/css/components.css" />
   <link rel="stylesheet" href="/assets/css/footer.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/introjs.min.css" />
-  <link rel="stylesheet" href="/assets/css/buscar-pubmed.css?v=20270101-2" />
-  <link rel="stylesheet" href="/assets/css/analisis-buscar-pubmed.css?v=20261028-2" />
-
-  <!-- libreria tooltip con metadatos del filtro -->
-  <!-- Primero los archivos de tippy -->
-  <script src="https://unpkg.com/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
-  <script src="https://unpkg.com/tippy.js@6.3.7/dist/tippy.umd.min.js"></script>
+  <!-- Iconos propios, los mismos de MedCheck: si la red del hospital bloquea un servidor ajeno, no desaparecen -->
+  <link rel="stylesheet" href="/assets/fuentes/fontawesome-6.7.1/css/all.min.css" />
+  <link rel="stylesheet" href="/assets/css/buscar-pubmed.css?v=20270101-3" />
+  <link rel="stylesheet" href="/assets/css/analisis-buscar-pubmed.css?v=20270101-3" />
 </head>
 
 <body>
   <include src="header.html"></include>
-  <main class="main-container">
+  <main class="main-container pagina-buscar">
     <section class="hero-section">
       <div class="titulo-y-guia">
-        <h1 class="main-title">
-          <i class="fas fa-search" aria-hidden="true"></i>
-          <span>Asistente para buscar en PubMed con Filtros Estructurados</span>
-        </h1>
-        <button type="button" id="startTutorialBtn" class="boton-guia">
-          <i class="fas fa-graduation-cap" aria-hidden="true"></i>
-          Ver Guía Interactiva
-        </button>
+        <h1 class="main-title">Asistente para buscar en PubMed</h1>
+        <div class="hero-acciones">
+          <button type="button" id="startTutorialBtn" class="boton-suave">
+            <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+            Guía rápida
+          </button>
+          <label class="selector-tema">
+            <i class="fas fa-circle-half-stroke" aria-hidden="true"></i>
+            <span class="solo-lector">Tema de la página</span>
+            <select data-selector-tema>
+              <option value="automatico">Automático</option>
+              <option value="claro">Claro</option>
+              <option value="oscuro">Oscuro</option>
+            </select>
+          </label>
+        </div>
       </div>
-      <div class="entradilla">
-        <p class="intro-text">
-          Escribe un tema en inglés o elige una pregunta del banco, añade filtros y abre la búsqueda en PubMed.
-          Antes verás la consulta completa y cuántos artículos recupera.
-        </p>
-        <p class="apoyo">
-          Gratuita y sin publicidad; mantenerla tiene costes.
-          <a href="https://ko-fi.com/recursoscs" target="_blank" rel="noopener noreferrer">Puedes ayudar</a>
-        </p>
-      </div>
+      <p class="intro-text">
+        Escribe un tema en inglés o elige una pregunta del banco, añade filtros y abre la búsqueda en PubMed.
+        Antes verás la consulta completa y cuántos artículos recupera.
+      </p>
+      <p class="apoyo">
+        Gratuita y sin publicidad; mantenerla tiene costes.
+        <a href="https://ko-fi.com/recursoscs" target="_blank" rel="noopener noreferrer">Puedes ayudar</a>
+      </p>
     </section>
 
     <div class="search-container">
-      <div class="search-box">
+      <section class="search-box" aria-label="Tu búsqueda">
         <div class="caja-cabecera">
           <label for="searchTerm">Tu tema, en inglés</label>
           <button type="button" id="btn_banco" class="boton-banco" aria-haspopup="dialog">
@@ -87,9 +91,59 @@ filtros estructurados para profesionales sanitarios
         <div class="aviso-idioma" id="avisoIdioma" role="status"></div>
         <div class="aviso-idioma" id="avisoEnlace" role="status"></div>
 
+        <!-- Los pone banco-buscar-pubmed.js, solo con la búsqueda vacía: no pisan nada de lo escrito -->
+        <div class="ejemplos" id="ejemplos">
+          <span class="ejemplos-titulo">Prueba una:</span>
+        </div>
+
         <!-- De qué pregunta del banco viene la búsqueda: lo pone banco-buscar-pubmed.js -->
         <p class="procedencia" id="avisoBanco" role="status"></p>
+        <!-- Cada filtro lleva su × para quitarlo: frase-buscar-pubmed.js -->
         <p class="frase-busqueda" id="fraseBusqueda" tabindex="-1" hidden></p>
+
+        <!-- Lo que decide la búsqueda y su botón, juntos y antes de los filtros -->
+        <div class="fila-buscar">
+          <div id="persistentSearchCountContainer" class="search-count-display-container" tabindex="-1">
+            <span id="persistentSearchCountText"></span>
+          </div>
+          <button type="button" id="toggleAnalisisButton" class="boton-analisis" aria-expanded="false" aria-controls="analisisPanel">
+            <i class="fas fa-chart-column" aria-hidden="true"></i>
+            <span>Analizar resultados</span>
+          </button>
+          <div class="limites">
+            <label>Fecha
+              <select id="dateRange">
+                <option value="">Sin Filtro</option>
+                <option value="7">Últimos 7 días</option>
+                <option value="30">Últimos 30 días</option>
+                <option value="180">Últimos 6 meses</option>
+                <option value="365">Último año</option>
+                <option value="1825">Últimos 5 años</option>
+                <option value="3650">Últimos 10 años</option>
+              </select>
+            </label>
+            <label>Orden
+              <select id="sortMode">
+                <option value="date">Más recientes</option>
+                <option value="best">Best match</option>
+              </select>
+            </label>
+            <!-- La cifra, los artículos de esta búsqueda que están en Trending, la pone counters-buscar-pubmed.js -->
+            <button id="btn_trending" type="button" class="trending-toggle" aria-pressed="false"
+              aria-label="Trending: limitar a artículos con un aumento reciente de visitas en PubMed">
+              <i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i>
+              <span class="accion-texto">Trending</span>
+              <span class="trending-cifra" id="trendingCifra"></span>
+            </button>
+          </div>
+          <button type="button" id="searchButton" class="search-button">
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <span>Buscar en PubMed</span>
+          </button>
+        </div>
+
+        <p class="filtros-no-aplicados" id="filtrosNoAplicados" role="alert" hidden></p>
+        <div class="frase-avisos" id="fraseAvisos" role="status"></div>
 
         <div class="barra-busqueda">
           <div class="historial" role="group" aria-label="Pasos de tu búsqueda">
@@ -100,10 +154,11 @@ filtros estructurados para profesionales sanitarios
               <i class="fas fa-arrow-right" aria-hidden="true"></i>
             </button>
           </div>
-          <div id="persistentSearchCountContainer" class="search-count-display-container" tabindex="-1">
-            <span id="persistentSearchCountText"></span>
-          </div>
           <div class="search-header-icons">
+            <button type="button" id="resetButton" title="Vaciar la caja y quitar todos los filtros. Con la flecha Atrás se recupera">
+              <i class="fas fa-eraser" aria-hidden="true"></i>
+              <span class="accion-texto">Limpiar</span>
+            </button>
             <button type="button" id="btn_guardar" title="Guardar esta búsqueda en este navegador">
               <i class="fas fa-save" aria-hidden="true"></i>
               <span class="accion-texto">Guardar</span>
@@ -122,552 +177,409 @@ filtros estructurados para profesionales sanitarios
                 aria-haspopup="dialog">
                 <i class="fas fa-folder-open" aria-hidden="true"></i>
               </button>
-              <button type="button" id="btn_chatgpt" title="Abrir el asistente de ChatGPT, que ayuda a proponer términos" data-texto="ChatGPT"
-                class="chatgpt-button">
+              <button type="button" id="btn_chatgpt" title="Abrir el asistente de ChatGPT, que ayuda a proponer términos" data-texto="ChatGPT">
                 <i class="fas fa-robot" aria-hidden="true"></i>
               </button>
-              <button type="button" id="toggleCountersBtn" title="Cargando contadores..." data-texto="Cifras por filtro" disabled>
-                <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
-              </button>
-            </div>
-            <!-- La cifra, los artículos de esta búsqueda que están en Trending, la pone counters-buscar-pubmed.js -->
-            <button id="btn_trending" type="button" class="trending-toggle" aria-pressed="false"
-              aria-label="Trending: limitar a artículos con un aumento reciente de visitas en PubMed">
-              <i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i>
-              <span class="accion-texto">Trending</span>
-              <span class="trending-cifra" id="trendingCifra"></span>
-            </button>
-          </div>
-        </div>
-
-        <div class="frase-avisos" id="fraseAvisos" role="status"></div>
-
-        <!-- Los pone banco-buscar-pubmed.js, solo con la búsqueda vacía: no pisan nada de lo escrito -->
-        <div class="ejemplos" id="ejemplos">
-          <span class="ejemplos-titulo">Prueba una:</span>
-        </div>
-
-        <div class="filters-section">
-          <div class="filter-category methodological">
-            <div class="category-header">
-              <h3 class="category-title">
-                <i class="fas fa-flask"></i>
-                Metodología
-              </h3>
-              <div class="operator-selector">
-                <label>Operador:
-                  <select class="category-operator" data-category="methodology">
-                    <option value="OR" selected>OR</option>
-                    <option value="AND">AND</option>
-                  </select>
-                </label>
-              </div>
-            </div>
-            <button class="filter-button methodological" data-type="mbe">
-              🔍 MBE (mención o tema)
-            </button>
-            <!-- Su versión S se sigue llamando «gpc»: así está en los enlaces y en las búsquedas guardadas -->
-            <button class="filter-button methodological with-toggle" data-base="gpc" data-sensible="gpc">
-              📋 GPC
-              <div class="versions-toggle">
-                <label>
-                  <input type="radio" name="gpc_mode" value="sensible" checked />
-                  S
-                </label>
-                <label>
-                  <input type="radio" name="gpc_mode" value="especifico" />
-                  E
-                </label>
-              </div>
-            </button>
-            <button class="filter-button methodological" data-type="metaanalysis">
-              ⭐ Rev Sist/Meta-análisis/HTA
-            </button>
-            <button class="filter-button methodological" data-type="qualitative">
-              📝 Estudios cualitativos
-            </button>
-            <button class="filter-button methodological with-toggle" data-base="clinical_rules">
-              📊 Reglas Predicción Clínica-CQ
-              <div class="versions-toggle">
-                <label>
-                  <input type="radio" name="clinical_rules_mode" value="sensible" checked />
-                  S
-                </label>
-                <label>
-                  <input type="radio" name="clinical_rules_mode" value="especifico" />
-                  E
-                </label>
-              </div>
-            </button>
-            <button class="filter-button methodological" data-type="horizon">
-              🔭 Horizon Scanning
-            </button>
-            <button class="filter-button methodological" data-type="clinical_rules_ap">
-              📊 Reglas Predicción Clínica-AP
-            </button>
-            <button class="filter-button methodological" data-type="indirect_comparison">
-              💊 Comparaciones Indirectas
-            </button>
-          </div>
-
-          <div class="filter-category clinical">
-            <div class="category-header">
-              <h3 class="category-title">
-                <i class="fas fa-stethoscope"></i>
-                Enfoque Clínico
-              </h3>
-              <div class="operator-selector">
-                <label>Operador:
-                  <select class="category-operator" data-category="clinical">
-                    <option value="OR" selected>OR</option>
-                    <option value="AND">AND</option>
-                  </select>
-                </label>
-              </div>
-            </div>
-            <div class="filter-buttons-container">
-              <button class="filter-button clinical with-toggle" data-base="diagnosis">
-                🔍 Diagnóstico-CQ
-                <div class="versions-toggle">
-                  <label>
-                    <input type="radio" name="diagnosis_mode" value="sensible" checked />
-                    S
-                  </label>
-                  <label>
-                    <input type="radio" name="diagnosis_mode" value="especifico" />
-                    E
-                  </label>
-                </div>
-              </button>
-              <button class="filter-button clinical with-toggle" data-base="etiology">
-                🔬 Etiología-CQ
-                <div class="versions-toggle">
-                  <label>
-                    <input type="radio" name="etiology_mode" value="sensible" checked />
-                    S
-                  </label>
-                  <label>
-                    <input type="radio" name="etiology_mode" value="especifico" />
-                    E
-                  </label>
-                </div>
-              </button>
-              <button class="filter-button clinical with-toggle" data-base="prognosis">
-                📈 Pronóstico-CQ
-                <div class="versions-toggle">
-                  <label>
-                    <input type="radio" name="prognosis_mode" value="sensible" checked />
-                    S
-                  </label>
-                  <label>
-                    <input type="radio" name="prognosis_mode" value="especifico" />
-                    E
-                  </label>
-                </div>
-              </button>
-              <button class="filter-button clinical with-toggle" data-base="treatment">
-                💊 Tratamiento-CQ
-                <div class="versions-toggle">
-                  <label>
-                    <input type="radio" name="treatment_mode" value="sensible" checked />
-                    S
-                  </label>
-                  <label>
-                    <input type="radio" name="treatment_mode" value="especifico" />
-                    E
-                  </label>
-                </div>
-              </button>
-              <button class="filter-button clinical with-toggle" data-base="predictors">
-                🚀 Predictores Tratamiento
-                <div class="versions-toggle">
-                  <label>
-                    <input type="radio" name="predictors_mode" value="sensible" checked />
-                    S
-                  </label>
-                  <label>
-                    <input type="radio" name="predictors_mode" value="especifico" />
-                    E
-                  </label>
-                </div>
-              </button>
-              <button class="filter-button clinical" data-type="surgery_ae">
-                🏷️ Efectos Adversos Cirugía
-              </button>
-              <button class="filter-button clinical" data-type="devices_ae">
-                🔧 Efectos Adversos Dispositivos
-              </button>
-              <button class="filter-button clinical" data-type="drugs_ae">
-                💊 Efectos adversos Medicamentos
-              </button>
-              <button class="filter-button clinical" data-type="car_t">
-                🧬 Terapias CAR-T
-              </button>
-              <button class="filter-button clinical" data-type="deprescription">
-                ⚕️ Deprescripción
-              </button>
-              <button class="filter-button clinical" data-type="simulation_clinical">
-                🎯 Simulación Clínica V.1
-              </button>
-              <button class="filter-button clinical" data-type="clinical_examination">
-                🔎 Examen Clínico
-              </button>
-              <button class="filter-button clinical" data-type="NNT_NNH">
-                ✅ NNT-NNH
-              </button>
-              <button class="filter-button clinical" data-type="mortality">
-                ☠️ Mortalidad
-              </button>
-            </div>
-          </div>
-
-          <div class="filter-category scope">
-            <div class="category-header">
-              <h3 class="category-title">
-                <i class="fas fa-users"></i>
-                Ámbito y Población
-              </h3>
-              <div class="operator-selector">
-                <label>Operador:
-                  <select class="category-operator" data-category="scope">
-                    <option value="OR" selected>OR</option>
-                    <option value="AND">AND</option>
-                  </select>
-                </label>
-              </div>
-            </div>
-            <div class="filter-buttons-container">
-              <button class="filter-button scope with-toggle" data-base="ai">
-                🤖 IA Generativa
-                <div class="versions-toggle">
-                  <label>
-                    <input type="radio" name="ai_mode" value="sensible" checked />
-                    S
-                  </label>
-                  <label>
-                    <input type="radio" name="ai_mode" value="especifico" />
-                    E
-                  </label>
-                </div>
-              </button>
-              <button class="filter-button scope with-toggle" data-base="palliative">
-                🏥 Cuidados Paliativos
-                <div class="versions-toggle">
-                  <label>
-                    <input type="radio" name="palliative_mode" value="sensible" checked />
-                    S
-                  </label>
-                  <label>
-                    <input type="radio" name="palliative_mode" value="especifico" />
-                    E
-                  </label>
-                </div>
-              </button>
-              <button class="filter-button scope with-toggle" data-base="primary">
-                👨‍⚕️ Atención Primaria
-                <div class="versions-toggle">
-                  <label>
-                    <input type="radio" name="primary_mode" value="sensible" checked />
-                    S
-                  </label>
-                  <label>
-                    <input type="radio" name="primary_mode" value="especifico" />
-                    E
-                  </label>
-                </div>
-              </button>
-              <button class="filter-button scope with-toggle" data-base="safety">
-                🛡️ Seguridad Paciente
-                <div class="versions-toggle">
-                  <label>
-                    <input type="radio" name="safety_mode" value="sensible" checked />
-                    S
-                  </label>
-                  <label>
-                    <input type="radio" name="safety_mode" value="especifico" />
-                    E
-                  </label>
-                </div>
-              </button>
-              <button class="filter-button scope" data-type="pearls">
-                💎 Perlas Clínicas
-              </button>
-              <button class="filter-button scope" data-type="perspective">
-                👥 Perspectiva Pacientes
-              </button>
-              <button class="filter-button scope" data-type="nursing">
-                👩‍⚕️ Revistas de Enfermería
-              </button>
-              <button class="filter-button scope" data-type="humans">
-                🧑 Humanos
-              </button>
-              <button class="filter-button scope with-toggle" data-base="geriatrics">
-                👴 Geriatría
-                <div class="versions-toggle">
-                  <label>
-                    <input type="radio" name="geriatrics_mode" value="sensible" checked />
-                    S
-                  </label>
-                  <label>
-                    <input type="radio" name="geriatrics_mode" value="especifico" />
-                    E
-                  </label>
-                </div>
-              </button>
-              <button class="filter-button scope" data-type="pediatrics">
-                👶 Pediatría
-              </button>
-              <button class="filter-button scope" data-type="adults">
-                🧑 Personas adultas
-              </button>
-              <button class="filter-button scope" data-type="ocde">
-                🌍 Países OCDE
-              </button>
-              <button class="filter-button scope" data-type="spanish">
-                🇪🇸 Publicaciones Españolas
-              </button>
-              <button class="filter-button scope with-toggle" data-base="economic">
-                💰 Evaluaciones económicas
-                <div class="versions-toggle">
-                  <label>
-                    <input type="radio" name="economic_mode" value="sensible" checked />
-                    S
-                  </label>
-                  <label>
-                    <input type="radio" name="economic_mode" value="especifico" />
-                    E
-                  </label>
-                </div>
-              </button>
             </div>
           </div>
         </div>
 
-        <div class="centered-controls">
-          <div class="filter-controls">
-            <label>
-              Fecha:
-              <select id="dateRange" style="border-radius: 8px">
-                <option value="">Sin Filtro</option>
-                <option value="7">Últimos 7 días</option>
-                <option value="30">Últimos 30 días</option>
-                <option value="180">Últimos 6 meses</option>
-                <option value="365">Último año</option>
-                <option value="1825">Últimos 5 años</option>
-                <option value="3650">Últimos 10 años</option>
-              </select>
-            </label>
-            <label>
-              Orden:
-              <select id="sortMode" style="border-radius: 8px">
-                <option value="date">Más recientes</option>
-                <option value="best">Best match</option>
-              </select>
-            </label>
+        <!-- La consulta literal: plegada a dos líneas, porque copiarla ya no exige verla entera -->
+        <div class="consulta" id="consulta" hidden>
+          <div class="consulta-cabecera">
+            <h2>Consulta</h2>
+            <button type="button" id="btn_copiar_consulta">
+              <i class="fas fa-copy" aria-hidden="true"></i>
+              <span>Copiar consulta</span>
+            </button>
+            <button type="button" id="btn_ver_consulta" aria-expanded="false" aria-controls="finalQuery" hidden>Ver entera</button>
           </div>
-
-          <button id="searchButton" class="search-button">
-            <i class="fas fa-search"></i>
-            <span>Buscar en PubMed</span>
-          </button>
-          <div class="filter-info">
-            <span>Filtros activos:</span>
-            <span id="filterCount" class="filter-count">0</span>
-          </div>
-          <button id="infoModeToggle" class="info-button">
-            <i class="fas fa-info-circle"></i>
-            <span>Ver Detalles de Filtros</span>
-          </button>
-          <button id="toggleAnalisisButton" class="info-button" aria-expanded="false" aria-controls="analisisPanel">
-            <i class="fas fa-chart-column"></i>
-            <span>Análisis de resultados</span>
-          </button>
-          <button id="resetButton" style="
-                background: linear-gradient(135deg, #777, #555);
-                color: #fff;
-                border: none;
-                border-radius: 8px;
-                padding: 0.7rem;
-                font-size: 0.9rem;
-                cursor: pointer;
-                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-              ">
-            Limpiar
-          </button>
+          <div class="final-query-box" id="finalQuery"></div>
         </div>
+      </section>
 
-      </div>
-      <!-- Nueva sección: Filtros de Revistas por Especialidad -->
-      <div class="filter-category journals full-width">
-        <div class="category-header"
-          style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
-          <h3 class="category-title" style="margin: 0;">
-            <i class="fas fa-book-medical"></i>
-            📚 Revistas Top por Especialidad <span style="font-size: 0.7em; opacity: 0.8;">(Google Scholar
-              h5-index)</span>
-          </h3>
-          <!-- Contador comparativo de resultados para revistas (inline en header) -->
-          <span id="journalsResultCounter" class="search-count-display-container" style="display: none;">
-            <span id="journalsCounterText"></span>
-          </span>
-        </div>
-        <div class="journals-grid">
-          <!-- Grupo destacado: Top Publications -->
-          <button class="filter-button journals top-journals" data-type="jnl_top_publications">⭐ Top
-            Publications</button>
-
-          <!-- Especialidades principales -->
-          <button class="filter-button journals" data-type="jnl_primary_health_care">👨‍⚕️ Primary Care</button>
-          <button class="filter-button journals" data-type="jnl_cardiology">❤️ Cardiology</button>
-          <button class="filter-button journals" data-type="jnl_oncology">🎗️ Oncology</button>
-          <button class="filter-button journals" data-type="jnl_neurology">🧠 Neurology</button>
-          <button class="filter-button journals" data-type="jnl_psychiatry">🧠 Psychiatry</button>
-          <button class="filter-button journals" data-type="jnl_pediatric_medicine">👶 Pediatrics</button>
-          <button class="filter-button journals" data-type="jnl_endocrinology">🧬 Endocrinology</button>
-          <button class="filter-button journals" data-type="jnl_gastroenterology_hepatology">🫁 Gastro & Hepato</button>
-          <button class="filter-button journals" data-type="jnl_pulmonology">🫁 Pulmonology</button>
-          <button class="filter-button journals" data-type="jnl_rheumatology">🦴 Rheumatology</button>
-          <button class="filter-button journals" data-type="jnl_dermatology">🩹 Dermatology</button>
-          <button class="filter-button journals" data-type="jnl_immunology">🛡️ Immunology</button>
-          <button class="filter-button journals" data-type="jnl_hematology">🩸 Hematology</button>
-          <button class="filter-button journals" data-type="jnl_diabetes">💊 Diabetes</button>
-          <button class="filter-button journals" data-type="jnl_surgery">🔪 Surgery</button>
-          <button class="filter-button journals" data-type="jnl_emergency_medicine">🚑 Emergency Med</button>
-          <button class="filter-button journals" data-type="jnl_critical_care">🏥 Critical Care</button>
-          <button class="filter-button journals" data-type="jnl_communicable_diseases">🦠 Infectious Dis</button>
-          <button class="filter-button journals" data-type="jnl_epidemiology">📊 Epidemiology</button>
-          <button class="filter-button journals" data-type="jnl_public_health">🌍 Public Health</button>
-          <button class="filter-button journals" data-type="jnl_nursing">👩‍⚕️ Nursing</button>
-          <button class="filter-button journals" data-type="jnl_radiology_medical_imaging">📡 Radiology</button>
-          <button class="filter-button journals" data-type="jnl_pathology">🔬 Pathology</button>
-          <button class="filter-button journals" data-type="jnl_pharmacology_pharmacy">💊 Pharmacology</button>
-          <button class="filter-button journals" data-type="jnl_genetics_genomics">🧬 Genetics</button>
-          <button class="filter-button journals" data-type="jnl_gerontology_geriatric_medicine">👴 Geriatrics</button>
-          <button class="filter-button journals" data-type="jnl_rehabilitation_therapy">♿ Rehabilitation</button>
-          <button class="filter-button journals" data-type="jnl_nutrition_science">🥗 Nutrition</button>
-          <button class="filter-button journals" data-type="jnl_physical_education_sports_medicine">🏃 Sports
-            Med</button>
-          <button class="filter-button journals" data-type="jnl_pain_pain_management">💊 Pain</button>
-          <button class="filter-button journals" data-type="jnl_hospice_palliative_care">🕊️ Palliative</button>
-          <button class="filter-button journals" data-type="jnl_neurosurgery">🧠 Neurosurgery</button>
-          <button class="filter-button journals" data-type="jnl_orthopedic_medicine_surgery">🦴 Orthopedics</button>
-          <button class="filter-button journals" data-type="jnl_ophthalmology_optometry">👁️ Ophthalmology</button>
-          <button class="filter-button journals" data-type="jnl_otolaryngology">👃 ENT</button>
-          <button class="filter-button journals" data-type="jnl_dentistry">🦷 Dentistry</button>
-          <button class="filter-button journals" data-type="jnl_gynecology_obstetrics">🤰 Gyn & Obstet</button>
-          <button class="filter-button journals" data-type="jnl_urology_nephrology">🫘 Uro & Nephro</button>
-          <button class="filter-button journals" data-type="jnl_anesthesiology">💉 Anesthesio</button>
-          <button class="filter-button journals" data-type="jnl_psychology">🧠 Psychology</button>
-          <button class="filter-button journals" data-type="jnl_bioethics">⚖️ Bioethics</button>
-          <button class="filter-button journals" data-type="jnl_medical_informatics">💻 Med Informatics</button>
-          <button class="filter-button journals" data-type="jnl_tropical_medicine_parasitology">🌴 Tropical Med</button>
-          <button class="filter-button journals" data-type="jnl_transplantation">🫀 Transplant</button>
-          <button class="filter-button journals" data-type="jnl_toxicology">☠️ Toxicology</button>
-          <button class="filter-button journals" data-type="jnl_virology">🦠 Virology</button>
-          <button class="filter-button journals" data-type="jnl_addiction">🧪 Addiction</button>
-          <button class="filter-button journals" data-type="jnl_obesity">⚖️ Obesity</button>
-          <button class="filter-button journals" data-type="jnl_aids_hiv">🔴 AIDS & HIV</button>
-          <button class="filter-button journals" data-type="jnl_molecular_biology">🔬 Cell Biology</button>
-          <button class="filter-button journals" data-type="jnl_health_medical_sciences_general">🏛️ Health
-            Policy</button>
-          <!-- Filtros adicionales -->
-          <button class="filter-button journals" data-type="jnl_pregnancy_childbirth">🤰 Pregnancy</button>
-          <button class="filter-button journals" data-type="jnl_vascular_medicine">🫀 Vascular Med</button>
-          <button class="filter-button journals" data-type="jnl_child_adolescent_psychology">👧 Child
-            Psychology</button>
-          <button class="filter-button journals" data-type="jnl_reproductive_health">🩺 Reproductive</button>
-          <button class="filter-button journals" data-type="jnl_alternative_traditional_medicine">🌿 Alternative
-            Med</button>
-          <button class="filter-button journals" data-type="jnl_developmental_disabilities">🧩 Developmental
-            Dis</button>
-          <button class="filter-button journals" data-type="jnl_clinical_laboratory_science">🧪 Clinical Lab</button>
-          <button class="filter-button journals" data-type="jnl_physiology">🫀 Physiology</button>
-          <button class="filter-button journals" data-type="jnl_social_psychology">🧠 Social Psychology</button>
-          <!-- Nuevos filtros añadidos 2026-01-17 -->
-          <button class="filter-button journals" data-type="jnl_forensic_science">⚖️ Forensic/Legal Med</button>
-          <button class="filter-button journals" data-type="jnl_medical_education">📚 Medical Education</button>
-          <button class="filter-button journals" data-type="jnl_heart_thoracic_surgery">🫀 Heart Surgery</button>
-          <button class="filter-button journals" data-type="jnl_oral_maxillofacial_surgery">🦷 Oral Surgery</button>
-          <button class="filter-button journals" data-type="jnl_audiology_speech_language_pathology">👂
-            Audiology</button>
-          <button class="filter-button journals" data-type="jnl_nuclear_medicine_radiotherapy_molecular_imaging">☢️
-            Nuclear Med</button>
-          <button class="filter-button journals" data-type="jnl_biomedical_technology">🔬 Biomedical Tech</button>
-          <button class="filter-button journals" data-type="jnl_medicinal_chemistry">⚗️ Medicinal Chem</button>
-          <button class="filter-button journals" data-type="jnl_natural_medicines_medicinal_plants">🌿 Natural
-            Med</button>
-          <button class="filter-button journals" data-type="jnl_plastic_reconstructive_surgery">💉 Plastic
-            Surgery</button>
-        </div>
-      </div>
-
-      <!-- Filter box después de revistas -->
-      <div class="final-query-box" id="finalQuery"></div>
-      <p class="filtros-no-aplicados" id="filtrosNoAplicados" role="alert" hidden></p>
-
-      <!-- Panel de análisis de resultados (assets/js/analisis-buscar-pubmed.js) -->
+      <!-- Panel de análisis (assets/js/analisis-buscar-pubmed.js). Antes de los filtros y sin ocultarlos: lo que
+           enseña invita a cambiarlos -->
       <section class="analisis-panel" id="analisisPanel" aria-label="Análisis de resultados" hidden></section>
 
-      <!-- Enlace a Tips de Búsqueda -->
-      <div class="tips-link-section">
-        <a href="/buscar-pubmed-tips.html" class="tips-link-button">
-          <i class="fas fa-lightbulb"></i>
-          Ver Tips Avanzados para Búsquedas en PubMed
-          <i class="fas fa-arrow-right"></i>
-        </a>
-      </div>
+      <section class="vista-filtros" id="vistaFiltros" aria-labelledby="tituloFiltros">
+        <div class="filtros-ayudas">
+          <h2 id="tituloFiltros">Filtros <span class="filter-count" id="filterCount" title="Filtros activos, con la fecha y Trending">0</span></h2>
+          <p>Dentro de un grupo, los filtros se suman; entre grupos, se cruzan. <abbr title="Sensible">S</abbr> recupera más; <abbr title="Específica">E</abbr>, menos y más ajustado.</p>
+          <div>
+            <button type="button" id="toggleCountersBtn" title="Cargando contadores..." data-texto="Cifras por filtro" disabled>
+              <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+            </button>
+            <button type="button" id="infoModeToggle" aria-pressed="false" title="Ver qué busca cada filtro y de dónde sale">
+              <i class="fas fa-info-circle" aria-hidden="true"></i>
+              <span>Detalles de los filtros</span>
+            </button>
+          </div>
+        </div>
+        <p class="filtros-modo" id="modoDetalles" role="status" hidden></p>
+        <div class="filters-section">
+        <section class="filter-category methodological" data-grupo="methodology">
+          <div class="category-header">
+            <h3 class="category-title">
+              <button type="button" class="grupo-plegar" aria-expanded="true" aria-controls="grupo-methodology">
+                <span>Metodología</span>
+                <span class="grupo-activos" data-activos="methodology"></span>
+                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+              </button>
+            </h3>
+          </div>
+          <div class="grupo-cuerpo" id="grupo-methodology">
+            <div class="grupo-nota">
+              <span>Qué tipo de documento buscas</span>
+              <label class="operator-selector">Al elegir varios
+                <select class="category-operator" data-category="methodology">
+                  <option value="OR" selected>basta con uno (OR)</option>
+                  <option value="AND">exigir todos (AND)</option>
+                </select>
+              </label>
+            </div>
+            <div class="filter-buttons-container">
+            <button type="button" class="filter-button methodological" aria-pressed="false" data-type="mbe">MBE (mención o tema)</button>
+            <div class="filter-button methodological with-toggle" data-base="gpc" data-sensible="gpc">
+              <button type="button" class="filtro-nombre" aria-pressed="false">Guías de práctica clínica</button>
+              <div class="versions-toggle" role="group" aria-label="Versión de Guías de práctica clínica">
+                <label title="Sensible: recupera más, con más ruido"><input type="radio" name="gpc_mode" value="sensible" checked /><span>S</span></label>
+                <label title="Específica: recupera menos y más ajustado"><input type="radio" name="gpc_mode" value="especifico" /><span>E</span></label>
+              </div>
+            </div>
+            <button type="button" class="filter-button methodological" aria-pressed="false" data-type="metaanalysis">Revisiones sistemáticas y metaanálisis</button>
+            <button type="button" class="filter-button methodological" aria-pressed="false" data-type="qualitative">Estudios cualitativos</button>
+            <div class="filter-button methodological with-toggle" data-base="clinical_rules">
+              <button type="button" class="filtro-nombre" aria-pressed="false">Reglas de predicción clínica (CQ)</button>
+              <div class="versions-toggle" role="group" aria-label="Versión de Reglas de predicción clínica (CQ)">
+                <label title="Sensible: recupera más, con más ruido"><input type="radio" name="clinical_rules_mode" value="sensible" checked /><span>S</span></label>
+                <label title="Específica: recupera menos y más ajustado"><input type="radio" name="clinical_rules_mode" value="especifico" /><span>E</span></label>
+              </div>
+            </div>
+            <button type="button" class="filter-button methodological" aria-pressed="false" data-type="horizon">Horizon scanning</button>
+            <button type="button" class="filter-button methodological" aria-pressed="false" data-type="clinical_rules_ap">Reglas de predicción clínica (AP)</button>
+            <button type="button" class="filter-button methodological" aria-pressed="false" data-type="indirect_comparison">Comparaciones indirectas</button>
+            </div>
+          </div>
+        </section>
+        <section class="filter-category clinical" data-grupo="clinical">
+          <div class="category-header">
+            <h3 class="category-title">
+              <button type="button" class="grupo-plegar" aria-expanded="true" aria-controls="grupo-clinical">
+                <span>Enfoque clínico</span>
+                <span class="grupo-activos" data-activos="clinical"></span>
+                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+              </button>
+            </h3>
+          </div>
+          <div class="grupo-cuerpo" id="grupo-clinical">
+            <div class="grupo-nota">
+              <span>Qué quieres saber</span>
+              <label class="operator-selector">Al elegir varios
+                <select class="category-operator" data-category="clinical">
+                  <option value="OR" selected>basta con uno (OR)</option>
+                  <option value="AND">exigir todos (AND)</option>
+                </select>
+              </label>
+            </div>
+            <div class="filter-buttons-container">
+            <div class="filter-button clinical with-toggle" data-base="diagnosis">
+              <button type="button" class="filtro-nombre" aria-pressed="false">Diagnóstico (CQ)</button>
+              <div class="versions-toggle" role="group" aria-label="Versión de Diagnóstico (CQ)">
+                <label title="Sensible: recupera más, con más ruido"><input type="radio" name="diagnosis_mode" value="sensible" checked /><span>S</span></label>
+                <label title="Específica: recupera menos y más ajustado"><input type="radio" name="diagnosis_mode" value="especifico" /><span>E</span></label>
+              </div>
+            </div>
+            <div class="filter-button clinical with-toggle" data-base="etiology">
+              <button type="button" class="filtro-nombre" aria-pressed="false">Etiología (CQ)</button>
+              <div class="versions-toggle" role="group" aria-label="Versión de Etiología (CQ)">
+                <label title="Sensible: recupera más, con más ruido"><input type="radio" name="etiology_mode" value="sensible" checked /><span>S</span></label>
+                <label title="Específica: recupera menos y más ajustado"><input type="radio" name="etiology_mode" value="especifico" /><span>E</span></label>
+              </div>
+            </div>
+            <div class="filter-button clinical with-toggle" data-base="prognosis">
+              <button type="button" class="filtro-nombre" aria-pressed="false">Pronóstico (CQ)</button>
+              <div class="versions-toggle" role="group" aria-label="Versión de Pronóstico (CQ)">
+                <label title="Sensible: recupera más, con más ruido"><input type="radio" name="prognosis_mode" value="sensible" checked /><span>S</span></label>
+                <label title="Específica: recupera menos y más ajustado"><input type="radio" name="prognosis_mode" value="especifico" /><span>E</span></label>
+              </div>
+            </div>
+            <div class="filter-button clinical with-toggle" data-base="treatment">
+              <button type="button" class="filtro-nombre" aria-pressed="false">Tratamiento (CQ)</button>
+              <div class="versions-toggle" role="group" aria-label="Versión de Tratamiento (CQ)">
+                <label title="Sensible: recupera más, con más ruido"><input type="radio" name="treatment_mode" value="sensible" checked /><span>S</span></label>
+                <label title="Específica: recupera menos y más ajustado"><input type="radio" name="treatment_mode" value="especifico" /><span>E</span></label>
+              </div>
+            </div>
+            <div class="filter-button clinical with-toggle" data-base="predictors">
+              <button type="button" class="filtro-nombre" aria-pressed="false">Predictores de tratamiento</button>
+              <div class="versions-toggle" role="group" aria-label="Versión de Predictores de tratamiento">
+                <label title="Sensible: recupera más, con más ruido"><input type="radio" name="predictors_mode" value="sensible" checked /><span>S</span></label>
+                <label title="Específica: recupera menos y más ajustado"><input type="radio" name="predictors_mode" value="especifico" /><span>E</span></label>
+              </div>
+            </div>
+            <button type="button" class="filter-button clinical" aria-pressed="false" data-type="surgery_ae">Efectos adversos de la cirugía</button>
+            <button type="button" class="filter-button clinical" aria-pressed="false" data-type="devices_ae">Efectos adversos de dispositivos</button>
+            <button type="button" class="filter-button clinical" aria-pressed="false" data-type="drugs_ae">Efectos adversos de medicamentos</button>
+            <button type="button" class="filter-button clinical" aria-pressed="false" data-type="car_t">Terapias CAR-T</button>
+            <button type="button" class="filter-button clinical" aria-pressed="false" data-type="deprescription">Deprescripción</button>
+            <button type="button" class="filter-button clinical" aria-pressed="false" data-type="simulation_clinical">Simulación clínica</button>
+            <button type="button" class="filter-button clinical" aria-pressed="false" data-type="clinical_examination">Exploración clínica</button>
+            <button type="button" class="filter-button clinical" aria-pressed="false" data-type="NNT_NNH">NNT y NNH</button>
+            <button type="button" class="filter-button clinical" aria-pressed="false" data-type="mortality">Mortalidad</button>
+            </div>
+          </div>
+        </section>
+        <section class="filter-category scope" data-grupo="scope">
+          <div class="category-header">
+            <h3 class="category-title">
+              <button type="button" class="grupo-plegar" aria-expanded="true" aria-controls="grupo-scope">
+                <span>Ámbito y población</span>
+                <span class="grupo-activos" data-activos="scope"></span>
+                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+              </button>
+            </h3>
+          </div>
+          <div class="grupo-cuerpo" id="grupo-scope">
+            <div class="grupo-nota">
+              <span>Dónde o en quién</span>
+              <label class="operator-selector">Al elegir varios
+                <select class="category-operator" data-category="scope">
+                  <option value="OR" selected>basta con uno (OR)</option>
+                  <option value="AND">exigir todos (AND)</option>
+                </select>
+              </label>
+            </div>
+            <div class="filter-buttons-container">
+            <div class="filter-button scope with-toggle" data-base="ai">
+              <button type="button" class="filtro-nombre" aria-pressed="false">IA generativa</button>
+              <div class="versions-toggle" role="group" aria-label="Versión de IA generativa">
+                <label title="Sensible: recupera más, con más ruido"><input type="radio" name="ai_mode" value="sensible" checked /><span>S</span></label>
+                <label title="Específica: recupera menos y más ajustado"><input type="radio" name="ai_mode" value="especifico" /><span>E</span></label>
+              </div>
+            </div>
+            <div class="filter-button scope with-toggle" data-base="palliative">
+              <button type="button" class="filtro-nombre" aria-pressed="false">Cuidados paliativos</button>
+              <div class="versions-toggle" role="group" aria-label="Versión de Cuidados paliativos">
+                <label title="Sensible: recupera más, con más ruido"><input type="radio" name="palliative_mode" value="sensible" checked /><span>S</span></label>
+                <label title="Específica: recupera menos y más ajustado"><input type="radio" name="palliative_mode" value="especifico" /><span>E</span></label>
+              </div>
+            </div>
+            <div class="filter-button scope with-toggle" data-base="primary">
+              <button type="button" class="filtro-nombre" aria-pressed="false">Atención Primaria</button>
+              <div class="versions-toggle" role="group" aria-label="Versión de Atención Primaria">
+                <label title="Sensible: recupera más, con más ruido"><input type="radio" name="primary_mode" value="sensible" checked /><span>S</span></label>
+                <label title="Específica: recupera menos y más ajustado"><input type="radio" name="primary_mode" value="especifico" /><span>E</span></label>
+              </div>
+            </div>
+            <div class="filter-button scope with-toggle" data-base="safety">
+              <button type="button" class="filtro-nombre" aria-pressed="false">Seguridad del paciente</button>
+              <div class="versions-toggle" role="group" aria-label="Versión de Seguridad del paciente">
+                <label title="Sensible: recupera más, con más ruido"><input type="radio" name="safety_mode" value="sensible" checked /><span>S</span></label>
+                <label title="Específica: recupera menos y más ajustado"><input type="radio" name="safety_mode" value="especifico" /><span>E</span></label>
+              </div>
+            </div>
+            <button type="button" class="filter-button scope" aria-pressed="false" data-type="pearls">Perlas clínicas</button>
+            <button type="button" class="filter-button scope" aria-pressed="false" data-type="perspective">Perspectiva del paciente</button>
+            <button type="button" class="filter-button scope" aria-pressed="false" data-type="nursing">Revistas de enfermería</button>
+            <button type="button" class="filter-button scope" aria-pressed="false" data-type="humans">Humanos</button>
+            <div class="filter-button scope with-toggle" data-base="geriatrics">
+              <button type="button" class="filtro-nombre" aria-pressed="false">Geriatría</button>
+              <div class="versions-toggle" role="group" aria-label="Versión de Geriatría">
+                <label title="Sensible: recupera más, con más ruido"><input type="radio" name="geriatrics_mode" value="sensible" checked /><span>S</span></label>
+                <label title="Específica: recupera menos y más ajustado"><input type="radio" name="geriatrics_mode" value="especifico" /><span>E</span></label>
+              </div>
+            </div>
+            <button type="button" class="filter-button scope" aria-pressed="false" data-type="pediatrics">Pediatría</button>
+            <button type="button" class="filter-button scope" aria-pressed="false" data-type="adults">Personas adultas</button>
+            <button type="button" class="filter-button scope" aria-pressed="false" data-type="ocde">Países OCDE</button>
+            <button type="button" class="filter-button scope" aria-pressed="false" data-type="spanish">Publicaciones españolas</button>
+            <div class="filter-button scope with-toggle" data-base="economic">
+              <button type="button" class="filtro-nombre" aria-pressed="false">Evaluaciones económicas</button>
+              <div class="versions-toggle" role="group" aria-label="Versión de Evaluaciones económicas">
+                <label title="Sensible: recupera más, con más ruido"><input type="radio" name="economic_mode" value="sensible" checked /><span>S</span></label>
+                <label title="Específica: recupera menos y más ajustado"><input type="radio" name="economic_mode" value="especifico" /><span>E</span></label>
+              </div>
+            </div>
+            </div>
+          </div>
+        </section>
+        </div>
+        <section class="filter-category journals" data-grupo="journals">
+          <div class="category-header">
+            <h3 class="category-title">
+              <button type="button" class="grupo-plegar" aria-expanded="false" aria-controls="grupo-journals">
+                <span>Revistas por especialidad</span>
+                <span class="grupo-activos" data-activos="journals"></span>
+                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+              </button>
+            </h3>
+            <!-- «N en revistas seleccionadas, de M en total»: counters-buscar-pubmed.js -->
+            <span id="journalsResultCounter" class="search-count-display-container" style="display: none;">
+              <span id="journalsCounterText"></span>
+            </span>
+          </div>
+          <div class="grupo-cuerpo" id="grupo-journals" hidden>
+            <div class="grupo-nota">
+              <span>Las revistas más citadas de cada especialidad, según el índice h5 de Google Scholar. Puedes elegir varias: se suman.</span>
+              <label class="revistas-buscar">Buscar especialidad
+                <input type="search" id="buscarRevistas" autocomplete="off" spellcheck="false" placeholder="cardiología, dolor…" />
+              </label>
+            </div>
+            <div class="journals-grid">
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_top_publications">Las más citadas</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_primary_health_care">Atención Primaria</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_cardiology">Cardiología</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_oncology">Oncología</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_neurology">Neurología</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_psychiatry">Psiquiatría</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_pediatric_medicine">Pediatría</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_endocrinology">Endocrinología</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_gastroenterology_hepatology">Digestivo y hepatología</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_pulmonology">Neumología</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_rheumatology">Reumatología</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_dermatology">Dermatología</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_immunology">Inmunología</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_hematology">Hematología</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_diabetes">Diabetes</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_surgery">Cirugía</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_emergency_medicine">Urgencias</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_critical_care">Cuidados intensivos</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_communicable_diseases">Enfermedades infecciosas</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_epidemiology">Epidemiología</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_public_health">Salud pública</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_nursing">Enfermería</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_radiology_medical_imaging">Radiología</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_pathology">Anatomía patológica</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_pharmacology_pharmacy">Farmacología y farmacia</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_genetics_genomics">Genética</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_gerontology_geriatric_medicine">Geriatría</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_rehabilitation_therapy">Rehabilitación</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_nutrition_science">Nutrición</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_physical_education_sports_medicine">Medicina del deporte</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_pain_pain_management">Dolor</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_hospice_palliative_care">Cuidados paliativos</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_neurosurgery">Neurocirugía</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_orthopedic_medicine_surgery">Traumatología y ortopedia</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_ophthalmology_optometry">Oftalmología y optometría</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_otolaryngology">Otorrinolaringología</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_dentistry">Odontología</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_gynecology_obstetrics">Ginecología y obstetricia</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_urology_nephrology">Urología y nefrología</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_anesthesiology">Anestesiología</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_psychology">Psicología</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_bioethics">Bioética</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_medical_informatics">Informática médica</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_tropical_medicine_parasitology">Medicina tropical</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_transplantation">Trasplantes</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_toxicology">Toxicología</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_virology">Virología</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_addiction">Adicciones</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_obesity">Obesidad</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_aids_hiv">VIH y sida</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_molecular_biology">Biología molecular</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_health_medical_sciences_general">Medicina general e investigación</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_pregnancy_childbirth">Embarazo y parto</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_vascular_medicine">Medicina vascular</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_child_adolescent_psychology">Psicología infantil y adolescente</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_reproductive_health">Salud reproductiva</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_alternative_traditional_medicine">Medicina alternativa y tradicional</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_developmental_disabilities">Discapacidad del desarrollo</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_clinical_laboratory_science">Laboratorio clínico</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_physiology">Fisiología</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_social_psychology">Psicología social</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_forensic_science">Medicina legal y forense</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_medical_education">Educación médica</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_heart_thoracic_surgery">Cirugía cardiotorácica</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_oral_maxillofacial_surgery">Cirugía maxilofacial</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_audiology_speech_language_pathology">Audiología y logopedia</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_nuclear_medicine_radiotherapy_molecular_imaging">Medicina nuclear y radioterapia</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_biomedical_technology">Tecnología biomédica</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_medicinal_chemistry">Química médica</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_natural_medicines_medicinal_plants">Plantas medicinales</button>
+            <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_plastic_reconstructive_surgery">Cirugía plástica</button>
+            </div>
+            <p class="revistas-nada" id="revistasNada" role="status"></p>
+          </div>
+        </section>
+      </section>
 
-      <div class="info-section">
-        <h2 class="info-title">
-          <i class="fas fa-info-circle"></i>
-          Cómo funciona
-        </h2>
-        <ul class="info-text info-lista">
-          <li><strong>Banco de preguntas:</strong> un catálogo por capítulos de preguntas de consulta ya preparadas, y otras
-            generales que puedes aplicar a tu tema. Los temas se buscan por las palabras del título (<code>[ti]</code>) o por
-            su descriptor MeSH como tema principal (<code>[majr]</code>): las primeras encuentran lo que aún no está
-            indizado; el descriptor, lo que lo dice con otras palabras. La cifra abre los artículos en PubMed; la pregunta se carga aquí para que la ajustes.
-            Son un punto de partida: revisa la consulta antes de usarla en un trabajo.</li>
-          <li><strong>Escribir:</strong> Enter lanza la búsqueda y Mayús+Enter salta de línea. Las líneas que
-            empiezan por <code>#</code> son notas tuyas y no se buscan. Para afinar, consulta los descriptores en
-            <a href="https://www.ncbi.nlm.nih.gov/mesh" target="_blank" rel="noopener">MeSH Database</a>.</li>
-          <li><strong>Combinar filtros:</strong> dentro de una categoría se suman (<strong>OR</strong>: más resultados),
-            salvo que cambies su operador a <strong>AND</strong>. Entre categorías distintas se cruzan
-            (<strong>AND</strong>: menos resultados). La frase bajo la caja dice cómo ha quedado y, con dos filtros
-            de una categoría, cuántos artículos da cada opción.</li>
-          <li><strong>S y E:</strong> la versión sensible recupera más artículos, con más ruido; la específica, menos y
-            más ajustados. En GPC, S es la versión amplia de la CADTH, que trae también los artículos que mencionan guías; E, la estándar, que las busca sobre todo en el título y el tipo de publicación. <strong>CQ</strong> son los filtros de Clinical Queries de PubMed.</li>
-          <li><strong>Orden:</strong> «Más recientes» pone primero lo último que ha entrado en PubMed; «Best match», lo que su algoritmo calcula como más relevante, que favorece lo que más se ha consultado.</li>
-          <li><strong>Cifras por filtro</strong> (icono del ojo): cuántos artículos tendría tu búsqueda con cada filtro puesto.</li>
-          <li><strong>Trending:</strong> el número pequeño dice cuántos artículos de tu búsqueda están recibiendo más visitas de lo habitual en PubMed.
-            Púlsalo para quedarte solo con ellos. Mide atención, no calidad. PubMed marca unos 1.000 artículos cada vez, de todos los temas: en una búsqueda concreta lo normal es que haya 0 o muy pocos.</li>
-          <li><strong>De dónde salen las cifras:</strong> tu navegador las pide a PubMed en el momento y las conserva cinco minutos. Son las mismas con clave de NCBI o sin
-            ella; con la tuya llegan antes y no compartes el cupo con el resto de tu conexión. La llave bajo la caja dice cuál se está usando.</li>
-          <li><strong>Atrás y adelante:</strong> cada cambio en tu búsqueda es un paso. Vuelve a cualquiera con las flechas bajo
-            la caja o con las del navegador, también después de «Limpiar» o de recargar. Los guarda el navegador con la
-            pestaña, notas incluidas, y normalmente se pierden al cerrarla. Para conservar una búsqueda, guárdala o copia su
-            enlace.</li>
-          <li><strong>Guardar:</strong> las búsquedas quedan en «Mis búsquedas», con sus
-            artículos de hoy. Ahí se abren, se borran, se exportan y se importan. Se quedan solo en este navegador y se pierden si borras sus datos. Con Exportar e Importar haces una copia o las llevas a otro dispositivo.</li>
-          <li><strong>Copiar enlace:</strong> crea una dirección que abre esta misma búsqueda en otro equipo, para
-            enviarla o ponerla en una clase. Quien la reciba verá tus términos. Los filtros se actualizan: si la
-            consulta ya no fuera la misma, la página lo avisa. Para citarla en un trabajo, copia también la
-            consulta final, que no cambia.</li>
-          <li><strong>Análisis de resultados:</strong> qué tipos de estudio hay, qué deja fuera cada filtro y cómo
-            evoluciona el tema. Describe el conjunto; no valora la calidad de los artículos.</li>
-          <li><strong>Asistente ChatGPT:</strong> se abre en otra pestaña y ayuda a proponer términos.</li>
-        </ul>
-      </div>
+
+      <section class="info-section" id="comoFunciona" aria-labelledby="comoTitulo">
+        <h2 class="info-title" id="comoTitulo">Cómo funciona</h2>
+        <p>Pulsa lo que quieras aclarar. Para aprender a buscar mejor, lee los <a href="/buscar-pubmed-tips.html">consejos avanzados para PubMed</a>.</p>
+        <div class="info-temas">
+          <details>
+            <summary>Banco de preguntas</summary>
+            <p>Un catálogo por capítulos de preguntas de consulta ya preparadas, y otras generales que puedes aplicar a tu tema. Los temas se buscan por las palabras del título (<code>[ti]</code>) o por su descriptor MeSH como tema principal (<code>[majr]</code>): las primeras encuentran lo que aún no está indizado; el descriptor, lo que lo dice con otras palabras. La cifra abre los artículos en PubMed; la pregunta se carga aquí para que la ajustes. Son un punto de partida: revisa la consulta antes de usarla en un trabajo.</p>
+          </details>
+          <details>
+            <summary>Escribir</summary>
+            <p>Enter lanza la búsqueda y Mayús+Enter salta de línea. Las líneas que empiezan por <code>#</code> son notas tuyas y no se buscan. Para afinar, consulta los descriptores en <a href="https://www.ncbi.nlm.nih.gov/mesh" target="_blank" rel="noopener">MeSH Database</a>.</p>
+          </details>
+          <details>
+            <summary>Combinar filtros</summary>
+            <p>Dentro de una categoría se suman (<strong>OR</strong>: más resultados), salvo que elijas «exigir todos» (<strong>AND</strong>). Entre categorías distintas se cruzan (<strong>AND</strong>: menos resultados). La frase bajo la caja dice cómo ha quedado y, con dos filtros de una categoría, cuántos artículos da cada opción.</p>
+          </details>
+          <details>
+            <summary>S y E</summary>
+            <p>La versión sensible recupera más artículos, con más ruido; la específica, menos y más ajustados. En «Guías de práctica clínica», S es la versión amplia de la CADTH, que trae también los artículos que mencionan guías; E, la estándar, que las busca sobre todo en el título y el tipo de publicación. <strong>CQ</strong> son los filtros de Clinical Queries de PubMed.</p>
+          </details>
+          <details>
+            <summary>Orden</summary>
+            <p>«Más recientes» pone primero lo último que ha entrado en PubMed; «Best match», lo que su algoritmo calcula como más relevante, que favorece lo que más se ha consultado.</p>
+          </details>
+          <details>
+            <summary>Cifras por filtro</summary>
+            <p>Cuántos artículos tendría tu búsqueda con cada filtro puesto.</p>
+          </details>
+          <details>
+            <summary>Trending</summary>
+            <p>El número pequeño dice cuántos artículos de tu búsqueda están recibiendo más visitas de lo habitual en PubMed. Púlsalo para quedarte solo con ellos. Mide atención, no calidad. PubMed marca unos 1.000 artículos cada vez, de todos los temas: en una búsqueda concreta lo normal es que haya 0 o muy pocos.</p>
+          </details>
+          <details>
+            <summary>De dónde salen las cifras</summary>
+            <p>Tu navegador las pide a PubMed en el momento y las conserva cinco minutos. Son las mismas con clave de NCBI o sin ella; con la tuya llegan antes y no compartes el cupo con el resto de tu conexión. La llave que hay sobre los filtros dice cuál se está usando.</p>
+          </details>
+          <details>
+            <summary>Atrás y adelante</summary>
+            <p>Cada cambio en tu búsqueda es un paso. Vuelve a cualquiera con las flechas bajo la caja o con las del navegador, también después de «Limpiar» o de recargar. Los guarda el navegador con la pestaña, notas incluidas, y normalmente se pierden al cerrarla. Para conservar una búsqueda, guárdala o copia su enlace.</p>
+          </details>
+          <details>
+            <summary>Guardar</summary>
+            <p>Las búsquedas quedan en «Mis búsquedas», con sus artículos de hoy. Ahí se abren, se borran, se exportan y se importan. Se quedan solo en este navegador y se pierden si borras sus datos. Con Exportar e Importar haces una copia o las llevas a otro dispositivo.</p>
+          </details>
+          <details>
+            <summary>Copiar enlace</summary>
+            <p>Crea una dirección que abre esta misma búsqueda en otro equipo, para enviarla o ponerla en una clase. Quien la reciba verá tus términos. Los filtros se actualizan: si la consulta ya no fuera la misma, la página lo avisa. Para citarla en un trabajo, copia también la consulta final, que no cambia.</p>
+          </details>
+          <details>
+            <summary>Análisis de resultados</summary>
+            <p>Qué tipos de estudio hay, qué dejan fuera tus filtros y cómo evoluciona el tema. Describe el conjunto; no valora la calidad de los artículos.</p>
+          </details>
+          <details>
+            <summary>Asistente ChatGPT</summary>
+            <p>Se abre en otra pestaña y ayuda a proponer términos.</p>
+          </details>
+          <details>
+            <summary>Detalles de los filtros</summary>
+            <p>Con ese botón puesto, pulsar un filtro enseña qué busca, de dónde sale y, si consta, cuánto acierta. No lo añade a tu búsqueda hasta que lo pidas en su ficha.</p>
+          </details>
+          <details>
+            <summary>Copiar la consulta</summary>
+            <p>La consulta literal se ve plegada, pero «Copiar consulta» la lleva entera. Sirve para pegarla en PubMed o en la metodología de un trabajo, con la fecha en que la lanzaste.</p>
+          </details>
+        </div>
+      </section>
 
       <!-- Lo escribe tests/buscar-pubmed/novedades.mjs --sellar; la fuente es buscar-pubmed-novedades.html -->
-      <p class="pie-version" id="pieVersion" data-filtros="ae0880af">Versión 4.8 · <span>Filtros del 01/01/2027</span> ·
+      <p class="pie-version" id="pieVersion" data-filtros="ae0880af">Versión 4.9 · <span>Filtros del 01/01/2027</span> ·
         <a href="buscar-pubmed-novedades.html" target="_blank" rel="noopener">Novedades</a></p>
     </div>
   </main>
 
   <include src="footer.html"></include>
   <script src="/assets/js/include.js"></script>
-  <script src="https://unpkg.com/intro.js/minified/intro.min.js"></script>
   <script src="/assets/js/enlace-buscar-pubmed.js?v=20261231-2"></script>
 
   <script>
@@ -681,8 +593,6 @@ filtros estructurados para profesionales sanitarios
       var finalQueryBox = document.getElementById("finalQuery");
       var dateRange = document.getElementById("dateRange");
       var sortMode = document.getElementById("sortMode");
-      /*         var internalOperator = document.getElementById("internalOperator");
-       */
       var activeFilters = new Set();
       // Trending · PubMed: modificador global, no un filtro de categoría. Se añade con AND a toda la
       // consulta; dentro de una categoría quedaría unido con OR y recuperaría la unión, no la intersección.
@@ -1015,9 +925,7 @@ filtros estructurados para profesionales sanitarios
           }
           if (metadata.journals && Array.isArray(metadata.journals)) {
             parts.push(""); // Línea en blanco
-            metadata.journals.forEach((journal) => {
-              parts.push(`• ${journal}`);
-            });
+            parts.push(metadata.journals.map((journal) => `• ${journal}`).join("\n"));
           }
           if (metadata.source) {
             parts.push(""); // Línea en blanco
@@ -1076,6 +984,8 @@ filtros estructurados para profesionales sanitarios
           document.querySelector(`.filter-button[data-base="${id.replace(/_(sensible|especifico)$/, "")}"]`);
       }
       // "S", "E" o nada, si el filtro no tiene dos versiones
+      // Donde está escrito el nombre: en el propio botón o, si tiene dos versiones, en el que va junto a S y E
+      const nombreEn = (btn) => btn.querySelector(".filtro-nombre") ?? btn;
       const versionDe = (id) => (botonDeFiltro(id)?.dataset.base ? (id.endsWith("_especifico") ? "E" : "S") : "");
 
       // Límite de fecha escrito dentro de un filtro. Se lee
@@ -1095,12 +1005,13 @@ filtros estructurados para profesionales sanitarios
         document.querySelectorAll(".filter-button").forEach(function (btn) {
           const radio = btn.querySelector('input[type="radio"]:checked');
           const limite = limiteDeFecha(radio ? idDeVersion(btn, radio.value) : btn.dataset.type);
-          let marca = [...btn.childNodes].find((n) => n.esLimiteDeFecha);
+          const rotulo = nombreEn(btn);
+          let marca = [...rotulo.childNodes].find((n) => n.esLimiteDeFecha);
           if (!marca && !limite) return;
           if (!marca) {
             marca = document.createTextNode("");
             marca.esLimiteDeFecha = true;
-            btn.insertBefore(marca, btn.firstChild.nextSibling);
+            rotulo.insertBefore(marca, rotulo.firstChild.nextSibling);
           }
           marca.textContent = limite;
         });
@@ -1121,7 +1032,8 @@ filtros estructurados para profesionales sanitarios
       async function descargarFiltro(url) {
         for (let intento = 1; ; intento++) {
           try {
-            const r = await fetch(url);
+            // Con plazo: una descarga que no contesta dejaría esperando a los enlaces y al historial
+            const r = await fetch(url, { signal: AbortSignal.timeout(12000) });
             if (!r.ok) throw new Error("HTTP " + r.status);
             return await r.text();
           } catch (error) {
@@ -1134,67 +1046,60 @@ filtros estructurados para profesionales sanitarios
       // Única descarga de los filtros: los contadores esperan a esta (window.filtrosCargados).
       function cargarFiltros() {
         var promises = [];
-        Object.keys(categories).forEach(function (cat) {
-          categories[cat].forEach(function (id) {
-            var url =
-              "https://ernestobarrera.github.io/pubmed-filters/filters/" +
-              cat +
-              "/" +
-              id +
-              ".txt";
-            var prom = descargarFiltro(url)
-              .then(function (txt) {
-                // Separar contenido del filtro y metadatos
-                const [filter, metadataStr] = txt.split(
-                  "@@@FILTER_METADATA@@@"
-                );
-
-                // Procesar solo el contenido del filtro, ignorando líneas vacías y las que empiezan con "#"
-                const cleanedFilter = filter
-                  .split("\n")
-                  .filter((line) => line.trim() && !line.trim().startsWith("#"))
-                  .join(" ");
-
-                filterMap[id] = cleanedFilter.trim(); // Guardar el filtro limpio
-                if (filterMap[id]) filtrosFallidos.delete(id);
-                else filtrosFallidos.add(id); // Fichero vacío: tampoco hay filtro que aplicar
-                // Pulsado antes de llegar su fichero: entra ahora en la consulta, y lo que se ve la sigue
-                if (activeFilters.has(id)) {
-                  mostrarQueryFinal();
-                  window.triggerPubMedCounterUpdate?.();
-                }
-
-                // Parsear los metadatos si existen
-                if (metadataStr) {
-                  try {
-                    const metadata = JSON.parse(metadataStr.trim());
-                    const tooltipContent = formatTooltipContent(metadata);
-                    filterTooltips[id] = [
-                      NOTAS_FILTRO[id],
-                      limiteDeFecha(id) && "Este filtro lleva dentro su propio límite de fecha<strong>" + limiteDeFecha(id) + "</strong>, aunque Fecha diga «Sin Filtro».",
-                      tooltipContent,
-                    ].filter(Boolean).join("<br><br>");
-                  } catch (e) {
-                    console.warn(`Error parseando metadata para ${id}:`, e);
-                  }
-                }
-              })
-              .catch(function (error) {
-                console.error("Error cargando filtro:", url, error); // Debugging
-                filterMap[id] = "";
-                filtrosFallidos.add(id);
-              });
-            promises.push(prom);
-          });
-        });
+        Object.values(categories).flat().forEach((id) => promises.push(descargarYGuardar(id)));
         return Promise.all(promises);
       }
+      function descargarYGuardar(id) {
+        const cat = Object.keys(categories).find((c) => categories[c].includes(id));
+        const url = "https://ernestobarrera.github.io/pubmed-filters/filters/" + cat + "/" + id + ".txt";
+        return descargarFiltro(url)
+          .then(function (txt) {
+            // Separar contenido del filtro y metadatos
+            const [filter, metadataStr] = txt.split(
+              "@@@FILTER_METADATA@@@"
+            );
 
-      // 4. Inicialización de tooltips
+            // Procesar solo el contenido del filtro, ignorando líneas vacías y las que empiezan con "#"
+            const cleanedFilter = filter
+              .split("\n")
+              .filter((line) => line.trim() && !line.trim().startsWith("#"))
+              .join(" ");
+
+            filterMap[id] = cleanedFilter.trim(); // Guardar el filtro limpio
+            if (filterMap[id]) filtrosFallidos.delete(id);
+            else filtrosFallidos.add(id); // Fichero vacío: tampoco hay filtro que aplicar
+            // Pulsado antes de llegar su fichero: entra ahora en la consulta, y lo que se ve la sigue
+            if (activeFilters.has(id)) {
+              mostrarQueryFinal();
+              window.triggerPubMedCounterUpdate?.();
+            }
+
+            // Parsear los metadatos si existen
+            if (metadataStr) {
+              try {
+                const metadata = JSON.parse(metadataStr.trim());
+                const tooltipContent = formatTooltipContent(metadata);
+                filterTooltips[id] = [
+                  NOTAS_FILTRO[id],
+                  limiteDeFecha(id) && "Este filtro lleva dentro su propio límite de fecha<strong>" + limiteDeFecha(id) + "</strong>, aunque Fecha diga «Sin Filtro».",
+                  tooltipContent,
+                ].filter(Boolean).join("<br><br>");
+              } catch (e) {
+                console.warn(`Error parseando metadata para ${id}:`, e);
+              }
+            }
+          })
+          .catch(function (error) {
+            console.error("Error cargando filtro:", url, error); // Debugging
+            filterMap[id] = "";
+            filtrosFallidos.add(id);
+          });
+      }
+
+      // 4. Con los filtros ya descargados
       const filtrosCargados = cargarFiltros();
       window.filtrosCargados = filtrosCargados;
       filtrosCargados.then(() => {
-
         pintarLimitesDeFecha();
         avisarFiltrosPosteriores();
         document
@@ -1203,95 +1108,10 @@ filtros estructurados para profesionales sanitarios
 
         // Un filtro que no se pudo descargar se marca en su botón y, si ya estaba activo (búsqueda
         // recuperada), se avisa junto a la consulta.
-        filtrosFallidos.forEach(function (id) {
-          const btn = botonDeFiltro(id), version = versionDe(id);
-          if (!btn) return;
-          btn.classList.add("filter-failed");
-          btn.title = "No se pudo cargar este filtro" + (version ? " (versión " + version + ")" : "") + ": si lo activas, no entrará en la consulta.";
-        });
+        pintarFallidos();
         mostrarQueryFinal();
-
-        document
-          .querySelectorAll(".filter-button")
-          .forEach(function (button) {
-            let id;
-            if (button.classList.contains("with-toggle")) {
-              // Para botones con toggle, la versión S
-              id = idDeVersion(button, "sensible");
-            } else {
-              // Para botones sin toggle, usar el ID tipo
-              id = button.dataset.type;
-            }
-
-            if (filterTooltips[id]) {
-              button.setAttribute("data-tippy-content", filterTooltips[id]);
-              tippy(button, {
-                content: filterTooltips[id],
-                placement: "auto", // Cambiado de 'top' a 'auto' para mejor posicionamiento
-
-                placement: "top",
-                arrow: true,
-                theme: "custom",
-                animation: "shift-away",
-                delay: [200, 0],
-                maxWidth: 400,
-                allowHTML: true, // Añadimos esta línea para permitir HTML en el contenido
-                trigger: "mouseenter",
-                onShow(instance) {
-                  return infoModeActive;
-                },
-              });
-            }
-          });
-
-        // Manejar el toggle de información
-        const infoModeToggle = document.getElementById("infoModeToggle");
-        let infoModeActive = false;
-
-        // Definir las funciones de mostrar/ocultar fuera para poder removerlas
-        function showTooltip(event) {
-          const tippyInstance = event.currentTarget._tippy;
-          if (tippyInstance) {
-            tippyInstance.show();
-          }
-        }
-
-        function hideTooltip(event) {
-          const tippyInstance = event.currentTarget._tippy;
-          if (tippyInstance) {
-            tippyInstance.hide();
-          }
-        }
-
-        infoModeToggle.addEventListener("click", () => {
-          infoModeActive = !infoModeActive;
-
-          // Cambiar estilo del botón
-          infoModeToggle.style.background = infoModeActive
-            ? "var(--accent-color)"
-            : "var(--card-bg)";
-          infoModeToggle.style.color = infoModeActive
-            ? "var(--primary-bg)"
-            : "var(--text-primary)";
-
-          // Activar/desactivar tooltips
-          document.querySelectorAll(".filter-button").forEach((button) => {
-            const tippyInstance = button._tippy;
-            if (tippyInstance) {
-              if (infoModeActive) {
-                button.addEventListener("mouseenter", showTooltip);
-                button.addEventListener("mouseleave", hideTooltip);
-              } else {
-                button.removeEventListener("mouseenter", showTooltip);
-                button.removeEventListener("mouseleave", hideTooltip);
-                tippyInstance.hide(); // Ocultar tooltip si está visible
-              }
-            }
-          });
-        });
       });
 
-      // ---> NUEVA FUNCIÓN CENTRALIZADA PARA ACTUALIZAR EL CONTADOR <---
       function updateFilterCounterDisplay() {
         const buttonFilterCount = activeFilters.size; // Número de filtros de botón activos
         const isDateFilterActive = dateRange.value !== ""; // ¿Hay un filtro de fecha seleccionado? (' !== "" ' significa que cualquier opción excepto "Sin Filtro" está seleccionada)
@@ -1303,18 +1123,18 @@ filtros estructurados para profesionales sanitarios
         // Actualiza el texto del contador
         filterCount.textContent = totalActiveFilters;
 
-        // Resalta el contador si hay 1 o más filtros activos
-        if (totalActiveFilters > 0) {
-          filterCount.classList.add("highlighted");
-        } else {
-          filterCount.classList.remove("highlighted");
-        }
-      }
-      // ---> FIN NUEVA FUNCIÓN <---
+        filterCount.classList.toggle("highlighted", totalActiveFilters > 0);
 
-      // 5. Event Listeners básicos (MODIFICADOS)
-      // ... resto del script ...
-      // 5. Event Listeners básicos (REEMPLAZO CONSERVADOR)
+        document.querySelectorAll(".filter-button").forEach((btn) =>
+          nombreEn(btn).setAttribute("aria-pressed", String(btn.classList.contains("active"))));
+        // Un grupo plegado dice qué lleva puesto
+        document.querySelectorAll("[data-activos]").forEach((el) => {
+          const puestos = categories[el.dataset.activos].filter((f) => activeFilters.has(f));
+          el.textContent = !puestos.length ? "" : puestos.length === 1 ? window.etiquetaFiltro(puestos[0]) : puestos.length + " activos";
+        });
+      }
+
+      // 5. Event Listeners básicos
 
       // Listener para searchTerm (Input) - Solo para mostrar query.
       // (La actualización de contadores la dispara counters.js con debounce)
@@ -1403,6 +1223,10 @@ filtros estructurados para profesionales sanitarios
             });
           });
         });
+
+      window.quitarFiltro = function (id) {
+        if (activeFilters.has(id)) botonDeFiltro(id)?.click();
+      };
 
       // 8. Configuración de operadores por categoría
       const categoryOperators = {
@@ -1645,7 +1469,7 @@ filtros estructurados para profesionales sanitarios
       window.etiquetaFiltro = function (id) {
         const btn = botonDeFiltro(id), version = versionDe(id);
         if (!btn) return id;
-        const texto = [...btn.childNodes]
+        const texto = [...nombreEn(btn).childNodes]
           .filter((n) => n.nodeType === Node.TEXT_NODE && !n.esLimiteDeFecha)
           .map((n) => n.textContent)
           .join(" ")
@@ -1681,23 +1505,8 @@ filtros estructurados para profesionales sanitarios
         "Se suma con AND a todo lo demás: con revistas de Atención Primaria o de especialidades " +
         "pequeñas puede dejar muy pocos resultados, y con un filtro de fecha solo quedan los " +
         "trending publicados en ese periodo. PubMed marca unos 1.000 artículos cada vez, de todos los temas: lo normal es 0 o muy pocos.";
-      // Sin el CDN de tippy, el título nativo; una excepción aquí cortaría el resto de la inicialización
-      if (typeof tippy !== "function") {
-        btnTrending.title = trendingAyuda;
-      } else tippy(btnTrending, {
-        content: trendingAyuda
-          .replace("Trending · PubMed. ", "<strong>Trending · PubMed</strong><br>")
-          .replace(" Se suma", "<br>Se suma"),
-        placement: "bottom",
-        arrow: true,
-        theme: "custom",
-        animation: "shift-away",
-        delay: [200, 0],
-        maxWidth: 360,
-        allowHTML: true,
-        trigger: "mouseenter focus",
-        touch: ["hold", 500],
-      });
+      btnTrending.title = trendingAyuda;
+      filterTooltips.trending = trendingAyuda;
 
       // PubMed rechaza con un error 400 los enlaces cuya ruta y consulta pasan de 8.192 caracteres
       // (8.223 con el dominio). Medido el 30/12/2026, por HTTP/1.1 y HTTP/2 y con dos contenidos:
@@ -1728,7 +1537,7 @@ filtros estructurados para profesionales sanitarios
           await navigator.clipboard.writeText(consultaLarga);
         } catch {
           document.getElementById("enlaceLargoEstado").textContent =
-            "El navegador no ha dejado copiar. Cierra este aviso, selecciona la consulta del final de la página y cópiala.";
+            "El navegador no ha dejado copiar. Cierra este aviso, pulsa «Ver entera» en la consulta, selecciónala y cópiala.";
           return;
         }
         document.getElementById("enlaceLargoEstado").textContent = "Consulta copiada. Pégala en el buscador de PubMed.";
@@ -1754,9 +1563,15 @@ filtros estructurados para profesionales sanitarios
         var term = searchTerm.value.trim();
         var finalQ = constructQuery(term);
         if (!finalQ) {
-          mostrarToast(
-            "Por favor, introduce un término o selecciona algún filtro."
-          );
+          mostrarToast(filtrosNoAplicados().length
+            ? "No hay nada más que buscar: lo único que has elegido es un filtro que no se ha cargado. Reinténtalo o escribe un tema."
+            : "Por favor, introduce un término o selecciona algún filtro.", undefined, 5000);
+          return;
+        }
+        if (filtrosNoAplicados().length && permitida !== finalQ) {
+          avisoNoAplicados.scrollIntoView({ block: "center" });
+          (avisoNoAplicados.querySelector("button") ?? searchTerm).focus({ preventScroll: true });
+          mostrarToast("Falta un filtro de tu búsqueda. Decide en el aviso si lo reintentas o buscas sin él.", "aviso", 6000);
           return;
         }
         abrirEnPubMed(urlPubMed(finalQ, sortMode.value));
@@ -1770,6 +1585,7 @@ filtros estructurados para profesionales sanitarios
         }
       });
       searchButton.addEventListener("click", hacerBusqueda);
+      window.hacerBusqueda = hacerBusqueda;
 
       // 11. Event listener para reset
       resetButton.addEventListener("click", function () {
@@ -1800,11 +1616,9 @@ filtros estructurados para profesionales sanitarios
         updateFilterCounterDisplay();
 
         mostrarQueryFinal();
-        // ---> AÑADIR ESTA LÍNEA (Opcional) <---
         if (typeof window.triggerPubMedCounterUpdate === "function") {
           window.triggerPubMedCounterUpdate(); // Actualizar contadores a estado inicial
         }
-        // ---> FIN <---
       });
 
       // 12. Operadores de categoría
@@ -1825,20 +1639,57 @@ filtros estructurados para profesionales sanitarios
       function mostrarQueryFinal() {
         var built = constructQuery(searchTerm.value.trim());
         finalQueryBox.textContent = built;
-        var aviso = document.getElementById("filtrosNoAplicados");
-        if (aviso) {
-          var faltan = filtrosNoAplicados().map(window.etiquetaFiltro);
-          aviso.hidden = faltan.length === 0;
-          aviso.textContent = faltan.length
-            ? "⚠ No se pudo cargar " +
-              (faltan.length === 1 ? "el filtro «" + faltan[0] + "»" : "los filtros «" + faltan.join("», «") + "»") +
-              ": está seleccionado pero NO forma parte de la consulta. Recarga la página para reintentarlo."
-            : "";
-        }
+        avisarNoAplicados();
         pintarLimitesDeFecha(); // Limpiar y recuperar cambian S/E sin pulsar el selector
         document.dispatchEvent(new CustomEvent("consulta-cambiada", { detail: { consulta: built } }));
       }
       window.mostrarQueryFinal = mostrarQueryFinal;
+
+      // Un filtro elegido que no ha llegado no está en la consulta. Se dice junto al botón de buscar, con las dos
+      // salidas; y si se busca sin verlo, el primer intento se para aquí.
+      const avisoNoAplicados = document.getElementById("filtrosNoAplicados");
+      let permitida = null; // La consulta que se ha aceptado buscar sin ellos. Si cambia, se vuelve a preguntar
+      function avisarNoAplicados() {
+        const faltan = filtrosNoAplicados();
+        const clave = faltan.join() + faltan.some((f) => filtrosFallidos.has(f));
+        if (avisoNoAplicados.dataset.faltan === clave) return;
+        avisoNoAplicados.dataset.faltan = clave;
+        avisoNoAplicados.hidden = !faltan.length;
+        avisoNoAplicados.textContent = "";
+        if (!faltan.length) return;
+        const uno = faltan.length === 1, nombres = faltan.map(window.etiquetaFiltro).join("», «");
+        if (!faltan.some((f) => filtrosFallidos.has(f))) {
+          avisoNoAplicados.textContent = "Cargando " + (uno ? "el filtro «" : "los filtros «") + nombres + "»: todavía NO forma parte de la consulta.";
+          return;
+        }
+        const boton = (texto, alPulsar) => {
+          const b = Object.assign(document.createElement("button"), { type: "button", textContent: texto });
+          b.addEventListener("click", alPulsar);
+          return b;
+        };
+        avisoNoAplicados.append(
+          "⚠ No se pudo cargar " + (uno ? "el filtro «" : "los filtros «") + nombres + "»: está seleccionado pero NO forma parte de la consulta. ",
+          boton("Reintentar", async function () {
+            this.disabled = true;
+            this.textContent = "Cargando…";
+            await Promise.all(faltan.map(descargarYGuardar));
+            delete avisoNoAplicados.dataset.faltan;
+            pintarFallidos();
+            mostrarQueryFinal();
+            window.triggerPubMedCounterUpdate?.();
+          }), " ",
+          boton(uno ? "Buscar sin él" : "Buscar sin ellos", () => { permitida = constructQuery(searchTerm.value.trim()); hacerBusqueda(); })
+        );
+      }
+      function pintarFallidos() {
+        document.querySelectorAll(".filter-failed").forEach((btn) => { btn.classList.remove("filter-failed"); btn.removeAttribute("title"); });
+        filtrosFallidos.forEach(function (id) {
+          const btn = botonDeFiltro(id), version = versionDe(id);
+          if (!btn) return;
+          btn.classList.add("filter-failed");
+          btn.title = "No se pudo cargar este filtro" + (version ? " (versión " + version + ")" : "") + ": si lo activas, no entrará en la consulta.";
+        });
+      }
 
       // 14. Banco de preguntas y ejemplos: assets/js/banco-buscar-pubmed.js, con estas tres funciones
       window.busquedaEnPantalla = busquedaEnPantalla;
@@ -1899,60 +1750,6 @@ filtros estructurados para profesionales sanitarios
         btnMas.focus();
       });
 
-      // 17. Guía. Solo se abre desde su botón; el detalle que no cabe aquí está en «Cómo funciona».
-      function iniciarTutorial() {
-        if (typeof introJs !== "function") {
-          mostrarToast("No se ha podido cargar la guía. Tienes lo esencial en «Cómo funciona», al final de la página.");
-          return;
-        }
-        introJs()
-          .setOptions({
-            steps: [
-              {
-                element: document.querySelector("#searchTerm"),
-                intro:
-                  "Escribe tu tema <strong>en inglés</strong>. Justo debajo verás cuántos artículos recupera, ya con los filtros aplicados.",
-                position: "bottom",
-              },
-              {
-                element: document.querySelector("#btn_banco"),
-                intro:
-                  "O empieza por una pregunta ya preparada, en español: por capítulos, o aplicada a tu tema. Cada una dice cuántos artículos da.",
-                position: "left",
-              },
-              {
-                element: document.querySelector(".filter-category.methodological"),
-                intro:
-                  "Elige filtros. Dentro de una categoría se suman; entre categorías distintas se cruzan. Donde veas <strong>S</strong> y <strong>E</strong>: S recupera más, E ajusta más.",
-                position: "right",
-              },
-              {
-                element: document.querySelector("#searchButton"),
-                intro:
-                  "Abre la búsqueda en PubMed, en otra pestaña. Al lado puedes limitar la fecha y cambiar el orden.",
-                position: "top",
-              },
-              {
-                element: document.querySelector("#finalQuery"),
-                intro:
-                  "Aquí queda la consulta completa, tal como llega a PubMed. Puedes copiarla para documentar tu búsqueda.",
-                position: "top",
-              },
-            ],
-            overlayOpacity: 0.9,
-            highlightClass: "myHighlight",
-            disableInteraction: true,
-            skipLabel: "Saltar",
-            nextLabel: "Siguiente",
-            prevLabel: "Anterior",
-            doneLabel: "Hecho",
-            showStepNumbers: false,
-            scrollToElement: true,
-            scrollPadding: 1,
-          })
-          .start();
-      }
-      document.getElementById("startTutorialBtn").addEventListener("click", iniciarTutorial);
       // 18. Enlace que lleva la búsqueda dentro. El formato, en assets/js/enlace-buscar-pubmed.js
       const avisoEnlace = document.getElementById("avisoEnlace");
 
@@ -2152,26 +1949,14 @@ filtros estructurados para profesionales sanitarios
 
       // Creamos el div que contendrá el texto de la notificación
       var nuevoToast = document.createElement("div");
-      nuevoToast.style.background = "#ffd700";
-      nuevoToast.style.color = "#1c1e26";
-      nuevoToast.style.padding = "10px 15px";
-      nuevoToast.style.marginBottom = "10px";
-      nuevoToast.style.borderRadius = "8px";
-      nuevoToast.style.boxShadow = "0 2px 6px rgba(0,0,0,0.2)";
-      nuevoToast.style.position = "relative"; // Para posicionar el botón de cierre
+      nuevoToast.className = "toast";
       nuevoToast.textContent = mensaje;
 
       // Creamos un botón de cierre manual
       var closeBtn = document.createElement("button");
-      closeBtn.textContent = "X";
-      closeBtn.style.position = "absolute";
-      closeBtn.style.top = "5px";
-      closeBtn.style.right = "10px";
-      closeBtn.style.border = "none";
-      closeBtn.style.background = "transparent";
-      closeBtn.style.color = "#1c1e26";
-      closeBtn.style.cursor = "pointer";
-      closeBtn.style.fontWeight = "bold";
+      closeBtn.type = "button";
+      closeBtn.textContent = "×";
+      closeBtn.setAttribute("aria-label", "Cerrar el aviso");
 
       // Evento para cerrar manualmente la notificación
       closeBtn.addEventListener("click", function () {
@@ -2257,9 +2042,7 @@ filtros estructurados para profesionales sanitarios
         const hasKey = window.ApiKeyManager.hasApiKey();
 
         if (hasKey) {
-          statusIcon.className = "status-icon";
-          statusIcon.style.cssText =
-            "width: 12px; height: 12px; border-radius: 50%; display: inline-block; background: #4caf50; box-shadow: 0 0 8px #4caf50;";
+          statusIcon.className = "status-icon con-clave";
           statusText.textContent = "Clave guardada en este navegador";
           apiBenefits.style.display = "none";
           apiKeyExisting.style.display = "block";
@@ -2267,8 +2050,6 @@ filtros estructurados para profesionales sanitarios
             "Actualizar API Key";
         } else {
           statusIcon.className = "status-icon";
-          statusIcon.style.cssText =
-            "width: 12px; height: 12px; border-radius: 50%; display: inline-block; background: #ff9800; box-shadow: 0 0 8px #ff9800;";
           statusText.textContent =
             "Sin clave: las cifras funcionan igual, hasta 3 por segundo";
           apiBenefits.style.display = "block";
@@ -2568,75 +2349,38 @@ filtros estructurados para profesionales sanitarios
         <div id="apiKeyForm">
           <label for="apiKeyInput">
             <strong>API Key de NCBI:</strong>
-            <a href="https://account.ncbi.nlm.nih.gov/settings/" target="_blank" style="
-                  margin-left: 10px;
-                  color: #ffd700;
-                  text-decoration: underline;
-                  font-size: 0.9em;
-                ">
+            <a href="https://account.ncbi.nlm.nih.gov/settings/" target="_blank" rel="noopener">
               Consulta tu API Key
             </a>
           </label>
-          <div style="position: relative">
-            <input type="password" id="apiKeyInput" placeholder="Ingresa tu API Key de NCBI (36-40 caracteres)"
-              style="width: 100%; padding-right: 40px" />
-            <button type="button" id="toggleApiKeyVisibility" style="
-                  position: absolute;
-                  right: 10px;
-                  top: 50%;
-                  transform: translateY(-50%);
-                  background: none;
-                  border: none;
-                  cursor: pointer;
-                  color: #666;
-                ">
-              <i class="fas fa-eye"></i>
+          <div class="clave-campo">
+            <input type="password" id="apiKeyInput" placeholder="Ingresa tu API Key de NCBI (36-40 caracteres)" />
+            <button type="button" id="toggleApiKeyVisibility" aria-label="Mostrar u ocultar la clave">
+              <i class="fas fa-eye" aria-hidden="true"></i>
             </button>
           </div>
 
-          <div id="apiKeyError" class="error-message" style="display: none; color: #d32f2f; margin-top: 10px"></div>
+          <div id="apiKeyError" class="error-message" role="alert" style="display: none;"></div>
 
-          <div class="help-box" style="
-                margin-top: 15px;
-                padding: 12px;
-                background: var(
-                  --card-bg,
-                  #2a2d3a
-                ); /* Fondo oscuro consistente */
-                border: 1px solid var(--border-color, #444); /* Borde sutil para definirlo */
-                border-radius: 8px;
-              ">
-            <p style="
-                  margin: 0 0 10px 0;
-                  font-size: 0.9em;
-                  color: var(--text-primary, #fff);
-                ">
+          <div class="help-box">
+            <p>
               <strong>Para obtener tu API Key gratuita:</strong>
             </p>
-            <ol style="
-                  margin: 0;
-                  padding-left: 20px;
-                  font-size: 0.85em;
-                  color: var(--text-secondary, #ccc);
-                ">
+            <ol>
               <li>
                 Crea una cuenta en
                 <a href="https://www.ncbi.nlm.nih.gov/account/" target="_blank"
-                  style="color: var(--accent-color, #ffd700)">NCBI</a>
+                 >NCBI</a>
               </li>
               <li>
                 Ve a
                 <a href="https://www.ncbi.nlm.nih.gov/account/settings/" target="_blank"
-                  style="color: var(--accent-color, #ffd700)">Settings</a>
+                 >Settings</a>
               </li>
               <li>En "API Key Management", haz clic en "Create API Key"</li>
               <li>Copia la key generada y pégala aquí</li>
             </ol>
-            <p style="
-                  margin: 10px 0 0 0;
-                  font-size: 0.8em;
-                  color: var(--text-secondary, #aaa);
-                ">
+            <p>
               <i class="fas fa-lock"></i> Tu API key se guarda en este
               navegador y solo se envía a NCBI, al pedir los recuentos. No
               está cifrada: en un ordenador compartido, elimínala al terminar.
@@ -2644,15 +2388,8 @@ filtros estructurados para profesionales sanitarios
           </div>
         </div>
 
-        <div id="apiKeyExisting" style="display: none; margin-top: 15px">
-          <button id="removeApiKey" class="btn-danger" style="
-                background: #d32f2f;
-                color: white;
-                padding: 10px 20px;
-                border: none;
-                border-radius: 6px;
-                cursor: pointer;
-              ">
+        <div id="apiKeyExisting" style="display: none;">
+          <button id="removeApiKey" class="btn-danger">
             <i class="fas fa-trash"></i> Eliminar API Key
           </button>
         </div>
@@ -2671,23 +2408,40 @@ filtros estructurados para profesionales sanitarios
       </div>
     </div>
   </div>
-  <div id="toastContainer" style="
-        position: fixed;
-        top: 200px;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 9999;
-        display: none;
-      "></div>
+  <!-- Ficha de un filtro: disposicion-buscar-pubmed.js -->
+  <dialog class="ficha" id="fichaFiltro" aria-labelledby="fichaTitulo">
+    <div class="ficha-cabecera">
+      <h2 id="fichaTitulo"></h2>
+      <button type="button" id="fichaCerrar" aria-label="Cerrar"><i class="fas fa-times" aria-hidden="true"></i></button>
+    </div>
+    <div class="ficha-texto" id="fichaTexto" tabindex="0"></div>
+    <div class="ficha-pie"><button type="button" id="fichaUsar" class="modal-confirm">Añadir a mi búsqueda</button></div>
+  </dialog>
+
+  <!-- En pantallas estrechas, cuando el botón de arriba no se ve: disposicion-buscar-pubmed.js -->
+  <div class="barra-movil" id="barraMovil" hidden>
+    <button type="button" id="barraResumen" title="Volver a tu búsqueda">
+      <strong id="barraCifra"></strong>
+      <span id="barraFiltros"></span>
+    </button>
+    <button type="button" id="barraBuscar" class="search-button">
+      <i class="fas fa-search" aria-hidden="true"></i>
+      <span>Buscar</span>
+    </button>
+  </div>
+
+  <div id="toastContainer" role="status" style="display: none;"></div>
   <script src="/assets/js/idioma-buscar-pubmed.js?v=20261230-2"></script>
   <script src="/assets/js/api-key-manager.js?v=20270101-1"></script>
-  <script defer src="/assets/js/counters-buscar-pubmed.js?v=20270101-1"></script>
-  <script defer src="/assets/js/atlas-buscar-pubmed.js?v=20261028-2"></script>
-  <script defer src="/assets/js/analisis-buscar-pubmed.js?v=20261231-1"></script>
-  <script defer src="/assets/js/frase-buscar-pubmed.js?v=20270101-1"></script>
+  <script defer src="/assets/js/counters-buscar-pubmed.js?v=20270101-3"></script>
+  <script defer src="/assets/js/atlas-buscar-pubmed.js?v=20270101-3"></script>
+  <script defer src="/assets/js/analisis-buscar-pubmed.js?v=20270101-3"></script>
+  <script defer src="/assets/js/frase-buscar-pubmed.js?v=20270101-3"></script>
   <script defer src="/assets/js/banco-datos-buscar-pubmed.js?v=20270101-2"></script>
   <script defer src="/assets/js/banco-buscar-pubmed.js?v=20270101-2"></script>
-  <script defer src="/assets/js/historial-buscar-pubmed.js?v=20270101-1"></script>
+  <script defer src="/assets/js/historial-buscar-pubmed.js?v=20270101-3"></script>
+  <script defer src="/assets/js/disposicion-buscar-pubmed.js?v=20270101-3"></script>
+  <script defer src="/assets/js/guia-buscar-pubmed.js?v=20270101-3"></script>
 </body>
 
 </html>

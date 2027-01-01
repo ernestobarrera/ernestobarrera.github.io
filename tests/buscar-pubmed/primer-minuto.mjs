@@ -7,13 +7,13 @@
  * Requisitos: los de constructquery.mjs. La raíz permite pasarlo contra otra copia, por ejemplo la
  * versión anterior, para comprobar que sabe fallar.
  *
- *   G. La guía no se abre sola; desde su botón tiene cuatro pasos y todos señalan algo visible.
+ *   G. La guía no se abre sola; desde su botón tiene cinco pasos, todos señalan algo que se ve y no lo tapan, y
+ *      el ejemplo con el que enseña se va al terminar sin dejar pasos en el historial.
  *   B. Las acciones no tapan la caja, y las nueve siguen a mano en móvil y en escritorio.
  *   I. El aviso de español sale, enlaza y se retira (las reglas de detección, en idioma.mjs).
  *   E. Los ejemplos cargan lo que dicen, esperan a los filtros y no pisan lo que haya escrito el usuario.
  *
- * QUÉ NO PRUEBA: PubMed ni intro.js. Los filtros son ficticios, la guía es un doble que anota sus pasos
- * y ninguna llamada sale del equipo.
+ * QUÉ NO PRUEBA: PubMed. Los filtros son ficticios y ninguna llamada sale del equipo.
  */
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
@@ -36,7 +36,8 @@ let pasan = 0, fallos = 0;
 const comprobar = (id, ok, texto) => { ok ? pasan++ : fallos++; console.log(`  ${ok ? 'pass' : 'FAIL'}  ${id}  ${texto}`); };
 const probar = async (id, f) => { try { await f(); } catch (e) { comprobar(id, false, `no se ha podido probar: ${e.message.split('\n')[0]}`); } };
 
-const ACCIONES = ['btn_guardar', 'btn_enlace', 'btn_recuperar', 'toggleCountersBtn', 'btnApiConfig', 'btn_chatgpt', 'btn_trending'];
+const ACCIONES = ['btn_guardar', 'btn_enlace', 'btn_recuperar', 'toggleCountersBtn', 'btnApiConfig', 'btn_chatgpt', 'btn_trending', 'btn_copiar_consulta'];
+const EN_MAS = ['btn_recuperar', 'btn_chatgpt'];
 const browser = await chromium.launch();
 
 async function abrir(movil, retraso = 0) {
@@ -44,9 +45,6 @@ async function abrir(movil, retraso = 0) {
   const page = await contexto.newPage();
   page.setDefaultTimeout(5000);
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
-  await page.route('**/intro.min.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `
-    window.guias = [];
-    window.introJs = () => { const g = { setOptions(o) { g.pasos = o.steps; return g; }, start() { window.guias.push(g.pasos); return g; }, oncomplete() {}, onexit() {} }; return g; };` }));
   await page.route('**/pubmed-filters/filters/**', async (r) => {
     if (retraso) await new Promise((ok) => setTimeout(ok, retraso));
     await r.fulfill({ contentType: 'text/plain', body: `(${r.request().url().split('/').pop().replace('.txt', '')}[tw])` }).catch(() => {});
@@ -64,11 +62,41 @@ for (const movil of [true, false]) {
 
   await probar(`G1 ${donde}`, async () => {
     await page.waitForTimeout(1200); // La guía antigua se abría a los 500 ms
-    comprobar(`G1 ${donde}`, await page.evaluate(() => window.guias.length) === 0, 'la guía no se abre sola en la primera visita');
-    await page.evaluate(() => document.getElementById('startTutorialBtn').click());
-    await page.waitForFunction(() => window.guias.length > 0);
-    const pasos = await page.evaluate(() => window.guias.at(-1).map((p) => !!p.element?.checkVisibility()));
-    comprobar(`G2 ${donde}`, pasos.length === 5 && pasos.every(Boolean), `cinco pasos, todos a la vista (${pasos})`);
+    comprobar(`G1 ${donde}`, await page.locator('.guia').count() === 0, 'la guía no se abre sola en la primera visita');
+    const antes = await page.evaluate(() => [history.length, location.href].join());
+    await page.click('#startTutorialBtn');
+    const pasos = [];
+    for (let i = 0; i < 5; i++) {
+      await page.waitForTimeout(150);
+      pasos.push(await page.evaluate(() => {
+        const foco = document.querySelector('.guia-foco').getBoundingClientRect(), guia = document.querySelector('.guia').getBoundingClientRect();
+        const dentro = (r) => r.left >= -8 && r.right <= innerWidth + 8 && r.top >= 0 && r.bottom <= innerHeight + 1;
+        const tapa = guia.top < foco.bottom && guia.bottom > foco.top && guia.left < foco.right && guia.right > foco.left;
+        return !dentro(guia) ? 'guía fuera' : foco.top < 40 || foco.top > innerHeight ? 'señalado fuera' : tapa ? 'lo tapa' : document.activeElement.id === 'guiaTitulo' ? 'bien' : 'sin foco';
+      }));
+      if (i < 4) await page.click('.guia-botones button:last-child');
+    }
+    comprobar(`G2 ${donde}`, pasos.every((p) => p === 'bien'), `cinco pasos, todos a la vista (${pasos})`);
+    const conEjemplo = await page.evaluate(() => document.getElementById('finalQuery').textContent);
+    await page.click('.guia-botones button:last-child');
+    await page.waitForTimeout(100);
+    const fin = await page.evaluate(() => ({ q: document.getElementById('finalQuery').textContent, guia: document.querySelectorAll('.guia, .guia-foco').length, foco: document.activeElement.id, h: [history.length, location.href].join() }));
+    comprobar(`G3 ${donde}`, conEjemplo === '(heart failure) AND ((metaanalysis[tw]))' && fin.q === '' && !fin.guia && fin.foco === 'searchTerm', `enseña con un ejemplo y al terminar lo quita (${conEjemplo} → «${fin.q}»)`);
+    comprobar(`G4 ${donde}`, fin.h === antes, 'el ejemplo no deja pasos en el historial ni cambia la dirección');
+    await page.selectOption('#sortMode', 'best');
+    await page.waitForTimeout(50);
+    const conOrden = await page.evaluate(() => [history.length, location.href].join());
+    await page.click('#startTutorialBtn');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(100);
+    comprobar(`G6 ${donde}`, await page.inputValue('#sortMode') === 'best' && await page.evaluate(() => [history.length, location.href].join()) === conOrden, 'salir a medias deja el orden que se había elegido');
+    await page.fill('#searchTerm', 'mío');
+    await page.click('#startTutorialBtn');
+    await page.click('.guia-botones button:last-child');
+    await page.click('.guia-botones button:last-child');
+    await page.keyboard.press('Escape');
+    comprobar(`G5 ${donde}`, await page.evaluate(() => document.getElementById('finalQuery').textContent) === 'mío' && await page.locator('.guia').count() === 0, 'con una búsqueda empezada no la toca, y Escape la cierra');
+    await page.click('#resetButton');
   });
 
   await probar(`B1 ${donde}`, async () => {
@@ -91,18 +119,18 @@ for (const movil of [true, false]) {
       const textos = await page.evaluate(() => [...document.querySelectorAll('#mainIconsContainer button')].map((b) => getComputedStyle(b, '::after').content));
       await page.keyboard.press('Escape');
       const cerrado = await page.evaluate(() => [document.getElementById('btn_mas').getAttribute('aria-expanded'), document.activeElement.id].join());
-      comprobar('B3 móvil', antes.join() === 'btn_guardar,btn_enlace,btn_trending' && abierto.length === 7, `Guardar, enlace y Trending a la vista; con «Más», las siete (${abierto.length})`);
-      comprobar('B4 móvil', textos.length === 4 && textos.every((t) => t.length > 5), `cada acción del menú lleva su texto (${textos.length})`);
-      comprobar('B5 móvil', cerrado === 'false,btn_mas' && (await visibles(page)).length === 3, 'Escape cierra el menú y devuelve el foco');
+      comprobar('B3 móvil', antes.length === ACCIONES.length - EN_MAS.length && !EN_MAS.some((id) => antes.includes(id)) && abierto.length === ACCIONES.length, `todo a la vista salvo lo de «Más»; con él, las ${ACCIONES.length} (${abierto.length})`);
+      comprobar('B4 móvil', textos.length === EN_MAS.length && textos.every((t) => t.length > 5), `cada acción del menú lleva su texto (${textos.length})`);
+      comprobar('B5 móvil', cerrado === 'false,btn_mas' && (await visibles(page)).length === ACCIONES.length - EN_MAS.length, 'Escape cierra el menú y devuelve el foco');
       await page.click('#btn_mas');
       await page.evaluate(() => localStorage.setItem('saved_searches', '{"mía":{"termino":"asthma","filtros":["gpc"]}}'));
       await page.locator('#btn_recuperar').click();
       const mias = await page.evaluate(() => document.getElementById('banco').open && document.querySelector('[data-pregunta="mia-0"] .banco-texto').textContent);
       await page.click('#bancoCerrar');
-      comprobar('B6 móvil', mias === 'mía' && (await visibles(page)).length === 3, 'una acción del menú se ejecuta y lo cierra: «Mis búsquedas» abre las guardadas');
+      comprobar('B6 móvil', mias === 'mía' && (await visibles(page)).length === ACCIONES.length - EN_MAS.length, 'una acción del menú se ejecuta y lo cierra: «Mis búsquedas» abre las guardadas');
     } else {
       const mudas = await page.evaluate((ids) => ids.filter((id) => { const b = document.getElementById(id); return !(b.innerText.trim() || getComputedStyle(b, '::after').content.length > 5); }), ACCIONES);
-      comprobar('B3 escritorio', (await visibles(page)).length === 7 && !(await page.isVisible('#btn_mas')) && !mudas.length, `las siete acciones, sin menú y con su texto${mudas.length ? `; sin texto: ${mudas}` : ''}`);
+      comprobar('B3 escritorio', (await visibles(page)).length === ACCIONES.length && !(await page.isVisible('#btn_mas')) && !mudas.length, `todas las acciones, sin menú y con su texto${mudas.length ? `; sin texto: ${mudas}` : ''}`);
     }
   });
 

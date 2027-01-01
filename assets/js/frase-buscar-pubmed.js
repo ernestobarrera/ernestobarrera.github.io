@@ -43,11 +43,37 @@
     if (frase.hidden) return;
     frase.append("Vas a buscar: ", crear("span", termino ? `«${termino}»` : termino === null ? "lo escrito en la caja" : "todo PubMed", "frase-termino"));
     lineas.forEach((l) => {
-      let texto = sinEmoji(l.texto).replace(/ ([YO]) [\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\s]+/gu, " $1 ");
-      if (l.grupo === "Revistas") texto = "revistas " + texto;
-      if (l.grupo === "Fecha") texto = document.querySelector("#dateRange option:checked").textContent.trim().toLowerCase();
-      frase.append(" ", crear("strong", l.op), " " + texto);
+      frase.append(" ", crear("strong", l.op), " ");
+      if (l.grupo === "Fecha") return frase.append(quitable(document.querySelector("#dateRange option:checked").textContent.trim().toLowerCase(), "el límite de fecha", quitarFecha));
+      if (!l.filtros) return frase.append(quitable(l.texto, "Trending", () => document.getElementById("btn_trending").click()));
+      if (l.op === "EXCEPTO") return frase.append(quitable(l.texto, nombre(l.filtros[0]), () => window.quitarFiltro(l.filtros[0])));
+      frase.append((l.grupo === "Revistas" ? "revistas " : "") + "(");
+      l.filtros.forEach((id, i) => {
+        if (i) frase.append(" " + l.une + " ");
+        frase.append(quitable(nombre(id), nombre(id), () => window.quitarFiltro(id)));
+      });
+      frase.append(")");
     });
+  }
+
+  // Un trozo de la frase con su ×, que pone el CSS: así el texto de la frase sigue siendo solo la frase
+  function quitable(texto, que, alQuitar) {
+    const caja = crear("span", texto, "frase-filtro"), boton = crear("button", "");
+    boton.type = "button";
+    boton.title = "Quitar " + que;
+    boton.setAttribute("aria-label", "Quitar " + que);
+    boton.addEventListener("click", () => {
+      alQuitar();
+      // La frase se ha vuelto a dibujar: sin esto, el teclado perdería el sitio
+      (frase.hidden ? document.getElementById("persistentSearchCountContainer") : frase).focus({ preventScroll: true });
+    });
+    caja.append(boton);
+    return caja;
+  }
+  function quitarFecha() {
+    const fecha = document.getElementById("dateRange");
+    fecha.value = "";
+    fecha.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
   // Categorías con dos filtros o más unidos por su operador. Las exclusiones y los que no se cargaron no cuentan.

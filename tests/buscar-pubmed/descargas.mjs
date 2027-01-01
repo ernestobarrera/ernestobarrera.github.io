@@ -57,13 +57,21 @@ await page.route('**/eutils.ncbi.nlm.nih.gov/**', (r) => {
 });
 await page.addInitScript(() => {
   localStorage.setItem('tutorial_visto_v3', 'true');
-  window.tippy = (b, o) => { b._tippy = { props: o, setContent(c) { o.content = c; }, setProps(p) { Object.assign(o, p); }, show() {}, hide() {}, enable() {}, disable() {}, destroy() {} }; return b._tippy; };
 });
 await page.goto(`http://127.0.0.1:${servidor.address().port}/buscar-pubmed.html`);
 const listo = await page.waitForFunction(() => { const b = document.getElementById('toggleCountersBtn'); return b && !b.disabled; }, null, { timeout: 15000 }).then(() => true, () => false);
 await page.waitForTimeout(500); // Una segunda tanda de peticiones, si la hubiera, ya habría salido
 
-const { ids, malos, marcado, fichas, tras } = await page.evaluate(([PERMANENTE]) => {
+// Las fichas, como las abre una persona: con «Detalles de los filtros» puesto, pulsar un filtro
+const ficha = async (s) => {
+  await page.click(s);
+  const r = await page.evaluate(() => ({ texto: document.getElementById('fichaTexto').innerHTML, activos: window.estadoBusqueda().activos.size }));
+  await page.click('#fichaCerrar');
+  return r;
+};
+await page.click('#infoModeToggle');
+const fichas = { mbe: await ficha('[data-type="mbe"]'), aiS: await ficha('[data-base="ai"] .filtro-nombre') };
+const { ids, malos, marcado, tras } = await page.evaluate(([PERMANENTE]) => {
   const $ = (s) => document.querySelector(s);
   const ids = Object.values(window.categories).flat();
   const malos = [];
@@ -72,12 +80,10 @@ const { ids, malos, marcado, fichas, tras } = await page.evaluate(([PERMANENTE])
     const id = b.dataset.base ? window.idDeVersion(b, 'sensible') : b.dataset.type;
     if (id !== PERMANENTE && (b.dataset.query !== window.filterMap[id] || !b.dataset.query.startsWith(limpio(id)))) malos.push(id);
   });
-  const ficha = (s) => $(s)?._tippy?.props.content ?? '';
-  const fichas = { mbe: ficha('[data-type="mbe"]'), aiS: ficha('[data-base="ai"]') };
   const e = $('[data-base="ai"] input[value="especifico"]');
   e.checked = true; e.dispatchEvent(new Event('change', { bubbles: true }));
-  return { ids, malos, marcado: $(`[data-type="${PERMANENTE}"]`).classList.contains('filter-failed'), fichas,
-    tras: { ficha: ficha('[data-base="ai"]'), igual: $('[data-base="ai"]').dataset.query === window.filterMap.ai_especifico } };
+  return { ids, malos, marcado: $(`[data-type="${PERMANENTE}"]`).classList.contains('filter-failed'),
+    tras: { igual: $('[data-base="ai"]').dataset.query === window.filterMap.ai_especifico } };
 }, [PERMANENTE]);
 
 const repetidos = ids.filter((id) => ![PASAJERO, PERMANENTE].includes(id) && pedidos[id] !== 1);
@@ -87,8 +93,10 @@ comprobar('F2', pedidos[PERMANENTE] === 2 && marcado && await page.evaluate((id)
 comprobar('F3', listo, 'los contadores se habilitan aunque falte un filtro');
 comprobar('C1', !malos.length, `botones cuyo texto a contar difiere del que entra en la consulta: ${malos.length}${malos.length ? ' (' + malos.slice(0, 3).join(', ') + '…)' : ''}`);
 comprobar('C2', tras.igual, 'al pasar a E se cuenta la versión E');
-comprobar('T1', /mencionan la medicina/.test(fichas.mbe) , 'la ficha de MBE conserva su nota');
-comprobar('T2', !/propio límite/.test(fichas.aiS) && /propio límite de fecha/.test(tras.ficha), 'la ficha avisa del límite de fecha al pasar a E');
+fichas.aiE = await ficha('[data-base="ai"] .filtro-nombre');
+comprobar('T0', Object.values(fichas).every((f) => f.activos === 0), 'leer una ficha no activa el filtro');
+comprobar('T1', /mencionan la medicina/.test(fichas.mbe.texto), 'la ficha de MBE conserva su nota');
+comprobar('T2', !/propio límite/.test(fichas.aiS.texto) && /propio límite de fecha/.test(fichas.aiE.texto), 'la ficha avisa del límite de fecha al pasar a E');
 
 // Con los contadores a la vista y un término escrito, lo que se manda a contar es lo que se lanzaría.
 await page.evaluate(() => {
