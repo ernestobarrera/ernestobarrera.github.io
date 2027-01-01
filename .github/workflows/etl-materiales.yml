@@ -77,7 +77,7 @@ jobs:
 
           ${{ steps.build.outputs.entradas }} entradas · ${{ steps.build.outputs.con_nregistro }} con nregistro · ${{ steps.build.outputs.con_atc }} con ATC.
           Generado por .github/workflows/etl-materiales.yml."
-          git push
+          node scripts/etl-comun/publicar-indice.mjs --indice assets/data/materiales-catalog.json
 
       - name: Publicar meta a Cloudflare KV
         env:

@@ -80,7 +80,7 @@ jobs:
 
           ${{ steps.build.outputs.entradas }} IPT · ${{ steps.build.outputs.resueltas }}/${{ steps.build.outputs.de_marca }} de marca resueltos · ${{ steps.build.outputs.nuevos }} nuevos · ${{ steps.build.outputs.actualizados }} actualizados.
           Fuente AEMPS con fecha ${{ steps.build.outputs.fecha_fuente }}. Generado por .github/workflows/etl-ipt.yml."
-          git push
+          node scripts/etl-comun/publicar-indice.mjs --indice assets/data/ipt-index.json
 
       - name: Resumen
         run: |

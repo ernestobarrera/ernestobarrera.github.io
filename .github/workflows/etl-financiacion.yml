@@ -190,7 +190,7 @@ jobs:
           ${{ steps.build.outputs.nregistros }} medicamentos · ${{ steps.build.outputs.con_dato }} con dato.
           Cruzado con el run ${{ steps.artefacto.outputs.run_id }} de etl-bifimed.
           Generado por .github/workflows/etl-financiacion.yml."
-          git push
+          node scripts/etl-comun/publicar-indice.mjs --indice assets/data/financiacion-index.json --bump financiacion
 
       - name: Publicar meta a Cloudflare KV
         # Se publica SIEMPRE, cambie o no el contenido: el watchdog vigila que la ETL siga

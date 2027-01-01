@@ -77,7 +77,7 @@ jobs:
 
           ${{ steps.build.outputs.asociaciones }} asociaciones: ${{ steps.build.outputs.niveles }}
           Generado por .github/workflows/etl-higea.yml."
-          git push
+          node scripts/etl-comun/publicar-indice.mjs --indice assets/data/higea-index.json --bump higea
 
       - name: Resumen
         run: |

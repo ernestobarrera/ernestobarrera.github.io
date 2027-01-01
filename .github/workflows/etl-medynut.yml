@@ -76,7 +76,7 @@ jobs:
           ${{ steps.build.outputs.aceptadas }} rutas aceptadas de ${{ steps.build.outputs.catalogo }} del catálogo.
           ${{ steps.build.outputs.revision }} en revisión y ${{ steps.build.outputs.colisiones }} colisiones, que NO se publican.
           Generado por .github/workflows/etl-medynut.yml."
-          git push
+          node scripts/etl-comun/publicar-indice.mjs --indice assets/data/medynut-index.json
 
       - name: Publicar meta a Cloudflare KV
         env:

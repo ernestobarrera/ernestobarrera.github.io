@@ -127,7 +127,7 @@ jobs:
 
           ${{ steps.build.outputs.nregistros }} medicamentos con ATC.
           Generado por .github/workflows/etl-atc-index.yml."
-          git push
+          node scripts/etl-comun/publicar-indice.mjs --indice assets/data/atc-index.json
 
       - name: Resumen
         run: |

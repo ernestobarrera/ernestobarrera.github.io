@@ -87,7 +87,7 @@ jobs:
 
           ${{ steps.build.outputs.presentaciones }} presentaciones · ${{ steps.build.outputs.nregistros }} nregistros.
           Generado por .github/workflows/etl-packs.yml."
-          git push
+          node scripts/etl-comun/publicar-indice.mjs --indice assets/data/packs-index.json --bump packs
 
       - name: Publicar meta a Cloudflare KV
         # Se publica SIEMPRE, cambie o no el contenido: el watchdog vigila que la ETL siga
