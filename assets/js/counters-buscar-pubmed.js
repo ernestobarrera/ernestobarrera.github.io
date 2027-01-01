@@ -91,7 +91,6 @@
       this.queue = [];
       this.isRunning = false;
       this.cache = new Map();
-      console.log(`RequestQueue inicializada con intervalo: ${this.interval}ms`);
     }
 
     // opciones.prioridad: la petición se atiende antes que las ordinarias (el panel de análisis no
@@ -270,7 +269,6 @@
 
     clearCache() {
       this.cache.clear();
-      console.log("Caché de contadores limpiada.");
     }
   }
 
@@ -494,7 +492,6 @@
       const initialFilterId = window.idDeVersion(button, 'sensible');
       button.dataset.query = filterMap[initialFilterId] || "";
     });
-    console.log("Listeners de botones S/E configurados.");
   }
 
   // --- Input Principal de Búsqueda --- (Sin cambios)
@@ -512,7 +509,6 @@
       if (persistentSearchCountDisplay) persistentSearchCountDisplay.textContent = 'Calculando resultados...';
       pintarTrending("…");
     });
-    console.log("Listener del input de búsqueda configurado.");
   }
 
   // --- Botón Icono Toggle (Mostrar/Ocultar Contadores) --- (AJUSTADO)
@@ -527,7 +523,6 @@
 
       ponerContadores(!countersVisible);
     });
-    console.log("Listener del botón Toggle de contadores (icono) configurado.");
   }
 
   function ponerContadores(visibles) {
@@ -587,7 +582,6 @@
         setupMainToggleButtonListener(); // Esta función es la que realmente añade el 'addEventListener("click", ...)'
         toggleCountersBtn.dataset.listenerAttached = "true"; // Marcar que el listener ha sido añadido
       }
-      console.log("Botón Toggle de contadores (icono) HABILITADO y listener configurado/verificado.");
     } else {
       // Este bloque es por si enableToggleButton se llamara cuando filtersLoaded aún es false.
       // El estado de "cargando" ya debería haber sido establecido por init().
@@ -600,7 +594,6 @@
       }
       toggleCountersBtn.style.cursor = 'default';
       // toggleCountersBtn.style.color = '#888;'; // Opcional: si quieres un color específico para el spinner
-      console.log("Botón Toggle de contadores (icono) aún deshabilitado (esperando carga completa de filtros).");
     }
   }
 
@@ -715,7 +708,6 @@
    * -----------------------------------------------------------------------
    */
   async function updateAllCounters(cycleId, signal) {
-    console.log(`== Iniciando ciclo de actualización ${cycleId} ==`);
     if (!constructQuery || signal.aborted) return; // Salir si falta dep. o ya abortado
 
     // YA NO modificamos el icono del botón toggle principal aquí a "loading"
@@ -801,11 +793,7 @@
 
     // Comprobar si este ciclo sigue siendo el válido
     if (cycleId === currentUpdateCycleId) {
-      console.log(`== Ciclo de actualización ${cycleId} COMPLETADO ==`);
-      // YA NO cambiamos el icono del botón a "check" aquí.
       if (mostrarToast) mostrarToast("Contadores actualizados.");
-    } else {
-      console.log(`== Ciclo ${cycleId} terminado, pero obsoleto (actual: ${currentUpdateCycleId}) ==`);
     }
   }
 
@@ -826,7 +814,6 @@
   }
 
   function triggerImmediateUpdate() {
-    console.log("%cTriggering PubMed Counter Update...", "color: blue; font-weight: bold;");
 
     // 1. Verificar dependencia crítica
     if (typeof constructQuery !== "function") {
@@ -936,7 +923,6 @@
 
   // --- INICIALIZACIÓN --- (AJUSTADO)
   function init() {
-    console.log("Inicializando módulo de contadores PubMed (botón icono)...");
 
     if (!checkGlobalDependencies()) {
       console.error("Faltan dependencias globales críticas. Contadores DESHABILITADOS.");
@@ -976,7 +962,6 @@
         requestQueue.interval = Math.floor(1000 / rps);
         requestQueue.clearCache();
         ponerEstadoClave(newApiKey ? 'con' : 'sin');
-        console.log(`API Key ${newApiKey ? 'configurada' : 'eliminada'}. Velocidad: ${rps} req/s`);
 
         if (typeof window.triggerPubMedCounterUpdate === 'function') {
           window.triggerPubMedCounterUpdate();
@@ -988,7 +973,6 @@
     setupSearchInputListener(); // Configurar listener input
     attachFilters();            // Esperar a los filtros (esto llamará a enableToggleButton al final)
 
-    console.log("Módulo de contadores inicializado (esperando carga de filtros).");
     // Fin de la función init()
   }
 

@@ -617,367 +617,6 @@ filtros estructurados para profesionales sanitarios
         </a>
       </div>
 
-      <!-- Sección de tips eliminada - movida a buscar-pubmed-tips.html -->
-      <div class="search-tips" style="display: none;">
-        <div class="search-tips-content">
-          <!-- Tip 1 -->
-          <div class="tip">
-            <h3 class="tip-title">
-              <span class="tip-number">01</span>
-              Best Match como Herramienta de Descubrimiento
-            </h3>
-            <div class="tip-content">
-              <div class="tip-section">
-                <strong>¿Qué es Best Match?</strong>
-                Es el orden por relevancia de PubMed. Pesan sobre todo cuánto se
-                ha consultado antes cada artículo, su año, las palabras que
-                coinciden y el tipo de publicación. Aprendió de los clics de los
-                usuarios, no de la calidad ni del acierto clínico
-                (<a href="https://doi.org/10.1371/journal.pbio.2005343" target="_blank" rel="noopener">Fiorini, 2018</a>).
-              </div>
-              <div class="tip-section">
-                <strong>Cuándo no basta:</strong>
-                lo recién publicado aún no se ha consultado y puede quedar muy
-                abajo. Para saber qué hay nuevo, elige «Más recientes». Con las
-                guías, mira los dos órdenes.
-              </div>
-              <div class="tip-section">
-                <strong>Cómo aprovecharlo con nuestros filtros:</strong>
-                1. Realiza tu búsqueda inicial usando los filtros
-                metodológicos (como GPC o Meta-análisis)<br />
-                2. Selecciona "Best match" en el ordenamiento de resultados<br />
-                3. Revisa los primeros 10-20 resultados para identificar:<br />
-                &nbsp;&nbsp;• Términos MeSH relevantes<br />
-                &nbsp;&nbsp;• Variantes terminológicas<br />
-                &nbsp;&nbsp;• Conceptos relacionados
-              </div>
-              <div class="example-box">
-                Ejemplo: Para una búsqueda sobre "cancer screening", Best
-                Match podría revelarte términos como "Early Detection of
-                Cancer"[Mesh] o "Mass Screening"[Mesh]
-              </div>
-              <div class="pro-tip">
-                💡 Pro-tip: Combina Best Match con los filtros de ámbito (como
-                Atención Primaria o Geriatría) para descubrir terminología
-                específica de cada contexto.
-              </div>
-            </div>
-          </div>
-
-          <!-- Tip 2 -->
-          <div class="tip">
-            <h3 class="tip-title">
-              <span class="tip-number">02</span>
-              Búsqueda por Proximidad en PubMed
-            </h3>
-            <div class="tip-content">
-              <div class="tip-section">
-                <strong>Nueva funcionalidad de PubMed</strong>
-                La búsqueda por proximidad permite encontrar términos cercanos
-                entre sí, incluso si no están exactamente juntos o en el mismo
-                orden.
-              </div>
-              <div class="tip-section">
-                <strong>Sintaxis básica:</strong>
-                "término1 término2"[campo:~N]<br />
-                Donde N = número máximo de palabras entre los términos
-              </div>
-              <div class="example-box">
-                "diabetes treatment"[Title/Abstract:~2]<br />
-                Encuentra: "diabetes and its treatment", "treatment of
-                diabetes", "diabetes receiving treatment"
-              </div>
-              <div class="tip-section">
-                <strong>Uso con nuestros filtros:</strong>
-                Combina la búsqueda por proximidad con filtros clínicos para
-                mayor precisión:<br />
-                • Con filtro de Tratamiento-CQ: mayor especificidad en
-                resultados terapéuticos<br />
-                • Con filtro de Efectos Adversos: mejor detección de
-                complicaciones
-              </div>
-              <div class="pro-tip">
-                💡 Pro-tip: Usa N=0 para encontrar términos adyacentes en
-                cualquier orden. Especialmente útil con los filtros de Ámbito
-                y Población.
-              </div>
-            </div>
-          </div>
-
-          <!-- Tip 3 -->
-          <div class="tip">
-            <h3 class="tip-title">
-              <span class="tip-number">03</span>
-              Estrategia Sensible/Específica
-            </h3>
-            <div class="tip-content">
-              <div class="tip-section">
-                <strong>¿Por qué usar dos enfoques?</strong>
-                La estrategia sensible/específica permite evolucionar desde
-                una búsqueda amplia que captura todo lo relevante hacia una
-                más precisa que elimina el ruido.
-              </div>
-              <div class="tip-section">
-                <strong>Uso con nuestros filtros:</strong>
-                • En filtros clínicos (Diagnóstico, Etiología, etc.): usa
-                primero la versión Sensible (S) para identificar toda la
-                terminología relevante<br />
-                • En filtros de ámbito (IA, Atención Primaria): cambia a
-                versión Específica (E) cuando necesites mayor precisión
-              </div>
-              <div class="example-box">
-                Ejemplo para búsqueda sobre diagnóstico de diabetes:<br />
-                1. Inicia con "Diagnóstico-CQ (S)" + términos básicos<br />
-                2. Identifica términos clave en resultados<br />
-                3. Refina usando "Diagnóstico-CQ (E)" + términos identificados
-              </div>
-              <div class="pro-tip">
-                💡 Pro-tip: Combina versiones Sensibles para temas poco
-                estudiados y Específicas para temas con mucha literatura.
-              </div>
-            </div>
-          </div>
-
-          <!-- Tip 4 -->
-          <div class="tip">
-            <h3 class="tip-title">
-              <span class="tip-number">04</span>
-              Clinical Queries Estratégicos
-            </h3>
-            <div class="tip-content">
-              <div class="tip-section">
-                <strong>Filtros Clinical Queries (CQ)</strong>
-                Son filtros metodológicos validados científicamente para
-                diferentes tipos de estudios clínicos, optimizados para
-                maximizar la recuperación de artículos relevantes.
-              </div>
-              <div class="tip-section">
-                <strong>Uso óptimo en nuestra herramienta:</strong>
-                • Diagnóstico-CQ: Para pruebas diagnósticas y screening<br />
-                • Tratamiento-CQ: Para intervenciones terapéuticas<br />
-                • Etiología-CQ: Para factores de riesgo y causas<br />
-                • Pronóstico-CQ: Para evolución y resultados
-              </div>
-              <div class="example-box">
-                Para estudio sobre tratamiento nuevo:<br />
-                "nuevo fármaco" + Tratamiento-CQ (E) + Efectos Adversos
-                Medicamentos
-              </div>
-              <div class="pro-tip">
-                💡 Pro-tip: Combina CQ con filtros de ámbito para contextos
-                específicos (ej: Tratamiento-CQ + Atención Primaria).
-              </div>
-            </div>
-          </div>
-
-          <!-- Tip 5 -->
-          <div class="tip">
-            <h3 class="tip-title">
-              <span class="tip-number">05</span>
-              Control Temporal Inteligente
-            </h3>
-            <div class="tip-content">
-              <div class="tip-section">
-                <strong>Estrategia en dos fases</strong>
-                Combina búsquedas recientes para capturar terminología actual
-                con búsquedas históricas para no perder estudios
-                fundamentales.
-              </div>
-              <div class="tip-section">
-                <strong>Implementación con nuestros filtros:</strong>
-                1. Búsqueda reciente (últimos 6 meses):<br />
-                &nbsp;&nbsp;• Usa filtros metodológicos en versión Sensible<br />
-                &nbsp;&nbsp;• Activa "Últimos 6 meses" en el selector de
-                fecha<br />
-                2. Búsqueda histórica (5 años):<br />
-                &nbsp;&nbsp;• Incorpora términos descubiertos<br />
-                &nbsp;&nbsp;• Cambia a versión Específica de los filtros
-              </div>
-              <div class="example-box">
-                Fase 1: IA Generativa (S) + "últimos 6 meses"<br />
-                Fase 2: IA Generativa (E) + nuevos términos + "últimos 5 años"
-              </div>
-              <div class="pro-tip">
-                💡 Pro-tip: Para temas emergentes, prioriza resultados
-                recientes. Para temas establecidos, amplía el rango temporal.
-              </div>
-            </div>
-          </div>
-
-          <!-- Tip 6 -->
-          <div class="tip">
-            <h3 class="tip-title">
-              <span class="tip-number">06</span>
-              Validación Sistemática
-            </h3>
-            <div class="tip-content">
-              <div class="tip-section">
-                <strong>Proceso de validación</strong>
-                Verifica la calidad de tu estrategia de búsqueda mediante un
-                análisis sistemático de los resultados.
-              </div>
-              <div class="tip-section">
-                <strong>Lista de verificación:</strong>
-                1. Relevancia de resultados:<br />
-                &nbsp;&nbsp;• ¿Los primeros 10 resultados son pertinentes?<br />
-                &nbsp;&nbsp;• ¿Hay ruido temático significativo?<br />
-                2. Cobertura temática:<br />
-                &nbsp;&nbsp;• ¿Se recuperan todos los aspectos relevantes?<br />
-                &nbsp;&nbsp;• ¿Faltan conceptos importantes?
-              </div>
-              <div class="example-box">
-                Para validar búsqueda sobre seguridad del paciente:<br />
-                1. Aplicar Safety (S) + Best Match<br />
-                2. Verificar primeros resultados<br />
-                3. Ajustar a Safety (E) si hay exceso de ruido
-              </div>
-              <div class="pro-tip">
-                💡 Pro-tip: Si encuentras artículos irrelevantes en los
-                primeros resultados, considera cambiar de versión Sensible a
-                Específica.
-              </div>
-            </div>
-          </div>
-
-          <!-- Tip 7 -->
-          <div class="tip">
-            <h3 class="tip-title">
-              <span class="tip-number">07</span>
-              Refinamiento Iterativo
-            </h3>
-            <div class="tip-content">
-              <div class="tip-section">
-                <strong>Proceso de mejora continua</strong>
-                Optimiza tu búsqueda mediante ciclos de refinamiento,
-                incorporando nuevos términos y ajustando filtros según los
-                resultados.
-              </div>
-              <div class="tip-section">
-                <strong>Ciclo de refinamiento:</strong>
-                1. Búsqueda inicial con filtros base<br />
-                2. Análisis de mejores resultados<br />
-                3. Identificación de nuevos términos<br />
-                4. Ajuste de filtros y operadores<br />
-                5. Validación de cambios
-              </div>
-              <div class="example-box">
-                Iteración para búsqueda en geriatría:<br />
-                1. Geriatría (S) + términos iniciales<br />
-                2. Identificar subgrupos relevantes<br />
-                3. Añadir Cuidados Paliativos si aparece frecuentemente
-              </div>
-              <div class="pro-tip">
-                💡 Pro-tip: Documenta cada iteración y su impacto para crear
-                un histórico de mejoras.
-              </div>
-            </div>
-          </div>
-
-          <!-- Tip 8 -->
-          <div class="tip">
-            <h3 class="tip-title">
-              <span class="tip-number">08</span>
-              Combinación de Campos
-            </h3>
-            <div class="tip-content">
-              <div class="tip-section">
-                <strong>Estrategia de campos múltiples</strong>
-                Maximiza la precisión combinando búsqueda por proximidad en
-                título/abstract con términos MeSH y nuestros filtros
-                estructurados.
-              </div>
-              <div class="tip-section">
-                <strong>Estructura óptima:</strong>
-                1. Términos de proximidad en [Title/Abstract]<br />
-                2. Términos MeSH relevantes<br />
-                3. Filtros metodológicos o clínicos<br />
-                4. Filtros de ámbito según necesidad
-              </div>
-              <div class="example-box">
-                "diabetes management"[Title/Abstract:~2] AND<br />
-                "Diabetes Mellitus/therapy"[Mesh] AND<br />
-                {Aplicar filtro Primary (E) + Treatment (E)}
-              </div>
-              <div class="pro-tip">
-                💡 Pro-tip: Usa diferentes valores de proximidad (~1, ~2, ~3)
-                para encontrar el balance óptimo de resultados.
-              </div>
-            </div>
-          </div>
-
-          <!-- Tip 9 -->
-          <div class="tip">
-            <h3 class="tip-title">
-              <span class="tip-number">09</span>
-              Análisis de Resultados
-            </h3>
-            <div class="tip-content">
-              <div class="tip-section">
-                <strong>Evaluación de calidad</strong>
-                Analiza sistemáticamente los resultados para garantizar que tu
-                estrategia de búsqueda es efectiva.
-              </div>
-              <div class="tip-section">
-                <strong>Criterios de evaluación:</strong>
-                • Precisión: relevancia de los primeros resultados<br />
-                • Exhaustividad: recuperación de artículos clave<br />
-                • Balance: proporción de resultados útiles<br />
-                • Actualidad: distribución temporal adecuada
-              </div>
-              <div class="example-box">
-                Para evaluar búsqueda de terapias CAR-T:<br />
-                1. Aplicar filtro CAR-T + Best Match<br />
-                2. Verificar presencia de papers clave<br />
-                3. Analizar distribución temporal
-              </div>
-              <div class="pro-tip">
-                💡 Pro-tip: La calidad de los primeros 10-20 resultados es un
-                buen predictor de la efectividad global de tu búsqueda.
-              </div>
-            </div>
-          </div>
-
-          <!-- Tip 10 -->
-          <div class="tip">
-            <h3 class="tip-title">
-              <span class="tip-number">10</span>
-              Verificación Final
-            </h3>
-            <div class="tip-content">
-              <div class="tip-section">
-                <strong>Lista de verificación completa</strong>
-                Asegura la calidad de tu búsqueda mediante una revisión
-                sistemática de todos los componentes.
-              </div>
-              <div class="tip-section">
-                <strong>Elementos a verificar:</strong>
-                1. Estructura de búsqueda:<br />
-                &nbsp;&nbsp;• Términos MeSH apropiados<br />
-                &nbsp;&nbsp;• Operadores booleanos correctos<br />
-                &nbsp;&nbsp;• Filtros metodológicos adecuados<br />
-                2. Resultados:<br />
-                &nbsp;&nbsp;• Artículos clave recuperados<br />
-                &nbsp;&nbsp;• Balance sensibilidad/especificidad<br />
-                3. Documentación:<br />
-                &nbsp;&nbsp;• Estrategia documentada<br />
-                &nbsp;&nbsp;• Filtros utilizados registrados
-              </div>
-              <div class="example-box">
-                Checklist final:<br />
-                ☐ Términos principales incluidos<br />
-                ☐ Filtros apropiados seleccionados<br />
-                ☐ Operadores verificados<br />
-                ☐ Resultados validados
-              </div>
-              <div class="pro-tip">
-                💡 Pro-tip: Guarda tu estrategia final completa para futuras
-                actualizaciones o refinamientos.
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <div class="info-section">
         <h2 class="info-title">
           <i class="fas fa-info-circle"></i>
@@ -1494,7 +1133,6 @@ filtros estructurados para profesionales sanitarios
 
       // Única descarga de los filtros: los contadores esperan a esta (window.filtrosCargados).
       function cargarFiltros() {
-        console.log("Iniciando carga de filtros..."); // Debugging
         var promises = [];
         Object.keys(categories).forEach(function (cat) {
           categories[cat].forEach(function (id) {
@@ -1504,7 +1142,6 @@ filtros estructurados para profesionales sanitarios
               "/" +
               id +
               ".txt";
-            console.log("Cargando filtro:", url); // Debugging
             var prom = descargarFiltro(url)
               .then(function (txt) {
                 // Separar contenido del filtro y metadatos
@@ -1557,7 +1194,6 @@ filtros estructurados para profesionales sanitarios
       const filtrosCargados = cargarFiltros();
       window.filtrosCargados = filtrosCargados;
       filtrosCargados.then(() => {
-        console.log("Filtros cargados, inicializando tooltips...");
 
         pintarLimitesDeFecha();
         avisarFiltrosPosteriores();
@@ -1582,20 +1218,12 @@ filtros estructurados para profesionales sanitarios
             if (button.classList.contains("with-toggle")) {
               // Para botones con toggle, la versión S
               id = idDeVersion(button, "sensible");
-              console.log("Botón con toggle, usando ID:", id);
             } else {
               // Para botones sin toggle, usar el ID tipo
               id = button.dataset.type;
-              console.log("Botón sin toggle, usando ID:", id);
             }
 
             if (filterTooltips[id]) {
-              console.log(
-                "Añadiendo tooltip a:",
-                id,
-                "con contenido:",
-                filterTooltips[id]
-              );
               button.setAttribute("data-tippy-content", filterTooltips[id]);
               tippy(button, {
                 content: filterTooltips[id],
@@ -1613,8 +1241,6 @@ filtros estructurados para profesionales sanitarios
                   return infoModeActive;
                 },
               });
-            } else {
-              console.log("No se encontró tooltip para:", id);
             }
           });
 
@@ -2072,10 +1698,6 @@ filtros estructurados para profesionales sanitarios
         trigger: "mouseenter focus",
         touch: ["hold", 500],
       });
-      function mostrarQueryFinal() {
-        var built = constructQuery(searchTerm.value.trim());
-        finalQueryBox.textContent = built;
-      }
 
       // PubMed rechaza con un error 400 los enlaces cuya ruta y consulta pasan de 8.192 caracteres
       // (8.223 con el dominio). Medido el 30/12/2026, por HTTP/1.1 y HTTP/2 y con dos contenidos:
@@ -2218,33 +1840,6 @@ filtros estructurados para profesionales sanitarios
       }
       window.mostrarQueryFinal = mostrarQueryFinal;
 
-      // Actualizar el reset para incluir el diagrama
-      resetButton.addEventListener("click", function () {
-        activeFilters.clear();
-        filterCount.textContent = 0;
-        searchTerm.value = "";
-        dateRange.value = "";
-        sortMode.value = "date";
-
-        document.querySelectorAll(".category-operator").forEach((select) => {
-          select.value = "OR";
-          categoryOperators[select.dataset.category] = "OR";
-        });
-
-        document.querySelectorAll(".filter-button").forEach(function (b) {
-          b.classList.remove("active");
-        });
-
-        document
-          .querySelectorAll('.versions-toggle input[type="radio"]')
-          .forEach(function (r) {
-            if (r.value === "sensible") {
-              r.checked = true;
-            }
-          });
-
-        mostrarQueryFinal();
-      });
       // 14. Banco de preguntas y ejemplos: assets/js/banco-buscar-pubmed.js, con estas tres funciones
       window.busquedaEnPantalla = busquedaEnPantalla;
       window.busquedaRecuperable = busquedaRecuperable;
@@ -2437,13 +2032,6 @@ filtros estructurados para profesionales sanitarios
         const confirmBtn = document.getElementById("importarBusquedaConfirm");
         confirmBtn.classList.toggle("active", e.target.files.length > 0);
       });
-    // Manejo del toggle de tips
-    const searchTips = document.querySelector(".search-tips");
-    const searchTipsHeader = document.querySelector(".search-tips-header");
-
-    searchTipsHeader.addEventListener("click", () => {
-      searchTips.classList.toggle("expanded");
-    });
   </script>
   <script>
     // Manejo del autoajuste del textarea
@@ -2458,99 +2046,6 @@ filtros estructurados para profesionales sanitarios
     searchTextarea.addEventListener("focus", autoResizeTextarea);
   </script>
 
-  <script>
-    // Funciones de manejo de modales
-    function abrirModal(idBackdrop) {
-      document.getElementById(idBackdrop).classList.add("show");
-    }
-
-    function cerrarModal(idBackdrop) {
-      const modal = document.getElementById(idBackdrop);
-      if (modal) {
-        modal.classList.remove("show");
-        // Limpiar inputs
-        const inputs = modal.querySelectorAll('input[type="text"]');
-        inputs.forEach((input) => (input.value = ""));
-        // Resetear estado del botón confirmar
-        const confirmBtn = modal.querySelector(".modal-confirm");
-        if (confirmBtn) {
-          confirmBtn.classList.remove("active");
-        }
-      }
-    }
-
-    // Manejo de la tecla ESC y eventos del modal
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") {
-        const modalAbierto = document.querySelector(".modal-backdrop.show");
-        if (modalAbierto) {
-          cerrarModal(modalAbierto.id);
-        }
-      }
-    });
-
-    // Activar/desactivar botón guardar según contenido del input
-    document
-      .getElementById("nombreNuevaBusqueda")
-      .addEventListener("input", function (e) {
-        const confirmBtn = document.getElementById("guardarBusquedaConfirm");
-        if (e.target.value.trim()) {
-          confirmBtn.classList.add("active");
-        } else {
-          confirmBtn.classList.remove("active");
-        }
-      });
-
-    // Mejorar el manejo del guardado
-    document
-      .getElementById("guardarBusquedaConfirm")
-      .addEventListener("click", function (e) {
-        const input = document.getElementById("nombreNuevaBusqueda");
-        const nombre = input.value.trim();
-
-        if (!nombre) {
-          return; // No hacer nada si no hay nombre
-        }
-
-        const búsquedaActual = {
-          termino: searchTerm.value.trim(),
-          filtros: Array.from(activeFilters),
-          fecha: dateRange.value,
-          orden: sortMode.value,
-        };
-        const búsquedas = obtenerBúsquedasGuardadas();
-        búsquedas[nombre] = búsquedaActual;
-        guardarBúsquedasGuardadas(búsquedas);
-        mostrarToast(`Búsqueda "${nombre}" guardada correctamente.`);
-        cerrarModal("modalGuardarFondo");
-      });
-
-    // Delegación de eventos mejorada
-    document.addEventListener("click", function (e) {
-      // Cerrar al hacer click en el backdrop
-      if (e.target.classList.contains("modal-backdrop")) {
-        cerrarModal(e.target.id);
-      }
-
-      // Cerrar al hacer click en botón de cierre o cancelar
-      if (
-        e.target.classList.contains("close-modal") ||
-        e.target.classList.contains("modal-cancel")
-      ) {
-        const modalId = e.target.getAttribute("data-close");
-        if (modalId) {
-          cerrarModal(modalId);
-        }
-      }
-    });
-
-    // Prevenir que clicks dentro del modal cierren el modal
-    document.querySelectorAll(".modal").forEach((modal) => {
-      modal.addEventListener("click", function (e) {
-        e.stopPropagation();
-      });
-    });
-  </script>
   <script>
     // Funciones de localStorage
     function obtenerBúsquedasGuardadas() {
@@ -3184,10 +2679,6 @@ filtros estructurados para profesionales sanitarios
         z-index: 9999;
         display: none;
       "></div>
-  <!-- Preparado para componente js  
-    
-<script src="/assets/js/buscar-pubmed.js"></script>
- -->
   <script src="/assets/js/idioma-buscar-pubmed.js?v=20261230-2"></script>
   <script src="/assets/js/api-key-manager.js?v=20270101-1"></script>
   <script defer src="/assets/js/counters-buscar-pubmed.js?v=20270101-1"></script>
