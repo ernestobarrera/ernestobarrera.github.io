@@ -173,7 +173,7 @@ async function principal() {
     await page.selectOption('#bancoRevistas', 'jnl_primary_health_care');
     let l = await conCifras(page);
     const propia = l.find((f) => f.id === 'fa-cardiologia'), demas = l.filter((f) => f !== propia);
-    comprobar('A1', l.length > 4 && l.every((f) => f.q.endsWith('AND ("last 365 days"[dp])') && /último año( · conserva sus revistas)?( · compara filtros)?$/.test(f.lleva)), 'la fecha elegida se aplica a todas');
+    comprobar('A1', l.length > 4 && l.every((f) => f.q.endsWith('AND ("last 365 days"[dp])') && /último año( · más recientes primero)?( · conserva sus revistas)?( · compara filtros)?$/.test(f.lleva)), 'la fecha elegida se aplica a todas');
     comprobar('A2', demas.every((f) => f.q.includes('(jnl_primary_health_care[tw])')) && !propia.q.includes('primary_health') && propia.q.includes('jnl_cardiology'), 'las revistas también, salvo en la pregunta que ya trata de unas');
     comprobar('A4', /conserva sus revistas/.test(propia.lleva) && !demas.some((f) => /conserva/.test(f.lleva)) && await page.evaluate(() => document.querySelectorAll('.banco-campos select.ajustado').length) === 2, 'esa lo dice, y las dos listas cambiadas se ven marcadas');
     await page.selectOption('#bancoFecha', '');
@@ -181,6 +181,26 @@ async function principal() {
     comprobar('A3', l.every((f) => !f.q.includes('[dp]') && !/último/.test(f.lleva)), '«Sin límite» quita la fecha de todas');
     await page.selectOption('#bancoFecha', 'propia');
     await page.selectOption('#bancoRevistas', '');
+  });
+
+  // El orden: cada una el suyo, o uno para todas. Se dice en la dirección siempre, también el de relevancia.
+  await probar('O1', async () => {
+    let l = await conCifras(page);
+    const nueva = l.find((f) => f.id === 'fa-cardiologia'), consultas = l.map((f) => f.q).join();
+    comprobar('O1', nueva.sort === 'date' && /más recientes primero/.test(nueva.lleva) && l.filter((f) => f !== nueva).every((f) => f.sort === 'relevance' && !/recientes/.test(f.lleva)), 'la que pregunta qué hay nuevo va por fecha y lo dice; las demás, por relevancia');
+    const antes = await page.evaluate(() => window.contadas.length);
+    await page.selectOption('#bancoOrden', 'date');
+    l = await conCifras(page);
+    comprobar('O2', l.every((f) => f.sort === 'date' && /más recientes primero/.test(f.lleva)) && l.map((f) => f.q).join() === consultas, `«Más recientes» cambia el orden de todas y ninguna consulta (${await page.evaluate(() => window.contadas.length) - antes} recuentos)`);
+    await page.selectOption('#bancoOrden', 'best');
+    l = await conCifras(page);
+    comprobar('O3', l.every((f) => f.sort === 'relevance' && !/recientes/.test(f.lleva)), 'y «Best match», también el de la que iba por fecha');
+    await page.selectOption('#bancoOrden', 'date');
+    await page.click('[data-pregunta="hta-noche"]');
+    await page.waitForFunction(() => !document.getElementById('banco').open);
+    comprobar('O4', await page.inputValue('#sortMode') === 'date', 'al cargarla en la página se conserva el orden elegido');
+    await page.click('#btn_banco');
+    await page.selectOption('#bancoOrden', 'propia');
   });
 
   await probar('T1', async () => {
@@ -211,6 +231,7 @@ async function principal() {
     comprobar('T6', r.n === antes && r.foco === 'bancoTema' && r.abierto && /Escribe antes/.test(r.aviso), 'sin tema no cuenta nada y lo pide');
     await ponerTema(page, 'xyzzy syndrome');
     comprobar('F1', /no encuentra «xyzzy»\./.test(await page.innerText('#bancoAviso')), `dice la palabra que PubMed no encuentra (${await page.innerText('#bancoAviso')})`);
+    comprobar('F4', (await filas(page)).length > 0 && (await filas(page)).every((f) => f.q.includes('xyzzy[ti]') && /^Sin cifra/.test(f.cifra)), 'y no la presenta como cero artículos');
     await ponerTema(page, '<img src=x onerror=alert(1)>ción');
     comprobar('M1', await page.locator('#banco img, #avisoBanco img').count() === 0, 'lo escrito no se interpreta como HTML');
     await page.click('#bancoCerrar');
@@ -225,7 +246,8 @@ async function principal() {
     await page.fill('#searchTerm', nota);
     await page.click('[data-type="mbe"]');
     await page.selectOption('#dateRange', '30');
-    const antes = await page.evaluate(() => document.getElementById('finalQuery').textContent);
+    await page.waitForFunction(() => history.state?.busqueda?.fecha === '30'); // El paso se anota después del cambio
+    const [antes, pasoAntes] = await page.evaluate(() => [document.getElementById('finalQuery').textContent, history.state.paso]);
     await page.click('#btn_banco');
     comprobar('V1', await page.inputValue('#bancoTema') === 'heart failure' && await page.getAttribute('[data-modo="momentos"]', 'aria-pressed') === 'true', 'lo escrito en la caja pasa a ser el tema');
     await conCifras(page);
@@ -238,13 +260,16 @@ async function principal() {
     const modificada = await page.innerText('#avisoBanco');
     await page.evaluate(() => document.querySelector('[data-type="mbe"]').click());
     comprobar('V6', /\(modificada\)/.test(modificada) && !/modificada/.test(await page.innerText('#avisoBanco')), 'con otro filtro lo dice, y al deshacerlo deja de decirlo');
-    for (let i = 0; i < 3; i++) { // El navegador cambia de paso cuando puede: con un tiempo fijo fallaba a ratos
-      const paso = await page.evaluate(() => { const p = history.state.paso; document.getElementById('btn_atras').click(); return p; });
-      await page.waitForFunction((p) => history.state.paso === p - 1, paso);
-      await page.waitForTimeout(30);
-    } // Quitar MBE, ponerlo y la pregunta
+    // Hasta el paso de antes, sin contarlos: quitar y poner un filtro en el acto puede no dejar paso. El navegador
+    // cambia de paso cuando puede, y la página se repone después: se espera a las dos cosas.
+    for (let paso; (paso = await page.evaluate(() => history.state.paso)) > pasoAntes;) {
+      await page.evaluate(() => document.getElementById('btn_atras').click());
+      await page.waitForFunction((p) => history.state.paso < p, paso);
+    }
+    await page.waitForFunction((q) => document.getElementById('finalQuery').textContent === q, antes).catch(() => {});
     const r = await page.evaluate(() => [document.getElementById('finalQuery').textContent, document.getElementById('searchTerm').value, document.getElementById('avisoBanco').textContent]);
-    comprobar('V3', r[0] === antes && r[1] === nota && r[2] === '', 'con Atrás se vuelve a lo que había, notas incluidas');
+    const vuelve = r[0] === antes && r[1] === nota && r[2] === '';
+    comprobar('V3', vuelve, `con Atrás se vuelve a lo que había, notas incluidas${vuelve ? '' : `; se ve ${JSON.stringify(r)}`}`);
     await page.click('#btn_banco');
     await conCifras(page);
     await page.click('[data-pregunta="guias"]');

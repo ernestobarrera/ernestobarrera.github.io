@@ -460,7 +460,7 @@ filtros estructurados para profesionales sanitarios
             <label>
               Orden:
               <select id="sortMode" style="border-radius: 8px">
-                <option value="date">Por fecha</option>
+                <option value="date">Más recientes</option>
                 <option value="best">Best match</option>
               </select>
             </label>
@@ -629,10 +629,17 @@ filtros estructurados para profesionales sanitarios
             <div class="tip-content">
               <div class="tip-section">
                 <strong>¿Qué es Best Match?</strong>
-                Best Match es el algoritmo de relevancia de PubMed que ordena
-                los resultados según su importancia para tu búsqueda. Utiliza
-                factores como la coincidencia de términos, fecha de
-                publicación y relevancia del journal.
+                Es el orden por relevancia de PubMed. Pesan sobre todo cuánto se
+                ha consultado antes cada artículo, su año, las palabras que
+                coinciden y el tipo de publicación. Aprendió de los clics de los
+                usuarios, no de la calidad ni del acierto clínico
+                (<a href="https://doi.org/10.1371/journal.pbio.2005343" target="_blank" rel="noopener">Fiorini, 2018</a>).
+              </div>
+              <div class="tip-section">
+                <strong>Cuándo no basta:</strong>
+                lo recién publicado aún no se ha consultado y puede quedar muy
+                abajo. Para saber qué hay nuevo, elige «Más recientes». Con las
+                guías, mira los dos órdenes.
               </div>
               <div class="tip-section">
                 <strong>Cómo aprovecharlo con nuestros filtros:</strong>
@@ -991,7 +998,7 @@ filtros estructurados para profesionales sanitarios
             de una categoría, cuántos artículos da cada opción.</li>
           <li><strong>S y E:</strong> la versión sensible recupera más artículos, con más ruido; la específica, menos y
             más ajustados. En GPC, S es la versión amplia de la CADTH, que trae también los artículos que mencionan guías; E, la estándar, que las busca sobre todo en el título y el tipo de publicación. <strong>CQ</strong> son los filtros de Clinical Queries de PubMed.</li>
-          <li><strong>Orden:</strong> «Por fecha» pone primero lo más reciente; «Best match», lo que PubMed considera más relevante.</li>
+          <li><strong>Orden:</strong> «Más recientes» pone primero lo último que ha entrado en PubMed; «Best match», lo que su algoritmo calcula como más relevante, que favorece lo que más se ha consultado.</li>
           <li><strong>Cifras por filtro</strong> (icono del ojo): cuántos artículos tendría tu búsqueda con cada filtro puesto.</li>
           <li><strong>Trending:</strong> el número pequeño dice cuántos artículos de tu búsqueda están recibiendo más visitas de lo habitual en PubMed.
             Púlsalo para quedarte solo con ellos. Mide atención, no calidad. PubMed marca unos 1.000 artículos cada vez, de todos los temas: en una búsqueda concreta lo normal es que haya 0 o muy pocos.</li>
@@ -1014,7 +1021,7 @@ filtros estructurados para profesionales sanitarios
       </div>
 
       <!-- Lo escribe tests/buscar-pubmed/novedades.mjs --sellar; la fuente es buscar-pubmed-novedades.html -->
-      <p class="pie-version" id="pieVersion" data-filtros="ae0880af">Versión 4.7 · <span>Filtros del 01/01/2027</span> ·
+      <p class="pie-version" id="pieVersion" data-filtros="ae0880af">Versión 4.8 · <span>Filtros del 01/01/2027</span> ·
         <a href="buscar-pubmed-novedades.html" target="_blank" rel="noopener">Novedades</a></p>
     </div>
   </main>
@@ -2117,7 +2124,7 @@ filtros estructurados para profesionales sanitarios
 
       function urlPubMed(consulta, orden) {
         return "https://pubmed.ncbi.nlm.nih.gov/?term=" + encodeURIComponent(consulta) +
-          (orden === "date" ? "&sort=date" : "") + "&size=50";
+          "&sort=" + (orden === "date" ? "date" : "relevance") + "&size=50"; // Dicho siempre: PubMed puede recordar el último elegido
       }
       window.urlPubMed = urlPubMed;
 
@@ -2900,6 +2907,7 @@ filtros estructurados para profesionales sanitarios
           <datalist id="bancoTemas"></datalist>
           <label>Fecha <select id="bancoFecha"></select></label>
           <label>Revistas <select id="bancoRevistas"></select></label>
+          <label>Orden <select id="bancoOrden"></select></label>
         </div>
         <label class="banco-casilla" id="bancoCasilla" hidden><input type="checkbox" id="bancoEnTitulo" checked />
           Solo artículos centrados en el tema: en el título y, en los de la lista, también por su descriptor MeSH</label>
@@ -2928,6 +2936,9 @@ filtros estructurados para profesionales sanitarios
         <summary>Cómo leer las cifras y de dónde salen las preguntas</summary>
         <p>La cifra dice cuántos artículos recupera esa búsqueda, no cuánta evidencia hay ni si es buena. Un cero solo
           significa que ninguno cumple a la vez el tema, los filtros y la fecha. Ábrelos antes de sacar conclusiones.</p>
+        <p>Casi todas las preguntas se abren por relevancia («Best match»), que favorece lo que más se ha consultado: lo
+          recién publicado puede quedar muy abajo. Con más de 50 artículos, que ya no caben en una página, pon «Más
+          recientes» en Orden para ver lo último. Las que preguntan qué hay nuevo ya se abren así.</p>
         <p>Las cifras las pide tu navegador a PubMed en el momento. Con clave de NCBI o sin ella son las mismas: cambia la
           velocidad, hasta 10 por segundo en vez de 3, y que el cupo sea tuyo y no de toda tu red.</p>
         <p>Los capítulos y su orden son los de la CIAP-2, la clasificación de la medicina de familia. «La práctica» no es

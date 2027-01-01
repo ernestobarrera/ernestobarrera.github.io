@@ -75,17 +75,18 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   // Una guardada, como la recupera la página. Con otra fecha u otras revistas ya no es la que se guardó, y su
-  // huella no sirve para avisar de que la consulta ha cambiado.
-  function guardadaDe({ guardada }, revista, fecha) {
+  // huella no sirve para avisar de que la consulta ha cambiado. El orden no es parte de la consulta.
+  function guardadaDe({ guardada }, revista, fecha, orden) {
     const { filtros, fecha: suya } = window.busquedaRecuperable(guardada);
     const conRevista = revista && !filtros.some(esRevista), conFecha = fecha !== PROPIA && fecha !== suya;
+    if (orden !== PROPIA) guardada = { ...guardada, orden };
     if (!conRevista && !conFecha) return guardada;
     return { ...guardada, filtros: [].concat(guardada.filtros ?? [], conRevista ? revista : []), fecha: conFecha ? fecha : guardada.fecha, huella: "" };
   }
 
   function busquedaDe(p) {
-    const revista = $("bancoRevistas").value, fecha = $("bancoFecha").value;
-    if (p.guardada) return guardadaDe(p, revista, fecha);
+    const revista = $("bancoRevistas").value, fecha = $("bancoFecha").value, orden = $("bancoOrden").value;
+    if (p.guardada) return guardadaDe(p, revista, fecha, orden);
     // Una pregunta sobre unas revistas concretas se queda con las suyas: con otras sería otra pregunta.
     const conRevista = revista && !p.filtros.some(esRevista);
     const enIngles = p.termino ?? temaEnIngles();
@@ -96,7 +97,7 @@ document.addEventListener("DOMContentLoaded", function () {
       fecha: fecha === PROPIA ? p.fecha ?? "" : fecha,
       operadores: Object.fromEntries((p.exige ?? []).map((cat) => [cat, "AND"])),
       trending: !!p.trending,
-      orden: p.orden ?? "best",
+      orden: orden === PROPIA ? p.orden ?? "best" : orden,
     };
   }
 
@@ -112,7 +113,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function loQueLleva(b) {
     const nombre = (id) => (esRevista(id) ? "revistas de " : "") + sinEmoji(window.etiquetaFiltro(id));
-    return [...b.filtros.map(nombre), b.trending && "Trending", b.fecha && textoFecha(b.fecha)].filter(Boolean).join(" · ");
+    return [...b.filtros.map(nombre), b.trending && "Trending", b.fecha && textoFecha(b.fecha), b.orden === "date" && "más recientes primero"].filter(Boolean).join(" · ");
   }
 
   // Los descriptores que lleva un término, para que se vean y se aprendan.
@@ -256,6 +257,7 @@ document.addEventListener("DOMContentLoaded", function () {
     lista.inert = false;
     $("bancoFecha").classList.toggle("ajustado", $("bancoFecha").value !== PROPIA);
     $("bancoRevistas").classList.toggle("ajustado", $("bancoRevistas").value !== "");
+    $("bancoOrden").classList.toggle("ajustado", $("bancoOrden").value !== PROPIA);
     pintarAviso();
     if (modo === "areas") pintarTemas(hallado ? hallado.temas : BANCO.temas.filter((t) => t.capitulo === grupo.id), hallado);
 
@@ -291,20 +293,18 @@ document.addEventListener("DOMContentLoaded", function () {
         if (r === null || signal.aborted) return;
         cifra.classList.remove("banco-pendiente");
         enlace.classList.remove("banco-pendiente");
-        if (typeof r === "string") {
-          cifra.textContent = r;
+        // Con una palabra que no encuentra, PubMed da cero o cuenta el resto: ninguna es la cifra de la búsqueda.
+        const palabras = llano(b.termino);
+        const perdidas = (r.errores ?? []).map((e) => e.replace(/^\w+: /, "")).filter((e) => palabras.includes(llano(e)));
+        if (typeof r === "string" || perdidas.length) {
+          cifra.textContent = typeof r === "string" ? r : "Sin cifra";
           rotulo.textContent = "Sin cifra: abrir"; // PubMed puede abrirse aunque su recuento falle
         } else {
           rotulo.textContent = articulos(r.count);
           enlace.ariaLabel = `${articulos(r.count)}: abrir en PubMed «${p.texto}»`;
         }
-        // Con una palabra que no encuentra, PubMed da cero o cuenta el resto: ninguna es la cifra de la búsqueda.
-        if (r.errores) {
-          const palabras = llano(b.termino);
-          const perdidas = r.errores.map((e) => e.replace(/^\w+: /, "")).filter((e) => palabras.includes(llano(e)));
-          if (perdidas.length && conTema) pintarAviso(perdidas);
-          else if (perdidas.length) boton.append(crear("span", `PubMed no encuentra «${perdidas.join("», «")}»`, "banco-perdidas"));
-        }
+        if (perdidas.length && conTema) pintarAviso(perdidas);
+        else if (perdidas.length) boton.append(crear("span", `PubMed no encuentra «${perdidas.join("», «")}»`, "banco-perdidas"));
       });
       return fila;
     }));
@@ -372,6 +372,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   $("bancoFecha").append(...[["La de cada una", PROPIA], ...[...$("dateRange").options].map((o) => [o.value ? o.textContent.trim() : "Sin límite", o.value])]
     .map(([texto, valor]) => new Option(texto, valor)));
+  $("bancoOrden").append(new Option("El de cada una", PROPIA), ...[...$("sortMode").options].map((o) => new Option(o.textContent, o.value)));
   $("bancoRevistas").append(new Option("Las de cada una", ""), ...[...document.querySelectorAll(".filter-button.journals")]
     .map((b) => new Option(sinEmoji(window.etiquetaFiltro(b.dataset.type)), b.dataset.type)));
   $("bancoTemas").append(...BANCO.temas.map((t) => Object.assign(document.createElement("option"), { value: t.en, label: t.es })));
