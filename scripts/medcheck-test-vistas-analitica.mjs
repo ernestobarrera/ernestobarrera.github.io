@@ -143,13 +143,16 @@ if (!existsSync(rutaWorker)) {
     copiar: x(uniq(Object.values(seccionCopia)), modos),
     compartir: x(uniq(Object.values(seccionCopia)), modos),
   };
+  // `_contarNavegador` no pasa por _trackUi: su envío se deshace si falla (01/01/2027).
+  ok('se localiza el envío de presencia', /evento: 'presencia', valor: 'dia', paso:/.test(APP));
+  dominio.presencia = ['dia'];
   for (const ev of llamadas) ok(`el evento ${ev} tiene dominio conocido en este test`, (dominio[ev] || []).length > 0, 'añádelo al test');
   ok('ev_alcance incluye pa, grupo y clase', ['pa', 'grupo', 'clase'].every(v => dominio.ev_alcance.includes(v)), dominio.ev_alcance.join(','));
   ok('ev_aviso incluye detalle_abierto', dominio.ev_aviso.includes('detalle_abierto'), dominio.ev_aviso.join(','));
 
   // analytics.html rotula cada evento.
   const etiquetasTxt = (ANALYTICS.match(/const UI_EVENT_LABELS = \{([\s\S]*?)\n\};/) || [])[1] || '';
-  for (const ev of llamadas) ok(`analytics.html rotula el evento ${ev}`, new RegExp(`^\\s*${ev}\\s*:`, 'm').test(etiquetasTxt));
+  for (const ev of Object.keys(dominio)) ok(`analytics.html rotula el evento ${ev}`, new RegExp(`^\\s*${ev}\\s*:`, 'm').test(etiquetasTxt));
 
   const rutaW = join(DIR_WORKER, 'index.js');
   if (!existsSync(rutaW)) {
@@ -168,7 +171,7 @@ if (!existsSync(rutaWorker)) {
     for (const [ev, valores] of Object.entries(dominio)) {
       for (const valor of valores) {
         total++;
-        const st = await enviar({ event: 'ui', evento: ev, valor, ...(ev === 'guia_salida' ? { paso: 1 } : {}) });
+        const st = await enviar({ event: 'ui', evento: ev, valor, ...(['guia_salida', 'presencia'].includes(ev) ? { paso: 1 } : {}), ...(ev === 'presencia' ? { dia: new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()) } : {}) });
         ok(`el Worker acepta ${ev}=${valor}`, st === 200, `status ${st}: /track lo rechazaría`);
       }
     }
@@ -185,13 +188,10 @@ if (!existsSync(rutaWorker)) {
 
 // ─── Qué cuenta como uso (COLA 74, 31/12/2026) ────────────────────────────────────────────────
 {
-  const PAGINA = ANALYTICS.slice(ANALYTICS.indexOf('function renderPanoramaKpis('));
   ok('analytics.html y la app comparten la clave del navegador de pruebas',
     /const PRUEBAS_KEY = 'mc_analitica_pruebas';/.test(ANALYTICS) && APP.includes("localStorage.getItem('mc_analitica_pruebas') === '1'"));
   ok('en un navegador de pruebas la fuente es «pruebas»', /window\._mcSource = dePruebas \? 'pruebas'/.test(APP));
-  // Lo que se retiró por afirmar más que el dato. Si vuelve, que sea a propósito.
-  for (const t of ['duda persistente', 'presión de prescripción', 'buena cobertura', 'Usuarios piloto', 'incertidumbre farmacológica', 'valor percibido', 'incertidumbre clínica sistemática'])
-    ok(`analytics.html no afirma «${t}»`, !PAGINA.slice(0, PAGINA.indexOf('// ─── RENDER: ATC Analysis')).toLowerCase().includes(t.toLowerCase()));
+  // Lo que la página no debe afirmar lo vigila medcheck-test-analitica-legible.mjs, sobre lo que se lee.
 
   // `_trackUi` real: en un navegador de pruebas no sale nada; en uno normal, una petición.
   const trackUi = new Function('fetch', 'evento', 'valor', 'paso', cuerpoMetodo('    _trackUi(evento, valor, paso = null) {'));

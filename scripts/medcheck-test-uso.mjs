@@ -72,7 +72,7 @@ if (!ruta) {
 }
 
 // ─── 2. Cada evento suma una vez ──────────────────────────────────────────────────────────────
-let salidas = [];
+let salidas = [], presencias = [], trackOk = true, redCaida = false;
 const nada = { getItem: () => null, setItem() {} };
 const sandbox = {
   window: { addEventListener() {} },
@@ -80,7 +80,11 @@ const sandbox = {
   console: { log() {}, warn() {}, error() {} }, localStorage: nada, sessionStorage: nada,
   setTimeout, clearTimeout, URL, URLSearchParams, navigator: {}, location: { search: '', pathname: '/medcheck.html' },
   fetch: async (url, o) => {
-    if (/\/track$/.test(url)) { const b = JSON.parse(o.body); salidas.push(`${b.evento}=${b.valor}`); }
+    if (/\/track$/.test(url)) {
+      const b = JSON.parse(o.body);
+      if (b.evento === 'presencia') { presencias.push(b); if (redCaida) throw new Error('sin red'); return { ok: trackOk }; }
+      salidas.push(`${b.evento}=${b.valor}`);
+    }
     return { ok: false, json: async () => ({}) };
   },
 };
@@ -184,6 +188,47 @@ await caso('Varias fichas: al llegar a dos, no con una ni con tres', 'varias=dos
     a._wireListaCero(raiz([b]), fin); a._wireListaCero(raiz([b]), fin); b.pulsar();
     a._wireListaCero(raiz([]), fin); a._wireListaCero(raiz([boton()]), fin);
   });
+}
+
+// ─── Navegadores distintos, sin identificarlos (01/01/2027) ───────────────────────────────────
+{
+  const memoria = new Map(), CLAVE = 'mc_ultima_visita';
+  const RealDate = Date;
+  let ahora = RealDate.parse('2027-01-10T09:00:00Z');
+  const almacen = { getItem: k => memoria.get(k) ?? null, setItem: (k, v) => memoria.set(k, v), removeItem: k => memoria.delete(k) };
+  const Reloj = class extends RealDate { constructor(...a) { super(...(a.length ? a : [ahora])); } static now() { return ahora; } };
+  sandbox.Date = Reloj;
+  sandbox.localStorage = almacen;
+  const visita = async (fecha, extra = {}) => {
+    if (fecha) ahora = RealDate.parse(fecha);
+    presencias = [];
+    const a = nueva(extra); a._trackUi('buscar', 'lista'); a._trackUi('buscar', 'nada');
+    await new Promise(r => setTimeout(r));
+    return presencias.map(p => p.paso).join();
+  };
+  ok('la primera vez dice 0, y una sola vez aunque haga dos cosas', await visita() === '0');
+  ok('otra visita el mismo día no se cuenta', await visita('2027-01-10T20:00:00Z') === '');
+  ok('pasada la medianoche de Madrid ya es otro día', await visita('2027-01-10T23:30:00Z') === '1');
+  ok('a los 12 días dice 12', await visita('2027-01-23T10:00:00Z') === '12');
+  ok('con el cambio de hora por medio, los días salen enteros', await visita('2027-04-10T08:00:00Z') === '77');
+  ok('a partir de 90 dice 90', await visita('2027-12-01T10:00:00Z') === '90');
+  ok('en un navegador de pruebas, nada', await visita('2027-12-02T10:00:00Z', { _analiticaDePruebas: true }) === '' && memoria.get(CLAVE) === '2027-12-01');
+  redCaida = true;
+  ok('si falla la red lo intenta', await visita('2027-12-03T10:00:00Z') !== '' && memoria.get(CLAVE) === '2027-12-01', memoria.get(CLAVE));
+  redCaida = false; trackOk = false;
+  ok('y si el Worker lo rechaza, tampoco lo da por contado', await visita('2027-12-04T10:00:00Z') !== '' && memoria.get(CLAVE) === '2027-12-01', memoria.get(CLAVE));
+  trackOk = true;
+  ok('la siguiente cuenta desde la última que llegó', await visita('2027-12-05T10:00:00Z') === '4');
+  {
+    ahora = RealDate.parse('2027-12-06T10:00:00Z'); presencias = [];
+    nueva().trackModalTab({ nregistro: '1' }, 'info');
+    ok('abrir una ficha también cuenta al navegador', presencias.length === 1 && presencias[0].paso === 1);
+    const claves = Object.keys(presencias[0] || {}).sort().join();
+    ok('solo viajan el evento y los días', claves === 'dia,event,evento,paso,valor' && presencias[0].dia === '2027-12-06', claves);
+  }
+  sandbox.localStorage = { getItem() { throw new Error('bloqueado'); }, setItem() {} };
+  ok('sin memoria en el navegador no se cuenta, porque parecería nuevo siempre', await visita('2027-12-07T10:00:00Z') === '');
+  sandbox.Date = RealDate; sandbox.localStorage = nada;
 }
 
 // ─── 3. La visita del atajo ───────────────────────────────────────────────────────────────────

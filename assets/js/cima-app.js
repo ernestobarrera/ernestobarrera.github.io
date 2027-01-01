@@ -12491,6 +12491,7 @@ class MedCheckApp {
             contexto: ctx,
             source: window._mcSource || 'app',
         };
+        this._contarNavegador();
         fetch(`${this.api.cloudflareProxy}/track`, {
             method: 'POST',
             keepalive: true,
@@ -12517,6 +12518,7 @@ class MedCheckApp {
     _trackUi(evento, valor, paso = null) {
         if (!this.api?.cloudflareProxy || !evento || !valor || this._analiticaDePruebas) return;
         if (this._enGuia() && !evento.startsWith('guia_')) return;
+        this._contarNavegador?.();
         try {
             fetch(`${this.api.cloudflareProxy}/track`, {
                 method: 'POST',
@@ -12525,6 +12527,39 @@ class MedCheckApp {
                 body: JSON.stringify({ event: 'ui', evento, valor: String(valor), ...(paso ? { paso } : {}) }),
             }).catch(() => {});
         } catch (_) { /* sin red o sin fetch: no se registra */ }
+    }
+
+    /**
+     * Cuántos navegadores distintos usan MedCheck, sin identificar ninguno (01/01/2027). Este guarda la
+     * fecha de su última visita y, una vez al día, dice qué día es y cuántos hace de ella (0 = nunca;
+     * 90 = 90 o más). No se envía ni se crea identificador: el Worker solo descarta las visitas cuya anterior
+     * cae en el mismo periodo. Se llama desde cada cosa que se mide, y no al arrancar, para que cuente
+     * también la pestaña que se queda abierta de un día para otro.
+     *
+     * La fecha se escribe antes de enviar, para que dos pestañas no cuenten doble, y se deshace si el
+     * envío falla: si no, la visita siguiente diría que la anterior ya se había contado.
+     */
+    _contarNavegador() {
+        if (this._analiticaDePruebas || !this.api?.cloudflareProxy) return;
+        const CLAVE = 'mc_ultima_visita';
+        let antes;
+        const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+        try {
+            antes = localStorage.getItem(CLAVE);
+            if (antes === hoy) return;
+            localStorage.setItem(CLAVE, hoy);
+        } catch { return; } // sin memoria, cada carga parecería un navegador nuevo
+        const dias = Math.round((Date.parse(hoy) - Date.parse(antes || '')) / 864e5);
+        if (dias < 0) return; // el reloj del equipo ha ido hacia atrás: ese día ya se contó
+        const deshacer = () => {
+            try { if (antes) localStorage.setItem(CLAVE, antes); else localStorage.removeItem(CLAVE); } catch { /* sin memoria */ }
+        };
+        fetch(`${this.api.cloudflareProxy}/track`, {
+            method: 'POST',
+            keepalive: true,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ event: 'ui', evento: 'presencia', valor: 'dia', paso: dias > 0 ? Math.min(dias, 90) : 0, dia: hoy }),
+        }).then(r => { if (!r.ok) deshacer(); }).catch(deshacer);
     }
 
     /**
