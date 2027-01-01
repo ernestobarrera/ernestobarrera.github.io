@@ -218,10 +218,11 @@ console.log('\n— Cada búsqueda nueva cuenta una vez, por cómo acabó y sin l
         ['frase sin nada, lista por palabras', [{ ...lista, ampliada: { sinUsar: [] } }], {}, 'buscar=ampliada'],
         ['solo no comercializados', [cero, lista], {}, 'buscar=retirados'],
         ['cero', [cero], {}, 'buscar=nada'],
-        ['cero con salida a Indicaciones', [cero], { oferta: { texto: 'x' } }, 'buscar=nada_indicacion'],
+        ['cero con salida a Indicaciones', [cero], { oferta: { texto: 'x' } }, 'buscar=nada_indicacion,a_indicaciones=vista'],
         ['CIMA caída: no es «sin resultados»', [new Error('red')], {}, ''],
         ['la misma, relanzada', [lista], { repetir: true }, 'buscar=lista'],
         ['restaurada desde un enlace', [lista], { opciones: { fromURL: true } }, ''],
+        ['lanzada por el atajo', [lista], { opciones: { fromURL: true, desdeAtajo: true } }, 'buscar=lista'],
         ['restaurada con Atrás', [lista], { atras: true }, ''],
     ];
     for (const [que, resp, op, esperado] of casos) {

@@ -99,7 +99,7 @@ if (!existsSync(rutaWorker)) {
 // Un valor que el Worker no conozca daría 400 y se perdería en silencio: aquí da FALLO.
 {
   const uniq = arr => [...new Set(arr)];
-  const llamadas = uniq([...APP.matchAll(/_trackUi(?:UnaVez)?\('([a-z_]+)'/g)].map(m => m[1]));
+  const llamadas = uniq([...APP.matchAll(/_track(?:Ui(?:UnaVez)?|Oferta)\('([a-z_]+)'/g)].map(m => m[1]));
   ok(`se localizan los eventos de función del cliente (${llamadas.length})`, llamadas.length >= 10, llamadas.join(','));
 
   const radios = nombre => uniq([...APP.matchAll(new RegExp(`name="${nombre}" value="([a-z]+)"`, 'g'))].map(m => m[1]));
@@ -136,6 +136,10 @@ if (!existsSync(rutaWorker)) {
     guia_inicio: tours,
     guia_fin: tours,
     guia_salida: tours,
+    // Entrega B (01/01/2027): `_trackOferta` manda siempre 'vista'; lo demás, literales.
+    vista: uniq(Object.values(mapa)),
+    ...Object.fromEntries(['ficha_buscar', 'varias', 'seguridad'].map(ev => [ev, literales(ev)])),
+    ...Object.fromEntries(['errata', 'a_indicaciones', 'filtros_cero'].map(ev => [ev, ['vista', ...literales(ev)]])),
     copiar: x(uniq(Object.values(seccionCopia)), modos),
     compartir: x(uniq(Object.values(seccionCopia)), modos),
   };
@@ -193,7 +197,7 @@ if (!existsSync(rutaWorker)) {
   const trackUi = new Function('fetch', 'evento', 'valor', 'paso', cuerpoMetodo('    _trackUi(evento, valor, paso = null) {'));
   for (const [dePruebas, n] of [[true, 0], [false, 1]]) {
     let salidas = 0;
-    trackUi.call({ api: { cloudflareProxy: 'https://x' }, _analiticaDePruebas: dePruebas }, async () => { salidas++; return {}; }, 'buscar', 'nada', null);
+    trackUi.call({ api: { cloudflareProxy: 'https://x' }, _analiticaDePruebas: dePruebas, _enGuia: () => false }, async () => { salidas++; return {}; }, 'buscar', 'nada', null);
     ok(`_trackUi ${dePruebas ? 'no manda nada en un navegador de pruebas' : 'manda en un navegador normal'}`, salidas === n, `${salidas}`);
   }
 }

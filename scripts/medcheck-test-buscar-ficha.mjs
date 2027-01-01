@@ -179,7 +179,8 @@ const ini = FUENTE.indexOf('BUSCAR EN ESTA FICHA (prioridad 2a');
 const fin = FUENTE.indexOf('renderModalSafetyTab(med) {', ini);
 const BLOQUE = ini >= 0 && fin > ini ? FUENTE.slice(ini, fin) : '';
 ok(BLOQUE.length > 5000, 'contrato: se localiza el bloque del buscador');
-ok(!/_trackUi|trackModalTab|\/track\b/.test(BLOQUE), 'contrato: el buscador no llama a la analítica (el término es texto libre del clínico)');
+// Desde el 01/01/2027 cuenta que se ha buscado (COLA 74), con un literal fijo y nada más.
+ok(!/_track|trackModalTab|\/track\b/.test(BLOQUE.replace("this._trackUiUnaVez('ficha_buscar', 'usada')", '')), 'contrato: a la analítica solo va que se ha buscado, nunca el término (es texto libre del clínico)');
 ok(!/localStorage|sessionStorage|updateURL|history\.(push|replace)State/.test(BLOQUE), 'contrato: el término no va a la URL ni al almacenamiento');
 ok(/e\.key === 'Escape'[\s\S]{0,200}stopPropagation\(\)/.test(BLOQUE), 'contrato: Esc en el buscador no llega al Esc que cierra la ficha');
 ok(/X-MC-Autocomplete/.test(BLOQUE), 'contrato: lo que pide el buscador va como petición secundaria');

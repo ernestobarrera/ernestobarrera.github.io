@@ -562,7 +562,7 @@ check('Atrás a la entrada inicial (sin parámetros): igual', [atrasInicio.app.l
 const router = cuerpoDe('    async processURLParams() {');
 check('el router restaura indicación y búsqueda con `fromURL`',
     [/performIndicationSearch\(\{ preserveFilters: true, fromURL: true \}\)/.test(router),
-     (router.match(/performSearch\(\{ preserveFilters: true, fromURL: true \}\)/g) || []).length,
+     (router.match(/performSearch\(\{ preserveFilters: true, fromURL: true(?:, desdeAtajo: true)? \}\)/g) || []).length,
      /performSearch\(\{ preserveFilters: true \}\)/.test(router)], [true, 2, false]);
 check('…y con `fromURL` las dos reemplazan en vez de apilar',
     [/_commitIndicationURL\(\{ replace: !!options\.fromURL \}\)/.test(cuerpoDe('    async performIndicationSearch(options = {}) {')),

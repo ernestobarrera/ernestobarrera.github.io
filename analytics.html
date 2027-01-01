@@ -1297,12 +1297,28 @@ const UI_EVENT_LABELS = {
     ev_revistas: { label: 'Evidencia · categorías de revistas', valores: { aplicar: 'Aplica categorías de revistas (intentos)' } },
     ev_ia_envio: { label: 'Evidencia · traspaso a IA', valores: { claude: 'Lleva la búsqueda a Claude (intentos)', chatgpt: 'Lleva la búsqueda a ChatGPT (intentos)' } },
     ia_envio:    { label: 'Consultar IA · envío (alcance × destino)' },
+    // `titulo` y `uso` las pinta renderFuncionesNuevas; `vista` la pinta renderClinicalQuestionMap.
+    vista:          { label: 'Vistas principales · abiertas' },
+    ficha_buscar:   { titulo: 'Buscar en esta ficha', label: 'Ficha · buscar dentro', valores: { usada: 'Busca algo en la ficha' } },
+    varias:         { titulo: 'Varias fichas', label: 'Varias fichas', valores: { dos_fichas: 'Reúne dos fichas en la lista', continuar: 'Sigue en la lista desde el buscador de la ficha' } },
+    seguridad:      { titulo: 'Índice de Seguridad', label: 'Seguridad · índice', valores: { apartado: 'Elige un apartado entero', atajo: 'Elige un atajo «solo lo que dicen sobre…»' } },
+    errata:         { titulo: '¿Quisiste decir…?', label: 'Buscar · corrección ofrecida', valores: { pulsada: 'Acepta la corrección' } },
+    a_indicaciones: { titulo: 'De Buscar a Indicaciones', label: 'Buscar · salida a Indicaciones', valores: { pulsada: 'Pulsa «Ver … en Indicaciones»' } },
+    filtros_cero:   { titulo: 'Lista vacía por los filtros', label: 'Lista a cero · quitar filtros', valores: { pulsada: 'Quita el filtro que se le propone' } },
     guia_inicio: { label: 'Guía · recorridos iniciados' },
     guia_fin:    { label: 'Guía · recorridos completados' },
     guia_salida: { label: 'Guía · recorridos abandonados' },
     copiar:      { label: 'Copiar con fuente' },
     compartir:   { label: 'Compartir' },
 };
+// Desde cuándo se miden las vistas y las seis funciones de arriba. Antes no hay cero: no hay dato.
+const USO_NUEVO_DESDE = Date.parse('2027-01-01T00:00:00+01:00');
+const USO_NUEVO = ['ficha_buscar', 'varias', 'seguridad', 'errata', 'a_indicaciones', 'filtros_cero'];
+function avisoUsoNuevo(data) {
+    const dia = new Date(USO_NUEVO_DESDE).toLocaleDateString('es-ES');
+    const antes = Date.now() - (data.periodo_dias || 30) * 864e5 < USO_NUEVO_DESDE;
+    return `Se mide desde el <strong>${dia}</strong>${antes ? ', dentro de este periodo: de los días anteriores no hay dato' : ''}.`;
+}
 const UI_IA_ALCANCES = { producto: 'Este medicamento', pa: 'Principio activo', grupo: 'Su grupo', clase: 'Su clase', resultados: 'Panel de Indicaciones' };
 const UI_IA_DESTINOS = { perplexity: 'Perplexity', chatgpt: 'ChatGPT', copiar: 'Copiar' };
 const UI_GUIA_TOURS = {
@@ -1783,7 +1799,12 @@ function renderAtcDonutPanel(data) {
 }
 
 function renderClinicalQuestionMap(data) {
-    const views = (data.vistas_dias || []).filter(v => TAXONOMY[v.vista]);
+    // Dos fuentes: abrir la vista (desde el 1/1/2027) y pedir datos desde ella (toda la serie).
+    const filas = new Map();
+    const fila = v => filas.get(v) || filas.set(v, { vista: v, abierta: 0, veces: 0, datos: 0 }).get(v);
+    (data.vistas_dias || []).forEach(v => { if (TAXONOMY[v.vista]) fila(v.vista).datos = v.dias; });
+    (data.ui_eventos || []).forEach(u => { if (u.evento === 'vista' && TAXONOMY[u.valor]) Object.assign(fila(u.valor), { abierta: u.dias || 0, veces: u.n }); });
+    const views = [...filas.values()].sort((a, b) => Math.max(b.abierta, b.datos) - Math.max(a.abierta, a.datos));
     const titulo = '<div class="chart-card-title"><i class="fas fa-compass"></i> Vistas principales, por días con uso</div>';
     if (!views.length) return `
     <div class="chart-card">
@@ -1791,7 +1812,6 @@ function renderClinicalQuestionMap(data) {
         <div class="empty-state"><i class="fas fa-compass"></i><p>Sin vistas registradas en el periodo</p></div>
     </div>`;
 
-    const maxVal = views[0]?.dias || 1;
     const rows = views.map(v => {
         const tax = TAXONOMY[v.vista];
         return `
@@ -1803,23 +1823,22 @@ function renderClinicalQuestionMap(data) {
                     ${escapeHtml(tax.label || v.vista)}
                 </span>
             </td>
-            <td style="text-align:right"><strong>${v.dias}</strong></td>
-            <td>
-                <div class="bar-wrap">
-                    <div class="bar-track"><div class="bar-fill" style="width:${Math.round(v.dias / maxVal * 100)}%;background:${tax.color || 'var(--primary)'}"></div></div>
-                </div>
-            </td>
+            <td style="text-align:right"><strong>${v.abierta}</strong></td>
+            <td style="text-align:right">${v.veces}</td>
+            <td style="text-align:right">${v.datos}</td>
         </tr>`;
     }).join('');
 
     return `
-    <div class="chart-card">
+    <div class="chart-card" id="sec-vistas">
         ${titulo}
-        <p class="chart-subtitle">Días en que la vista pidió algún dato. <strong>Es un mínimo:</strong> abrir una vista no se registra, y las que guardan sus datos en el navegador (Utilización, 7 días) piden poco aunque se usen. Pulsa una fila para ver lo asociado.</p>
+        <p class="chart-subtitle">${avisoUsoNuevo(data)} «Días que pidió datos» es la cuenta antigua y se queda corta: Utilización guarda los suyos 7 días y pide poco aunque se use. Pulsa una fila para ver lo asociado.</p>
+        <div style="overflow-x:auto">
         <table class="analytics-table" id="cqm-table">
-            <thead><tr><th>Vista</th><th style="text-align:right">Días</th><th>Comparación</th></tr></thead>
+            <thead><tr><th>Vista</th><th style="text-align:right">Días que se abrió</th><th style="text-align:right">Veces</th><th style="text-align:right">Días que pidió datos</th></tr></thead>
             <tbody>${rows}</tbody>
         </table>
+        </div>
     </div>`;
 }
 
@@ -1885,6 +1904,39 @@ function renderModalExploration(data) {
             ? '<div class="chart-wrap" style="height:440px"><canvas id="modalviews-chart"></canvas></div>'
             : '<div class="empty-state"><i class="fas fa-window-restore"></i><p>Sin datos de pestañas del modal en el periodo</p></div>'
         }
+    </div>`;
+}
+
+/**
+ * ¿Se usa lo que se ha publicado? Todas las filas salen siempre: aquí un 0 es «se mide y no se ha
+ * usado», que es justo lo que antes no se podía saber. Con oferta, el porcentaje es sobre las ofertas.
+ */
+function renderFuncionesNuevas(data) {
+    const dato = (ev, v) => (data.ui_eventos || []).find(f => f.evento === ev && f.valor === v) || { n: 0, dias: 0 };
+    const rows = USO_NUEVO.map(ev => {
+        const { titulo, valores } = UI_EVENT_LABELS[ev];
+        const conOferta = ['errata', 'a_indicaciones', 'filtros_cero'].includes(ev);
+        const ofertas = conOferta ? dato(ev, 'vista').n : null;
+        return Object.entries(valores).map(([v, label], k) => {
+            const d = dato(ev, v);
+            return `<tr>
+                <td>${k ? '' : `<strong>${escapeHtml(titulo)}</strong><br>`}<span class="text-muted">${escapeHtml(label)}</span></td>
+                <td style="text-align:right"><strong>${d.n}</strong></td>
+                <td style="text-align:right">${d.dias ?? '—'}</td>
+                <td style="text-align:right">${conOferta ? `${ofertas}${ofertas ? ` <span class="text-muted">(${Math.round(d.n / ofertas * 100)} %)</span>` : ''}` : '<span class="text-muted">siempre a la vista</span>'}</td>
+            </tr>`;
+        }).join('');
+    }).join('');
+    return `
+    <div class="chart-card" id="sec-funciones-nuevas">
+        <div class="chart-card-title"><i class="fas fa-seedling"></i> ¿Se usa lo publicado?</div>
+        <p class="chart-subtitle">${avisoUsoNuevo(data)} Un 0 con ofertas es que nadie lo aceptó; con 0 ofertas, que no llegó a salir. Las tres primeras cuentan una vez por ficha o por lista. Pocos usos no dicen que valga poco.</p>
+        <div style="overflow-x:auto">
+        <table class="analytics-table">
+            <thead><tr><th>Función</th><th style="text-align:right">Usos</th><th style="text-align:right">Días</th><th style="text-align:right">Veces que se ofreció</th></tr></thead>
+            <tbody>${rows}</tbody>
+        </table>
+        </div>
     </div>`;
 }
 
@@ -2410,7 +2462,7 @@ function renderBenchmark() {
 // ─── RENDER: Fuente de consultas (bookmarklet vs app) ────────────────────────────
 function renderFuente(data) {
     const fuente = data.por_fuente;
-    const bm = fuente?.bookmarklet || 0;
+    const bm = (fuente?.bookmarklet || 0) + (fuente?.atajo_visita || 0);
     const app = fuente?.app || 0;
     const total = bm + app;
 
@@ -2426,7 +2478,7 @@ function renderFuente(data) {
     return `
     <div class="chart-card" style="margin-top:.75rem">
         <div class="chart-card-title"><i class="fas fa-bookmark"></i> Origen de las consultas</div>
-        <p class="chart-subtitle">Acciones según se entrara por MedCheck o por el atajo. Solo la primera búsqueda se atribuye al atajo; lo que se hace después cuenta como acceso directo.</p>
+        <p class="chart-subtitle">Acciones según se entrara por MedCheck o por el atajo. Desde el 1/1/2027 cuenta como del atajo toda la visita; antes, solo su primera búsqueda.</p>
         <div style="display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap">
             <div class="kpi-mini" style="min-width:120px">
                 <div class="kpi-label"><i class="fas fa-desktop"></i> Acceso directo</div>
@@ -2448,6 +2500,21 @@ function renderFuente(data) {
                 </div>
             </div>
         </div>
+    </div>`;
+}
+
+/** Qué se abre en una visita que empezó en el atajo: lo más parecido a uso en consulta que se mide. */
+function renderAtajoVisita(data) {
+    const rows = (data.pestanas || []).filter(p => p.fichas_dia_atajo > 0).sort((a, b) => b.fichas_dia_atajo - a.fichas_dia_atajo)
+        .map(p => `<tr><td>${escapeHtml(TAXONOMY[p.vista]?.label || p.vista)}</td><td style="text-align:right"><strong>${p.fichas_dia_atajo}</strong></td><td style="text-align:right">${p.fichas_dia}</td></tr>`).join('');
+    return `
+    <div class="chart-card" id="sec-atajo-visita">
+        <div class="chart-card-title"><i class="fas fa-bookmark"></i> Qué se mira al entrar por el atajo</div>
+        <p class="chart-subtitle">${avisoUsoNuevo(data)} Hasta entonces la visita dejaba de contar como del atajo tras la primera búsqueda. Cada medicamento cuenta una vez al día por pestaña.</p>
+        ${rows ? `<div style="overflow-x:auto"><table class="analytics-table">
+            <thead><tr><th>Pestaña de la ficha</th><th style="text-align:right">Fichas desde el atajo</th><th style="text-align:right">Fichas en total</th></tr></thead>
+            <tbody>${rows}</tbody>
+        </table></div>` : '<div class="empty-state"><i class="fas fa-bookmark"></i><p>Todavía no hay fichas abiertas desde el atajo</p></div>'}
     </div>`;
 }
 
@@ -3372,7 +3439,7 @@ function initClinicalDrilldown() {
         const terms = (_vistaIndex?.get(vista) || []).slice(0, 10);
         const drillRow = document.createElement('tr');
         drillRow.className = 'cqm-drill-row';
-        drillRow.innerHTML = `<td colspan="3">
+        drillRow.innerHTML = `<td colspan="4">
             <div class="cqm-drill-inner">
                 <span class="cqm-drill-label">Términos asociados:</span>
                 ${terms.length
@@ -3489,6 +3556,8 @@ function renderDashboard(data) {
         <!-- TAB: PATRONES DE USO -->
         <div class="tab-panel" id="tab-uso">
             ${renderModalExploration(data)}
+            ${renderFuncionesNuevas(data)}
+            ${renderAtajoVisita(data)}
             ${renderUiFunciones(data)}
             ${renderFinancingSignal(data)}
             ${renderUserSearchTypePanel(data)}

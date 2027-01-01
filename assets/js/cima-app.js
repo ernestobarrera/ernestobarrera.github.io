@@ -258,8 +258,8 @@ class MedCheckApp {
         window._mcSource = dePruebas ? 'pruebas' : (this._desdeAtajo ? 'bookmarklet' : 'app');
         // La atribucion 'bookmarklet' debe sobrevivir hasta la PRIMERA busqueda (que puede
         // ser diferida: el atajo precarga el termino pero el usuario confirma con un clic).
-        // Reset de un solo disparo en performSearch para no atribuir a bookmarklet las
-        // busquedas manuales posteriores de la misma pestana.
+        // Tras ella, performSearch la cambia una vez por 'atajo_visita': lo que se hace despues
+        // sigue siendo la visita que abrio el atajo, pero no es una busqueda lanzada por el.
         this._pendingSourceReset = window._mcSource === 'bookmarklet';
 
         // URL Router state - prevents URL update during popstate navigation
@@ -899,6 +899,7 @@ class MedCheckApp {
         if (viewName !== 'combo') this._comboPrevios = null;
         this._filtrosParaVista(viewName);
         window._mcCurrentView = MedCheckApp._VIEW_ANALYTICS_MAP[viewName] || viewName;
+        this._trackVista(viewName);
         // Sincroniza aquí la pestaña activa de navegación: antes cada caller lo hacía a
         // mano y rutas como navigateToATCFromModal dejaban marcada la pestaña anterior.
         const navView = (viewName === 'interactions' || viewName === 'adverse') ? 'combo' : viewName;
@@ -2214,7 +2215,8 @@ class MedCheckApp {
         const isNewQuery = query !== this.lastSearchQuery;
         // Analítica: cómo acaba cada búsqueda NUEVA, sin lo escrito. Volver a lanzar la misma (otro
         // ámbito, Reintentar) o restaurarla desde un enlace o con Atrás no es otra búsqueda.
-        const cuenta = isNewQuery && !options.fromURL && !this.isPopstateNavigation;
+        // La que lanza el atajo también llega por la dirección, pero sí es una búsqueda nueva.
+        const cuenta = isNewQuery && (!options.fromURL || options.desdeAtajo) && !this.isPopstateNavigation;
         if (isNewQuery && !options.preserveFilters) {
             this._resetResultFilters();
         }
@@ -2288,9 +2290,9 @@ class MedCheckApp {
 
             // Las peticiones anteriores ya capturaron X-MC-Source de forma sincrona (fetch()
             // lee window._mcSource antes de su await). Consumimos aqui el reset diferido para
-            // que las busquedas manuales siguientes de esta pestana no hereden 'bookmarklet'.
+            // que lo que siga en esta pestana cuente como visita del atajo y no como busqueda suya.
             if (this._pendingSourceReset) {
-                window._mcSource = 'app';
+                window._mcSource = 'atajo_visita';
                 this._pendingSourceReset = false;
             }
 
@@ -2301,6 +2303,7 @@ class MedCheckApp {
                 this._casillasBuscador(true);
                 const oferta = ofertaLeida;
                 if (cuenta) this._trackUi('buscar', oferta ? 'nada_indicacion' : 'nada');
+                if (oferta) this._trackOferta('a_indicaciones', query);
                 resultsContainer.innerHTML = this._htmlSinResultados(query, primera?.ampliada, { oferta, leido: rawData.interpretada });
                 if (elegida || /^\d+$/.test(query) || rawData.interpretada) return;
                 if (!oferta) this._pintarOfertaGrupo(query);
@@ -2329,6 +2332,7 @@ class MedCheckApp {
 
             this.displaySearchResults(this.lastSearchResults);
             if (cuenta) this._trackUi('buscar', retiradosAviso ? 'retirados' : (rawData.ampliada ? 'ampliada' : 'lista'));
+            if (oferta) this._trackOferta('a_indicaciones', query);
             this._marcarEstadoApi(!rawData.incompleta);
             if (!elegida && rawData.ampliada?.sinUsar?.length) this._pintarSugerenciasErrata(query, rawData.ampliada, filters);
 
@@ -2871,12 +2875,16 @@ class MedCheckApp {
         const destino = document.getElementById('search-oferta');
         if (!grupos.length || !destino || this.lastSearchQuery !== query) return;
         destino.innerHTML = `<p>En Indicaciones es un grupo de fármacos.</p>${this._botonesIndicacion([query], 'btn-primary')}`;
+        this._trackOferta('a_indicaciones', query);
     }
 
     /** Lanza en Buscar un término propuesto por la propia pantalla (sugerencia o «Buscar solo…»). */
     async buscarTerminoSugerido(termino) {
         const input = document.getElementById('search-input');
         if (!input || !termino) return;
+        // «Buscar solo…» usa este mismo camino y no es una corrección.
+        const g = this._sugerenciasErrataHtml;
+        if (g?.query === this.lastSearchQuery && g.consultas.includes(termino)) this._trackUi('errata', 'pulsada');
         input.value = termino;
         await this.performSearch();
     }
@@ -2988,8 +2996,9 @@ class MedCheckApp {
         const botones = sugerencias.map(s => `<button type="button" class="btn-link-sugerencia" onclick="app.buscarTerminoSugerido(${e(JSON.stringify(s.consulta))})">${e(s.consulta)}</button>${s.total != null ? ` <span class="sugerencia-total">(${s.total.toLocaleString('es-ES')})</span>` : ''}`);
         const html = `<p><i class="fas fa-spell-check"></i> ¿Quisiste decir ${botones.length < 2 ? botones.join('') : `${botones.slice(0, -1).join(', ')} o ${botones[botones.length - 1]}`}?</p>`;
         // Se guarda para la franja: facetar repinta la lista entera y la borraría.
-        this._sugerenciasErrataHtml = { query, html };
+        this._sugerenciasErrataHtml = { query, html, consultas: sugerencias.map(s => s.consulta) };
         destino.innerHTML = html;
+        this._trackOferta('errata', query);
     }
 
     /** La sugerencia ya calculada para esta consulta, o '' (ver `_pintarSugerenciasErrata`). */
@@ -7816,6 +7825,8 @@ class MedCheckApp {
         this.comboDrugList.push({ nregistro: med.nregistro, nombre: med.nombre, pactivos, vtm, principiosActivos, atc5: atc5 || null });
         this._guardarListaCombo();
         this.rememberRecentMed(med);
+        // Con una sola ficha no se compara nada: cuenta cuando la lista llega a dos.
+        if (this.comboDrugList.length === 2) this._trackUi('varias', 'dos_fichas');
         if (silent) return;
         // Re-render: vacía los contenedores de resultados → la lista cambió, hay que reanalizar.
         this.renderCombination();
@@ -7862,6 +7873,7 @@ class MedCheckApp {
         await this.addDrugToComboList(med, { silent: true });
         // El alta puede esperar a la red: si entretanto se pasó a otra ficha o se cerró, no se mueve nada.
         if (this._nregEnPanel !== String(med.nregistro) || this._bf?.nreg !== String(med.nregistro)) return;
+        this._trackUi('varias', 'continuar');
         const tab = this.modalBody.querySelector('.modal-tab.active')?.dataset.tab || 'info';
         if (!this._fichaTapaLista()) {
             await this.loadView('combo', false);
@@ -12504,6 +12516,7 @@ class MedCheckApp {
      */
     _trackUi(evento, valor, paso = null) {
         if (!this.api?.cloudflareProxy || !evento || !valor || this._analiticaDePruebas) return;
+        if (this._enGuia() && !evento.startsWith('guia_')) return;
         try {
             fetch(`${this.api.cloudflareProxy}/track`, {
                 method: 'POST',
@@ -12519,11 +12532,43 @@ class MedCheckApp {
      * (el aviso de PubMed, la acotación AND) cuenta «se usó en esta ficha», no cuántas recargas.
      */
     _trackUiUnaVez(evento, valor) {
+        if (this._enGuia()) return; // sin marcarla como vista: el uso de verdad puede venir después
         const clave = `${this.currentMed?.nregistro || ''}|${evento}|${valor}`;
         if (!this._uiTrackVistos) this._uiTrackVistos = new Set();
         if (this._uiTrackVistos.has(clave)) return;
         this._uiTrackVistos.add(clave);
         this._trackUi(evento, valor);
+    }
+
+    /** La guía abre vistas y fichas ella sola: eso es demostración, no uso. */
+    _enGuia() {
+        return !!(this.guideActive || this._guideNavigating);
+    }
+
+    /**
+     * La pantalla ha ofrecido algo (corregir una errata, ir a Indicaciones, quitar un filtro). Es el
+     * denominador de «pulsada»: sin él, un cero no distingue «nadie lo quiso» de «no salió nunca».
+     * Una vez por oferta aunque la lista se repinte; `clave` la distingue de la anterior y se queda
+     * en memoria, nunca se envía.
+     */
+    _trackOferta(evento, clave) {
+        if (this._enGuia()) return;
+        if (!this._ofertaVista) this._ofertaVista = {};
+        if (this._ofertaVista[evento] === clave) return;
+        this._ofertaVista[evento] = clave;
+        this._trackUi(evento, 'vista');
+    }
+
+    /**
+     * Vista principal abierta (01/01/2027). Hasta aquí solo constaba si la vista pedía datos, y
+     * Utilización los guarda 7 días: «un día» no significaba que no se usara. Volver a pintar la
+     * misma vista no es abrirla, y la que se ve detrás del aviso legal tampoco.
+     */
+    _trackVista(viewName) {
+        const vista = MedCheckApp._VIEW_ANALYTICS_MAP[viewName];
+        if (!vista || vista === this._vistaContada || this._enGuia() || !this.hasAcceptedLegalDisclaimer()) return;
+        this._vistaContada = vista;
+        this._trackUi('vista', vista);
     }
 
     /**
@@ -14531,6 +14576,8 @@ ${conFT ? this._capitulo5Html() : ''}
             this._segMostrar(this._segUltimo || '4.3');
             return;
         }
+        // Qué atajo no se cuenta: sería un contexto clínico.
+        this._trackUiUnaVez('seguridad', 'atajo');
         this._segMostrar(null, ctx);
         cont.dataset.context = ctx;
         cont.innerHTML = `<div class="safety-atajo-cargando"><div class="loading-spinner"></div> Leyendo ${secciones} de la ficha técnica…</div>`;
@@ -15098,14 +15145,14 @@ ${conFT ? this._capitulo5Html() : ''}
         q.addEventListener('input', () => {
             this._bf.vocabDe = null;
             clearTimeout(this._bf.temp);
-            this._bf.temp = setTimeout(() => this._bfBuscar(), 140);
+            this._bf.temp = setTimeout(() => { this._bfBuscar(); this._bfContarUso(); }, 140);
         });
         q.addEventListener('keydown', e => {
             if (e.key === 'Enter') {
                 e.preventDefault();
                 clearTimeout(this._bf.temp);
                 const sinBuscar = this._bf.termino !== q.value.trim();
-                if (sinBuscar) this._bfBuscar();
+                if (sinBuscar) { this._bfBuscar(); this._bfContarUso(); }
                 if (e.ctrlKey || e.metaKey) { this._irATarjetaVecina(e.shiftKey ? -1 : 1); return; }
                 if (!sinBuscar) this._bfIr(this._bf.actual + (e.shiftKey ? -1 : 1));
             } else if (e.key === 'Escape') {
@@ -15175,9 +15222,15 @@ ${conFT ? this._capitulo5Html() : ''}
             this.modal?.querySelector('.modal-content')?.classList.add('bf-abierta');
             if (q.value.trim()) this._bfBuscar();
         } else if (nuevo) this._bfBuscar();
-        if (!foco) return;
+        if (!foco) return; // heredado de la ficha anterior: nadie lo ha pedido en esta
+        this._bfContarUso();
         q.focus();
         q.select();
+    }
+
+    /** Analítica: que se ha buscado en esta ficha, una vez. Lo escrito es texto libre y no sale de aquí. */
+    _bfContarUso() {
+        if (MedCheckApp.bfPatron(this._bf?.termino)) this._trackUiUnaVez('ficha_buscar', 'usada');
     }
 
     bfCerrar() {
@@ -16468,6 +16521,7 @@ ${conFT ? this._capitulo5Html() : ''}
 
     /** Pulsar un apartado del índice: lo enseña entero en la zona de lectura. */
     verApartadoSeguridad(sec) {
+        this._trackUiUnaVez('seguridad', 'apartado');
         this._segMostrar(sec);
         if (!this._segPrincipioALaVista()) this._segLlevarALaVista(this.modalBody?.querySelector('.seg'));
     }
@@ -21427,8 +21481,12 @@ ${conFT ? this._capitulo5Html() : ''}
 
     /** Cablea los botones de `_listaCeroHtml`: misma acción que la etiqueta o que «Limpiar N». */
     _wireListaCero(root, onChange) {
-        root?.querySelectorAll('.lista-cero__op').forEach((b) => b.addEventListener('click', (ev) => {
+        const ops = [...(root?.querySelectorAll('.lista-cero__op') || [])];
+        if (ops.length) this._trackOferta('filtros_cero', ops.map(b => b.textContent).join('|') + (this.lastSearchQuery || ''));
+        else if (this._ofertaVista) delete this._ofertaVista.filtros_cero; // con lista otra vez, la próxima es otra
+        ops.forEach((b) => b.addEventListener('click', (ev) => {
             ev.stopPropagation();
+            this._trackUi('filtros_cero', 'pulsada');
             if (b.dataset.limpiar) { this._limpiarConDeshacer(onChange); return; }
             if (!this._quitarFiltroPuesto(b.dataset.quitar, b.dataset.valor)) return;
             onChange();
@@ -23320,7 +23378,7 @@ ${conFT ? this._capitulo5Html() : ''}
                 const term = (params.q || '').trim();
                 const motivo = MedCheckApp.motivoRevisionAtajo(term);
                 if (!motivo) {
-                    this.performSearch({ preserveFilters: true, fromURL: true });
+                    this.performSearch({ preserveFilters: true, fromURL: true, desdeAtajo: true });
                 } else {
                     if (searchInput) {
                         searchInput.focus();
@@ -25555,6 +25613,8 @@ ${conFT ? this._capitulo5Html() : ''}
      * búsqueda escribe la entrada buena, una sola.
      */
     async irAIndicacion(termino) {
+        // También se llega desde Utilización y desde la propia Indicaciones: aquí cuenta solo Buscar.
+        if (this.currentView === 'search') this._trackUi('a_indicaciones', 'pulsada');
         await this.loadView('indications', false);
         const input = document.getElementById('indication-input');
         if (input) input.value = termino;
