@@ -105,17 +105,18 @@ const casos = {
     await page.type('#searchTerm', ' flare', { delay: 30 });
     await page.waitForTimeout(450);
     const v = await ver(page);
+    await page.type('#searchTerm', 's', { delay: 0 }); // Atrás antes de que se ponga al día
     await page.goBack(); await pausa(page);
     const a = await ver(page);
     await page.goForward(); await pausa(page);
-    comprobar('H9', v.direccion && a.q === 'gout' && (await ver(page)).q === 'gout flare', 'con el Atrás del navegador tampoco se pierde lo recién escrito, y la dirección va al día');
+    comprobar('H9', v.direccion && a.q === 'gout' && (await ver(page)).q === 'gout flares' && (await ver(page)).direccion, 'con el Atrás del navegador tampoco se pierde lo recién escrito, y la dirección va al día');
     await page.evaluate(() => { history.pushState = () => { throw new Error('demasiados'); }; });
     await filtro(page, 'gpc');
     const f = await ver(page);
     await page.evaluate(() => { delete history.pushState; });
     await filtro(page, 'mbe');
     const g = await ver(page), h = await boton(page, 'btn_atras');
-    comprobar('H10', flechas(f, true, false) && flechas(g, true, false) && h.q === 'gout flare' && flechas(h, true, true), 'un paso que el navegador no admite no se cuenta');
+    comprobar('H10', flechas(f, true, false) && flechas(g, true, false) && h.q === 'gout flares' && flechas(h, true, true), 'un paso que el navegador no admite no se cuenta');
   },
   async H8(page) {
     await escribir(page, '# para la sesión\nasthma');

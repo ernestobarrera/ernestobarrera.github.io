@@ -15,6 +15,8 @@
  * nota (lo que lleva sin ser un filtro) y acota (en las genéricas, lo que se exige además del tema).
  *
  * LOS id SON PARA SIEMPRE: el nombre, el capítulo y el término pueden cambiar; el id, no, ni se reutiliza.
+ * Son únicos dentro de las preguntas y dentro de los temas, no entre ambos («caidas» es las dos cosas): un
+ * enlace a una ficha tendrá que decir también cuál de las dos es.
  *
  * CÓMO SE ESCRIBE UN TÉRMINO: palabras en el título O descriptor MeSH como tema principal.
  *     acute otitis media[ti] OR ("Otitis Media"[majr:noexp] AND "Acute Disease"[mh])
@@ -344,13 +346,15 @@ window.BancoPubMed = {
     { id: "telemedicina", capitulo: "consulta", es: "telemedicina", en: "telemedicine", termino: 'telemedicine[ti] OR telehealth[ti] OR "Telemedicine"[majr:noexp]' },
   ],
 
+  conSintaxis: (tema) => /["()[\]*:|]|\b(?:AND|OR|NOT)\b/.test(tema),
+
   // El tema, como se busca. De la lista, su estrategia. Escrito por el usuario, cada palabra en el título:
   // mencionado en cualquier sitio, trae artículos de otra cosa («gout» con cuidados paliativos daba piensos
   // para aves, 31/12/2026). null si ya lleva operadores o campos: entonces se respeta tal cual.
   estrategia(tema) {
     const propia = this.temas.find((t) => t.en.toLowerCase() === tema.toLowerCase())?.termino;
     if (propia) return propia;
-    if (/["()[\]*:|]|\b(?:AND|OR|NOT)\b/.test(tema)) return null;
+    if (this.conSintaxis(tema)) return null;
     const vacias = new Set(["a", "an", "and", "at", "by", "for", "from", "in", "of", "on", "or", "the", "to", "with"]);
     const palabras = tema.split(/[\s,;/]+/).filter((p) => p && !vacias.has(p.toLowerCase()));
     return palabras.map((p) => p + "[ti]").join(" AND ");

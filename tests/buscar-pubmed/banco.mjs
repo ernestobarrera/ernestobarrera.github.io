@@ -133,7 +133,7 @@ async function principal() {
 
   await probar('D4', async () => {
     // Los id publicados no se quitan ni se reutilizan: un enlace futuro a una ficha dependerá de ellos.
-    const ids = (texto) => { const w = {}; Function('window', texto)(w); const b = w.BancoPubMed; return [...b.areas.flatMap((g) => g.preguntas), ...b.temas].map((x) => x.id).filter(Boolean); };
+    const ids = (texto) => { const w = {}; Function('window', texto)(w); const b = w.BancoPubMed; return [...b.areas.flatMap((g) => g.preguntas).map((p) => 'pregunta ' + p.id), ...b.temas.filter((t) => t.id).map((t) => 'tema ' + t.id)]; };
     const antes = ids(execFileSync('git', ['show', 'origin/main:assets/js/banco-datos-buscar-pubmed.js'], { cwd: ROOT, encoding: 'utf8' }));
     const ahora = new Set(ids(readFileSync(join(ROOT, 'assets/js/banco-datos-buscar-pubmed.js'), 'utf8')));
     const faltan = antes.filter((id) => !ahora.has(id));
@@ -188,6 +188,7 @@ async function principal() {
     comprobar('T7', l[0].q.includes('"Hypertension"[majr:noexp]'), 'un sinónimo escrito como tema vale por su nombre');
     await page.fill('#bancoTema', 'asthma');
     comprobar('T8', await page.evaluate(() => document.getElementById('bancoLista').inert) && (await ponerTema(page, 'asthma'))[0].q.includes('asthma[ti]') && !(await page.evaluate(() => document.getElementById('bancoLista').inert)), 'al cambiar el tema, las filas del anterior no se pueden abrir');
+    comprobar('T9', (await ponerTema(page, 'vertigo*'))[0].q.startsWith('((vertigo*) AND'), 'un tema con sintaxis no se cambia por el de la lista');
     const antes = await page.evaluate(() => window.contadas.length);
     await page.fill('#bancoTema', '');
     await page.waitForTimeout(850);

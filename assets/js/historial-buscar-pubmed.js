@@ -25,6 +25,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   const enPantalla = window.busquedaEnPantalla;
   // La huella depende de que los filtros hayan cargado, no de lo que se ha elegido
   const clave = (b) => JSON.stringify({ ...b, huella: "" });
+  const borradores = new Map(); // Por paso: lo escrito que el Atrás del navegador no dejó anotar
   let paso = 0, ultimo = 0, anotada = enPantalla(), vista = anotada;
   let listo = false, aplicando = false, tecleando = false, tiron = false, espera, puestaAlDia, finDelTiron;
 
@@ -53,7 +54,10 @@ document.addEventListener("DOMContentLoaded", async function () {
     } catch {
       return false;
     }
-    if (nuevo) ultimo = numero;
+    if (nuevo) {
+      ultimo = numero;
+      [...borradores.keys()].filter((n) => n >= numero).forEach((n) => borradores.delete(n)); // Ese camino ya no existe
+    }
     paso = numero;
     anotada = b;
     pintar();
@@ -126,11 +130,14 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   window.addEventListener("popstate", (e) => {
     clearTimeout(espera);
+    if (tiron && sinAnotar()) borradores.set(paso, vista);
     soltarTiron(); // El navegador ya está en otro paso: poner al día sería escribir encima de él
     if (!listo || !e.state?.busqueda) return; // Un enlace pegado o un ancla de la página
     paso = e.state.paso;
     document.getElementById("banco").close(); // Abierto, taparía el cambio
-    recuperar(e.state.busqueda);
+    const borrador = borradores.get(paso);
+    recuperar(borrador ?? e.state.busqueda);
+    if (borrador && escribir(vista, false)) borradores.delete(paso);
     pintar();
   });
 

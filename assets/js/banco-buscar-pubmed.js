@@ -53,6 +53,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // El tema escrito, en inglés si es el nombre español de uno de la lista o uno de sus sinónimos.
   function temaEnIngles() {
     const escrito = tema.value.trim(), clave = palabrasDe(escrito).join(" ");
+    if (BANCO.conSintaxis(escrito)) return escrito; // «vertigo*» no es «vértigo»
     const es = (nombre) => palabrasDe(nombre).join(" ") === clave;
     const hallado = clave && (BANCO.temas.find((t) => es(t.es)) ?? unico(BANCO.temas.filter((t) => t.alias?.split(", ").some(es))));
     return hallado ? hallado.en : escrito;
