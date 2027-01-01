@@ -8,7 +8,7 @@
  * NODE_PATH="$(npm root -g)").
  *
  * QUÉ PRUEBA, con la página real en Chromium:
- *   R. Cada uno de los 119 filtros con botón se guarda, se recupera con su botón encendido y su versión S/E, y
+ *   R. Cada uno de los 120 filtros con botón se guarda, se recupera con su botón encendido y su versión S/E, y
  *      al pulsar ese botón sale de la consulta. Antes quedaba dentro con el botón apagado.
  *   O. Los operadores: una búsqueda guardada sin ellos usa OR, y al volver atrás desde otra página la
  *      consulta usa los que se ven.
@@ -47,6 +47,7 @@ const comprobar = (id, ok, texto) => { ok ? pasan++ : fallos++; console.log(`  $
 const browser = await chromium.launch();
 const contexto = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
 const page = await contexto.newPage();
+page.on('dialog', (d) => d.accept()); // R1 guarda los 120 con el mismo nombre: la página pregunta si se sustituye
 await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
 await page.route('**/pubmed-filters/filters/**', (r) => {
   const id = r.request().url().split('/').pop().replace(/\.txt$/, '');
@@ -87,8 +88,8 @@ const recuperar = (busqueda) => page.evaluate(async (b) => {
     const $ = (s) => document.querySelector(s);
     const malos = [];
     for (const id of Object.values(window.categories).flat()) {
-      const v = /^(.*)_(sensible|especifico)$/.exec(id);
-      const btn = v ? $(`.filter-button[data-base="${v[1]}"]`) : $(`.filter-button[data-type="${id}"]`);
+      const btn = $(`.filter-button[data-type="${id}"], .filter-button[data-sensible="${id}"]`) ?? $(`.filter-button[data-base="${id.replace(/_(sensible|especifico)$/, '')}"]`);
+      const v = btn?.dataset.base && [null, null, id.endsWith('_especifico') ? 'especifico' : 'sensible'];
       // Está en el catálogo y no tiene botón: no se puede activar desde la página.
       if (id === 'jnl_veterinary_medicine') { if (btn) malos.push(`${id}: ya tiene botón, quita la excepción`); continue; }
       $('#resetButton').click();
@@ -114,11 +115,13 @@ const recuperar = (busqueda) => page.evaluate(async (b) => {
     localStorage.removeItem('saved_searches');
     return malos;
   });
-  comprobar('R1', malos.length === 0, `los 119 filtros con botón se recuperan, se ven y se quitan${malos.length ? `; fallan ${malos.length}:\n        ${malos.join('\n        ')}` : ''}`);
+  comprobar('R1', malos.length === 0, `los 120 filtros con botón se recuperan, se ven y se quitan${malos.length ? `; fallan ${malos.length}:\n        ${malos.join('\n        ')}` : ''}`);
 
   let r = await recuperar({ termino: 'asthma', filtros: ['treatment_sensible', 'treatment_especifico', 'gpc'] });
   comprobar('R2', r.activos.join() === 'treatment_sensible,gpc' && r.encendidos === 2 && /S y en E a la vez/.test(r.avisos),
     `S y E guardados a la vez: queda S y se dice (${r.activos})`);
+  r = await recuperar({ termino: 'asthma', filtros: ['gpc_especifico', 'gpc'] });
+  comprobar('R4', r.activos.join() === 'gpc' && r.encendidos === 1 && /GPC \(S\)/.test(r.avisos), `también en GPC, cuya S se llama «gpc» (${r.activos})`);
   r = await recuperar({ termino: 'asthma', filtros: ['no_existe', 'jnl_veterinary_medicine', 'gpc'] });
   comprobar('R3', r.activos.join() === 'gpc' && r.contador === '1' && /no_existe.*jnl_veterinary/.test(r.avisos),
     `un filtro sin botón no cuenta como activo y se dice (${r.activos}; ${r.contador})`);

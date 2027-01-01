@@ -127,7 +127,7 @@ async function aplicar(estado, trending = false) {
       await boton.locator(`input[value="${m[2]}"]`).check();
       await boton.click({ position: { x: 8, y: 8 } });
     } else {
-      await page.click(`.filter-button[data-type="${f}"]`);
+      await page.click(`.filter-button[data-type="${f}"], .filter-button[data-sensible="${f}"]`, { position: { x: 8, y: 8 } });
     }
   }
   await page.selectOption('#dateRange', estado.fecha ?? '');

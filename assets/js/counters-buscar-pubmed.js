@@ -482,7 +482,7 @@
         radio.addEventListener("change", () => {
           if (!radio.checked) return;
           const selectedType = radio.value;
-          const filterId = `${baseName}_${selectedType}`;
+          const filterId = window.idDeVersion(button, selectedType);
           button.dataset.query = filterMap[filterId] || "";
           const ficha = window.filterTooltips?.[filterId];
           if (ficha && typeof tippy === 'function' && button._tippy) {
@@ -491,7 +491,7 @@
           triggerImmediateUpdate();
         });
       });
-      const initialFilterId = `${baseName}_sensible`;
+      const initialFilterId = window.idDeVersion(button, 'sensible');
       button.dataset.query = filterMap[initialFilterId] || "";
     });
     console.log("Listeners de botones S/E configurados.");
@@ -762,13 +762,13 @@
       let fullQuery;
       if (estado) {
         const radio = button.querySelector('input[type="radio"]:checked');
-        const id = button.dataset.type || (button.dataset.base && radio ? `${button.dataset.base}_${radio.value}` : null);
+        const id = button.dataset.type || (button.dataset.base && radio ? window.idDeVersion(button, radio.value) : null);
         // Sin filtro cargado no hay cifra que dar: «?» y no la de la consulta sin él.
         if (!id || !window.filterMap?.[id]) { if (cycleId === currentUpdateCycleId) updateCounterDisplay(button, "?"); return; }
         const activos = new Set(estado.activos);
         if (button.dataset.base) {
-          activos.delete(`${button.dataset.base}_sensible`);
-          activos.delete(`${button.dataset.base}_especifico`);
+          activos.delete(window.idDeVersion(button, 'sensible'));
+          activos.delete(window.idDeVersion(button, 'especifico'));
         }
         activos.add(id);
         fullQuery = constructQuery(estado.termino, { activos });

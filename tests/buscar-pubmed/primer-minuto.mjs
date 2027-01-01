@@ -129,9 +129,9 @@ for (const movil of [true, false]) {
 
   if (!movil) await probar('E1', async () => {
     const ESPERADO = {
-      'otitis-guias': '((acute otitis media[ti] OR ("Otitis Media"[majr:noexp] AND "Acute Disease"[mh])) AND (practice guideline[pt] OR guideline[pt] OR consensus statement[pt] OR guideline*[ti] OR consensus[ti] OR recommendation*[ti])) AND ("last 1825 days"[dp])',
+      'otitis-guias': '((acute otitis media[ti] OR ("Otitis Media"[majr:noexp] AND "Acute Disease"[mh])) AND ((gpc_especifico[tw]))) AND ("last 1825 days"[dp])',
       'duloxetina-artrosis': '(((duloxetine[ti] OR "Duloxetine Hydrochloride"[majr]) AND (osteoarthritis[ti] OR "Osteoarthritis"[majr])) AND ((metaanalysis[tw]))) AND ("last 3650 days"[dp])',
-      'benzodiacepinas-retirar': '(((benzodiazepine*[ti] OR "Benzodiazepines"[majr:noexp]) AND ((deprescription[tw]))) AND ((geriatrics_especifico[tw]))) AND ("last 3650 days"[dp])',
+      'benzodiacepinas-retirar': '(((benzodiazepine*[ti] OR "Benzodiazepines"[majr:noexp]) AND ((gpc_especifico[tw]))) AND ((deprescription[tw]))) AND ("last 3650 days"[dp])',
     };
     const vacio = () => page.evaluate(() => document.getElementById('resetButton').click());
     comprobar('E1', !(await page.isVisible('#ejemplos')), 'con algo escrito, los ejemplos no están');

@@ -11,7 +11,7 @@
  *   I. Lo que se cuenta, lo que abre la cifra y lo que se carga es la misma consulta, en todas las preguntas.
  *   A. Fecha y Revistas cambian todas; las que tratan de unas revistas conservan las suyas.
  *   T. El tema: en español si está en la lista, en el título, con su sintaxis si la lleva, y vacío.
- *   V. Cargar una pregunta deja volver a lo que había.
+ *   V. Lo que había antes de cargar una pregunta está en el paso anterior.
  *      También se dice de qué pregunta viene la búsqueda, y si se ha modificado.
  *   C. Las preguntas para comparar encienden las cifras de los filtros, y no se apagan las que puso el usuario.
  *   G. Las guardadas: contadas como se cargarán, sin tocar lo guardado; se borran, se exportan y se importan desde ahí.
@@ -100,7 +100,7 @@ async function principal() {
   await probar('D1', async () => {
     const mal = await page.evaluate(() => {
       const B = window.BancoPubMed, todas = [...B.momentos, ...B.areas].flatMap((g) => g.preguntas), ids = todas.map((p) => p.id);
-      const conBoton = new Set([...document.querySelectorAll('.filter-button')].flatMap((b) => b.dataset.type ? [b.dataset.type] : [b.dataset.base + '_sensible', b.dataset.base + '_especifico']));
+      const conBoton = new Set([...document.querySelectorAll('.filter-button')].flatMap((b) => b.dataset.type ? [b.dataset.type] : ['sensible', 'especifico'].map((v) => window.idDeVersion(b, v))));
       const fechas = [...document.getElementById('dateRange').options].map((o) => o.value);
       return [
         ...ids.filter((id, i) => ids.indexOf(id) !== i).map((id) => `${id} repetido`),
@@ -123,7 +123,9 @@ async function principal() {
     // [mjr] no existe: PubMed lo ignora sin decirlo y busca la palabra en cualquier campo.
     const mal = await page.evaluate(() => {
       const B = window.BancoPubMed;
-      return [...B.areas.flatMap((g) => g.preguntas).filter((p) => p.termino).map((p) => [p.id, p.termino]), ...B.temas.map((t) => [t.id, t.termino])].filter(([, q]) => {
+      // MeSH no tiene descriptor para esto, o solo como sustancia (nirsevimab)
+      const SIN_DESCRIPTOR = ['placebo-abierto', 'tiempo-beneficio', 'nirsevimab', 'cascadas', 'escriba-ia'];
+      return [...B.areas.flatMap((g) => g.preguntas).filter((p) => p.termino && !SIN_DESCRIPTOR.includes(p.id)).map((p) => [p.id, p.termino]), ...B.temas.map((t) => [t.id, t.termino])].filter(([, q]) => {
         let nivel = 0, minimo = 0;
         for (const c of q) { if (c === '(') nivel++; if (c === ')') nivel--; minimo = Math.min(minimo, nivel); }
         return nivel || minimo || (q.match(/"/g) ?? []).length % 2 || [...q.matchAll(/\[([^\]]*)\]/g)].some((m) => !['ti', 'tiab', 'pt', 'mh', 'majr', 'mh:noexp', 'majr:noexp'].includes(m[1])) || !/"\[(majr|mh)/.test(q) || !/\[ti(ab)?\]/.test(q);
@@ -146,7 +148,7 @@ async function principal() {
     const CONCEPTO = {
       drugs_ae: /safety|adverse|harm|risk/, deprescription: /deprescri|discontinu|withdraw|taper|intensif/, mortality: /mortality|death/,
       qualitative: /qualitative|experience|perspective/, perspective: /experience|perspective|view/, clinical_examination: /signs|symptoms|examination/,
-      pediatrics: /child|infan|adolescen/, geriatrics: /older|elderly|aged/, gpc: /guideline/, metaanalysis: /review|meta-?analys/,
+      pediatrics: /child|infan|adolescen/, geriatrics: /older|elderly|aged/, gpc: /guideline|consensus|recommendation/, metaanalysis: /review|meta-?analys/,
       diagnosis: /diagnos/, primary: /primary care|general pract/, clinical_rules: /predict|rule/, palliative: /palliative/,
     };
     const mal = await page.evaluate(() => window.BancoPubMed.areas.flatMap((g) => g.preguntas).map((p) => [p.id, p.termino, p.filtros])).then((l) =>
@@ -161,9 +163,10 @@ async function principal() {
     await page.selectOption('#bancoFecha', '365');
     await page.selectOption('#bancoRevistas', 'jnl_primary_health_care');
     let l = await conCifras(page);
-    comprobar('A1', l.length === 4 && l.every((f) => f.q.endsWith('AND ("last 365 days"[dp])') && /último año( · conserva sus revistas)?( · compara filtros)?$/.test(f.lleva)), 'la fecha elegida se aplica a todas');
-    comprobar('A2', l.slice(0, 3).every((f) => f.q.includes('(jnl_primary_health_care[tw])')) && !l[3].q.includes('primary_health') && l[3].q.includes('jnl_cardiology'), 'las revistas también, salvo en la pregunta que ya trata de unas');
-    comprobar('A4', /conserva sus revistas/.test(l[3].lleva) && !/conserva/.test(l[0].lleva) && await page.evaluate(() => document.querySelectorAll('.banco-campos select.ajustado').length) === 2, 'esa lo dice, y las dos listas cambiadas se ven marcadas');
+    const propia = l.find((f) => f.id === 'fa-cardiologia'), demas = l.filter((f) => f !== propia);
+    comprobar('A1', l.length > 4 && l.every((f) => f.q.endsWith('AND ("last 365 days"[dp])') && /último año( · conserva sus revistas)?( · compara filtros)?$/.test(f.lleva)), 'la fecha elegida se aplica a todas');
+    comprobar('A2', demas.every((f) => f.q.includes('(jnl_primary_health_care[tw])')) && !propia.q.includes('primary_health') && propia.q.includes('jnl_cardiology'), 'las revistas también, salvo en la pregunta que ya trata de unas');
+    comprobar('A4', /conserva sus revistas/.test(propia.lleva) && !demas.some((f) => /conserva/.test(f.lleva)) && await page.evaluate(() => document.querySelectorAll('.banco-campos select.ajustado').length) === 2, 'esa lo dice, y las dos listas cambiadas se ven marcadas');
     await page.selectOption('#bancoFecha', '');
     l = await conCifras(page);
     comprobar('A3', l.every((f) => !f.q.includes('[dp]') && !/último/.test(f.lleva)), '«Sin límite» quita la fecha de todas');
@@ -226,9 +229,9 @@ async function principal() {
     const modificada = await page.innerText('#avisoBanco');
     await page.evaluate(() => document.querySelector('[data-type="mbe"]').click());
     comprobar('V6', /\(modificada\)/.test(modificada) && !/modificada/.test(await page.innerText('#avisoBanco')), 'con otro filtro lo dice, y al deshacerlo deja de decirlo');
-    await page.click('#avisoBanco button');
+    for (let i = 0; i < 3; i++) { await page.evaluate(() => document.getElementById('btn_atras').click()); await page.waitForTimeout(120); } // Quitar MBE, ponerlo y la pregunta
     const r = await page.evaluate(() => [document.getElementById('finalQuery').textContent, document.getElementById('searchTerm').value, document.getElementById('avisoBanco').textContent]);
-    comprobar('V3', r[0] === antes && r[1] === nota && r[2] === '', 'se puede volver a lo que había, notas incluidas');
+    comprobar('V3', r[0] === antes && r[1] === nota && r[2] === '', 'con Atrás se vuelve a lo que había, notas incluidas');
     await page.click('#btn_banco');
     await conCifras(page);
     await page.click('[data-pregunta="guias"]');
@@ -249,8 +252,8 @@ async function principal() {
       }));
     };
     let r = await buscar('OTITIS');
-    comprobar('K1', r.ids.join() === 'otitis-guias' && ['otitis media aguda', 'otitis externa'].every((t) => r.temas.includes(t)) && r.pulsados === 0, `busca en todos los capítulos, preguntas y temas (${r.ids}; ${r.temas})`);
-    const casos = [['vacunas', 'zoster-vacuna'], ['anticonceptivo migraña', 'migrana-anticonceptivos'], ['osteoporosis', 'bifosfonatos-descanso'], ['Primary Prevention', 'estatinas-mayores'], ['mayores benzodiacepina', 'benzodiacepinas-retirar'], ['IBP', 'omeprazol-retirar']];
+    comprobar('K1', r.ids.join() === 'otitis-guias,oma-esperar' && ['otitis media aguda', 'otitis externa'].every((t) => r.temas.includes(t)) && r.pulsados === 0, `busca en todos los capítulos, preguntas y temas (${r.ids}; ${r.temas})`);
+    const casos = [['vacunas', 'zoster-vacuna'], ['anticonceptivo migraña', 'migrana-anticonceptivos'], ['osteoporosis', 'bifosfonatos-descanso'], ['Primary Prevention', 'estatinas-mayores'], ['mayores benzodiacepina', 'benzodiacepinas-retirar'], ['colesterol', 'estatinas-musculo'], ['ozempic', 'glp1-dejar'], ['IBP', 'omeprazol-retirar']];
     const malos = [];
     for (const [t, id] of casos) if (!(await buscar(t)).ids.includes(id)) malos.push(t);
     comprobar('K2', !malos.length, `sin tildes, en plural, por alias, descriptor o edad${malos.length ? `; no encuentra: ${malos}` : ''}`);
@@ -267,7 +270,7 @@ async function principal() {
     await page.click('[data-modo="areas"]');
     await page.click('[data-grupo="mayores"]');
     const edad = await conCifras(page);
-    comprobar('K5', edad.length === 9 && await page.inputValue('#bancoBuscar') === '' && !(await page.isVisible('#bancoTemasZona')), 'elegir un grupo sale de lo buscado, y por edad salen las mismas preguntas');
+    comprobar('K5', edad.length === 18 && await page.inputValue('#bancoBuscar') === '' && !(await page.isVisible('#bancoTemasZona')), 'elegir un grupo sale de lo buscado, y por edad salen las mismas preguntas');
     await page.click('[data-grupo="oido"]');
     comprobar('K6', /MeSH: Otitis Media · Acute Disease/.test(await page.innerText('[data-pregunta="otitis-guias"]')), 'cada pregunta enseña sus descriptores');
     await page.click('#bancoCerrar');
@@ -340,7 +343,7 @@ async function guardadasYFallos() {
     // Guardada con los botones de la página
     await p.fill('#searchTerm', '# para la sesión\ngout[ti]');
     await p.click('[data-type="mbe"]');
-    await p.click('[data-type="gpc"]');
+    await p.evaluate(() => document.querySelector('[data-base="gpc"]').click());
     await p.selectOption('[data-category="methodology"]', 'AND');
     await p.selectOption('#dateRange', '1825');
     const original = await consulta();
@@ -434,17 +437,18 @@ async function guardadasYFallos() {
     comprobar('M3', d.every((x) => x <= 0), `en el móvil no desborda (${d})`);
     await p.evaluate(() => { window.PubMedConsultas.contar = async () => { await new Promise((ok) => setTimeout(ok, 1500)); throw new Error('sin red'); }; });
     await p.selectOption('#bancoCapitulo', 'consulta');
-    await p.waitForFunction(() => document.querySelectorAll('#bancoLista a.banco-pendiente').length === 4);
-    const antes = await filas(p);
-    const luego = await conCifras(p);
-    comprobar('F3', antes.every((f) => f.q && f.cifra === 'Abrir en PubMed') && luego.every((f) => f.q && f.cifra === 'Sin cifra: abrir'), 'PubMed se puede abrir antes de tener la cifra y aunque no llegue');
+    await p.waitForFunction(() => document.querySelectorAll('#bancoLista a.banco-pendiente').length === window.BancoPubMed.areas.find((g) => g.id === "consulta").preguntas.filter((p) => !p.filtros.includes("metaanalysis")).length);
+    const conFiltro = (l) => l.filter((f) => f.cifra !== 'Filtro sin cargar');
+    const antes = conFiltro(await filas(p));
+    const luego = conFiltro(await conCifras(p));
+    comprobar('F3', antes.length > 1 && antes.every((f) => f.q && f.cifra === 'Abrir en PubMed') && luego.every((f) => f.q && f.cifra === 'Sin cifra: abrir'), 'PubMed se puede abrir antes de tener la cifra y aunque no llegue');
     await p.context().close();
   });
 }
 
 await Promise.all([
   principal(),
-  consultasIguales('areas', 60),
+  consultasIguales('areas', 129),
   consultasIguales('momentos', 23).then(guardadasYFallos),
 ]);
 

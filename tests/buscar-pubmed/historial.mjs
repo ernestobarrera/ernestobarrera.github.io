@@ -10,7 +10,7 @@
  *
  *   H. Los pasos: qué cuenta como uno, qué se recupera y qué dice la dirección.
  *   R. Lo que no puede perderse: recarga, notas, un enlace pegado, lo escrito mientras carga.
- *   B. El banco y las flechas.
+ *   B. El banco y las flechas: cada paso enseña el nombre de la pregunta de la que viene, y no el de otra.
  *
  * QUÉ NO PRUEBA: Safari, que limita cuántos pasos admite, ni PubMed. Los filtros son ficticios.
  */
@@ -65,7 +65,7 @@ const ver = (page) => page.evaluate(() => ({
 }));
 const pausa = (page) => page.waitForTimeout(120);
 const boton = async (page, id) => { await page.evaluate((x) => document.getElementById(x).click(), id); await pausa(page); return ver(page); };
-const filtro = async (page, id) => { await page.evaluate((x) => document.querySelector(`.filter-button[data-type="${x}"]`).click(), id); await pausa(page); };
+const filtro = async (page, id) => { await page.evaluate((x) => document.querySelector(`.filter-button[data-type="${x}"], .filter-button[data-sensible="${x}"]`).click(), id); await pausa(page); };
 const escribir = async (page, t) => { await page.fill('#searchTerm', t); await page.waitForTimeout(1100); };
 const flechas = (v, a, b) => v.atras === a && v.adelante === b;
 
@@ -182,6 +182,73 @@ const casos = {
     comprobar('B3', await page.getAttribute('[data-modo="areas"]', 'aria-pressed') === 'true' && await page.inputValue('#bancoTema') === '', 'y su término no pasa por tema del usuario');
     await page.goBack(); await pausa(page);
     comprobar('B4', !(await page.evaluate(() => document.getElementById('banco').open)) && (await ver(page)).q === '', 'volver con el banco abierto lo cierra');
+  },
+  async B5(page) {
+    const cargar = async (grupo, id) => {
+      await page.evaluate(() => document.getElementById('btn_banco').click());
+      await page.click('[data-modo="areas"]');
+      await page.click(`[data-grupo="${grupo}"]`);
+      await page.click(`[data-pregunta="${id}"]`);
+      await pausa(page);
+    };
+    const nombre = () => page.innerText('#avisoBanco');
+    await cargar('oido', 'otitis-guias');
+    const n1 = await nombre();
+    await cargar('digestivo', 'omeprazol-retirar');
+    const n2 = await nombre();
+    await filtro(page, 'mbe');
+    const n3 = await nombre();
+    await escribir(page, 'asthma');
+    const n4 = await nombre(), pasos = [];
+    for (let i = 0; i < 4; i++) { await boton(page, 'btn_atras'); pasos.push(await nombre()); }
+    comprobar('B5', /otitis media/.test(n1) && /omeprazol/.test(n2) && n3 === n2 + ' (modificada)' && n4 === '' && pasos.join('|') === [n3, n2, n1, ''].join('|'), `cada paso, con su procedencia: ${pasos.join(' | ')}`);
+    await boton(page, 'btn_adelante');
+    await page.reload(); await listo(page); await page.waitForTimeout(150);
+    comprobar('B6', await nombre() === n1, 'también tras recargar');
+    await page.click('#btn_banco');
+    comprobar('B7', await page.inputValue('#bancoTema') === '' && await page.getAttribute('[data-modo="areas"]', 'aria-pressed') === 'true', 'al volver a una pregunta anterior, el banco no toma su sintaxis por un tema del usuario');
+    await page.click('#bancoCerrar');
+    await boton(page, 'resetButton');
+    const vacio = await nombre();
+    await cargar('consulta', 'ia-ap'); // Sin términos: solo filtros
+    const conIa = await nombre();
+    await boton(page, 'resetButton');
+    comprobar('B8', vacio === '' && /IA generativa/.test(conIa) && await nombre() === '', 'Limpiar quita el nombre, también en una pregunta sin términos');
+    await cargar('oido', 'otitis-guias');
+    await boton(page, 'btn_atras');
+    comprobar('B9', await page.evaluate(() => document.getElementById('toastContainer').textContent) === '', 'el aviso de «Pregunta cargada» no se queda al volver');
+  },
+  async E1(page) {
+    const cargar = async (modo, sel) => {
+      await page.click('#btn_banco'); await page.click(`[data-modo="${modo}"]`);
+      if (modo === 'areas') await page.click('[data-grupo="oido"]');
+      await page.click(sel); await pausa(page);
+    };
+    const nombre = () => page.innerText('#avisoBanco');
+    const guardar = async (n) => { await page.click('#btn_guardar'); if (n) await page.fill('#nombreNuevaBusqueda', n); await page.click('#guardarBusquedaConfirm'); };
+    const guardadas = () => page.evaluate(() => window.obtenerBúsquedasGuardadas());
+    await cargar('areas', '[data-pregunta="otitis-guias"]');
+    const delBanco = await nombre(), v0 = await ver(page);
+    await guardar('Oídos');
+    await cargar('mias', '[data-pregunta="mia-0"]');
+    const mia = await nombre(), v1 = await ver(page);
+    await boton(page, 'btn_atras');
+    comprobar('E1', v1.q === v0.q && /Oídos/.test(mia) && await nombre() === delBanco && flechas(await ver(page), true, true), 'la misma consulta cargada de otro sitio es otro paso, y al volver recupera su nombre');
+    await boton(page, 'btn_adelante');
+    const antes = await guardadas(), avisos = [];
+    await guardar(); // Igual que estaba: no hay nada que perder
+    page.once('dialog', (d) => { avisos.push(d.message()); d.dismiss(); });
+    await filtro(page, 'mbe');
+    await guardar();
+    const trasNo = await guardadas(), abierto = await page.isVisible('#nombreNuevaBusqueda');
+    page.once('dialog', (d) => { avisos.push(d.message()); d.accept(); });
+    await page.click('#guardarBusquedaConfirm');
+    comprobar('E2', avisos.length === 2 && /Oídos/.test(avisos[0]) && JSON.stringify(trasNo) === JSON.stringify(antes) && abierto && (await guardadas())['Oídos'].filtros.includes('mbe'), 'guardar otra con el mismo nombre se pregunta, y cancelar no toca la que había');
+    await page.evaluate(() => { location.hash = 'v=1&q=copd'; });
+    await page.waitForFunction(() => document.getElementById('finalQuery').textContent === 'copd'); await pausa(page);
+    const delEnlace = await nombre();
+    await boton(page, 'btn_atras');
+    comprobar('E3', delEnlace === '' && /Oídos/.test(await nombre()), 'un enlace pegado no hereda el nombre de la pregunta anterior');
   },
   async M1() {
     const page = await abrir({ movil: true });

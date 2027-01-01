@@ -69,7 +69,7 @@ const { ids, malos, marcado, fichas, tras } = await page.evaluate(([PERMANENTE])
   const malos = [];
   const limpio = (id) => `(${id}[tw] OR ${id}2[tw])`;
   document.querySelectorAll('.filter-button').forEach((b) => {
-    const id = b.dataset.base ? b.dataset.base + '_sensible' : b.dataset.type;
+    const id = b.dataset.base ? window.idDeVersion(b, 'sensible') : b.dataset.type;
     if (id !== PERMANENTE && (b.dataset.query !== window.filterMap[id] || !b.dataset.query.startsWith(limpio(id)))) malos.push(id);
   });
   const ficha = (s) => $(s)?._tippy?.props.content ?? '';
@@ -81,7 +81,7 @@ const { ids, malos, marcado, fichas, tras } = await page.evaluate(([PERMANENTE])
 }, [PERMANENTE]);
 
 const repetidos = ids.filter((id) => ![PASAJERO, PERMANENTE].includes(id) && pedidos[id] !== 1);
-comprobar('D1', ids.length === 120 && !repetidos.length, `${ids.length} filtros, ${repetidos.length} pedidos un número de veces distinto de una`);
+comprobar('D1', ids.length === 121 && !repetidos.length, `${ids.length} filtros, ${repetidos.length} pedidos un número de veces distinto de una`);
 comprobar('F1', pedidos[PASAJERO] === 2 && await page.evaluate((id) => !!window.filterMap[id] && !window.filtrosFallidos.has(id), PASAJERO), `fallo pasajero: ${pedidos[PASAJERO]} peticiones y el filtro entra`);
 comprobar('F2', pedidos[PERMANENTE] === 2 && marcado && await page.evaluate((id) => window.filtrosFallidos.has(id), PERMANENTE), `fallo permanente: ${pedidos[PERMANENTE]} peticiones y botón marcado`);
 comprobar('F3', listo, 'los contadores se habilitan aunque falte un filtro');

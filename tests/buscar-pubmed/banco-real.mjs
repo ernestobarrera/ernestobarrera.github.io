@@ -5,6 +5,7 @@
  *
  *   node tests/buscar-pubmed/banco-real.mjs [--titulos] [--tema "gout"] [id…]
  *   node tests/buscar-pubmed/banco-real.mjs --temas        los temas, uno a uno (un minuto)
+ *   … --filtros ../pubmed-filters/filters                  con los filtros de esa carpeta, antes de publicarlos
  *
  * Con --titulos, los tres primeros por relevancia: la cifra no dice si la pregunta está bien traducida.
  * Falla una pregunta concreta sin resultados, que PubMed no entiende entera o que no cabe en un enlace, un
@@ -22,7 +23,9 @@ const args = process.argv.slice(2);
 const titulos = args.includes('--titulos');
 const iTema = args.indexOf('--tema');
 const tema = iTema >= 0 ? args[iTema + 1] : null;
-const ids = args.filter((a, i) => !a.startsWith('--') && (iTema < 0 || i !== iTema + 1));
+const iFiltros = args.indexOf('--filtros');
+const carpeta = iFiltros >= 0 ? args[iFiltros + 1] : null;
+const ids = args.filter((a, i) => !a.startsWith('--') && (iTema < 0 || i !== iTema + 1) && (iFiltros < 0 || i !== iFiltros + 1));
 
 const html = readFileSync(join(ROOT, 'buscar-pubmed.html'), 'utf8').replace(/\r\n/g, '\n');
 const trozo = (inicio, fin) => { const i = html.indexOf(inicio); const f = html.indexOf(fin, i); if (i < 0 || f < 0) throw new Error(`no encuentro ${inicio}`); return html.slice(i, f + fin.length); };
@@ -36,17 +39,39 @@ const REFERENCIAS = {
   'continuidad': 40355250, 'omeprazol-retirar': 35183361, 'isglt2-icfep': 36041474, 'caidas': 38833246, 'antidepresivo-retirar': 33886130,
   'itu-recurrente': 37068952, 'hierro-alterno': 29032957, 'cervix-autotoma': 30518635, 'psa-cribado': 30185521, 'conjuntivitis-antibiotico': 36912752,
   'helicobacter-guias': 39626064, 'epoc-guias': 41198528, 'bronquitis-antibiotico': 28626858, 'asma-demanda': 29768149,
+  'benzodiacepinas-retirar': 40526204, 'bifosfonatos-descanso': 37393587, 'diabetes-desintensificar': 36702165, 'sangre-heces': 31148909,
+  'violencia-pareja': 26200817, 'melanoma-dermatoscopia': 31434767, 'antipsicoticos-demencia': 24157687,
+  // Las de la 4.6: el artículo que la contesta, visto entre los cinco primeros al redactarla (01/01/2027). Vigilan
+  // que un cambio posterior no lo pierda; no prueban que la búsqueda lo encuentre todo.
+  'chequeos': 30699470, 'fiebre-alternar': 39318339, 'placebo-abierto': 36871028, 'tiempo-beneficio': 33196766, 'b12-oral': 29543316,
+  'probiotico-antibiotico': 34385227, 'diverticulitis-antibiotico': 36791230, 'alarma-digestivo': 24568444, 'audifonos-demencia': 36469314,
+  'oma-esperar': 37965923, 'mareo-hints': 37916744, 'aas-primaria': 30667501, 'aas-mayores-dejar': 34764212, 'hta-noche': 40354045,
+  'bata-blanca': 31181575, 'tension-casa': 28926573, 'dolor-toracico': 30819715, 'estatinas-musculo': 36049498, 'estatina-retirar': 27858513,
+  'tvp-reglas': 22546602, 'fa-cribado': 35953337, 'lumbalgia-banderas': 28708761, 'ciatica-gabapentina': 34637958, 'menisco': 32271405,
+  'vitamina-d': 29279934, 'paracetamol-artrosis': 38937394, 'cefalea-imagen': 32623142, 'demencia-test': 26052687, 'anticolinergicos': 33933505,
+  'suicidio-preguntar': 28678380, 'depresion-ejercicio': 38355154, 'antidepresivo-dejar': 30366236, 'phq': 34610915, 'ansiedad-farmaco': 30712879,
+  'tabaco-vapeo': 38189560, 'consejo-tabaco': 23728631, 'hipnoticos-fracturas': 29077902, 'antibiotico-diferido': 37791590, 'tos-miel': 29633783,
+  'pcr-capilar': 36250577, 'inhaladores-errores': 27060726, 'inhaladores-clima': 38886092, 'crup': 36626194, 'nirsevimab': 40319903,
+  'corticofobia': 30316560, 'sarna': 37625798, 'onicomicosis': 25032982, 'emolientes-bebe': 36373988, 'atopica-topico': 37678572,
+  'metformina-b12': 35440313, 'glp1-dejar': 40186344, 'autoanalisis': 15920083, 'bacteriuria': 30895288, 'cistitis-ibuprofeno': 29763434,
+  'erc-isglt2': 36351458, 'paracetamol-autismo': 40804730, 'mamografia': 27124337, 'estrogeno-vaginal': 39521301, 'testosterona': 37326322,
+  'prescripcion-social': 28389486, 'soledad-mortalidad': 37337095, 'corazonada': 37567752, 'duracion-consulta': 29118053, 'escriba-ia': 40306686,
+  'cascadas': 40494622, 'adelgazar-cancer': 29632004, 'tobillo-radiografia': 12595378, 'tos-duracion': 23319500, 'resultados-perdidos': 20193832, 'cistitis-duracion': 16271900,
+  'migrana-anticonceptivos': 27774589,
 };
 
 const genericas = BANCO.momentos.flatMap((g) => g.preguntas), concretas = BANCO.areas.flatMap((g) => g.preguntas);
-const lista = (tema ? genericas.map((p) => ({ ...p, termino: p.acota ? `(${BANCO.estrategia(tema) ?? tema}) AND ${p.acota}` : BANCO.estrategia(tema) ?? tema })) : concretas).filter((p) => !ids.length || ids.includes(p.id));
+const lista = (tema ? genericas.map((p) => ({ ...p, termino: BANCO.estrategia(tema) ?? tema })) : concretas).filter((p) => !ids.length || ids.includes(p.id));
 
 const filterMap = {};
 const categoriaDe = (id) => Object.keys(categories).find((c) => categories[c].includes(id));
 await Promise.all([...new Set(lista.flatMap((p) => p.filtros))].map(async (id) => {
-  const r = await fetch(`https://ernestobarrera.github.io/pubmed-filters/filters/${categoriaDe(id)}/${id}.txt`);
-  if (!r.ok) throw new Error(`${id}: HTTP ${r.status}`);
-  filterMap[id] = (await r.text()).split('@@@FILTER_METADATA@@@')[0].split('\n').filter((l) => l.trim() && !l.trim().startsWith('#')).join(' ').trim();
+  const leer = async () => {
+    const r = await fetch(`https://ernestobarrera.github.io/pubmed-filters/filters/${categoriaDe(id)}/${id}.txt`);
+    if (!r.ok) throw new Error(`${id}: HTTP ${r.status}`);
+    return r.text();
+  };
+  filterMap[id] = (carpeta ? readFileSync(join(carpeta, categoriaDe(id), `${id}.txt`), 'utf8').replace(/\r\n/g, '\n') : await leer()).split('@@@FILTER_METADATA@@@')[0].split('\n').filter((l) => l.trim() && !l.trim().startsWith('#')).join(' ').trim();
 }));
 const constructQuery = Function('filterMap', 'categories', `
   const categoryOperators = {}, activeFilters = new Set(), trendingActive = false, dateRange = { value: '' };

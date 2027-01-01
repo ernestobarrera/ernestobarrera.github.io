@@ -28,11 +28,9 @@ document.addEventListener("DOMContentLoaded", function () {
     momentos: BANCO.momentos,
     areas: [...BANCO.areas, ...BANCO.cruces.map((c) => ({ ...c, preguntas: c.de.map((id) => PREGUNTAS.find((p) => p.id === id)) }))],
   };
-  // Lo que el banco escribe en la caja: al volver a él, no es un tema del usuario
-  const PROPIOS = new Set([...PREGUNTAS.map((p) => p.termino), ...BANCO.temas.map((t) => t.termino)].filter(Boolean));
   const elegido = { modo: "areas", momentos: BANCO.momentos[0].id, areas: BANCO.areas[0].id };
   const buscar = $("bancoBuscar"), capitulo = $("bancoCapitulo");
-  let control, controlEjemplos, espera, consultaCargada = null, terminoCargado = null, contadoresDelBanco = false;
+  let control, controlEjemplos, espera, contadoresDelBanco = false;
 
   const crear = (etiqueta, texto, clase) => Object.assign(document.createElement(etiqueta), { textContent: texto ?? "", className: clase ?? "" });
   const num = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -88,7 +86,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const enIngles = p.termino ?? temaEnIngles();
     const termino = p.termino === undefined && enTitulo.checked ? BANCO.estrategia(enIngles) ?? enIngles : enIngles;
     return {
-      termino: p.acota ? `(${termino}) AND ${p.acota}` : termino,
+      termino,
       filtros: conRevista ? [...p.filtros, revista] : p.filtros,
       fecha: fecha === PROPIA ? p.fecha ?? "" : fecha,
       operadores: Object.fromEntries((p.exige ?? []).map((cat) => [cat, "AND"])),
@@ -153,35 +151,42 @@ document.addEventListener("DOMContentLoaded", function () {
     contadoresDelBanco = encender;
   }
 
-  // Pone la pregunta en la página. Si había algo escrito, queda a mano para volver.
+  // --- De dónde viene la búsqueda de la pantalla ---
+
+  // { nombre, mia, termino, consulta } o null, si la ha escrito el usuario. Es parte de cada paso del historial
+  // (historial-buscar-pubmed.js): sin eso, al ir y volver se veía el nombre de una pregunta con la búsqueda de otra.
+  let origen = null;
+  function ponerOrigen(o) {
+    origen = o ?? null;
+    pintarOrigen();
+  }
+  function pintarOrigen() {
+    avisoCarga.replaceChildren();
+    if (!origen) return;
+    avisoCarga.append(origen.mia ? "De tus búsquedas: " : "Del banco: ", crear("strong", origen.nombre));
+    if (window.constructQuery(window.estadoBusqueda().termino) !== origen.consulta) avisoCarga.append(" (modificada)");
+  }
+  window.origenDeBusqueda = { leer: () => origen, poner: ponerOrigen };
+
+  // Pone la pregunta en la página. Lo que hubiera queda en el paso anterior: se vuelve con Atrás.
   let ultimaCarga = 0;
   async function cargar(p, b, sigue = () => banco.open) {
     const esta = ++ultimaCarga;
     const nombre = p.texto + (p.termino === undefined && !p.guardada ? ` · ${tema.value.trim()}` : "");
     await window.filtrosCargados; // Con red lenta tardan segundos, y sin ellos saldría sin filtrar
     if (esta !== ultimaCarga || !sigue()) return; // Ha cerrado el banco o ha tocado otra
-    const anterior = window.busquedaEnPantalla();
+    const habia = window.constructQuery(window.estadoBusqueda().termino) !== "";
+    window.retirarAvisos();
     ponerContadores(!!p.contadores); // Antes de cambiar la búsqueda, para que solo cuente la nueva
     const ajustes = window.aplicarBusqueda(b);
     if (banco.open) banco.close();
-    terminoCargado = window.estadoBusqueda().termino;
-    consultaCargada = window.constructQuery(terminoCargado);
-    avisoCarga.replaceChildren(p.guardada ? "De tus búsquedas: " : "Del banco: ", crear("strong", nombre), crear("span", ""));
-    if (anterior.termino || anterior.filtros.length || anterior.trending) {
-      const volver = crear("button", "Volver a lo que tenía");
-      volver.type = "button";
-      volver.addEventListener("click", () => {
-        ponerContadores(false);
-        window.aplicarBusqueda(anterior);
-        $("searchTerm").focus();
-      });
-      avisoCarga.append(" ", volver);
-    }
+    const { termino } = window.estadoBusqueda();
+    ponerOrigen({ nombre, mia: !!p.guardada, termino, consulta: window.constructQuery(termino) });
     $("persistentSearchCountContainer").focus({ preventScroll: true });
     if (ajustes.length) return window.mostrarToast(`Búsqueda "${p.texto}" recuperada con cambios. ${ajustes.join(" ")}`, "aviso", 12000);
     window.mostrarToast(p.contadores
       ? "Cada filtro dirá cuántos artículos tendrías al añadirlo. Las cifras se ocultan con el ojo."
-      : `${p.guardada ? "Búsqueda" : "Pregunta"} cargada. Cambia lo que quieras y pulsa «Buscar en PubMed».`, undefined, 6000);
+      : `${p.guardada ? "Búsqueda" : "Pregunta"} cargada. Cambia lo que quieras y pulsa «Buscar en PubMed».${habia ? " Con ← vuelves a lo que tenías." : ""}`, undefined, 6000);
   }
 
   // --- La ventana ---
@@ -246,14 +251,14 @@ document.addEventListener("DOMContentLoaded", function () {
     lista.replaceChildren(...(hallado?.preguntas ?? grupo?.preguntas ?? mias).map((p) => {
       const pedida = busquedaDe(p), b = window.busquedaRecuperable(pedida); // Se cuenta lo que se va a cargar
       const suyas = $("bancoRevistas").value && !b.filtros.includes($("bancoRevistas").value) && "conserva sus revistas";
-      const lleva = [p.guardada && recortado(sinNotas(b.termino)), p.nota, loQueLleva(b), suyas].filter(Boolean).join(" · ");
+      const lleva = [p.guardada && recortado(sinNotas(b.termino)), loQueLleva(b), suyas].filter(Boolean).join(" · ");
       const fila = crear("li"), boton = crear("button", "", "banco-pregunta"), cifra = crear("span", falta ? "" : "…", "banco-cifra banco-pendiente");
       boton.type = "button";
       boton.dataset.pregunta = p.id;
       boton.append(crear("span", p.texto, "banco-texto"), crear("span", p.guardada ? "Abrir aquí" : "Ajustar aquí", "banco-ajustar"), crear("span", lleva, "banco-lleva"));
       if (p.contadores) boton.lastChild.append(" · ", crear("strong", "compara filtros"));
       const mesh = p.termino ? descriptores(p.termino) : [];
-      if (mesh.length) boton.querySelector(".banco-lleva").append(" ", crear("span", "MeSH: " + mesh.join(" · "), "banco-mesh"));
+      if (mesh.length) boton.querySelector(".banco-lleva").append("\u2003", crear("span", "MeSH: " + mesh.join(" · "), "banco-mesh"));
       boton.addEventListener("click", () => {
         if (!falta) return cargar(p, pedida);
         aviso.textContent = "Escribe antes tu tema.";
@@ -327,10 +332,9 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function abrir() {
-    // Lo que haya en la caja pasa a ser el tema, salvo que lo pusiera el propio banco.
-    const { termino } = window.estadoBusqueda();
-    const escrito = sinNotas(termino);
-    if (escrito && termino !== terminoCargado && !PROPIOS.has(termino)) {
+    // Lo que haya escrito el usuario en la caja pasa a ser el tema; lo que puso el banco, no.
+    const escrito = sinNotas(window.estadoBusqueda().termino);
+    if (escrito && !origen) {
       tema.value = escrito;
       elegido.modo = "momentos";
     }
@@ -410,7 +414,10 @@ document.addEventListener("DOMContentLoaded", function () {
     espera = setTimeout(pintar, ESPERA_AL_ESCRIBIR_MS);
   }));
   // Al volver atrás no se recuentan los 120 filtros de una pregunta «compara filtros»
-  document.addEventListener("busqueda-recuperada", () => ponerContadores(false));
+  document.addEventListener("busqueda-recuperada", () => {
+    ponerContadores(false);
+    window.retirarAvisos(); // «Pregunta cargada» ya no habla de lo que se ve
+  });
 
   // --- Los ejemplos: a la vista solo mientras no haya nada que perder ---
 
@@ -419,7 +426,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const boton = crear("button", "", ""), cifra = crear("span");
     boton.type = "button";
     boton.dataset.ejemplo = id;
-    boton.title = [p.nota, loQueLleva(b)].filter(Boolean).join(" · ");
+    boton.title = loQueLleva(b);
     boton.append(crear("span", p.texto), cifra);
     boton.addEventListener("click", async () => {
       if (boton.getAttribute("aria-busy") === "true") return;
@@ -441,9 +448,9 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function alCambiar(e) {
-    // Con otro tema ya no es esa pregunta; con otros filtros, es la misma, modificada
-    if (window.estadoBusqueda().termino !== terminoCargado) avisoCarga.textContent = "";
-    else if (avisoCarga.children[1]) avisoCarga.children[1].textContent = e.detail.consulta === consultaCargada ? "" : " (modificada)";
+    // Con otros términos, o sin nada, ya no es esa pregunta; con otros filtros, es la misma, modificada
+    if (origen && (!e.detail.consulta || window.estadoBusqueda().termino !== origen.termino)) origen = null;
+    pintarOrigen();
     const oculto = e.detail.consulta !== "" || window.estadoBusqueda().activos.size > 0;
     if (oculto === ejemplos.hidden) return;
     ejemplos.hidden = oculto;

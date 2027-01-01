@@ -1055,17 +1055,6 @@ body {
   color: var(--text-primary, #fff);
 }
 
-.procedencia button {
-  margin-left: 0.5rem;
-  padding: 0;
-  background: none;
-  border: none;
-  color: #ffd700;
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
 /* Lo que se va a buscar, dicho en español, y lo que conviene saber de esa búsqueda */
 .frase-busqueda {
   margin: 0.5rem 0 0;
@@ -1492,7 +1481,6 @@ html:has(dialog.banco[open]) {
 
 .banco-mesh {
   display: inline-block;
-  margin-left: 0.75rem;
   color: var(--text-secondary, #94a3b8);
 }
 
@@ -1626,8 +1614,7 @@ a.banco-cifra i {
 }
 
 .banco :focus-visible,
-.boton-banco:focus-visible,
-.procedencia button:focus-visible {
+.boton-banco:focus-visible {
   outline: 2px solid #ffd700;
   outline-offset: 2px;
 }
@@ -1730,7 +1717,6 @@ a.banco-cifra i {
 
   .banco-mesh {
     display: block;
-    margin-left: 0;
   }
 
   .banco-cifra {

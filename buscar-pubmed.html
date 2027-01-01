@@ -166,8 +166,19 @@ filtros estructurados para profesionales sanitarios
             <button class="filter-button methodological" data-type="mbe">
               🔍 MBE (mención o tema)
             </button>
-            <button class="filter-button methodological" data-type="gpc">
+            <!-- Su versión S se sigue llamando «gpc»: así está en los enlaces y en las búsquedas guardadas -->
+            <button class="filter-button methodological with-toggle" data-base="gpc" data-sensible="gpc">
               📋 GPC
+              <div class="versions-toggle">
+                <label>
+                  <input type="radio" name="gpc_mode" value="sensible" checked />
+                  S
+                </label>
+                <label>
+                  <input type="radio" name="gpc_mode" value="especifico" />
+                  E
+                </label>
+              </div>
             </button>
             <button class="filter-button methodological" data-type="metaanalysis">
               ⭐ Rev Sist/Meta-análisis/HTA
@@ -979,7 +990,7 @@ filtros estructurados para profesionales sanitarios
             (<strong>AND</strong>: menos resultados). La frase bajo la caja dice cómo ha quedado y, con dos filtros
             de una categoría, cuántos artículos da cada opción.</li>
           <li><strong>S y E:</strong> la versión sensible recupera más artículos, con más ruido; la específica, menos y
-            más ajustados. <strong>CQ</strong> son los filtros de Clinical Queries de PubMed.</li>
+            más ajustados. En GPC, S trae también los artículos que mencionan guías; E, las propias guías y consensos. <strong>CQ</strong> son los filtros de Clinical Queries de PubMed.</li>
           <li><strong>Orden:</strong> «Por fecha» pone primero lo más reciente; «Best match», lo que PubMed considera más relevante.</li>
           <li><strong>Cifras por filtro</strong> (icono del ojo): cuántos artículos tendría tu búsqueda con cada filtro puesto.</li>
           <li><strong>Trending:</strong> el número pequeño dice cuántos artículos de tu búsqueda están recibiendo más visitas de lo habitual en PubMed.
@@ -1049,7 +1060,7 @@ filtros estructurados para profesionales sanitarios
       document
         .getElementById("btn_guardar")
         .addEventListener("click", function () {
-          document.getElementById("nombreNuevaBusqueda").value = "";
+          document.getElementById("nombreNuevaBusqueda").value = window.origenDeBusqueda?.leer()?.nombre ?? "";
           abrirModal("modalGuardarFondo");
         });
       document
@@ -1065,6 +1076,9 @@ filtros estructurados para profesionales sanitarios
           const búsquedaActual = busquedaEnPantalla();
 
           const búsquedas = obtenerBúsquedasGuardadas();
+          const anterior = Object.hasOwn(búsquedas, nombre) ? búsquedas[nombre] : null;
+          if (anterior && _firmaSearch(anterior) !== _firmaSearch(búsquedaActual) &&
+            !confirm(`Ya tienes guardada otra búsqueda con el nombre «${nombre}». ¿La sustituyes por esta?\n\nSi cancelas, puedes cambiarle el nombre.`)) return;
           búsquedas[nombre] = búsquedaActual;
           guardarBúsquedasGuardadas(búsquedas);
           mostrarToast(`Búsqueda "${nombre}" guardada. La tienes en «Mis búsquedas».`, undefined, 6000);
@@ -1174,6 +1188,7 @@ filtros estructurados para profesionales sanitarios
         methodology: [
           "mbe",
           "gpc",
+          "gpc_especifico",
           "metaanalysis",
           "qualitative",
           "clinical_rules_sensible",
@@ -1408,6 +1423,15 @@ filtros estructurados para profesionales sanitarios
         mbe: "Artículos que mencionan la medicina o la práctica basadas en la evidencia, la lectura crítica o los clubes de lectura, o están indexados con ese tema. Reúne más guías y revisiones de lo habitual, pero deja fuera la mayoría: para buscarlas, usa GPC o Rev Sist/Meta-análisis/HTA.",
       };
 
+      // De un botón con S y E a su filtro, y al revés. El de GPC (S) se llama «gpc», sin sufijo.
+      window.idDeVersion = (btn, version) => (version === "sensible" && btn.dataset.sensible) || btn.dataset.base + "_" + version;
+      function botonDeFiltro(id) {
+        return document.querySelector(`.filter-button[data-type="${id}"], .filter-button[data-sensible="${id}"]`) ??
+          document.querySelector(`.filter-button[data-base="${id.replace(/_(sensible|especifico)$/, "")}"]`);
+      }
+      // "S", "E" o nada, si el filtro no tiene dos versiones
+      const versionDe = (id) => (botonDeFiltro(id)?.dataset.base ? (id.endsWith("_especifico") ? "E" : "S") : "");
+
       // Límite de fecha escrito dentro de un filtro. Se lee
       // del texto descargado de pubmed-filters, que es quien manda: si allí cambia, aquí también.
       function limiteDeFecha(id) {
@@ -1424,7 +1448,7 @@ filtros estructurados para profesionales sanitarios
       function pintarLimitesDeFecha() {
         document.querySelectorAll(".filter-button").forEach(function (btn) {
           const radio = btn.querySelector('input[type="radio"]:checked');
-          const limite = limiteDeFecha(radio ? btn.dataset.base + "_" + radio.value : btn.dataset.type);
+          const limite = limiteDeFecha(radio ? idDeVersion(btn, radio.value) : btn.dataset.type);
           let marca = [...btn.childNodes].find((n) => n.esLimiteDeFecha);
           if (!marca && !limite) return;
           if (!marca) {
@@ -1537,13 +1561,10 @@ filtros estructurados para profesionales sanitarios
         // Un filtro que no se pudo descargar se marca en su botón y, si ya estaba activo (búsqueda
         // recuperada), se avisa junto a la consulta.
         filtrosFallidos.forEach(function (id) {
-          var variante = /_(sensible|especifico)$/.exec(id);
-          var btn = variante
-            ? document.querySelector('.filter-button[data-base="' + id.slice(0, variante.index) + '"]')
-            : document.querySelector('.filter-button[data-type="' + id + '"]');
+          const btn = botonDeFiltro(id), version = versionDe(id);
           if (!btn) return;
           btn.classList.add("filter-failed");
-          btn.title = "No se pudo cargar este filtro" + (variante ? " (versión " + (variante[1] === "sensible" ? "S" : "E") + ")" : "") + ": si lo activas, no entrará en la consulta.";
+          btn.title = "No se pudo cargar este filtro" + (version ? " (versión " + version + ")" : "") + ": si lo activas, no entrará en la consulta.";
         });
         mostrarQueryFinal();
 
@@ -1552,8 +1573,8 @@ filtros estructurados para profesionales sanitarios
           .forEach(function (button) {
             let id;
             if (button.classList.contains("with-toggle")) {
-              // Para botones con toggle, usar el ID base + "_sensible"
-              id = button.dataset.base + "_sensible";
+              // Para botones con toggle, la versión S
+              id = idDeVersion(button, "sensible");
               console.log("Botón con toggle, usando ID:", id);
             } else {
               // Para botones sin toggle, usar el ID tipo
@@ -1713,7 +1734,6 @@ filtros estructurados para profesionales sanitarios
       document
         .querySelectorAll(".filter-button.with-toggle")
         .forEach(function (btn) {
-          var baseId = btn.dataset.base;
           btn.addEventListener("click", function (e) {
             if (
               e.target.tagName === "INPUT" ||
@@ -1725,7 +1745,7 @@ filtros estructurados para profesionales sanitarios
             var selectedRadio = btn.querySelector(
               'input[type="radio"]:checked'
             );
-            var filterType = baseId + "_" + selectedRadio.value;
+            var filterType = idDeVersion(btn, selectedRadio.value);
             if (btn.classList.contains("active")) {
               activeFilters.add(filterType);
             } else {
@@ -1741,11 +1761,8 @@ filtros estructurados para profesionales sanitarios
           radios.forEach(function (radio) {
             radio.addEventListener("change", function () {
               if (!btn.classList.contains("active")) return;
-              var oldType =
-                baseId +
-                "_" +
-                (radio.value === "sensible" ? "especifico" : "sensible");
-              var newType = baseId + "_" + radio.value;
+              var oldType = idDeVersion(btn, radio.value === "sensible" ? "especifico" : "sensible");
+              var newType = idDeVersion(btn, radio.value);
               activeFilters.delete(oldType);
               activeFilters.add(newType);
               updateFilterCounterDisplay(); // <-- USA LA NUEVA FUNCIÓN para actualizar número y resaltado
@@ -1785,7 +1802,7 @@ filtros estructurados para profesionales sanitarios
             return;
           }
           const radio = [...btn.querySelectorAll('input[type="radio"]')].find((r) =>
-            activeFilters.has(base + "_" + r.value)
+            activeFilters.has(idDeVersion(btn, r.value))
           );
           btn.classList.toggle("active", !!radio);
           if (radio) radio.checked = true;
@@ -1870,7 +1887,7 @@ filtros estructurados para profesionales sanitarios
         const conBoton = new Set();
         document.querySelectorAll(".filter-button").forEach(function (btn) {
           if (btn.dataset.type) conBoton.add(btn.dataset.type);
-          else btn.querySelectorAll('input[type="radio"]').forEach((r) => conBoton.add(btn.dataset.base + "_" + r.value));
+          else btn.querySelectorAll('input[type="radio"]').forEach((r) => conBoton.add(idDeVersion(btn, r.value)));
         });
         const ajustes = [];
         const sinBoton = guardados.filter((f) => !conBoton.has(f));
@@ -1881,8 +1898,9 @@ filtros estructurados para profesionales sanitarios
         // representa una. Se conserva S, la amplia, para no perder resultados.
         const filtros = guardados.filter(function (f) {
           if (!conBoton.has(f)) return false;
-          const sensible = f.replace(/_especifico$/, "_sensible");
-          if (sensible === f || !guardados.includes(sensible)) return true;
+          if (versionDe(f) !== "E") return true;
+          const sensible = idDeVersion(botonDeFiltro(f), "sensible");
+          if (!guardados.includes(sensible)) return true;
           ajustes.push(`«${window.etiquetaFiltro(sensible)}» estaba guardado en S y en E a la vez: queda S.`);
           return false;
         });
@@ -1992,10 +2010,7 @@ filtros estructurados para profesionales sanitarios
 
       // Nombre visible de un filtro (sin el contador ni los rótulos S/E del botón).
       window.etiquetaFiltro = function (id) {
-        const variante = /_(sensible|especifico)$/.exec(id);
-        const btn = variante
-          ? document.querySelector(`.filter-button[data-base="${id.slice(0, variante.index)}"]`)
-          : document.querySelector(`.filter-button[data-type="${id}"]`);
+        const btn = botonDeFiltro(id), version = versionDe(id);
         if (!btn) return id;
         const texto = [...btn.childNodes]
           .filter((n) => n.nodeType === Node.TEXT_NODE && !n.esLimiteDeFecha)
@@ -2003,7 +2018,7 @@ filtros estructurados para profesionales sanitarios
           .join(" ")
           .replace(/\s+/g, " ")
           .trim();
-        return (texto || id) + (variante ? (variante[1] === "sensible" ? " (S)" : " (E)") : "") + limiteDeFecha(id);
+        return (texto || id) + (version ? ` (${version})` : "") + limiteDeFecha(id);
       };
 
       // Añade trending[sb] con AND si la consulta no lo lleva ya escrito.
@@ -2381,6 +2396,7 @@ filtros estructurados para profesionales sanitarios
           avisoEnlace.textContent = "No se ha abierto la búsqueda del enlace para no borrar la que has empezado. Si la quieres, vuelve a abrir el enlace.";
           return;
         }
+        window.origenDeBusqueda?.poner(null); // El enlace no viene de la pregunta que hubiera en pantalla
         const ajustes = aplicarBusqueda(estado);
         const faltan = filtrosNoAplicados().map(window.etiquetaFiltro);
         if (faltan.length) {
@@ -2620,6 +2636,13 @@ filtros estructurados para profesionales sanitarios
     });
   </script>
   <script>
+    // Los avisos pasajeros hablan de la búsqueda de entonces: al cambiar a otra, sobran
+    function retirarAvisos() {
+      const avisos = document.getElementById("toastContainer");
+      avisos.replaceChildren();
+      avisos.style.display = "none";
+    }
+
     /* manejo de alerts cuando se ejecutan modales */
     function mostrarToast(mensaje, tipo, duracion = 3000) {
       // Tomamos el div contenedor
@@ -3148,7 +3171,7 @@ filtros estructurados para profesionales sanitarios
   <script defer src="/assets/js/frase-buscar-pubmed.js?v=20270101-1"></script>
   <script defer src="/assets/js/banco-datos-buscar-pubmed.js?v=20270101-1"></script>
   <script defer src="/assets/js/banco-buscar-pubmed.js?v=20270101-1"></script>
-  <script defer src="/assets/js/historial-buscar-pubmed.js?v=20261231-1"></script>
+  <script defer src="/assets/js/historial-buscar-pubmed.js?v=20270101-1"></script>
 </body>
 
 </html>

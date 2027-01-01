@@ -97,7 +97,7 @@ comprobar('D2', await page.locator('.venn-container, #venn-diagram').count() ===
 
 // ---- A: contador con OR
 await page.fill('#searchTerm', 'asthma');
-await pulsar('.filter-button[data-type="gpc"]');
+await pulsar('.filter-button[data-base="gpc"]');
 await page.waitForTimeout(200);
 terminos.length = 0;
 await page.waitForFunction(() => { const b = document.getElementById('toggleCountersBtn'); return b && !b.disabled; }, null, { timeout: 15000 });
@@ -126,7 +126,7 @@ comprobar('B4', await page.$eval('#filtrosNoAplicados', (el) => el.hidden), 'al 
 await pulsar('#resetButton');
 await page.fill('#searchTerm', 'asthma zzzz');
 await page.$eval('#searchTerm', (el) => el.dispatchEvent(new Event('input', { bubbles: true })));
-await pulsar('.filter-button[data-type="gpc"]');
+await pulsar('.filter-button[data-base="gpc"]');
 await page.waitForTimeout(1500); // la consulta se mantiene: pasa a ser el «antes»
 await pulsar('.filter-button[data-type="metaanalysis"]');
 await page.selectOption('.category-operator[data-category="methodology"]', 'AND');

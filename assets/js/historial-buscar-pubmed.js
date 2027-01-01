@@ -4,7 +4,8 @@
  * Cada cambio (un filtro, la fecha, el orden, una pregunta del banco, «Limpiar») es un paso. Lo que se escribe
  * de un tirón es uno solo: se abre con la primera letra y se va poniendo al día. La dirección es siempre la de la búsqueda en pantalla, con
  * el formato de enlace-buscar-pubmed.js; las notas (#) no van en ella, sino en el estado que el navegador
- * guarda de cada paso.
+ * guarda de cada paso, junto con el origen de la búsqueda: qué pregunta del banco la puso, si fue una. Solo
+ * estas flechas se mueven entre pasos: cualquier otra cosa que cambie la búsqueda abre uno nuevo.
  *
  * Lo guarda el navegador con la pestaña: aguanta una recarga y suele perderse al cerrarla, salvo que restaure
  * la sesión. Aquí no hay copia de las
@@ -23,6 +24,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   if (!atras || !adelante || !window.aplicarBusqueda) return;
 
   const enPantalla = window.busquedaEnPantalla;
+  const deDonde = () => window.origenDeBusqueda?.leer() ?? null;
   // La huella depende de que los filtros hayan cargado, no de lo que se ha elegido
   const clave = (b) => JSON.stringify({ ...b, huella: "" });
   const borradores = new Map(); // Por paso: lo escrito que el Atrás del navegador no dejó anotar
@@ -50,7 +52,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   function escribir(b, nuevo) {
     const numero = nuevo ? paso + 1 : paso;
     try {
-      history[nuevo ? "pushState" : "replaceState"]({ busqueda: b, paso: numero }, "", direccion(b));
+      history[nuevo ? "pushState" : "replaceState"]({ busqueda: b, paso: numero, origen: deDonde() }, "", direccion(b));
     } catch {
       return false;
     }
@@ -74,6 +76,8 @@ document.addEventListener("DOMContentLoaded", async function () {
     } else if (sinAnotar()) {
       escribir(vista, true);
       document.getElementById("avisoEnlace").textContent = "";
+    } else if (JSON.stringify(history.state.origen ?? null) !== JSON.stringify(deDonde())) {
+      escribir(vista, true); // La misma consulta, pero de otra pregunta: es otro paso
     }
   }
 
@@ -105,7 +109,10 @@ document.addEventListener("DOMContentLoaded", async function () {
   function alCambiar() {
     if (!listo || aplicando) return;
     const ahora = enPantalla();
-    if (clave(ahora) === clave(vista) && history.state?.busqueda) return;
+    if (clave(ahora) === clave(vista) && history.state?.busqueda) {
+      if (!tecleando && !sinAnotar()) espera = setTimeout(anotar, 0);
+      return;
+    }
     if (!tecleando) cerrarTiron(); // Lo escrito es un paso y lo que viene después, otro
     vista = ahora;
     if (tecleando) return alEscribir();
@@ -113,10 +120,11 @@ document.addEventListener("DOMContentLoaded", async function () {
     espera = setTimeout(anotar, 0); // Tras el cambio entero: poner una búsqueda completa avisa más de una vez
   }
 
-  function recuperar(b) {
+  function recuperar(b, origen) {
     aplicando = true;
     document.dispatchEvent(new Event("busqueda-recuperada"));
     const ajustes = window.aplicarBusqueda(b);
+    window.origenDeBusqueda?.poner(origen);
     aplicando = false;
     anotada = vista = enPantalla();
     document.getElementById("avisoEnlace").textContent = "";
@@ -130,13 +138,13 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   window.addEventListener("popstate", (e) => {
     clearTimeout(espera);
-    if (tiron && sinAnotar()) borradores.set(paso, vista);
+    if (tiron && sinAnotar()) borradores.set(paso, { b: vista, origen: deDonde() });
     soltarTiron(); // El navegador ya está en otro paso: poner al día sería escribir encima de él
     if (!listo || !e.state?.busqueda) return; // Un enlace pegado o un ancla de la página
     paso = e.state.paso;
     document.getElementById("banco").close(); // Abierto, taparía el cambio
     const borrador = borradores.get(paso);
-    recuperar(borrador ?? e.state.busqueda);
+    recuperar(borrador?.b ?? e.state.busqueda, borrador ? borrador.origen : e.state.origen);
     if (borrador && escribir(vista, false)) borradores.delete(paso);
     pintar();
   });
@@ -158,7 +166,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     ultimo = Math.max(paso, leerUltimo());
     // Si ha empezado otra búsqueda mientras cargaba, esa se queda y la guardada es el paso anterior
     if (tocada) anotada = guardado.busqueda;
-    else recuperar(guardado.busqueda);
+    else recuperar(guardado.busqueda, guardado.origen);
   } else if (window.enlaceBusqueda.leer(location.hash)) {
     anotada = enPantalla();
   }
