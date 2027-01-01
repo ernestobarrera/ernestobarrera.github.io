@@ -13,7 +13,8 @@
  *   C. La consulta: plegada, se copia entera, y si el navegador no deja copiar queda seleccionada.
  *   F. Filtros: se quitan desde la frase, las revistas se buscan, la ficha no los activa, ningún botón lleva otro
  *      control dentro, y uno que no carga no deja buscar sin avisar.
- *   M. Móvil: sin desborde de 320 a 1024 px, zonas de toque suficientes y la barra de abajo cuando toca.
+ *   M. Móvil: una vista cada vez, sin desborde de 320 a 1024 px en ninguna, zonas de toque suficientes, lo que
+ *      llega hecho se enseña en su vista y la barra de abajo sale cuando toca.
  *
  * QUÉ NO PRUEBA: PubMed, un iPhone de verdad ni un lector de pantalla. El contraste no mira iconos ni gráficas.
  */
@@ -201,10 +202,18 @@ const casos = {
     await page.keyboard.press('ArrowRight');
     comprobar('F5', (await consulta(page)).includes('geriatrics_especifico'), 'con el teclado se pone un filtro y se pasa a E');
 
-    await page.click('[aria-controls="grupo-journals"]');
-    await page.fill('#buscarRevistas', 'neumologia');
-    const vistas = await page.evaluate(() => [...document.querySelectorAll('.filter-button.journals')].filter((b) => b.checkVisibility()).map((b) => b.textContent.trim()));
-    comprobar('F6', vistas.join() === 'Cardiología,Neumología', `buscar «neumologia» sin tilde deja esa y la ya elegida (${vistas})`);
+    const nombres = () => page.evaluate(() => [...document.querySelectorAll('.filter-button')].filter((b) => b.checkVisibility()).map((b) => (b.querySelector('.filtro-nombre') ?? b).textContent.trim()));
+    const abiertos = () => page.evaluate(() => [...document.querySelectorAll('.grupo-plegar')].map((b) => b.getAttribute('aria-expanded')).join());
+    const plegado = await abiertos(), puestos = await page.evaluate(() => [...document.querySelectorAll('.filter-button.active')].map((b) => (b.querySelector('.filtro-nombre') ?? b).textContent.trim()));
+    await page.fill('#buscarFiltros', 'neumologia');
+    const vistas = await nombres();
+    comprobar('F6', [...vistas].sort().join() === [...puestos, 'Neumología'].sort().join() && puestos.includes('Cardiología'), `buscar «neumologia» sin tilde abre su grupo y deja esa y los ya elegidos (${vistas})`);
+    await page.fill('#buscarFiltros', 'mayores');
+    comprobar('F17', (await nombres()).includes('Geriatría'), 'también por otro nombre: «mayores» encuentra Geriatría');
+    await page.fill('#buscarFiltros', 'zzz');
+    comprobar('F18', /Ningún filtro/.test(await page.innerText('#filtrosNada')), 'si no hay ninguno, lo dice');
+    await page.fill('#buscarFiltros', '');
+    comprobar('F19', (await nombres()).length > 30 && await abiertos() === plegado, 'al borrar lo buscado, los grupos quedan como estaban');
 
     const antes = await consulta(page);
     await page.click('#infoModeToggle');
@@ -219,6 +228,11 @@ const casos = {
     comprobar('F15', deE === 'Atención Primaria (E),Cambiar a esta versión' && await consulta(page) === sinTocar, `pulsar E enseña la ficha de E sin cambiar la búsqueda (${deE})`);
     await page.click('#fichaUsar');
     comprobar('F16', (await consulta(page)).includes('primary_especifico') && !(await consulta(page)).includes('primary_sensible'), 'y desde ella se cambia');
+    await page.click('#quitarFiltros');
+    const quitados = await page.evaluate(() => [document.getElementById('finalQuery').textContent, document.querySelectorAll('.filter-button.active').length, document.getElementById('quitarFiltros').checkVisibility()].join());
+    comprobar('F20', quitados === 'heart failure,0,false', `«Quitar todos» deja el tema (${quitados})`);
+    await page.click('#btn_atras');
+    comprobar('F21', await page.evaluate(() => document.querySelectorAll('.filter-button.active').length) > 3, 'y con Atrás se recuperan');
     comprobar('F9', await page.evaluate(() => document.querySelectorAll('.filter-button').length) === 107, 'los 107 botones siguen en la página aunque no se vean');
   },
 
@@ -245,10 +259,13 @@ const casos = {
     const malos = [];
     for (const ancho of [320, 360, 390, 768, 1024]) {
       const page = await abrir({ ancho, alto: 800, movil: ancho < 900, hash: BUSQUEDA });
+      await page.waitForFunction(() => document.body.dataset.vista === 'resultado');
       await page.click('#toggleAnalisisButton');
       await page.waitForFunction(() => document.querySelectorAll('[data-frase] li').length > 1, null, { timeout: 20000 });
       await page.evaluate(() => document.querySelectorAll('.grupo-plegar[aria-expanded="false"]').forEach((b) => b.click()));
-      await page.waitForTimeout(200);
+      for (const vista of ancho <= 900 ? ['tema', 'filtros', 'resultado', 'mas'] : ['todo']) {
+      if (vista !== 'todo') await page.click(`#vistas [data-ir="${vista}"]`);
+      await page.waitForTimeout(150);
       malos.push(...await page.evaluate((ancho) => {
         const r = [];
         if (document.documentElement.scrollWidth > innerWidth) r.push(`${ancho}: desborda ${document.documentElement.scrollWidth - innerWidth}`);
@@ -258,40 +275,86 @@ const casos = {
           if (e.checkVisibility() && (c.width < 24 || c.height < 24)) r.push(`${ancho}: ${Math.round(c.width)}×${Math.round(c.height)} ${e.id || e.className || e.tagName}`);
         });
         return r;
-      }, ancho));
+      }, `${ancho} ${vista}`));
+      }
       await page.context().close();
     }
     comprobar('M1', malos.length === 0, `de 320 a 1024 px nada se sale y todo se puede tocar${malos.length ? `; ${malos.slice(0, 6).join(' | ')}` : ''}`);
+  },
+
+  async M_vistas() {
+    const page = await abrir({ ancho: 390, alto: 844, movil: true });
+    const ir = async (v) => { await page.click(`#vistas [data-ir="${v}"]`); await page.waitForTimeout(100); };
+    const seVe = () => page.evaluate(() => [...document.querySelectorAll('[data-vista-de]')].filter((e) => e.checkVisibility()).map((e) => e.dataset.vistaDe).join());
+    const alEntrar = await seVe(), una = [];
+    for (const v of ['filtros', 'resultado', 'mas', 'tema']) { await ir(v); una.push(await seVe() === v && await page.getAttribute(`#vistas [data-ir="${v}"]`, 'aria-current') === 'true'); }
+    comprobar('M2', alEntrar === 'tema' && una.every(Boolean), `se entra por el tema y cada vista enseña solo lo suyo (${una})`);
+    comprobar('M8', await page.evaluate(() => document.querySelectorAll('.filter-button').length) === 107 && !(await page.isVisible('.navbar')), 'los filtros siguen en el documento, y la cabecera del sitio deja su sitio a la de la app');
+    await ir('filtros');
+    await page.evaluate(() => scrollTo(0, 300));
+    await ir('tema'); await ir('filtros');
+    comprobar('M9', await page.evaluate(() => Math.abs(scrollY - 300) < 5), 'al volver a una vista se está donde se dejó');
+    await ir('tema');
+    await page.click('#vistasBanco');
+    await page.waitForSelector('#bancoLista .banco-pregunta');
+    const ajustes = await page.isVisible('#bancoFecha');
+    await page.click('#bancoMas');
+    comprobar('M10', !ajustes && await page.isVisible('#bancoFecha'), 'en el banco, las preguntas van primero y sus ajustes se abren con un botón');
+    await page.keyboard.press('Escape');
+    const vuelve = await page.evaluate(() => document.activeElement.id);
+    await page.click('#vistasBanco');
+    await page.click('#bancoLista .banco-pregunta');
+    await page.waitForFunction(() => !document.getElementById('banco').open);
+    comprobar('M11', vuelve === 'vistasBanco' && await seVe() === 'resultado' && /Del banco/.test(await page.innerText('#avisoBanco')), `cerrarlo devuelve el foco a su botón, y elegir una pregunta lleva a tu búsqueda (${vuelve})`);
+    await page.click('#toggleAnalisisButton');
+    const orden = await page.evaluate(() => !!(document.getElementById('pasoResultado').compareDocumentPosition(document.getElementById('analisisPanel')) & 4));
+    await page.click('[data-a-filtros]');
+    comprobar('M12', orden && await seVe() === 'filtros', 'el análisis se lee tras la búsqueda, y «Cambiar los filtros» lleva a ellos');
+    await page.setViewportSize({ width: 1200, height: 800 });
+    await page.waitForTimeout(200);
+    comprobar('M13', await page.isVisible('#pasoTema') && await page.isVisible('#vistaFiltros') && await page.isVisible('#pasoResultado') && await page.evaluate(() => document.getElementById('pasoResultado').contains(document.getElementById('historial'))), 'al ensanchar se ven los tres pasos, con las flechas en el tercero');
+    comprobar('M14', page.errores.length === 0, `sin errores de JavaScript${page.errores.length ? ': ' + page.errores[0] : ''}`);
+  },
+
+  async M_caido() {
+    const page = await abrir({ ancho: 390, alto: 844, movil: true, roto: 'pediatrics' });
+    await page.fill('#searchTerm', 'asthma');
+    await page.click('#vistas [data-ir="filtros"]');
+    await page.fill('#buscarFiltros', 'pediatria');
+    await page.click('[data-type="pediatrics"]');
+    await page.waitForTimeout(150);
+    const avisa = await page.innerText('#barraFiltros');
+    await page.click('#barraBuscar');
+    const r = await page.evaluate(() => [window.abiertas.length, document.getElementById('filtrosNoAplicados').checkVisibility(), document.activeElement.textContent].join());
+    comprobar('M15', /Falta un filtro/.test(avisa) && r === '0,true,Reintentar', `un filtro caído se ve desde cualquier vista: buscar lleva al aviso y no abre PubMed (${r})`);
   },
 
   async M_barra() {
     const page = await abrir({ ancho: 390, alto: 844, movil: true, hash: BUSQUEDA });
     await page.waitForFunction(() => /\d/.test(document.getElementById('persistentSearchCountText').textContent));
     const barra = async () => { await page.waitForTimeout(150); return page.isVisible('#barraMovil'); };
-    const alto = await page.evaluate(() => document.documentElement.scrollHeight);
-    const abiertos = await page.evaluate(() => document.querySelectorAll('.grupo-plegar[aria-expanded="true"]').length);
-    comprobar('M2', alto < 3600 && abiertos === 1, `un solo grupo abierto y ${alto} px de página (eran 5.687)`);
-    await page.evaluate(() => document.getElementById('searchButton').scrollIntoView({ block: 'center', behavior: 'instant' }));
     const arriba = await barra();
-    await page.evaluate(() => document.getElementById('grupo-methodology').scrollIntoView({ behavior: 'instant' }));
+    await page.click('#vistas [data-ir="filtros"]');
     const abajo = await barra();
-    comprobar('M3', !arriba && abajo, `la barra sale solo cuando el botón de buscar no se ve (arriba ${arriba}, abajo ${abajo})`);
+    comprobar('M3', !arriba && abajo, `la barra sale solo cuando el botón de buscar no se ve (búsqueda ${arriba}, filtros ${abajo})`);
     const textos = await page.evaluate(() => [document.getElementById('barraCifra').textContent === document.getElementById('persistentSearchCountText').textContent, document.getElementById('barraFiltros').textContent].join());
-    comprobar('M4', textos === 'true,5 filtros', `con la misma cifra y los filtros puestos (${textos})`);
+    comprobar('M4', /^true,5 filtros: .*Cardiología/.test(textos), `con la misma cifra y qué filtros hay puestos (${textos})`);
     await page.click('#barraBuscar');
     comprobar('M5', await page.evaluate(() => window.abiertas.length) === 1, 'y busca');
     await page.click('#btnApiConfig');
     const conVentana = await barra();
     await page.click('#modalApiKey .close-modal');
-    await page.evaluate(() => document.querySelector('.category-operator').focus());
-    const escribiendo = await barra();
+    await page.focus('#buscarFiltros');
+    const escribiendo = await barra(), navegar = await page.isVisible('#vistas');
     await page.evaluate(() => document.activeElement.blur());
-    await page.evaluate(() => document.getElementById('grupo-methodology').scrollIntoView({ behavior: 'instant' }));
     const despues = await barra();
-    comprobar('M6', !conVentana && !escribiendo && despues, `se aparta con una ventana abierta o un campo activo, y vuelve (${conVentana}, ${escribiendo}, ${despues})`);
+    comprobar('M6', !conVentana && !escribiendo && navegar && despues, `se aparta con una ventana abierta o un campo activo, y vuelve (${conVentana}, ${escribiendo}, ${despues})`);
     await page.click('#barraResumen');
-    await page.waitForTimeout(900);
-    comprobar('M7', !(await barra()) && await page.evaluate(() => document.getElementById('searchTerm').getBoundingClientRect().top > 0), 'pulsar la cifra lleva a la búsqueda');
+    await page.waitForTimeout(200);
+    comprobar('M7', !(await barra()) && await page.isVisible('#pasoResultado'), 'pulsar la cifra lleva a tu búsqueda');
+    await page.click('#resetButton');
+    await page.click('#vistas [data-ir="filtros"]');
+    comprobar('M16', !(await barra()), 'sin nada que buscar no hay barra');
   },
 };
 

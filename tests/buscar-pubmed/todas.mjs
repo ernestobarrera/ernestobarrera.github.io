@@ -26,7 +26,7 @@ const AQUI = dirname(fileURLToPath(import.meta.url));
 // De más a menos larga, para que el reparto salga equilibrado.
 const AUTOMATICAS = [
   'banco', 'analisis', 'frase', 'historial', 'constructquery', 'cifras', 'primer-minuto', 'enlace',
-  'panorama', 'rediseno', 'consentimiento', 'pantalla', 'descargas', 'idioma',
+  'panorama', 'rediseno', 'app', 'consentimiento', 'pantalla', 'descargas', 'idioma',
 ];
 const APARTE = {
   'novedades': 'tiene su propio trabajo en el CI: compara con la versión publicada',

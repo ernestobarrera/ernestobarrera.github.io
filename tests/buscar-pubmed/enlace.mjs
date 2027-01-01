@@ -284,12 +284,13 @@ const pruebas = [
   }),
   () => probar('B5', async () => {
     const p = await equipo({ movil: true, hash: '#v=1&q=asthma' });
+    await p.waitForFunction(() => document.body.dataset.vista === 'resultado');
     const m = await p.evaluate(() => {
       const b = document.getElementById('btn_enlace').getBoundingClientRect();
       const fila = document.querySelector('.search-header-icons');
       return { alto: b.height, derecha: Math.max(...[...fila.children].filter((x) => x.checkVisibility()).map((x) => x.getBoundingClientRect().right)), lineas: new Set([...fila.querySelectorAll(':scope > button')].map((x) => Math.round(x.getBoundingClientRect().top))).size };
     });
-    comprobar('B5', m.alto >= 44 && m.derecha <= 390 && m.lineas === 1, `en móvil cabe en su fila y se puede tocar (alto ${m.alto}, hasta ${Math.round(m.derecha)} de 390)`);
+    comprobar('B5', m.alto >= 44 && m.derecha <= 390 && m.lineas === 2, `en móvil caben las cuatro acciones, de dos en dos, y se puede tocar (alto ${m.alto}, hasta ${Math.round(m.derecha)} de 390)`);
     await cerrar(p);
   }),
 

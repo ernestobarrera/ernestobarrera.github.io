@@ -188,6 +188,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (banco.open) banco.close();
     const { termino } = window.estadoBusqueda();
     ponerOrigen({ nombre, mia: !!p.guardada, termino, consulta: window.constructQuery(termino) });
+    document.dispatchEvent(new Event("busqueda-puesta"));
     $("persistentSearchCountContainer").focus({ preventScroll: true });
     if (ajustes.length) return window.mostrarToast(`Búsqueda "${p.texto}" recuperada con cambios. ${ajustes.join(" ")}`, "aviso", 12000);
     window.mostrarToast(p.contadores
@@ -227,7 +228,7 @@ document.addEventListener("DOMContentLoaded", function () {
     $("bancoMias").hidden = modo !== "mias";
     $("bancoMiasNota").textContent = !leidas ? "No se pueden leer las búsquedas guardadas en este navegador."
       : mias.length ? "Las que has guardado en este navegador, la última primero."
-        : "Aún no has guardado ninguna. Pulsa «Guardar», bajo la caja, y la tendrás aquí con sus artículos de cada día.";
+        : "Aún no has guardado ninguna. Pulsa «Guardar», en «Tu búsqueda», y la tendrás aquí con sus artículos de cada día.";
     $("btn_exportar").hidden = !mias.length;
     banco.querySelector(".banco-campos").hidden = modo === "mias" && !mias.length;
     $("bancoGrupos").hidden = !grupos.length;
@@ -258,6 +259,9 @@ document.addEventListener("DOMContentLoaded", function () {
     $("bancoFecha").classList.toggle("ajustado", $("bancoFecha").value !== PROPIA);
     $("bancoRevistas").classList.toggle("ajustado", $("bancoRevistas").value !== "");
     $("bancoOrden").classList.toggle("ajustado", $("bancoOrden").value !== PROPIA);
+    // Plegados, tienen que decir que están cambiados: afectan a todas las preguntas
+    const cambiados = $("bancoAjustes").querySelectorAll(".ajustado").length;
+    $("bancoMas").querySelector("span").textContent = "Fecha, revistas y orden" + (cambiados ? ` (${cambiados} ${cambiados === 1 ? "cambiado" : "cambiados"})` : "");
     pintarAviso();
     if (modo === "areas") pintarTemas(hallado ? hallado.temas : BANCO.temas.filter((t) => t.capitulo === grupo.id), hallado);
 
@@ -268,7 +272,7 @@ document.addEventListener("DOMContentLoaded", function () {
       const fila = crear("li"), boton = crear("button", "", "banco-pregunta"), cifra = crear("span", falta ? "" : "…", "banco-cifra banco-pendiente");
       boton.type = "button";
       boton.dataset.pregunta = p.id;
-      boton.append(crear("span", p.texto, "banco-texto"), crear("span", p.guardada ? "Abrir aquí" : "Ajustar aquí", "banco-ajustar"), crear("span", lleva, "banco-lleva"));
+      boton.append(crear("span", p.texto, "banco-texto"), crear("span", p.guardada ? "Abrir aquí" : "Usar pregunta", "banco-ajustar"), crear("span", lleva, "banco-lleva"));
       if (p.contadores) boton.lastChild.append(" · ", crear("strong", "compara filtros"));
       const mesh = p.termino ? descriptores(p.termino) : [];
       if (mesh.length) boton.querySelector(".banco-lleva").append("\u2003", crear("span", "MeSH: " + mesh.join(" · "), "banco-mesh"));
@@ -399,6 +403,12 @@ document.addEventListener("DOMContentLoaded", function () {
     vigia.observe(cuadro, { attributes: true, attributeFilter: ["class"] });
   }
 
+  // En pantallas estrechas, los tres ajustes se pliegan: lo primero son las preguntas
+  $("bancoMas").addEventListener("click", () => {
+    const abierto = $("bancoMas").getAttribute("aria-expanded") !== "true";
+    $("bancoMas").setAttribute("aria-expanded", String(abierto));
+    $("bancoAjustes").classList.toggle("abierto", abierto);
+  });
   $("btn_banco").addEventListener("click", abrir);
   $("btn_recuperar").addEventListener("click", () => {
     elegido.modo = "mias";

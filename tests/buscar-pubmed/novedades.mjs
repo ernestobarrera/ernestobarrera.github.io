@@ -25,6 +25,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { calcular, escribir as escribirHuellas } from '../../scripts/buscar-pubmed-pwa.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PAGINA = 'buscar-pubmed.html';
@@ -115,6 +116,7 @@ const escribirPagina = (html) => writeFileSync(join(ROOT, PAGINA), html);
 const modo = process.argv[2];
 
 if (modo === '--sellar') {
+  escribirHuellas(); // Los ?v= forman parte de la página que se sella
   const nueva = versiones(leerDisco)[0].version;
   const pagina = huellaPagina(leerDisco);
   let publicado = null;
@@ -128,6 +130,7 @@ if (modo === '--sellar') {
   const sello = JSON.parse(leerDisco(SELLO));
   escribirPagina(leerDisco(PAGINA).replace(PIE, (p) => p.replace(/Versión [\d.]+/, `Versión ${nueva}`)));
   escribirSello({ ...sello, version: nueva, pagina });
+  escribirHuellas(); // Y el service worker lleva la huella de la página, que acaba de cambiar de pie
   console.log(`Sellada la versión ${nueva}.`);
 } else if (modo === '--sellar-filtros') {
   const fecha = fechasFiltros(leerDisco)[0];
@@ -142,6 +145,7 @@ if (modo === '--sellar') {
     .replace(/data-filtros="[^"]*"/, `data-filtros="${h}"`)
     .replace(/Filtros del [\d/]+/, `Filtros del ${fechaCorta(fecha)}`)));
   escribirSello({ ...sello, filtros: { fecha, huella: h, cada } });
+  escribirHuellas();
   console.log(`Sellados ${Object.keys(cada).length} filtros con fecha ${fecha}.`);
 } else if (modo === '--filtros') {
   const sello = JSON.parse(leerDisco(SELLO)).filtros;
@@ -161,6 +165,8 @@ if (modo === '--sellar') {
   process.exit(2);
 } else {
   const fallos = revisar(leerDisco);
+  const { desfasados } = calcular();
+  if (desfasados.length) fallos.push(`huellas de la app sin poner al día (${desfasados.join(', ')}): usa --sellar`);
 
   // El vigilante tiene que ver los fallos que vigila; si no, su verde no significa nada.
   const con = (cual, cambio) => (f) => (f === cual ? cambio(leerDisco(f)) : leerDisco(f));

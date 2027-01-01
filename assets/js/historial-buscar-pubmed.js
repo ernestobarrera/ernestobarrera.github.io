@@ -173,7 +173,10 @@ document.addEventListener("DOMContentLoaded", async function () {
     ultimo = Math.max(paso, leerUltimo());
     // Si ha empezado otra búsqueda mientras cargaba, esa se queda y la guardada es el paso anterior
     if (tocada) anotada = guardado.busqueda;
-    else recuperar(guardado.busqueda, guardado.origen);
+    else {
+      recuperar(guardado.busqueda, guardado.origen);
+      if (window.constructQuery(guardado.busqueda.termino)) document.dispatchEvent(new Event("busqueda-puesta"));
+    }
   } else if (window.enlaceBusqueda.leer(location.hash)) {
     anotada = enPantalla();
   }

@@ -37,7 +37,8 @@ const comprobar = (id, ok, texto) => { ok ? pasan++ : fallos++; console.log(`  $
 const probar = async (id, f) => { try { await f(); } catch (e) { comprobar(id, false, `no se ha podido probar: ${e.message.split('\n')[0]}`); } };
 
 const ACCIONES = ['btn_guardar', 'btn_enlace', 'btn_recuperar', 'toggleCountersBtn', 'btnApiConfig', 'btn_chatgpt', 'btn_trending', 'btn_copiar_consulta'];
-const EN_MAS = ['btn_recuperar', 'btn_chatgpt'];
+// En el móvil, cada una en su vista
+const DE_FILTROS = ['toggleCountersBtn', 'btnApiConfig'];
 const browser = await chromium.launch();
 
 async function abrir(movil, retraso = 0) {
@@ -83,6 +84,7 @@ for (const movil of [true, false]) {
     const fin = await page.evaluate(() => ({ q: document.getElementById('finalQuery').textContent, guia: document.querySelectorAll('.guia, .guia-foco').length, foco: document.activeElement.id, h: [history.length, location.href].join() }));
     comprobar(`G3 ${donde}`, conEjemplo === '(heart failure) AND ((metaanalysis[tw]))' && fin.q === '' && !fin.guia && fin.foco === 'searchTerm', `enseña con un ejemplo y al terminar lo quita (${conEjemplo} → «${fin.q}»)`);
     comprobar(`G4 ${donde}`, fin.h === antes, 'el ejemplo no deja pasos en el historial ni cambia la dirección');
+    if (movil) await page.click('#vistas [data-ir="resultado"]');
     await page.selectOption('#sortMode', 'best');
     await page.waitForTimeout(50);
     const conOrden = await page.evaluate(() => [history.length, location.href].join());
@@ -90,6 +92,7 @@ for (const movil of [true, false]) {
     await page.keyboard.press('Escape');
     await page.waitForTimeout(100);
     comprobar(`G6 ${donde}`, await page.inputValue('#sortMode') === 'best' && await page.evaluate(() => [history.length, location.href].join()) === conOrden, 'salir a medias deja el orden que se había elegido');
+    if (movil) await page.click('#vistas [data-ir="tema"]');
     await page.fill('#searchTerm', 'mío');
     await page.click('#startTutorialBtn');
     await page.click('.guia-botones button:last-child');
@@ -113,21 +116,19 @@ for (const movil of [true, false]) {
     comprobar(`B1 ${donde}`, r.encima.length === 0, `ninguna acción tapa la caja${r.encima.length ? `; la tapan ${r.encima}` : ''}`);
     comprobar(`B2 ${donde}`, r.desborde <= 0, `sin desborde horizontal (${r.desborde})`);
     if (movil) {
-      const antes = await visibles(page);
-      await page.click('#btn_mas');
-      const abierto = await visibles(page);
-      const textos = await page.evaluate(() => [...document.querySelectorAll('#mainIconsContainer button')].map((b) => getComputedStyle(b, '::after').content));
-      await page.keyboard.press('Escape');
-      const cerrado = await page.evaluate(() => [document.getElementById('btn_mas').getAttribute('aria-expanded'), document.activeElement.id].join());
-      comprobar('B3 móvil', antes.length === ACCIONES.length - EN_MAS.length && !EN_MAS.some((id) => antes.includes(id)) && abierto.length === ACCIONES.length, `todo a la vista salvo lo de «Más»; con él, las ${ACCIONES.length} (${abierto.length})`);
-      comprobar('B4 móvil', textos.length === EN_MAS.length && textos.every((t) => t.length > 5), `cada acción del menú lleva su texto (${textos.length})`);
-      comprobar('B5 móvil', cerrado === 'false,btn_mas' && (await visibles(page)).length === ACCIONES.length - EN_MAS.length, 'Escape cierra el menú y devuelve el foco');
-      await page.click('#btn_mas');
+      await page.click('#vistas [data-ir="filtros"]');
+      const enFiltros = await visibles(page);
+      await page.click('#vistas [data-ir="resultado"]');
+      const enResultado = await visibles(page);
+      comprobar('B3 móvil', enFiltros.join() === DE_FILTROS.join() && enResultado.join() === ACCIONES.filter((id) => !DE_FILTROS.includes(id)).join(), `todas las acciones están, cada una en su vista (${enFiltros} | ${enResultado})`);
+      const mudas = await page.evaluate((ids) => ids.filter((id) => !document.getElementById(id).innerText.trim()), enResultado);
+      comprobar('B4 móvil', mudas.length === 0, `y con su texto${mudas.length ? `; sin él: ${mudas}` : ''}`);
       await page.evaluate(() => localStorage.setItem('saved_searches', '{"mía":{"termino":"asthma","filtros":["gpc"]}}'));
-      await page.locator('#btn_recuperar').click();
+      await page.click('#btn_recuperar');
       const mias = await page.evaluate(() => document.getElementById('banco').open && document.querySelector('[data-pregunta="mia-0"] .banco-texto').textContent);
       await page.click('#bancoCerrar');
-      comprobar('B6 móvil', mias === 'mía' && (await visibles(page)).length === ACCIONES.length - EN_MAS.length, 'una acción del menú se ejecuta y lo cierra: «Mis búsquedas» abre las guardadas');
+      comprobar('B6 móvil', mias === 'mía', '«Mis búsquedas» abre las guardadas');
+      await page.click('#vistas [data-ir="tema"]');
     } else {
       const mudas = await page.evaluate((ids) => ids.filter((id) => { const b = document.getElementById(id); return !(b.innerText.trim() || getComputedStyle(b, '::after').content.length > 5); }), ACCIONES);
       comprobar('B3 escritorio', (await visibles(page)).length === ACCIONES.length && !(await page.isVisible('#btn_mas')) && !mudas.length, `todas las acciones, sin menú y con su texto${mudas.length ? `; sin texto: ${mudas}` : ''}`);

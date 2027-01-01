@@ -15,7 +15,9 @@ on:
   push:
     branches: [main]
     paths:
-      - 'buscar-pubmed*.html'
+      - 'buscar-pubmed*'
+      - 'scripts/buscar-pubmed-pwa.mjs'
+      - 'assets/icons/buscar-pubmed*'
       - 'assets/js/*buscar-pubmed*.js'
       - 'assets/js/api-key-manager.js'
       - 'assets/js/include.js'
@@ -29,7 +31,9 @@ on:
       - '.github/workflows/buscar-pubmed.yml'
   pull_request:
     paths:
-      - 'buscar-pubmed*.html'
+      - 'buscar-pubmed*'
+      - 'scripts/buscar-pubmed-pwa.mjs'
+      - 'assets/icons/buscar-pubmed*'
       - 'assets/js/*buscar-pubmed*.js'
       - 'assets/js/api-key-manager.js'
       - 'assets/js/include.js'

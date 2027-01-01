@@ -10,7 +10,7 @@ filtros estructurados para profesionales sanitarios
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Asistente para buscar en PubMed con filtros estructurados</title>
   <meta name="description"
     content="Herramienta para construir y refinar búsquedas reproducibles en PubMed mediante filtros metodológicos, clínicos y de población." />
@@ -31,197 +31,125 @@ filtros estructurados para profesionales sanitarios
     content="Herramienta para construir y refinar búsquedas reproducibles en PubMed mediante filtros metodológicos, clínicos y de población." />
   <meta name="twitter:image" content="https://ernestobarrera.github.io/assets/og-buscar-pubmed.png" />
   <link rel="icon" href="/assets/images/icon.webp" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="/buscar-pubmed-manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="PubMed" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/buscar-pubmed-apple-touch-icon-180.png" />
   <meta name="color-scheme" content="dark light" />
   <!-- Antes que los estilos: decide el tema sin que la página cambie de color al pintarse -->
-  <script src="/assets/js/tema-buscar-pubmed.js?v=20270101-3"></script>
+  <script src="/assets/js/tema-buscar-pubmed.js?v=2e9a676701"></script>
   <link rel="stylesheet" href="/assets/css/main.css" />
   <link rel="stylesheet" href="/assets/css/header.css" />
   <link rel="stylesheet" href="/assets/css/components.css" />
   <link rel="stylesheet" href="/assets/css/footer.css" />
   <!-- Iconos propios, los mismos de MedCheck: si la red del hospital bloquea un servidor ajeno, no desaparecen -->
   <link rel="stylesheet" href="/assets/fuentes/fontawesome-6.7.1/css/all.min.css" />
-  <link rel="stylesheet" href="/assets/css/buscar-pubmed.css?v=20270101-3" />
-  <link rel="stylesheet" href="/assets/css/analisis-buscar-pubmed.css?v=20270101-3" />
+  <link rel="stylesheet" href="/assets/css/buscar-pubmed.css?v=a0999c5e46" />
+  <link rel="stylesheet" href="/assets/css/analisis-buscar-pubmed.css?v=b66fc4055c" />
 </head>
 
-<body>
+<body data-vista="tema">
   <include src="header.html"></include>
   <main class="main-container pagina-buscar">
-    <section class="hero-section">
-      <div class="titulo-y-guia">
-        <h1 class="main-title">Asistente para buscar en PubMed</h1>
-        <div class="hero-acciones">
-          <button type="button" id="startTutorialBtn" class="boton-suave">
-            <i class="fas fa-graduation-cap" aria-hidden="true"></i>
-            Guía rápida
-          </button>
-          <label class="selector-tema">
-            <i class="fas fa-circle-half-stroke" aria-hidden="true"></i>
-            <span class="solo-lector">Tema de la página</span>
-            <select data-selector-tema>
-              <option value="automatico">Automático</option>
-              <option value="claro">Claro</option>
-              <option value="oscuro">Oscuro</option>
-            </select>
-          </label>
-        </div>
+    <!-- En pantallas estrechas es la barra de la app, fija arriba, y la cabecera del sitio se retira -->
+    <header class="app-cabecera">
+      <img src="/assets/icons/buscar-pubmed-icon-192.png" width="40" height="40" alt="" class="app-icono" />
+      <div class="app-nombre">
+        <h1 class="main-title"><span class="solo-ancho">Asistente para buscar en </span>PubMed<span class="solo-movil"> con filtros</span></h1>
+        <p class="intro-text">Escribe un tema o elige una pregunta del banco, añade filtros si quieres y abre la búsqueda en PubMed.</p>
       </div>
-      <p class="intro-text">
-        Escribe un tema en inglés o elige una pregunta del banco, añade filtros y abre la búsqueda en PubMed.
-        Antes verás la consulta completa y cuántos artículos recupera.
-      </p>
-      <p class="apoyo">
-        Gratuita y sin publicidad; mantenerla tiene costes.
-        <a href="https://ko-fi.com/recursoscs" target="_blank" rel="noopener noreferrer">Puedes ayudar</a>
-      </p>
-    </section>
+      <!-- Aquí lleva disposicion-buscar-pubmed.js las flechas y «Limpiar» en pantallas estrechas -->
+      <div class="app-acciones" id="appAcciones">
+        <button type="button" id="startTutorialBtn" class="boton-suave" title="Guía rápida: la página en cinco pasos">
+          <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+          <span>Guía rápida</span>
+        </button>
+        <button type="button" class="boton-suave" data-instalar hidden>
+          <i class="fas fa-download" aria-hidden="true"></i>
+          <span>Instalar</span>
+        </button>
+        <label class="selector-tema">
+          <i class="fas fa-circle-half-stroke" aria-hidden="true"></i>
+          <span class="solo-lector">Tema de la página</span>
+          <select data-selector-tema>
+            <option value="automatico">Automático</option>
+            <option value="claro">Claro</option>
+            <option value="oscuro">Oscuro</option>
+          </select>
+        </label>
+      </div>
+    </header>
 
-    <div class="search-container">
-      <section class="search-box" aria-label="Tu búsqueda">
-        <div class="caja-cabecera">
-          <label for="searchTerm">Tu tema, en inglés</label>
+    <p class="sin-red" id="sinRed" role="status" hidden></p>
+
+    <!-- Tres pasos, un solo documento. En pantallas anchas, 1 y 2 a la izquierda y el 3 fijo a la derecha; en
+         estrechas, una vista cada vez (data-vista), con la barra de abajo: disposicion-buscar-pubmed.js -->
+    <div class="taller">
+      <section class="paso paso-tema" id="pasoTema" data-vista-de="tema" aria-labelledby="tituloTema">
+        <header class="paso-cabecera">
+          <span class="paso-numero" aria-hidden="true">1</span>
+          <h2 id="tituloTema">Tu tema</h2>
           <button type="button" id="btn_banco" class="boton-banco" aria-haspopup="dialog">
             <i class="fas fa-layer-group" aria-hidden="true"></i>
             Banco de preguntas
           </button>
+        </header>
+        <label for="searchTerm" class="campo-rotulo">Escríbelo en inglés, que es como busca PubMed</label>
+        <div class="campo-tema">
+          <i class="fas fa-search" aria-hidden="true"></i>
+          <textarea id="searchTerm" class="search-textarea" placeholder="Por ejemplo: acute otitis media" rows="1"
+            enterkeyhint="search" autocapitalize="none"></textarea>
         </div>
-        <textarea id="searchTerm" class="search-textarea"
-          placeholder="Por ejemplo: acute otitis media" rows="1"></textarea>
-
         <div class="aviso-idioma" id="avisoIdioma" role="status"></div>
-        <div class="aviso-idioma" id="avisoEnlace" role="status"></div>
 
         <!-- Los pone banco-buscar-pubmed.js, solo con la búsqueda vacía: no pisan nada de lo escrito -->
         <div class="ejemplos" id="ejemplos">
-          <span class="ejemplos-titulo">Prueba una:</span>
+          <span class="ejemplos-titulo">O empieza con una pregunta ya preparada:</span>
         </div>
 
-        <!-- De qué pregunta del banco viene la búsqueda: lo pone banco-buscar-pubmed.js -->
-        <p class="procedencia" id="avisoBanco" role="status"></p>
-        <!-- Cada filtro lleva su × para quitarlo: frase-buscar-pubmed.js -->
-        <p class="frase-busqueda" id="fraseBusqueda" tabindex="-1" hidden></p>
-
-        <!-- Lo que decide la búsqueda y su botón, juntos y antes de los filtros -->
-        <div class="fila-buscar">
-          <div id="persistentSearchCountContainer" class="search-count-display-container" tabindex="-1">
-            <span id="persistentSearchCountText"></span>
-          </div>
-          <button type="button" id="toggleAnalisisButton" class="boton-analisis" aria-expanded="false" aria-controls="analisisPanel">
-            <i class="fas fa-chart-column" aria-hidden="true"></i>
-            <span>Analizar resultados</span>
-          </button>
-          <div class="limites">
-            <label>Fecha
-              <select id="dateRange">
-                <option value="">Sin Filtro</option>
-                <option value="7">Últimos 7 días</option>
-                <option value="30">Últimos 30 días</option>
-                <option value="180">Últimos 6 meses</option>
-                <option value="365">Último año</option>
-                <option value="1825">Últimos 5 años</option>
-                <option value="3650">Últimos 10 años</option>
-              </select>
-            </label>
-            <label>Orden
-              <select id="sortMode">
-                <option value="date">Más recientes</option>
-                <option value="best">Best match</option>
-              </select>
-            </label>
-            <!-- La cifra, los artículos de esta búsqueda que están en Trending, la pone counters-buscar-pubmed.js -->
-            <button id="btn_trending" type="button" class="trending-toggle" aria-pressed="false"
-              aria-label="Trending: limitar a artículos con un aumento reciente de visitas en PubMed">
-              <i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i>
-              <span class="accion-texto">Trending</span>
-              <span class="trending-cifra" id="trendingCifra"></span>
-            </button>
-          </div>
-          <button type="button" id="searchButton" class="search-button">
-            <i class="fas fa-search" aria-hidden="true"></i>
-            <span>Buscar en PubMed</span>
-          </button>
-        </div>
-
-        <p class="filtros-no-aplicados" id="filtrosNoAplicados" role="alert" hidden></p>
-        <div class="frase-avisos" id="fraseAvisos" role="status"></div>
-
-        <div class="barra-busqueda">
-          <div class="historial" role="group" aria-label="Pasos de tu búsqueda">
-            <button type="button" id="btn_atras" aria-disabled="true" aria-label="Atrás: volver a la búsqueda anterior" title="Atrás: volver a la búsqueda anterior">
-              <i class="fas fa-arrow-left" aria-hidden="true"></i>
-            </button>
-            <button type="button" id="btn_adelante" aria-disabled="true" aria-label="Adelante: ir a la búsqueda siguiente" title="Adelante: ir a la búsqueda siguiente">
-              <i class="fas fa-arrow-right" aria-hidden="true"></i>
-            </button>
-          </div>
-          <div class="search-header-icons">
-            <button type="button" id="resetButton" title="Vaciar la caja y quitar todos los filtros. Con la flecha Atrás se recupera">
-              <i class="fas fa-eraser" aria-hidden="true"></i>
-              <span class="accion-texto">Limpiar</span>
-            </button>
-            <button type="button" id="btn_guardar" title="Guardar esta búsqueda en este navegador">
-              <i class="fas fa-save" aria-hidden="true"></i>
-              <span class="accion-texto">Guardar</span>
-            </button>
-            <button type="button" id="btn_enlace" title="Copiar un enlace que abre esta misma búsqueda">
-              <i class="fas fa-link" aria-hidden="true"></i>
-              <span class="accion-texto"><span class="accion-larga">Copiar </span>enlace</span>
-            </button>
-            <button type="button" id="btn_mas" aria-expanded="false" aria-controls="mainIconsContainer">
-              <span class="accion-texto">Más</span>
-              <i class="fas fa-chevron-down" aria-hidden="true"></i>
-            </button>
-            <!-- En pantallas anchas, en línea; en estrechas, menú de «Más». El texto de cada botón, en data-texto -->
-            <div class="main-icons" id="mainIconsContainer">
-              <button type="button" id="btn_recuperar" title="Ver, abrir, borrar, exportar o importar las búsquedas guardadas" data-texto="Mis búsquedas"
-                aria-haspopup="dialog">
-                <i class="fas fa-folder-open" aria-hidden="true"></i>
-              </button>
-              <button type="button" id="btn_chatgpt" title="Abrir el asistente de ChatGPT, que ayuda a proponer términos" data-texto="ChatGPT">
-                <i class="fas fa-robot" aria-hidden="true"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- La consulta literal: plegada a dos líneas, porque copiarla ya no exige verla entera -->
-        <div class="consulta" id="consulta" hidden>
-          <div class="consulta-cabecera">
-            <h2>Consulta</h2>
-            <button type="button" id="btn_copiar_consulta">
-              <i class="fas fa-copy" aria-hidden="true"></i>
-              <span>Copiar consulta</span>
-            </button>
-            <button type="button" id="btn_ver_consulta" aria-expanded="false" aria-controls="finalQuery" hidden>Ver entera</button>
-          </div>
-          <div class="final-query-box" id="finalQuery"></div>
-        </div>
+        <button type="button" class="paso-siguiente" data-ir="filtros">
+          Siguiente: elegir filtros
+          <i class="fas fa-arrow-right" aria-hidden="true"></i>
+        </button>
       </section>
 
       <!-- Panel de análisis (assets/js/analisis-buscar-pubmed.js). Antes de los filtros y sin ocultarlos: lo que
-           enseña invita a cambiarlos -->
-      <section class="analisis-panel" id="analisisPanel" aria-label="Análisis de resultados" hidden></section>
+           enseña invita a cambiarlos. En pantallas estrechas va bajo el paso 3 -->
+      <section class="analisis-panel" id="analisisPanel" data-vista-de="resultado" aria-label="Análisis de resultados" hidden></section>
 
-      <section class="vista-filtros" id="vistaFiltros" aria-labelledby="tituloFiltros">
-        <div class="filtros-ayudas">
+      <section class="paso vista-filtros" id="vistaFiltros" data-vista-de="filtros" aria-labelledby="tituloFiltros">
+        <header class="paso-cabecera">
+          <span class="paso-numero" aria-hidden="true">2</span>
           <h2 id="tituloFiltros">Filtros <span class="filter-count" id="filterCount" title="Filtros activos, con la fecha y Trending">0</span></h2>
-          <p>Dentro de un grupo, los filtros se suman; entre grupos, se cruzan. <abbr title="Sensible">S</abbr> recupera más; <abbr title="Específica">E</abbr>, menos y más ajustado.</p>
+          <span class="paso-opcional" id="filtrosOpcional">Opcional</span>
+          <button type="button" class="quitar-filtros" id="quitarFiltros" hidden>Quitar todos</button>
+        </header>
+        <div class="filtros-ayudas">
+          <label class="buscar-filtro">
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <span class="solo-lector">Buscar un filtro o una especialidad</span>
+            <input type="search" id="buscarFiltros" autocomplete="off" spellcheck="false" placeholder="Buscar filtro o especialidad" />
+          </label>
           <div>
             <button type="button" id="toggleCountersBtn" title="Cargando contadores..." data-texto="Cifras por filtro" disabled>
               <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
             </button>
             <button type="button" id="infoModeToggle" aria-pressed="false" title="Ver qué busca cada filtro y de dónde sale">
               <i class="fas fa-info-circle" aria-hidden="true"></i>
-              <span>Detalles de los filtros</span>
+              <span>Detalles<span class="solo-ancho"> de los filtros</span></span>
             </button>
           </div>
         </div>
+        <p class="filtros-regla">Dentro de un grupo, los filtros se suman; entre grupos, se cruzan. <abbr title="Sensible">S</abbr> es más amplio; <abbr title="Específica">E</abbr>, más preciso.</p>
         <p class="filtros-modo" id="modoDetalles" role="status" hidden></p>
+        <p class="filtros-nada" id="filtrosNada" role="status"></p>
         <div class="filters-section">
         <section class="filter-category methodological" data-grupo="methodology">
           <div class="category-header">
             <h3 class="category-title">
               <button type="button" class="grupo-plegar" aria-expanded="true" aria-controls="grupo-methodology">
+                <i class="fas fa-file-medical grupo-icono" aria-hidden="true"></i>
                 <span>Metodología</span>
                 <span class="grupo-activos" data-activos="methodology"></span>
                 <i class="fas fa-chevron-down" aria-hidden="true"></i>
@@ -266,6 +194,7 @@ filtros estructurados para profesionales sanitarios
           <div class="category-header">
             <h3 class="category-title">
               <button type="button" class="grupo-plegar" aria-expanded="true" aria-controls="grupo-clinical">
+                <i class="fas fa-stethoscope grupo-icono" aria-hidden="true"></i>
                 <span>Enfoque clínico</span>
                 <span class="grupo-activos" data-activos="clinical"></span>
                 <i class="fas fa-chevron-down" aria-hidden="true"></i>
@@ -334,6 +263,7 @@ filtros estructurados para profesionales sanitarios
           <div class="category-header">
             <h3 class="category-title">
               <button type="button" class="grupo-plegar" aria-expanded="true" aria-controls="grupo-scope">
+                <i class="fas fa-users grupo-icono" aria-hidden="true"></i>
                 <span>Ámbito y población</span>
                 <span class="grupo-activos" data-activos="scope"></span>
                 <i class="fas fa-chevron-down" aria-hidden="true"></i>
@@ -409,6 +339,7 @@ filtros estructurados para profesionales sanitarios
           <div class="category-header">
             <h3 class="category-title">
               <button type="button" class="grupo-plegar" aria-expanded="false" aria-controls="grupo-journals">
+                <i class="fas fa-book-open grupo-icono" aria-hidden="true"></i>
                 <span>Revistas por especialidad</span>
                 <span class="grupo-activos" data-activos="journals"></span>
                 <i class="fas fa-chevron-down" aria-hidden="true"></i>
@@ -422,9 +353,6 @@ filtros estructurados para profesionales sanitarios
           <div class="grupo-cuerpo" id="grupo-journals" hidden>
             <div class="grupo-nota">
               <span>Las revistas más citadas de cada especialidad, según el índice h5 de Google Scholar. Puedes elegir varias: se suman.</span>
-              <label class="revistas-buscar">Buscar especialidad
-                <input type="search" id="buscarRevistas" autocomplete="off" spellcheck="false" placeholder="cardiología, dolor…" />
-              </label>
             </div>
             <div class="journals-grid">
             <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_top_publications">Las más citadas</button>
@@ -499,11 +427,127 @@ filtros estructurados para profesionales sanitarios
             <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_natural_medicines_medicinal_plants">Plantas medicinales</button>
             <button type="button" class="filter-button journals" aria-pressed="false" data-type="jnl_plastic_reconstructive_surgery">Cirugía plástica</button>
             </div>
-            <p class="revistas-nada" id="revistasNada" role="status"></p>
           </div>
         </section>
       </section>
 
+      <section class="paso paso-resultado" id="pasoResultado" data-vista-de="resultado" aria-labelledby="tituloResultado">
+        <header class="paso-cabecera">
+          <span class="paso-numero" aria-hidden="true">3</span>
+          <h2 id="tituloResultado">Tu búsqueda</h2>
+          <div class="historial" id="historial" role="group" aria-label="Pasos de tu búsqueda">
+            <button type="button" id="btn_atras" aria-disabled="true" aria-label="Atrás: volver a la búsqueda anterior" title="Atrás: volver a la búsqueda anterior">
+              <i class="fas fa-arrow-left" aria-hidden="true"></i>
+            </button>
+            <button type="button" id="btn_adelante" aria-disabled="true" aria-label="Adelante: ir a la búsqueda siguiente" title="Adelante: ir a la búsqueda siguiente">
+              <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </button>
+            <button type="button" id="resetButton" title="Vaciar la caja y quitar todos los filtros. Con la flecha Atrás se recupera">
+              <i class="fas fa-eraser" aria-hidden="true"></i>
+              <span class="accion-texto">Limpiar</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="aviso-idioma" id="avisoEnlace" role="status"></div>
+        <!-- De qué pregunta del banco viene la búsqueda: lo pone banco-buscar-pubmed.js -->
+        <p class="procedencia" id="avisoBanco" role="status"></p>
+
+        <div id="persistentSearchCountContainer" class="search-count-display-container cifra" tabindex="-1">
+          <span id="persistentSearchCountText"></span>
+        </div>
+        <p class="resultado-vacio" id="resultadoVacio">Aquí verás qué vas a buscar y cuántos artículos hay. Escribe un tema, elige filtros o abre una pregunta del banco.</p>
+        <!-- Cada filtro lleva su × para quitarlo: frase-buscar-pubmed.js -->
+        <p class="frase-busqueda" id="fraseBusqueda" tabindex="-1" hidden></p>
+        <p class="filtros-no-aplicados" id="filtrosNoAplicados" role="alert" hidden></p>
+        <div class="frase-avisos" id="fraseAvisos" role="status"></div>
+
+        <div class="limites">
+          <label>Fecha
+            <select id="dateRange">
+              <option value="">Sin límite</option>
+              <option value="7">Últimos 7 días</option>
+              <option value="30">Últimos 30 días</option>
+              <option value="180">Últimos 6 meses</option>
+              <option value="365">Último año</option>
+              <option value="1825">Últimos 5 años</option>
+              <option value="3650">Últimos 10 años</option>
+            </select>
+          </label>
+          <label>Orden
+            <select id="sortMode">
+              <option value="date">Más recientes</option>
+              <option value="best">Best match</option>
+            </select>
+          </label>
+          <!-- La cifra, los artículos de esta búsqueda que están en Trending, la pone counters-buscar-pubmed.js -->
+          <button id="btn_trending" type="button" class="trending-toggle" aria-pressed="false"
+            aria-label="Trending: limitar a artículos con un aumento reciente de visitas en PubMed">
+            <i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i>
+            <span class="accion-texto">Trending</span>
+            <span class="trending-cifra" id="trendingCifra"></span>
+          </button>
+        </div>
+
+        <button type="button" id="searchButton" class="search-button">
+          <span>Buscar en PubMed</span>
+          <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+        </button>
+        <button type="button" id="toggleAnalisisButton" class="boton-analisis" aria-expanded="false" aria-controls="analisisPanel">
+          <i class="fas fa-chart-column" aria-hidden="true"></i>
+          <span>Analizar resultados</span>
+        </button>
+
+        <div class="search-header-icons" role="group" aria-label="Guardar y compartir">
+          <button type="button" id="btn_guardar" title="Guardar esta búsqueda en este navegador">
+            <i class="fas fa-save" aria-hidden="true"></i>
+            <span class="accion-texto">Guardar</span>
+          </button>
+          <button type="button" id="btn_recuperar" title="Ver, abrir, borrar, exportar o importar las búsquedas guardadas" aria-haspopup="dialog">
+            <i class="fas fa-folder-open" aria-hidden="true"></i>
+            <span class="accion-texto">Mis búsquedas</span>
+          </button>
+          <button type="button" id="btn_enlace" title="Copiar un enlace que abre esta misma búsqueda">
+            <i class="fas fa-link" aria-hidden="true"></i>
+            <span class="accion-texto">Copiar enlace</span>
+          </button>
+          <button type="button" id="btn_chatgpt" title="Abrir el asistente de ChatGPT, que ayuda a proponer términos">
+            <i class="fas fa-robot" aria-hidden="true"></i>
+            <span class="accion-texto">ChatGPT</span>
+          </button>
+        </div>
+
+        <!-- La consulta literal: plegada a dos líneas, porque copiarla ya no exige verla entera -->
+        <div class="consulta" id="consulta" hidden>
+          <div class="consulta-cabecera">
+            <h3>Consulta</h3>
+            <button type="button" id="btn_copiar_consulta">
+              <i class="fas fa-copy" aria-hidden="true"></i>
+              <span>Copiar consulta</span>
+            </button>
+            <button type="button" id="btn_ver_consulta" aria-expanded="false" aria-controls="finalQuery" hidden>Ver entera</button>
+          </div>
+          <div class="final-query-box" id="finalQuery"></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="vista-mas" id="vistaMas" data-vista-de="mas">
+      <section class="ajustes" aria-label="Ajustes y enlaces">
+        <label class="ajuste">
+          <i class="fas fa-circle-half-stroke" aria-hidden="true"></i>
+          <span>Tema de la página</span>
+          <select data-selector-tema>
+            <option value="automatico">Automático</option>
+            <option value="claro">Claro</option>
+            <option value="oscuro">Oscuro</option>
+          </select>
+        </label>
+        <button type="button" class="ajuste" id="ajusteGuia"><i class="fas fa-graduation-cap" aria-hidden="true"></i><span>Guía rápida</span></button>
+        <button type="button" class="ajuste" data-instalar hidden><i class="fas fa-download" aria-hidden="true"></i><span>Instalar como app</span></button>
+        <a class="ajuste" href="/buscar-pubmed-tips.html"><i class="fas fa-lightbulb" aria-hidden="true"></i><span>Consejos avanzados para PubMed</span></a>
+        <a class="ajuste" href="/herramientas.html"><i class="fas fa-house" aria-hidden="true"></i><span>Más herramientas del sitio</span></a>
+      </section>
 
       <section class="info-section" id="comoFunciona" aria-labelledby="comoTitulo">
         <h2 class="info-title" id="comoTitulo">Cómo funciona</h2>
@@ -519,7 +563,7 @@ filtros estructurados para profesionales sanitarios
           </details>
           <details>
             <summary>Combinar filtros</summary>
-            <p>Dentro de una categoría se suman (<strong>OR</strong>: más resultados), salvo que elijas «exigir todos» (<strong>AND</strong>). Entre categorías distintas se cruzan (<strong>AND</strong>: menos resultados). La frase bajo la caja dice cómo ha quedado y, con dos filtros de una categoría, cuántos artículos da cada opción.</p>
+            <p>Dentro de una categoría se suman (<strong>OR</strong>: más resultados), salvo que elijas «exigir todos» (<strong>AND</strong>). Entre categorías distintas se cruzan (<strong>AND</strong>: menos resultados). La frase de «Tu búsqueda» dice cómo ha quedado y, con dos filtros de una categoría, cuántos artículos da cada opción.</p>
           </details>
           <details>
             <summary>S y E</summary>
@@ -528,6 +572,10 @@ filtros estructurados para profesionales sanitarios
           <details>
             <summary>Orden</summary>
             <p>«Más recientes» pone primero lo último que ha entrado en PubMed; «Best match», lo que su algoritmo calcula como más relevante, que favorece lo que más se ha consultado.</p>
+          </details>
+          <details>
+            <summary>Encontrar un filtro</summary>
+            <p>La caja de «Filtros» busca a la vez en los filtros y en las especialidades de las revistas, también por otros nombres: «mayores» encuentra Geriatría. Los que ya has elegido siguen a la vista. «Quitar todos» los retira y deja tu tema.</p>
           </details>
           <details>
             <summary>Cifras por filtro</summary>
@@ -539,11 +587,11 @@ filtros estructurados para profesionales sanitarios
           </details>
           <details>
             <summary>De dónde salen las cifras</summary>
-            <p>Tu navegador las pide a PubMed en el momento y las conserva cinco minutos. Son las mismas con clave de NCBI o sin ella; con la tuya llegan antes y no compartes el cupo con el resto de tu conexión. La llave que hay sobre los filtros dice cuál se está usando.</p>
+            <p>Tu navegador las pide a PubMed en el momento y las conserva cinco minutos. Son las mismas con clave de NCBI o sin ella; con la tuya llegan antes y no compartes el cupo con el resto de tu conexión. La llave del paso «Filtros» dice cuál se está usando.</p>
           </details>
           <details>
             <summary>Atrás y adelante</summary>
-            <p>Cada cambio en tu búsqueda es un paso. Vuelve a cualquiera con las flechas bajo la caja o con las del navegador, también después de «Limpiar» o de recargar. Los guarda el navegador con la pestaña, notas incluidas, y normalmente se pierden al cerrarla. Para conservar una búsqueda, guárdala o copia su enlace.</p>
+            <p>Cada cambio en tu búsqueda es un paso. Vuelve a cualquiera con las flechas de la página o con las del navegador, también después de «Limpiar» o de recargar. Los guarda el navegador con la pestaña, notas incluidas, y normalmente se pierden al cerrarla. Para conservar una búsqueda, guárdala o copia su enlace.</p>
           </details>
           <details>
             <summary>Guardar</summary>
@@ -566,6 +614,10 @@ filtros estructurados para profesionales sanitarios
             <p>Con ese botón puesto, pulsar un filtro enseña qué busca, de dónde sale y, si consta, cuánto acierta. No lo añade a tu búsqueda hasta que lo pidas en su ficha.</p>
           </details>
           <details>
+            <summary>Instalar como app y usarla sin conexión</summary>
+            <p>En Chrome y Edge, con el botón «Instalar»; en iPhone y iPad, desde Safari: Compartir y «Añadir a pantalla de inicio». Sin conexión puedes preparar la búsqueda, consultar el banco y copiar la consulta, con los filtros de tu última visita. Las cifras y PubMed necesitan red. En el iPhone, la app no ve las búsquedas que guardaste en Safari: llévalas con Exportar e Importar.</p>
+          </details>
+          <details>
             <summary>Copiar la consulta</summary>
             <p>La consulta literal se ve plegada, pero «Copiar consulta» la lleva entera. Sirve para pegarla en PubMed o en la metodología de un trabajo, con la fecha en que la lanzaste.</p>
           </details>
@@ -573,14 +625,19 @@ filtros estructurados para profesionales sanitarios
       </section>
 
       <!-- Lo escribe tests/buscar-pubmed/novedades.mjs --sellar; la fuente es buscar-pubmed-novedades.html -->
-      <p class="pie-version" id="pieVersion" data-filtros="ae0880af">Versión 4.10 · <span>Filtros del 01/01/2027</span> ·
+      <p class="pie-version" id="pieVersion" data-filtros="ae0880af">Versión 4.11 · <span>Filtros del 01/01/2027</span> ·
         <a href="buscar-pubmed-novedades.html" target="_blank" rel="noopener">Novedades</a></p>
+
+      <p class="apoyo">
+        Gratuita y sin publicidad; mantenerla tiene costes.
+        <a href="https://ko-fi.com/recursoscs" target="_blank" rel="noopener noreferrer">Puedes ayudar</a>
+      </p>
     </div>
   </main>
 
   <include src="footer.html"></include>
   <script src="/assets/js/include.js"></script>
-  <script src="/assets/js/enlace-buscar-pubmed.js?v=20261231-2"></script>
+  <script src="/assets/js/enlace-buscar-pubmed.js?v=533025efa1"></script>
 
   <script>
     document.addEventListener("DOMContentLoaded", function () {
@@ -1044,56 +1101,80 @@ filtros estructurados para profesionales sanitarios
       }
 
       // Única descarga de los filtros: los contadores esperan a esta (window.filtrosCargados).
-      function cargarFiltros() {
-        var promises = [];
-        Object.values(categories).flat().forEach((id) => promises.push(descargarYGuardar(id)));
-        return Promise.all(promises);
+      // Sin red entra la copia de la última visita, entera o nada: mezclar filtros de dos fechas daría una
+      // consulta que nunca se ha publicado. Si solo fallan algunos, se dice cuáles y se pueden reintentar.
+      async function cargarFiltros() {
+        const ids = Object.values(categories).flat(), textos = {};
+        await Promise.all(ids.map((id) => descargarYGuardar(id, textos)));
+        if (!filtrosFallidos.size) return copiaDeFiltros.guardar(textos);
+        if (Object.keys(textos).length) return;
+        const copia = await copiaDeFiltros.leer();
+        if (!copia || !ids.every((id) => copia.textos[id])) return;
+        ids.forEach((id) => ponerFiltro(id, copia.textos[id]));
+        window.filtrosDeCopia = copia.fecha;
       }
-      function descargarYGuardar(id) {
+      const copiaDeFiltros = {
+        nombre: "buscar-pubmed-filtros", // Fuera del nombre de las cachés del service worker, que las borra al actualizarse
+        ruta: "/buscar-pubmed-filtros-copia.json",
+        async guardar(textos) {
+          try {
+            const cache = await caches.open(this.nombre);
+            await cache.put(this.ruta, new Response(JSON.stringify({ fecha: new Date().toISOString(), textos })));
+          } catch { /* Sin almacenamiento no habrá copia para cuando falte la red */ }
+        },
+        async leer() {
+          try { return await (await (await caches.open(this.nombre)).match(this.ruta))?.json(); } catch { return null; }
+        },
+      };
+      function descargarYGuardar(id, textos = {}) {
         const cat = Object.keys(categories).find((c) => categories[c].includes(id));
         const url = "https://ernestobarrera.github.io/pubmed-filters/filters/" + cat + "/" + id + ".txt";
         return descargarFiltro(url)
           .then(function (txt) {
-            // Separar contenido del filtro y metadatos
-            const [filter, metadataStr] = txt.split(
-              "@@@FILTER_METADATA@@@"
-            );
-
-            // Procesar solo el contenido del filtro, ignorando líneas vacías y las que empiezan con "#"
-            const cleanedFilter = filter
-              .split("\n")
-              .filter((line) => line.trim() && !line.trim().startsWith("#"))
-              .join(" ");
-
-            filterMap[id] = cleanedFilter.trim(); // Guardar el filtro limpio
-            if (filterMap[id]) filtrosFallidos.delete(id);
-            else filtrosFallidos.add(id); // Fichero vacío: tampoco hay filtro que aplicar
-            // Pulsado antes de llegar su fichero: entra ahora en la consulta, y lo que se ve la sigue
-            if (activeFilters.has(id)) {
-              mostrarQueryFinal();
-              window.triggerPubMedCounterUpdate?.();
-            }
-
-            // Parsear los metadatos si existen
-            if (metadataStr) {
-              try {
-                const metadata = JSON.parse(metadataStr.trim());
-                const tooltipContent = formatTooltipContent(metadata);
-                filterTooltips[id] = [
-                  NOTAS_FILTRO[id],
-                  limiteDeFecha(id) && "Este filtro lleva dentro su propio límite de fecha<strong>" + limiteDeFecha(id) + "</strong>, aunque Fecha diga «Sin Filtro».",
-                  tooltipContent,
-                ].filter(Boolean).join("<br><br>");
-              } catch (e) {
-                console.warn(`Error parseando metadata para ${id}:`, e);
-              }
-            }
+            textos[id] = txt;
+            ponerFiltro(id, txt);
           })
           .catch(function (error) {
             console.error("Error cargando filtro:", url, error); // Debugging
             filterMap[id] = "";
             filtrosFallidos.add(id);
           });
+      }
+      function ponerFiltro(id, txt) {
+        // Separar contenido del filtro y metadatos
+        const [filter, metadataStr] = txt.split(
+          "@@@FILTER_METADATA@@@"
+        );
+
+        // Procesar solo el contenido del filtro, ignorando líneas vacías y las que empiezan con "#"
+        const cleanedFilter = filter
+          .split("\n")
+          .filter((line) => line.trim() && !line.trim().startsWith("#"))
+          .join(" ");
+
+        filterMap[id] = cleanedFilter.trim(); // Guardar el filtro limpio
+        if (filterMap[id]) filtrosFallidos.delete(id);
+        else filtrosFallidos.add(id); // Fichero vacío: tampoco hay filtro que aplicar
+        // Pulsado antes de llegar su fichero: entra ahora en la consulta, y lo que se ve la sigue
+        if (activeFilters.has(id)) {
+          mostrarQueryFinal();
+          window.triggerPubMedCounterUpdate?.();
+        }
+
+        // Parsear los metadatos si existen
+        if (metadataStr) {
+          try {
+            const metadata = JSON.parse(metadataStr.trim());
+            const tooltipContent = formatTooltipContent(metadata);
+            filterTooltips[id] = [
+              NOTAS_FILTRO[id],
+              limiteDeFecha(id) && "Este filtro lleva dentro su propio límite de fecha<strong>" + limiteDeFecha(id) + "</strong>, aunque Fecha diga «Sin límite».",
+              tooltipContent,
+            ].filter(Boolean).join("<br><br>");
+          } catch (e) {
+            console.warn(`Error parseando metadata para ${id}:`, e);
+          }
+        }
       }
 
       // 4. Con los filtros ya descargados
@@ -1114,7 +1195,7 @@ filtros estructurados para profesionales sanitarios
 
       function updateFilterCounterDisplay() {
         const buttonFilterCount = activeFilters.size; // Número de filtros de botón activos
-        const isDateFilterActive = dateRange.value !== ""; // ¿Hay un filtro de fecha seleccionado? (' !== "" ' significa que cualquier opción excepto "Sin Filtro" está seleccionada)
+        const isDateFilterActive = dateRange.value !== ""; // ¿Hay un filtro de fecha seleccionado? (' !== "" ' significa que cualquier opción excepto "Sin límite" está seleccionada)
 
         // Calcula el total de filtros activos (botones + fecha + Trending)
         const totalActiveFilters =
@@ -1569,6 +1650,7 @@ filtros estructurados para profesionales sanitarios
           return;
         }
         if (filtrosNoAplicados().length && permitida !== finalQ) {
+          window.verEnSuVista?.(avisoNoAplicados); // En el móvil puede estar en otro paso
           avisoNoAplicados.scrollIntoView({ block: "center" });
           (avisoNoAplicados.querySelector("button") ?? searchTerm).focus({ preventScroll: true });
           mostrarToast("Falta un filtro de tu búsqueda. Decide en el aviso si lo reintentas o buscas sin él.", "aviso", 6000);
@@ -1672,7 +1754,7 @@ filtros estructurados para profesionales sanitarios
           boton("Reintentar", async function () {
             this.disabled = true;
             this.textContent = "Cargando…";
-            await Promise.all(faltan.map(descargarYGuardar));
+            await Promise.all(faltan.map((id) => descargarYGuardar(id)));
             delete avisoNoAplicados.dataset.faltan;
             pintarFallidos();
             mostrarQueryFinal();
@@ -1733,23 +1815,6 @@ filtros estructurados para profesionales sanitarios
         return form;
       }
 
-      // 16. Menú «Más» de las pantallas estrechas
-      const btnMas = document.getElementById("btn_mas");
-      const menuMas = document.getElementById("mainIconsContainer");
-      function abrirMenuMas(abierto) {
-        btnMas.setAttribute("aria-expanded", String(abierto));
-        menuMas.classList.toggle("abierto", abierto);
-      }
-      btnMas.addEventListener("click", () => abrirMenuMas(btnMas.getAttribute("aria-expanded") !== "true"));
-      document.addEventListener("click", function (e) {
-        if (!btnMas.contains(e.target)) abrirMenuMas(false);
-      });
-      document.addEventListener("keydown", function (e) {
-        if (e.key !== "Escape" || btnMas.getAttribute("aria-expanded") !== "true") return;
-        abrirMenuMas(false);
-        btnMas.focus();
-      });
-
       // 18. Enlace que lleva la búsqueda dentro. El formato, en assets/js/enlace-buscar-pubmed.js
       const avisoEnlace = document.getElementById("avisoEnlace");
 
@@ -1797,6 +1862,7 @@ filtros estructurados para profesionales sanitarios
         }
         window.origenDeBusqueda?.poner(null); // El enlace no viene de la pregunta que hubiera en pantalla
         const ajustes = aplicarBusqueda(estado);
+        document.dispatchEvent(new Event("busqueda-puesta"));
         const faltan = filtrosNoAplicados().map(window.etiquetaFiltro);
         if (faltan.length) {
           ajustes.push(`No se ha podido cargar «${faltan.join("», «")}», así que falta en la consulta: recarga la página.`);
@@ -1995,33 +2061,13 @@ filtros estructurados para profesionales sanitarios
       if (!window.ApiKeyManager) return;
 
       // Crear botón de configuración de API
-      const mainIconsContainer =
-        document.getElementById("mainIconsContainer");
-      if (mainIconsContainer) {
-        const btnApiConfig = document.createElement("button");
-        btnApiConfig.id = "btnApiConfig";
-        // El texto, el título y el color los pone ponerEstadoClave, en counters-buscar-pubmed.js
-        btnApiConfig.innerHTML =
-          '<i class="fas fa-key" aria-hidden="true"></i>';
-        btnApiConfig.type = "button";
-
-        // Lógica de inserción (se mantiene igual)
-        const toggleCountersButton =
-          document.getElementById("toggleCountersBtn");
-        if (toggleCountersButton) {
-          toggleCountersButton.insertAdjacentElement(
-            "afterend",
-            btnApiConfig
-          );
-        } else {
-          mainIconsContainer.appendChild(btnApiConfig);
-        }
-
-        // Event listener para abrir modal
-        btnApiConfig.addEventListener("click", function () {
-          openApiKeyModal();
-        });
-      }
+      const btnApiConfig = document.createElement("button");
+      btnApiConfig.id = "btnApiConfig";
+      btnApiConfig.type = "button";
+      // El texto, el título y el color los pone ponerEstadoClave, en counters-buscar-pubmed.js
+      btnApiConfig.innerHTML = '<i class="fas fa-key" aria-hidden="true"></i>';
+      btnApiConfig.addEventListener("click", openApiKeyModal);
+      document.getElementById("toggleCountersBtn").after(btnApiConfig);
 
       // Función para abrir el modal de API Key
       function openApiKeyModal() {
@@ -2181,9 +2227,13 @@ filtros estructurados para profesionales sanitarios
             <input type="text" id="bancoTema" list="bancoTemas" autocomplete="off" spellcheck="false"
               placeholder="gout, heart failure, lumbalgia…" /></label>
           <datalist id="bancoTemas"></datalist>
-          <label>Fecha <select id="bancoFecha"></select></label>
-          <label>Revistas <select id="bancoRevistas"></select></label>
-          <label>Orden <select id="bancoOrden"></select></label>
+          <button type="button" class="banco-mas" id="bancoMas" aria-expanded="false" aria-controls="bancoAjustes">
+            <i class="fas fa-sliders" aria-hidden="true"></i> <span>Fecha, revistas y orden</span></button>
+          <div class="banco-ajustes" id="bancoAjustes">
+            <label>Fecha <select id="bancoFecha"></select></label>
+            <label>Revistas <select id="bancoRevistas"></select></label>
+            <label>Orden <select id="bancoOrden"></select></label>
+          </div>
         </div>
         <label class="banco-casilla" id="bancoCasilla" hidden><input type="checkbox" id="bancoEnTitulo" checked />
           Solo artículos centrados en el tema: en el título y, en los de la lista, también por su descriptor MeSH</label>
@@ -2194,7 +2244,7 @@ filtros estructurados para profesionales sanitarios
           <button type="button" id="btn_exportar">Exportar</button>
           <button type="button" id="btn_importar">Importar</button>
         </div>
-        <p class="banco-nota banco-solo-movil">Toca la pregunta para ajustarla aquí, o la cifra para abrir los artículos en PubMed.</p>
+        <p class="banco-nota banco-solo-movil">Toca la pregunta para usarla aquí, o la cifra para abrir los artículos en PubMed.</p>
         <p class="banco-oido" id="bancoEstado" role="status"></p>
         <p class="banco-nota" id="bancoAyuda"></p>
         <div class="banco-epigrafes" id="bancoEpigrafes" role="group" hidden></div>
@@ -2418,30 +2468,40 @@ filtros estructurados para profesionales sanitarios
     <div class="ficha-pie"><button type="button" id="fichaUsar" class="modal-confirm">Añadir a mi búsqueda</button></div>
   </dialog>
 
-  <!-- En pantallas estrechas, cuando el botón de arriba no se ve: disposicion-buscar-pubmed.js -->
-  <div class="barra-movil" id="barraMovil" hidden>
-    <button type="button" id="barraResumen" title="Volver a tu búsqueda">
-      <strong id="barraCifra"></strong>
-      <span id="barraFiltros"></span>
-    </button>
-    <button type="button" id="barraBuscar" class="search-button">
-      <i class="fas fa-search" aria-hidden="true"></i>
-      <span>Buscar</span>
-    </button>
+  <!-- Solo en pantallas estrechas: la cifra y «Buscar», mientras el botón del paso 3 no se vea, y las vistas -->
+  <div class="pie-app" id="pieApp">
+    <div class="barra-movil" id="barraMovil" hidden>
+      <button type="button" id="barraResumen" title="Ver tu búsqueda">
+        <strong id="barraCifra"></strong>
+        <span id="barraFiltros"></span>
+      </button>
+      <button type="button" id="barraBuscar" class="search-button">
+        <span>Buscar</span>
+        <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+      </button>
+    </div>
+    <nav class="vistas" id="vistas" aria-label="Partes de la página">
+      <button type="button" data-ir="tema"><i class="fas fa-pen" aria-hidden="true"></i><span>Tema</span></button>
+      <button type="button" data-ir="filtros"><i class="fas fa-sliders" aria-hidden="true"></i><span>Filtros</span><b id="vistasFiltros" hidden></b></button>
+      <button type="button" data-ir="resultado"><i class="fas fa-list-check" aria-hidden="true"></i><span>Búsqueda</span></button>
+      <button type="button" id="vistasBanco" aria-haspopup="dialog"><i class="fas fa-layer-group" aria-hidden="true"></i><span>Banco</span></button>
+      <button type="button" data-ir="mas"><i class="fas fa-ellipsis" aria-hidden="true"></i><span>Más</span></button>
+    </nav>
   </div>
 
   <div id="toastContainer" role="status" style="display: none;"></div>
-  <script src="/assets/js/idioma-buscar-pubmed.js?v=20261230-2"></script>
-  <script src="/assets/js/api-key-manager.js?v=20270101-1"></script>
-  <script defer src="/assets/js/counters-buscar-pubmed.js?v=20270101-3"></script>
-  <script defer src="/assets/js/atlas-buscar-pubmed.js?v=20270101-3"></script>
-  <script defer src="/assets/js/analisis-buscar-pubmed.js?v=20270101-3"></script>
-  <script defer src="/assets/js/frase-buscar-pubmed.js?v=20270101-3"></script>
-  <script defer src="/assets/js/banco-datos-buscar-pubmed.js?v=20270101-3"></script>
-  <script defer src="/assets/js/banco-buscar-pubmed.js?v=20270101-2"></script>
-  <script defer src="/assets/js/historial-buscar-pubmed.js?v=20270101-3"></script>
-  <script defer src="/assets/js/disposicion-buscar-pubmed.js?v=20270101-4"></script>
-  <script defer src="/assets/js/guia-buscar-pubmed.js?v=20270101-3"></script>
+  <script src="/assets/js/idioma-buscar-pubmed.js?v=c6ab74c704"></script>
+  <script src="/assets/js/api-key-manager.js?v=eae2b89646"></script>
+  <script defer src="/assets/js/counters-buscar-pubmed.js?v=854bcceb26"></script>
+  <script defer src="/assets/js/atlas-buscar-pubmed.js?v=3c82a1cdad"></script>
+  <script defer src="/assets/js/analisis-buscar-pubmed.js?v=3b79a3acc2"></script>
+  <script defer src="/assets/js/frase-buscar-pubmed.js?v=1958b97059"></script>
+  <script defer src="/assets/js/banco-datos-buscar-pubmed.js?v=7a2f1af738"></script>
+  <script defer src="/assets/js/banco-buscar-pubmed.js?v=733c35c303"></script>
+  <script defer src="/assets/js/historial-buscar-pubmed.js?v=3e1651d1c1"></script>
+  <script defer src="/assets/js/disposicion-buscar-pubmed.js?v=4508e1b4cb"></script>
+  <script defer src="/assets/js/guia-buscar-pubmed.js?v=d313db56fb"></script>
+  <script defer src="/assets/js/app-buscar-pubmed.js?v=9b0a09bcd0"></script>
 </body>
 
 </html>

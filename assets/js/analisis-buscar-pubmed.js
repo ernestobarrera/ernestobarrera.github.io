@@ -569,7 +569,7 @@
         solicitar(fallidas, actual);
         return;
       }
-      if (e.target.closest("[data-a-filtros]")) { document.getElementById("vistaFiltros")?.scrollIntoView({ block: "start" }); return; }
+      if (e.target.closest("[data-a-filtros]")) { const f = document.getElementById("vistaFiltros"); window.verEnSuVista?.(f); f.scrollIntoView({ block: "start" }); return; }
       const b = e.target.closest("button[data-anios], button[data-medir-fuera]");
       if (!b || !actual || !vigente(actual)) return;
       if (b.dataset.anios) {

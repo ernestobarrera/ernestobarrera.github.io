@@ -38,7 +38,7 @@ document.addEventListener("DOMContentLoaded", function () {
       titulo: "Elige qué tipo de artículos quieres",
       texto: () => (conEjemplo
         ? `Pulsa «${window.etiquetaFiltro(EJEMPLO.filtro)}», o «Siguiente» y lo ponemos nosotros.`
-        : "Dentro de un grupo los filtros se suman; entre grupos se cruzan. Con S recuperas más; con E, menos y más ajustado."),
+        : "Dentro de un grupo los filtros se suman; entre grupos se cruzan. S es más amplio; E, más preciso."),
       dato: deTantosATantos,
       alEntrar() {
         const plegar = document.querySelector('[aria-controls="grupo-methodology"]');
@@ -53,14 +53,14 @@ document.addEventListener("DOMContentLoaded", function () {
       dato: deTantosATantos,
     },
     {
-      en: () => document.querySelector(".fila-buscar"),
+      en: () => $("searchButton"),
       titulo: "Ábrelo en PubMed",
-      texto: () => "«Buscar en PubMed» abre los artículos en otra pestaña. Al lado limitas la fecha y eliges el orden. Con «Analizar resultados» ves antes qué tipos de estudio hay y qué dejan fuera tus filtros.",
+      texto: () => "«Buscar en PubMed» abre los artículos en otra pestaña. Encima limitas la fecha y eliges el orden. Con «Analizar resultados», debajo, ves antes qué tipos de estudio hay y qué dejan fuera tus filtros.",
     },
     {
       en: () => $("btn_banco"),
       titulo: "¿Por dónde empezar?",
-      texto: () => "El banco tiene casi 200 preguntas de consulta ya preparadas, en español, y otras para aplicar a tu tema. Cada una se carga aquí y la ajustas.",
+      texto: () => "El banco tiene más de 200 preguntas de consulta ya preparadas, en español, y otras para aplicar a tu tema. Cada una se carga aquí y la ajustas.",
     },
   ];
 
@@ -110,6 +110,7 @@ document.addEventListener("DOMContentLoaded", function () {
   function mostrar(n) {
     paso = n;
     const p = PASOS[n], ultimo = n === PASOS.length - 1;
+    window.verEnSuVista(p.en()); // En pantallas estrechas, cada paso está en su vista
     p.alEntrar?.();
     guia.textContent = "";
     const titulo = crear("h2", p.titulo);
@@ -159,7 +160,10 @@ document.addEventListener("DOMContentLoaded", function () {
     conEjemplo = false;
     window.historialDeBusqueda?.reanudar();
     document.dispatchEvent(new Event("guia-cambiada"));
-    if (aEmpezar) scrollTo({ top: 0, behavior: "instant" });
+    if (aEmpezar) {
+      window.verEnSuVista(caja);
+      scrollTo({ top: 0, behavior: "instant" });
+    }
     (aEmpezar ? caja : boton).focus({ preventScroll: true });
   }
 

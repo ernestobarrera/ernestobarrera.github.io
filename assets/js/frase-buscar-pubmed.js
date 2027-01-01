@@ -47,12 +47,13 @@
       if (l.grupo === "Fecha") return frase.append(quitable(document.querySelector("#dateRange option:checked").textContent.trim().toLowerCase(), "el límite de fecha", quitarFecha));
       if (!l.filtros) return frase.append(quitable(l.texto, "Trending", () => document.getElementById("btn_trending").click()));
       if (l.op === "EXCEPTO") return frase.append(quitable(l.texto, nombre(l.filtros[0]), () => window.quitarFiltro(l.filtros[0])));
-      frase.append((l.grupo === "Revistas" ? "revistas " : "") + "(");
+      const parentesis = (t) => (l.filtros.length > 1 ? t : crear("span", t, "frase-sobra"));
+      frase.append(l.grupo === "Revistas" ? "revistas " : "", parentesis("("));
       l.filtros.forEach((id, i) => {
         if (i) frase.append(" " + l.une + " ");
         frase.append(quitable(nombre(id), nombre(id), () => window.quitarFiltro(id)));
       });
-      frase.append(")");
+      frase.append(parentesis(")"));
     });
   }
 

@@ -1,23 +1,72 @@
 /**
  * Lo que ordena la pantalla de buscar-pubmed.html, sin tocar qué se busca:
- *   1. la consulta literal, plegada, con su botón de copiar;
- *   2. los grupos de filtros que se pliegan y el buscador de revistas;
- *   3. las fichas de los filtros: con «Detalles de los filtros» puesto, pulsar uno enseña qué busca y de dónde
+ *   1. las vistas de las pantallas estrechas. Los tres pasos están siempre en el documento: en las anchas se ven
+ *      juntos y en las estrechas, uno cada vez, que elige la barra de abajo (<body data-vista>);
+ *   2. la consulta literal, plegada, con su botón de copiar;
+ *   3. los grupos de filtros que se pliegan y el buscador, uno para todos los filtros y las revistas;
+ *   4. las fichas de los filtros: con «Detalles de los filtros» puesto, pulsar uno enseña qué busca y de dónde
  *      sale en vez de activarlo. Así funciona igual con ratón, con el dedo y con el teclado;
- *   4. en pantallas estrechas, la barra de abajo con la cifra y «Buscar», mientras el botón de arriba no se vea.
+ *   5. en pantallas estrechas, la cifra y «Buscar» sobre la barra, mientras el botón del paso 3 no se vea.
  *
- * Los filtros plegados o que no casan con lo buscado se ocultan, nunca se quitan del documento: de sus botones
- * salen los nombres y lo que se puede recuperar de un enlace o de una búsqueda guardada.
+ * Lo que no toca ver se oculta, nunca se quita del documento: de los botones de los filtros salen los nombres y
+ * lo que se puede recuperar de un enlace o de una búsqueda guardada. Quien lleve el foco a algo de otro paso
+ * llama antes a window.verEnSuVista(elemento).
  */
 document.addEventListener("DOMContentLoaded", function () {
   "use strict";
 
   const $ = (id) => document.getElementById(id);
+  const caja = $("searchTerm");
   const ESTRECHA = matchMedia("(max-width: 900px)");
   const sinTildes = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
-  const comportamiento = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 
-  // --- 1. La consulta ---
+  // --- 1. Vistas ---
+  const pestanas = [...document.querySelectorAll("#vistas [data-ir]")];
+  const alturas = {}; // Cada vista vuelve a donde se dejó, como en cualquier aplicación
+  const vistaActual = () => document.body.dataset.vista;
+
+  function irA(vista, { arriba = false } = {}) {
+    const antes = vistaActual();
+    if (antes !== vista) {
+      alturas[antes] = scrollY;
+      document.body.dataset.vista = vista;
+    }
+    pestanas.forEach((b) => (b.dataset.ir === vista ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
+    if (ESTRECHA.matches && (arriba || antes !== vista)) scrollTo({ top: arriba ? 0 : alturas[vista] ?? 0, behavior: "instant" });
+    medirConsulta(); // Oculta no se podía medir
+    pintarBarra();
+  }
+  window.verEnSuVista = (el) => {
+    const suya = el?.closest?.("[data-vista-de]")?.dataset.vistaDe;
+    if (suya && suya !== vistaActual()) irA(suya);
+  };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-ir]");
+    if (!b) return;
+    irA(b.dataset.ir, { arriba: b.dataset.ir === vistaActual() }); // Pulsar la que ya está sube al principio
+    // «Siguiente» desaparece con su vista: sin esto, el teclado perdería el sitio
+    if (!pestanas.includes(b)) document.querySelector(`#vistas [data-ir="${b.dataset.ir}"]`).focus({ preventScroll: true });
+  });
+  $("vistasBanco").addEventListener("click", () => $("btn_banco").click());
+  $("ajusteGuia").addEventListener("click", () => $("startTutorialBtn").click());
+
+  // Dos piezas cambian de sitio, no solo de aspecto, para que el orden de lectura sea el que se ve: las flechas
+  // con «Limpiar» van a la barra de la app, a mano en todas las vistas, y el análisis, detrás del paso 3.
+  const historial = $("historial"), analisis = $("analisisPanel");
+  function colocarPiezas() {
+    if (ESTRECHA.matches) {
+      $("appAcciones").prepend(historial);
+      $("pasoResultado").after(analisis);
+    } else {
+      $("pasoResultado").querySelector(".paso-cabecera").append(historial);
+      $("vistaFiltros").before(analisis);
+    }
+  }
+
+  // Lo que llega hecho (un enlace, una pregunta del banco, una guardada, una recarga) se enseña en el paso 3
+  document.addEventListener("busqueda-puesta", () => irA("resultado", { arriba: true }));
+
+  // --- 2. La consulta ---
   const consulta = $("consulta"), texto = $("finalQuery"), verEntera = $("btn_ver_consulta");
 
   function medirConsulta() {
@@ -32,6 +81,13 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   function pintarConsulta() {
     consulta.hidden = !texto.textContent;
+    $("resultadoVacio").hidden = !!texto.textContent;
+    document.body.classList.toggle("sin-busqueda", !texto.textContent && !window.estadoBusqueda().activos.size);
+    $("pasoTema").classList.toggle("hecho", !!caja.value.trim());
+    const conFiltros = window.estadoBusqueda().activos.size > 0;
+    $("vistaFiltros").classList.toggle("hecho", conFiltros);
+    $("quitarFiltros").hidden = !conFiltros;
+    $("filtrosOpcional").hidden = conFiltros;
     medirConsulta();
   }
   verEntera.addEventListener("click", () => abrirConsulta(verEntera.getAttribute("aria-expanded") !== "true"));
@@ -54,38 +110,71 @@ document.addEventListener("DOMContentLoaded", function () {
     window.mostrarToast("Consulta copiada entera, lista para pegar en PubMed o en la metodología de un trabajo.", undefined, 5000);
   });
 
-  // --- 2. Grupos y revistas ---
+  // --- 3. Grupos y buscador ---
   function plegar(boton, abierto) {
     boton.setAttribute("aria-expanded", String(abierto));
     $(boton.getAttribute("aria-controls")).hidden = !abierto;
   }
+  const abierto = (b) => b.getAttribute("aria-expanded") === "true";
   const grupos = [...document.querySelectorAll(".grupo-plegar")];
-  grupos.forEach((b) => b.addEventListener("click", () => plegar(b, b.getAttribute("aria-expanded") !== "true")));
+  grupos.forEach((b) => b.addEventListener("click", () => plegar(b, !abierto(b))));
   // En el móvil empieza abierto solo el primero. Al girarlo o ensanchar la ventana, se abren todos menos revistas.
   function segunAncho() {
+    colocarPiezas();
+    buscador.value = "";
+    buscarFiltros();
     grupos.filter((b) => b.getAttribute("aria-controls") !== "grupo-journals")
       .forEach((b, i) => plegar(b, !ESTRECHA.matches || i === 0));
   }
-  segunAncho();
-  ESTRECHA.addEventListener("change", segunAncho);
 
-  const revistas = [...document.querySelectorAll(".filter-button.journals")];
-  const buscador = $("buscarRevistas");
-  function buscarRevistas() {
-    const pedido = sinTildes(buscador.value);
-    let vistas = 0;
-    revistas.forEach((b) => {
-      // Las elegidas siguen a la vista: si no, no se podrían quitar
-      b.hidden = !!pedido && !b.classList.contains("active") && !sinTildes(b.textContent).includes(pedido);
-      if (!b.hidden) vistas++;
+  // Lo que no está en el nombre del filtro y es como lo buscaría un médico. Solo ayuda a encontrar el botón: no
+  // cambia qué busca.
+  const OTROS_NOMBRES = {
+    gpc: "gpc recomendaciones consenso guidelines", metaanalysis: "cochrane systematic review", mbe: "medicina basada en la evidencia",
+    treatment: "terapia ensayos clinicos eca intervencion", diagnosis: "pruebas sensibilidad", etiology: "causas riesgo daño",
+    prognosis: "evolucion", drugs_ae: "farmacos seguridad reacciones adversas", geriatrics: "mayores ancianos", pediatrics: "niños infancia adolescentes",
+    primary: "medicina de familia ap", ai: "inteligencia artificial chatgpt llm", economic: "costes coste-efectividad", ocde: "paises ricos",
+    deprescription: "retirar medicacion polimedicados", jnl_primary_health_care: "medicina de familia", jnl_nutrition_science: "dieta",
+    jnl_otolaryngology: "orl", jnl_gastroenterology_hepatology: "higado", jnl_orthopedic_medicine_surgery: "traumatologia",
+    jnl_gerontology_geriatric_medicine: "mayores ancianos",
+  };
+  const fichero = [...document.querySelectorAll(".filter-button")].map((boton) => {
+    const base = boton.dataset.base ?? boton.dataset.type;
+    const nombre = (boton.querySelector(".filtro-nombre") ?? boton).textContent;
+    return { boton, seccion: boton.closest(".filter-category"), texto: sinTildes(nombre + " " + (OTROS_NOMBRES[base] ?? "")) };
+  });
+  const buscador = $("buscarFiltros");
+  let antesDeBuscar = null; // Qué grupos estaban abiertos: al borrar lo buscado, vuelven a estar igual
+  function buscarFiltros() {
+    const pedido = sinTildes(buscador.value), conVista = new Set();
+    let hallados = 0;
+    fichero.forEach(({ boton, seccion, texto }) => {
+      const casa = !pedido || pedido.split(/\s+/).every((p) => texto.includes(p));
+      // Los elegidos siguen a la vista: si no, no se podrían quitar
+      boton.hidden = !casa && !boton.classList.contains("active");
+      if (casa) hallados++;
+      if (!boton.hidden) conVista.add(seccion);
     });
-    $("revistasNada").textContent = vistas ? "" : "Ninguna especialidad con ese nombre.";
+    document.querySelectorAll(".filter-category").forEach((s) => { s.hidden = !conVista.has(s); });
+    $("filtrosNada").textContent = hallados ? "" : "Ningún filtro ni especialidad con ese nombre.";
+    if (pedido) {
+      antesDeBuscar ??= grupos.map(abierto);
+      grupos.forEach((b) => plegar(b, true));
+    } else if (antesDeBuscar) {
+      grupos.forEach((b, i) => plegar(b, antesDeBuscar[i]));
+      antesDeBuscar = null;
+    }
   }
-  buscador.addEventListener("input", buscarRevistas);
-  // Limpiar o cargar otra búsqueda no puede dejar escondida una revista recién elegida
-  document.addEventListener("consulta-cambiada", buscarRevistas);
+  // Vuelve a la búsqueda amplia sin perder el tema, la fecha ni el orden. Es un paso: con Atrás se recuperan
+  $("quitarFiltros").addEventListener("click", () => {
+    window.aplicarBusqueda({ ...window.busquedaEnPantalla(), filtros: [], operadores: {}, huella: "" });
+    buscador.focus({ preventScroll: true }); // Este botón desaparece
+  });
+  buscador.addEventListener("input", buscarFiltros);
+  // Limpiar o cargar otra búsqueda no puede dejar escondido un filtro recién elegido
+  document.addEventListener("consulta-cambiada", () => { if (buscador.value) buscarFiltros(); });
 
-  // --- 3. Fichas ---
+  // --- 4. Fichas ---
   const ficha = $("fichaFiltro"), modo = $("infoModeToggle"), aviso = $("modoDetalles");
   let enFicha = null, radioEnFicha = null;
   const puesto = (btn) => btn.classList.contains("active");
@@ -132,18 +221,23 @@ document.addEventListener("DOMContentLoaded", function () {
   ficha.addEventListener("click", (e) => { if (e.target === ficha) ficha.close(); }); // Fuera del recuadro
   ficha.addEventListener("close", () => (enFicha?.querySelector(".filtro-nombre") ?? enFicha)?.focus({ preventScroll: true }));
 
-  // --- 4. Barra de abajo ---
-  const barra = $("barraMovil"), principal = $("searchButton"), caja = $("searchTerm");
+  // --- 5. Barra de abajo ---
+  const barra = $("barraMovil"), principal = $("searchButton");
   const cifra = $("persistentSearchCountText"), filtros = $("filterCount");
   let escribiendo = false;
   // Se mide en el momento y no se guarda: el observador puede entregar varios avisos juntos y quedarse con uno viejo
-  const principalALaVista = () => { const r = principal.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+  const principalALaVista = () => { const r = principal.getBoundingClientRect(); return r.height > 0 && r.bottom > 0 && r.top < innerHeight - $("vistas").offsetHeight; };
 
   function pintarBarra() {
     $("barraCifra").textContent = cifra.textContent;
     const n = Number(filtros.textContent) || 0;
-    $("barraFiltros").textContent = !$("filtrosNoAplicados").hidden ? "⚠ Falta un filtro" : n === 0 ? "Sin filtros" : n === 1 ? "1 filtro" : `${n} filtros`;
-    const visible = ESTRECHA.matches && !escribiendo && !principalALaVista()
+    $("vistasFiltros").textContent = n;
+    $("vistasFiltros").hidden = !n;
+    // Con sus nombres: si la cifra cambia, se ve por qué sin salir de los filtros
+    const nombres = [...window.estadoBusqueda().activos].map(window.etiquetaFiltro).reverse().join(", ");
+    $("barraFiltros").textContent = !$("filtrosNoAplicados").hidden ? "⚠ Falta un filtro"
+      : n === 0 ? "Sin filtros" : (n === 1 ? "1 filtro" : `${n} filtros`) + (nombres ? ": " + nombres : "");
+    const visible = ESTRECHA.matches && !escribiendo && vistaActual() !== "mas" && !document.body.classList.contains("sin-busqueda") && !principalALaVista()
       && !document.querySelector("dialog[open], .modal-backdrop.show, .guia");
     barra.hidden = !visible;
     document.body.classList.toggle("con-barra", visible);
@@ -155,7 +249,8 @@ document.addEventListener("DOMContentLoaded", function () {
   new MutationObserver(pintarBarra).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"], childList: false });
   document.querySelectorAll(".modal-backdrop").forEach((m) => new MutationObserver(pintarBarra).observe(m, { attributes: true, attributeFilter: ["class"] }));
   document.addEventListener("guia-cambiada", pintarBarra);
-  ESTRECHA.addEventListener("change", pintarBarra);
+  addEventListener("scroll", pintarBarra, { passive: true });
+  ESTRECHA.addEventListener("change", () => { segunAncho(); pintarBarra(); });
   // Con el teclado del móvil abierto, la barra taparía lo poco que queda de pantalla
   const esCampo = (el) => el?.matches?.("textarea, select, input:not([type=radio]):not([type=checkbox])");
   document.addEventListener("focusin", (e) => { escribiendo = esCampo(e.target); pintarBarra(); });
@@ -163,10 +258,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
   $("barraBuscar").addEventListener("click", () => window.hacerBusqueda());
   $("barraResumen").addEventListener("click", () => {
-    caja.closest(".search-box").scrollIntoView({ block: "start", behavior: comportamiento() });
+    irA("resultado", { arriba: true });
     $("persistentSearchCountContainer").focus({ preventScroll: true }); // La frase se oculta si solo hay términos
   });
+  document.addEventListener("consulta-cambiada", pintarBarra);
 
+  segunAncho();
   pintarConsulta();
-  pintarBarra();
+  irA(vistaActual());
 });

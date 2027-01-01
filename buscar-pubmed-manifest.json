@@ -1,0 +1,19 @@
+{
+    "id": "/buscar-pubmed.html",
+    "name": "Asistente para buscar en PubMed",
+    "short_name": "PubMed",
+    "description": "Prepara búsquedas reproducibles en PubMed con filtros metodológicos, clínicos y de población, y un banco de preguntas de consulta.",
+    "lang": "es",
+    "start_url": "/buscar-pubmed.html",
+    "scope": "/buscar-pubmed.html",
+    "display": "standalone",
+    "background_color": "#0f172a",
+    "theme_color": "#0f172a",
+    "orientation": "any",
+    "categories": ["medical", "education"],
+    "icons": [
+        { "src": "/assets/icons/buscar-pubmed-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "/assets/icons/buscar-pubmed-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "/assets/icons/buscar-pubmed-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}
