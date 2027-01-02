@@ -377,7 +377,9 @@ async function guardadasYFallos() {
     const mias = '[data-modo="mias"]';
     const consulta = () => p.evaluate(() => document.getElementById('finalQuery').textContent);
     const guardar = (g) => p.evaluate((x) => { document.getElementById('resetButton').click(); localStorage.setItem('saved_searches', JSON.stringify(x)); }, g);
-    const ir = async () => { await p.click('#btn_banco'); await p.click(mias); return conCifras(p); };
+    // El ratón se aparta: cerrado el banco por código, se queda donde estaba y puede desplegar el menú del sitio, que tapa el botón
+    const abrirBanco = async () => { await p.mouse.move(5, 600); await p.click('#btn_banco'); };
+    const ir = async () => { await abrirBanco(); await p.click(mias); return conCifras(p); };
     const aviso = () => p.innerText('#toastContainer');
 
     await p.click('#btn_recuperar');
@@ -460,7 +462,7 @@ async function guardadasYFallos() {
 
     await guardar(todas);
     await p.evaluate(() => { document.getElementById('banco').close(); document.getElementById('toastContainer').textContent = ''; });
-    await p.click('#btn_banco');
+    await abrirBanco();
     await p.click(mias);
     await p.selectOption('#bancoFecha', '30');
     await p.selectOption('#bancoRevistas', 'jnl_primary_health_care');
@@ -471,11 +473,11 @@ async function guardadasYFallos() {
     comprobar('G10', await p.evaluate((t) => localStorage.getItem('saved_searches') === JSON.stringify(t), todas), 'lo guardado no se toca');
 
     await p.evaluate(() => { document.getElementById('resetButton').click(); localStorage.removeItem('saved_searches'); });
-    await p.click('#btn_banco');
+    await abrirBanco();
     comprobar('G11', /Aún no has guardado/.test(await p.innerText('#bancoMias')) && await p.locator('#bancoLista li').count() === 0, 'borrada la última, lo dice');
     await p.click('#bancoCerrar');
     await p.evaluate(() => localStorage.setItem('saved_searches', '{mal'));
-    await p.click('#btn_banco');
+    await abrirBanco();
     const ilegibles = await p.innerText('#bancoMias');
     await p.click('[data-modo="areas"]');
     comprobar('G12', /No se pueden leer/.test(ilegibles) && (await conCifras(p)).length > 0, 'si no se pueden leer, lo dice y el catálogo funciona igual');
