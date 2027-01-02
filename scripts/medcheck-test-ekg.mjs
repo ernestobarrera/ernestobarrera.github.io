@@ -26,12 +26,8 @@ const ok = (nombre, cierto, visto) => {
 };
 const igual = (nombre, visto, esperado) => ok(nombre, JSON.stringify(visto) === JSON.stringify(esperado), { visto, esperado });
 
-const BASE = {
-  vel: 25, edad: null, sexo: '', fuente_fc: 'manual', fc: null, rr_grandes: null, rr_pequenos: null, qrs_6s: null,
-  formula: 'bazett', ritmo: null, p: null, ecto: null, pr: null, qrs: null, qt: null, di: null, avf: null, dii: null,
-  di_neto: null, avf_neto: null, iso: '', iso_signo: null, qr_avl: false, rs_inferior: false, v1: null, v6: null,
-  st_elev: [], st_dep: [], q: [], s_v1: null, r_v5v6: null, r_avl: null, s_v3: null, patron: 'ninguno', brugada: null,
-};
+// Los casos antiguos miden en cuadritos; los enlaces y el aparato, en ms.
+const BASE = { ...EKG.vacios(), unidad: 'cuad' };
 const ver = (d) => EKG.evaluar({ ...BASE, ...d });
 const dice = (r, re) => r.hallazgos.some((x) => re.test(x.t));
 const critico = (r, re) => r.hallazgos.some((x) => x.s === 'crit' && re.test(x.t));
@@ -52,7 +48,7 @@ for (const [n, d, campo] of [
   ['FC 0', { fc: 0 }, 'fc'], ['FC 900', { fc: 900 }, 'fc'], ['FC negativa', { fc: -70 }, 'fc'],
   ['RR 0', { fuente_fc: 'rr_regular', rr_pequenos: 0 }, 'fc'], ['RR negativo', { fuente_fc: 'rr_regular', rr_pequenos: -20 }, 'fc'],
   ['PR 50 cuadritos', { pr: 50 }, 'pr'], ['PR negativo', { pr: -3 }, 'pr'], ['QRS 0', { qrs: 0 }, 'qrs'],
-  ['QRS 20 cuadritos', { qrs: 20 }, 'qrs'], ['QT 50 cuadritos', { qt: 50 }, 'qt'], ['edad 300', { edad: 300 }, 'edad'],
+  ['QRS 20 cuadritos', { qrs: 20 }, 'qrs'], ['QT 50 cuadritos', { qt: 50 }, 'qt'],
   ['S V1 de 500 mm', { s_v1: 500, r_v5v6: 10 }, 'sokolow'], ['R aVL negativa', { r_avl: -5, s_v3: 40 }, 'cornell'],
   ['DI neto de 90 mm', { di_neto: 90, avf_neto: 1 }, 'eje'],
 ]) {
@@ -87,7 +83,7 @@ ok('con conteo de 6 s el RR medio no invalida el QT', ver({ fuente_fc: 'qrs_6s',
 igual('QTc 320', EKG.clasifica_qtc(320, 'M').clase, 'crit');
 ok('recuento de QRS con decimales', ver({ fuente_fc: 'qrs_6s', qrs_6s: 6.5 }).fc.error);
 ok('dos avisos de RR a la vez', /pequeños\. Un solo RR/.test(ver({ fuente_fc: 'rr_regular', rr_pequenos: 20, rr_grandes: 2, ritmo: 'irregular' }).fc.aviso));
-ok('menor de 18 años', critico(ver({ edad: 10 }), /adulto/));
+ok('menor de 18 años', critico(ver({ edad: '0' }), /adulto/));
 
 // --- Eje por isodifásica: los doce casos, desde la geometría (derivación perpendicular y su ángulo) ---
 for (const [iso, pos, neg] of [
@@ -172,16 +168,134 @@ igual('Sokolow 34,5', ver({ s_v1: 15, r_v5v6: 19.5 }).sokolow.positivo, false);
 igual('media suma no se juzga', ver({ s_v1: 10 }).sokolow.positivo, null);
 for (const [s, sexo, p] of [[20, 'F', false], [21, 'F', true], [28, 'M', false], [29, 'M', true], [24, '', null], [29, '', true], [20, '', false]])
   igual(`Cornell ${s} sexo «${sexo}»`, ver({ r_avl: 10, s_v3: s - 10, sexo }).cornell.positivo, p);
-ok('voltaje por debajo de 35 años avisa', /35 años/.test(ver({ edad: 20, s_v1: 15, r_v5v6: 25 }).nota_voltaje));
+ok('voltaje por debajo de 35 años avisa', /35 años/.test(ver({ edad: '18', s_v1: 15, r_v5v6: 25 }).nota_voltaje));
 
-// --- Patrones: el tipo de Brugada no sobrevive al cambiar de patrón ---
-ok('Brugada 1', critico(ver({ patron: 'brugada', brugada: '1' }), /tipo 1/));
-ok('Brugada 2', dice(ver({ patron: 'brugada', brugada: '2' }), /tipo 2/));
-ok('cambiar a Wellens retira Brugada', !dice(ver({ patron: 'wellens', brugada: '1' }), /Brugada/) && critico(ver({ patron: 'wellens' }), /Wellens/));
+// --- Patrones ---
+ok('Brugada 1', critico(ver({ patron: 'brugada1' }), /tipo 1/));
+ok('Brugada 2', dice(ver({ patron: 'brugada2' }), /tipo 2/));
+ok('Wellens', critico(ver({ patron: 'wellens' }), /Wellens/));
 
-// --- Lo que no debe volver a la página ---
-ok('no guarda datos del paciente', !/localStorage\.setItem\((?!"ecgTourVisto")/.test(html));
-ok('Wellens A: positiva y luego negativa', /↑ luego ↓/.test(html) && !/↓ luego ↑/.test(html));
+// --- Bloqueos AV: un Mobitz II nunca puede acabar en primer grado ---
+const bav = (d) => ver({ p: 'si', ...d }).bav;
+ok('PR 240 y conducen todas: primer grado', /1\.er grado/.test(bav({ pr: 6, conducen: 'si' }).t));
+ok('PR 160 y conducen todas: nada', bav({ pr: 4, conducen: 'si' }) === null);
+ok('PR 240 sin decir si conducen: no se llama bloqueo', bav({ pr: 6 }) === null && dice(ver({ p: 'si', pr: 6 }), /PR prolongado \(240 ms\): compruebe si conducen/));
+for (const [tipo, re, s] of [['m1', /Mobitz I \(/, 'warn'], ['m2', /Mobitz II$/, 'crit'], ['dos_uno', /2:1: no permite distinguir/, 'crit'], ['avanzado', /avanzado/, 'crit'], ['completo', /completo/, 'crit'], ['esa_bloq', /auricular no conducida/, 'warn']])
+  for (const pr of [null, 4, 6]) {
+    const r = ver({ p: 'si', pr, conducen: 'no', bav: tipo });
+    ok(`${tipo} con PR ${pr}`, re.test(r.bav.t) && r.bav.s === s, r.bav);
+    ok(`${tipo} con PR ${pr}: nunca primer grado`, !dice(r, /1\.er grado/));
+  }
+ok('P que no conduce, sin precisar', /falta precisar/.test(bav({ conducen: 'no' }).t));
+ok('sin ondas P no se clasifica el bloqueo', ver({ p: 'no', conducen: 'no', bav: 'm2' }).bav === null);
+ok('bloqueo completo: PR no valorable', ver({ p: 'si', pr: 5, conducen: 'no', bav: 'completo' }).pr.no_valorable);
+ok('bloqueo completo a 90 lpm avisa', dice(ver({ p: 'si', fc: 90, conducen: 'no', bav: 'completo' }), /es raro en un bloqueo completo/));
+ok('con pausas el QTc no se da por bueno', ver({ p: 'si', fc: 60, qt: 10, conducen: 'no', bav: 'm1' }).qtc.clase === 'warn');
+
+// --- Eje que da el aparato ---
+igual('eje del aparato', ver({ eje: -60 }).eje.final.nombre, 'desviación izquierda');
+ok('eje 400 no se usa', ver({ eje: 400 }).eje.error && ver({ eje: 400 }).bloqueo);
+ok('aparato y signos discordantes', dice(ver({ eje: 120, di: '+', avf: '+' }), /no coinciden/));
+ok('aparato y milímetros discordantes', dice(ver({ eje: 80, di_neto: 10, avf_neto: -3 }), /no coinciden/));
+
+// --- Normal y alterado a la vez, y datos ilegibles: no hay informe ---
+const informes = (d) => { const x = { ...BASE, ...d }, r = EKG.evaluar(x); return [EKG.informe_breve(x, r), EKG.informe_ampliado(x, r), EKG.informe_docente(x, r)]; };
+const ninguno = (d) => informes(d).every((t) => t === '');
+ok('sin datos no hay informe', ninguno({}));
+ok('ST normal y elevado', ninguno({ st_normal: true, st_elev: ['II'] }));
+ok('T normal y negativa', ninguno({ t_normal: true, t_neg: ['V2'] }));
+ok('Q normal y patológica', ninguno({ q_normal: true, q: ['II'] }));
+ok('ST elevado y descendido en la misma', ninguno({ fc: 70, st_elev: ['V2'], st_dep: ['V2'] }));
+ok('dato imposible', ninguno({ fc: 900, pr: 4 }));
+ok('dato ilegible', ninguno({ fc: 70, ilegibles: ['PR'] }));
+ok('menor de 18 años', ninguno({ edad: '0', fc: 70 }));
+
+// --- El informe no pierde hallazgos ni afirma lo que no se ha marcado ---
+const plano = (t) => t.replace(/[−–—]/g, '-').replace(/≈ ?/g, 'aprox. ').replace(/≥/g, '>=').replace(/′/g, "'");
+// Consejos: salen en pantalla y en el ampliado, no en el breve.
+const SOLO_CONSEJO = ['st_derecho', 'posterior', 'tronco', 'st_ancho', 'escape_rapido'];
+const CP1252 = /^[\x0a\x20-\x7e\xa0-\xff€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•˜™š›œžŸ]*$/;
+let semilla = 7;
+const azar = () => (semilla = (semilla * 48271) % 2147483647) / 2147483647;
+const uno = (...l) => l[Math.floor(azar() * l.length)];
+const algunas = (p) => EKG.DERIV.filter(() => azar() < p);
+const vistas = new Set();
+for (let i = 0; i < 20000; i++) {
+  const d = {
+    ...EKG.vacios(), sexo: uno('', 'M', 'F'), edad: uno('', '18', '35', '40'), fc: uno(null, 38, 55, 72, 90, 130, 180), p: uno(null, 'si', 'no', 'flutter'),
+    ritmo: uno(null, 'regular', 'irregular', 'bigeminismo', 'trigeminismo'), ecto: uno(null, 'ev', 'esa'), pr: uno(null, 100, 160, 240),
+    conducen: uno(null, 'si', 'no'), bav: uno(null, 'm1', 'm2', 'dos_uno', 'avanzado', 'completo', 'esa_bloq'), qrs: uno(null, 90, 114, 140), v1: uno(null, 'rsr', 's_ancha'),
+    v6: uno(null, 's_emp', 'r_ancha'), qt: uno(null, 260, 300, 330), formula: uno('bazett', 'fridericia', 'hodges'), eje: uno(null, -120, -60, -35, 30, 120), di: uno(null, '+', '-'),
+    avf: uno(null, '+', '-'), dii: uno(null, '+', '-'), qr_avl: azar() < 0.5, rs_inferior: azar() < 0.5, st_normal: azar() < 0.2, st_elev: azar() < 0.3 ? algunas(0.3) : [],
+    st_dep: azar() < 0.3 ? algunas(0.4) : [], t_normal: azar() < 0.2, t_neg: azar() < 0.3 ? algunas(0.2).filter((x) => x !== 'aVR') : [], t_picudas: azar() < 0.1, q_normal: azar() < 0.2,
+    q: azar() < 0.3 ? algunas(0.2).filter((x) => x !== 'aVR') : [], s_v1: uno(null, 10, 20.5), r_v5v6: uno(null, 10, 20), r_avl: uno(null, 12), s_v3: uno(null, 5, 12, 20),
+    patron: uno(null, null, 'brugada1', 'brugada2', 'pericarditis', 'wellens', 'dewinter', 'hiperk', 'wpw'), previo: uno(null, 'igual', 'cambia', 'no'),
+  };
+  const r = EKG.evaluar(d), breve = EKG.informe_breve(d, r), ampliado = EKG.informe_ampliado(d, r), docente = EKG.informe_docente(d, r);
+  for (const h of r.hallazgos) vistas.add(h.c);
+  if (r.bloqueo) { if (breve || ampliado || docente) ok(`caso ${i}: bloqueado y con informe`, false, r.bloqueo); continue; }
+  const min = breve.toLowerCase();
+  for (const h of r.hallazgos) {
+    if (h.b && !min.includes(plano(h.b).toLowerCase())) ok(`caso ${i}: el breve pierde «${h.b}»`, false, breve);
+    if (!h.b && !SOLO_CONSEJO.includes(h.c)) ok(`caso ${i}: consejo sin declarar «${h.c}»`, false);
+    if (!h.b && !ampliado.includes(plano(h.t))) ok(`caso ${i}: el ampliado pierde «${h.t}»`, false, ampliado);
+    if (!docente.includes(plano(h.t).replace(/\.$/, ''))) { if (EKG.DOCENCIA[h.c] && r.hallazgos.filter((x) => x.c === h.c).length === 1) ok(`caso ${i}: el docente pierde «${h.t}»`, false); }
+  }
+  if (/sin desviaciones/.test(breve) !== (d.st_normal)) ok(`caso ${i}: ST normal sin marcarlo`, false, breve);
+  if (/T normales/.test(breve) !== d.t_normal) ok(`caso ${i}: T normales sin marcarlo`, false, breve);
+  if (/sin hallazgos|límites normales|ECG normal/i.test(breve + ampliado)) ok(`caso ${i}: conclusión de normalidad`, false, breve);
+  for (const t of [breve, ampliado, docente]) {
+    if (!CP1252.test(t)) ok(`caso ${i}: carácter que la historia clínica puede perder`, false, [...t].filter((x) => !CP1252.test(x)).join(''));
+    if (/undefined|null|NaN|\[|\.\.|  \(/.test(t)) ok(`caso ${i}: texto roto`, false, t);
+  }
+  const vuelta = EKG.leer_enlace(EKG.escribir_enlace(d));
+  if (vuelta.malos.length || EKG.informe_ampliado(vuelta.d, EKG.evaluar(vuelta.d)) !== ampliado) ok(`caso ${i}: el enlace no conserva los datos`, false, EKG.escribir_enlace(d));
+}
+ok('20.000 combinaciones recorridas', true);
+// «errores», «contradiccion» y «edad» no llevan explicación: bloquean el informe.
+const sin_doc = [...vistas].filter((c) => !EKG.DOCENCIA[c] && !['errores', 'contradiccion', 'edad'].includes(c));
+igual('todo hallazgo tiene su explicación docente', sin_doc, []);
+for (const [c, [criterio, comprobar, f]] of Object.entries(EKG.DOCENCIA))
+  ok(`docencia «${c}» completa`, criterio && comprobar && (f === null || EKG.FUENTES[f]));
+ok('el signo del eje sobrevive al copiar', informes({ eje: -60 })[0].includes('(-60°)'));
+
+// --- Enlace: diez casos con su texto. Otra herramienta puede abrir la página con estas claves ---
+const CASOS = [
+  ['#v=1&sx=m&ed=40&fc=72&rt=r&p=s&pr=160&pc=s&qrs=90&qt=390&eje=45&st=n&t=n&q=n&prev=i',
+    'ECG: ritmo sinusal a 72 lpm. PR 160 ms, QRS 90 ms, QTc 427 ms (Bazett), eje normal (45°). ST sin desviaciones. Ondas T normales. Sin ondas Q patológicas. Sin cambios respecto al ECG previo.'],
+  ['#v=1&fc=72&pr=160&qrs=90&qt=390&eje=45',
+    'ECG: frecuencia 72 lpm. PR 160 ms, QRS 90 ms, QTc 427 ms (Bazett), eje normal (45°).'],
+  ['#v=1&sx=f&fc=68&qt=480',
+    'ECG: frecuencia 68 lpm. QTc 511 ms (Bazett; muy prolongado).'],
+  ['#v=1&sx=f&ed=40&fc=96&rt=i&p=n&qrs=88',
+    'ECG: fibrilación auricular (probable) a 96 lpm. QRS 88 ms.'],
+  ['#v=1&fc=170&rt=r&p=n&qrs=160&eje=-120',
+    'ECG: ritmo regular sin ondas P claras a 170 lpm (taquicardia con QRS ancho). QRS 160 ms (ancho), eje con desviación extrema (-120°).'],
+  ['#v=1&fc=36&rt=r&p=s&pc=n&av=3&qrs=140&v1=s&v6=r',
+    'ECG: ondas P sinusales, frecuencia ventricular 36 lpm (bradicardia). Bloqueo AV completo. QRS 140 ms con morfología de bloqueo de rama izquierda.'],
+  ['#v=1&fc=64&p=s&pr=230&pc=s',
+    'ECG: ritmo sinusal a 64 lpm. Bloqueo AV de 1.er grado. PR 230 ms (prolongado).'],
+  ['#v=1&fc=64&ste=II,III,aVF&std=V2,V3&prev=n',
+    'ECG: frecuencia 64 lpm. Elevación del ST en DII, DIII, aVF (inferior). Descenso del ST en V2, V3. Sin ECG previo para comparar.'],
+  ['#v=1&qrs=140&v1=rsr&v6=s&eje=-60&qravl=1&rsinf=1',
+    'ECG: QRS 140 ms con morfología de bloqueo de rama derecha, eje desviado a la izquierda (-60°). Compatible con bloqueo bifascicular: rama derecha y hemibloqueo anterior izquierdo.'],
+  ['#v=1&sx=m&sv1=18&rv5=23&pt=wellens&tneg=V2,V3',
+    'ECG: Ondas T negativas en V2, V3. Sokolow-Lyon positivo (41 mm). Imagen compatible con patrón de Wellens.'],
+];
+for (const [h, breve] of CASOS) {
+  const { d, malos } = EKG.leer_enlace(h);
+  igual(`enlace ${h}`, [malos, EKG.informe_breve(d, EKG.evaluar(d))], [[], breve]);
+}
+ok('un # cualquiera no es un enlace de datos', EKG.leer_enlace('#panel') === null && EKG.leer_enlace('') === null);
+for (const h of ['#v=1&pr=abc', '#v=1&pr=', '#v=1&zz=3', '#v=1&ste=II,V9', '#v=1&tneg=aVR', '#v=1&sx=constructor', '#v=1&fc=70&fc=80', '#v=1&fc=70&q6=7', '#v=1&fc=%zz', '#v=2&fc=70', '#v=1&pr=<img src=x>'])
+  ok(`${h} avisa`, EKG.leer_enlace(h).malos.length === 1, EKG.leer_enlace(h));
+ok('un valor imposible del enlace no da informe', (() => { const { d } = EKG.leer_enlace('#v=1&fc=70&pr=2000'); return EKG.informe_breve(d, EKG.evaluar(d)) === ''; })());
+ok('cuadritos a 50 mm/s viajan en ms', EKG.escribir_enlace({ ...BASE, vel: 50, pr: 8, fuente_fc: 'rr_regular', rr_pequenos: 40 }) === '#v=1&vel=50&fc=75&pr=160');
+
+// --- La página ---
+ok('no guarda datos', !/(localStorage|sessionStorage)\.setItem/.test(html));
+ok('sin el aviso de retirada', !/en revisión/.test(html));
+ok('Wellens A: positiva y luego negativa', /primero positiva y luego negativa/.test(html));
 ok('ids únicos', (() => { const ids = [...html.slice(0, html.indexOf('ekg-calculo')).matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]); return new Set(ids).size === ids.length; })());
 
 console.log(`${casos} comprobaciones · ${fallos} en rojo`);
