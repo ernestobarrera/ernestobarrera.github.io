@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Cuenta en PubMed cada pregunta del banco, con los filtros publicados y el constructor de la página.
- * Usa la red y se lanza a mano al tocar assets/js/banco-datos-buscar-pubmed.js:
+ * Usa la red y se lanza a mano al tocar assets/buscar-pubmed/fuente/banco-datos-buscar-pubmed.js:
  *
  *   node tests/buscar-pubmed/banco-real.mjs [--titulos] [--tema "gout"] [id…]
  *   node tests/buscar-pubmed/banco-real.mjs --temas        los temas, uno a uno (un minuto)
@@ -31,7 +31,7 @@ const html = readFileSync(join(ROOT, 'buscar-pubmed.html'), 'utf8').replace(/\r\
 const trozo = (inicio, fin) => { const i = html.indexOf(inicio); const f = html.indexOf(fin, i); if (i < 0 || f < 0) throw new Error(`no encuentro ${inicio}`); return html.slice(i, f + fin.length); };
 const categories = Function(trozo('var categories = {', '\n      };') + 'return categories;')();
 const window = {};
-Function('window', readFileSync(join(ROOT, 'assets/js/banco-datos-buscar-pubmed.js'), 'utf8'))(window);
+Function('window', readFileSync(join(ROOT, 'assets/buscar-pubmed/fuente/banco-datos-buscar-pubmed.js'), 'utf8'))(window);
 const BANCO = window.BancoPubMed;
 
 // Sin su fecha: la ventana avanza cada día y la referencia no

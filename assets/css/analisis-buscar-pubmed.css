@@ -722,24 +722,17 @@
   scroll-margin-top: 85px;
 }
 
-/* Por el ancho del panel y no de la pantalla: en las anchas comparte sitio con el paso 3 */
-.analisis-panel {
-  container: analisis / inline-size;
-}
-
-@container analisis (max-width: 1000px) {
+@media (max-width: 1100px) {
   .an-rejas {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 800px) {
   .analisis-panel {
     padding: 0.85rem;
   }
-}
 
-@container analisis (max-width: 720px) {
   .an-rutas-cabecera {
     display: none;
   }
@@ -795,7 +788,7 @@
   }
 }
 
-@container analisis (max-width: 530px) {
+@media (max-width: 560px) {
   .an-cifras {
     gap: 0.35rem;
   }

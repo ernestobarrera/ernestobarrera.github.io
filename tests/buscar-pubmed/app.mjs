@@ -12,11 +12,12 @@
  *   F. La copia de los filtros entra entera o no entra: nunca se mezclan dos ediciones.
  *   V. Si un fichero no es el de la versión, no se instala. Un 5xx se cubre con la copia y un 404 se respeta. Las
  *      cachés de las otras apps del sitio no se tocan, y nada de PubMed se guarda.
- *   E. Una página de otra edición que sus scripts se recarga, una sola vez.
+ *   E. Quien tenga aún la página publicada antes sigue recibiendo sus ficheros, no los nuevos.
  *   I. El botón de instalar sale cuando el navegador lo ofrece.
  *
  * QUÉ NO PRUEBA: la instalación en un teléfono ni Safari.
  */
+import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -34,7 +35,7 @@ const browser = await chromium.launch();
 
 // Cada caso, con su servidor: unos lo tiran y otros cambian lo que sirve
 async function sitio() {
-  const s = { caido: false, estado: 200, alterado: null, viejas: 0, paginas: 0 };
+  const s = { caido: false, estado: 200, alterado: null };
   const servidor = createServer((req, res) => {
     if (s.caido) return req.socket.destroy();
     const ruta = decodeURIComponent(new URL(req.url, 'http://x').pathname), fichero = join(ROOT, normalize(ruta));
@@ -43,8 +44,6 @@ async function sitio() {
     res.writeHead(200, { 'content-type': TIPOS[extname(fichero)] ?? 'application/octet-stream', 'cache-control': 'max-age=600' }); // Como GitHub Pages. Con no-store, Chromium 156 se cierra al instalar el service worker
     // Como lo publica git, con saltos LF: es lo que miden las huellas
     const cuerpo = /\.(png|woff2)$/.test(ruta) ? readFileSync(fichero) : readFileSync(fichero, 'utf8').replace(/\r\n/g, '\n');
-    // Solo las que abre el navegador: el service worker también pide la página al instalarse
-    if (ruta === '/buscar-pubmed.html' && req.headers['sec-fetch-dest'] === 'document' && ++s.paginas <= s.viejas) return res.end(cuerpo.replace(/data-edicion="[^"]*"/, ''));
     res.end(s.alterado === ruta ? cuerpo + '\n/* otra edición */' : cuerpo);
   });
   await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
@@ -162,7 +161,7 @@ const casos = {
 
   async V() {
     const s = await sitio();
-    s.alterado = '/assets/css/buscar-pubmed.css';
+    s.alterado = readFileSync(join(ROOT, 'buscar-pubmed.html'), 'utf8').match(/\/assets\/buscar-pubmed\/buscar-pubmed\.\w+\.css/)[0];
     await s.abrir();
     const r = await s.page.evaluate(async () => {
       const reg = await navigator.serviceWorker.register('/buscar-pubmed-sw.js', { scope: '/buscar-pubmed.html' });
@@ -184,16 +183,14 @@ const casos = {
     await s.cerrar();
   },
 
+  // La caché de GitHub Pages va fichero a fichero: durante un rato llega la página de antes con lo nuevo ya publicado
   async E() {
-    for (const [id, viejas, texto] of [['E1', 1, 'una página guardada con scripts nuevos se recarga sola y queda la buena'], ['E2', 99, 'si sigue llegando la vieja, no se recarga sin fin']]) {
-      const s = await sitio();
-      s.viejas = viejas;
-      await s.page.goto(s.url + BUSQUEDA);
-      await s.page.waitForTimeout(1500);
-      await s.page.evaluate(() => window.filtrosCargados);
-      comprobar(id, s.paginas === 2 && await consulta(s.page) !== '', `${texto} (${s.paginas} peticiones)`);
-      await s.cerrar();
-    }
+    const deGit = (f) => execFileSync('git', ['show', 'origin/main:' + f], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1e8, stdio: ['ignore', 'pipe', 'ignore'] });
+    let html;
+    try { html = deGit('buscar-pubmed.html'); } catch { return console.log('  INCONCLUSO: E1  sin origin/main no se puede comparar con lo publicado'); }
+    const suyos = [...new Set([...html.matchAll(/(?:src|href)="\/(assets\/[^"?]*(?:buscar-pubmed|api-key-manager)[^"?]*\.(?:js|css))/g)].map((m) => m[1]))];
+    const cambiados = suyos.filter((f) => !existsSync(join(ROOT, f)) || readFileSync(join(ROOT, f), 'utf8').replace(/\r\n/g, '\n') !== deGit(f));
+    comprobar('E1', suyos.length > 10 && !cambiados.length, `la página publicada sigue encontrando sus ${suyos.length} ficheros, iguales${cambiados.length ? `; no: ${cambiados}` : ''}`);
   },
 
   async I() {

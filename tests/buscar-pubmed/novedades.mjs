@@ -49,9 +49,8 @@ const fechaCorta = (iso) => iso.split('-').reverse().join('/');
 
 // Ficheros que solo usa esta página: los que carga y no son comunes al sitio.
 function propios(leer) {
-  const html = leer(PAGINA);
-  const lista = [...html.matchAll(/(?:src|href)="\/(assets\/(?:js|css)\/[^"?]+)/g)].map((m) => m[1]);
-  return [...new Set(lista)].filter((f) => /buscar-pubmed|api-key-manager/.test(f)).sort();
+  const copias = [...leer(PAGINA).matchAll(/\/assets\/buscar-pubmed\/([\w-]+)\.[0-9a-f]{10}\.(js|css)"/g)];
+  return [...new Set(copias.map((m) => `assets/buscar-pubmed/fuente/${m[1]}.${m[2]}`))].sort();
 }
 // El pie queda fuera: lleva la versión y la fecha de los filtros, que tienen su propia comprobación.
 const huellaPagina = (leer) =>
@@ -116,7 +115,7 @@ const escribirPagina = (html) => writeFileSync(join(ROOT, PAGINA), html);
 const modo = process.argv[2];
 
 if (modo === '--sellar') {
-  escribirHuellas(); // Los ?v= forman parte de la página que se sella
+  escribirHuellas(); // Los nombres con huella forman parte de la página que se sella
   const nueva = versiones(leerDisco)[0].version;
   const pagina = huellaPagina(leerDisco);
   let publicado = null;
@@ -173,8 +172,8 @@ if (modo === '--sellar') {
   const actual = versiones(leerDisco)[0].version;
   const trampas = {
     'cambio en la página sin sellar': con(PAGINA, (t) => t.replace('</main>', '<p>x</p></main>')),
-    'cambio en un script propio': con('assets/js/enlace-buscar-pubmed.js', (t) => t + ' '),
-    'cambio en la hoja de estilo propia': con('assets/css/buscar-pubmed.css', (t) => t + ' '),
+    'cambio en un script propio': con('assets/buscar-pubmed/fuente/enlace-buscar-pubmed.js', (t) => t + ' '),
+    'cambio en la hoja de estilo propia': con('assets/buscar-pubmed/fuente/buscar-pubmed.css', (t) => t + ' '),
     'pie con otra versión': con(PAGINA, (t) => t.replace(`Versión ${actual} ·`, 'Versión 0.9 ·')),
     'versión nueva sin sellar': con(NOVEDADES, (t) => t.replaceAll(actual, '99.0')),
     'versión sin decir si cambia lo anterior': con(NOVEDADES, (t) => t.replace('¿Cambian tus búsquedas anteriores?', '')),

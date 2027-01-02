@@ -38,18 +38,18 @@ filtros estructurados para profesionales sanitarios
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/buscar-pubmed-apple-touch-icon-180.png" />
   <meta name="color-scheme" content="dark light" />
   <!-- Antes que los estilos: decide el tema sin que la página cambie de color al pintarse -->
-  <script src="/assets/js/tema-buscar-pubmed.js?v=2e9a676701"></script>
+  <script src="/assets/buscar-pubmed/tema-buscar-pubmed.2e9a676701.js"></script>
   <link rel="stylesheet" href="/assets/css/main.css" />
   <link rel="stylesheet" href="/assets/css/header.css" />
   <link rel="stylesheet" href="/assets/css/components.css" />
   <link rel="stylesheet" href="/assets/css/footer.css" />
   <!-- Iconos propios, los mismos de MedCheck: si la red del hospital bloquea un servidor ajeno, no desaparecen -->
   <link rel="stylesheet" href="/assets/fuentes/fontawesome-6.7.1/css/all.min.css" />
-  <link rel="stylesheet" href="/assets/css/buscar-pubmed.css?v=fd79b591ad" />
-  <link rel="stylesheet" href="/assets/css/analisis-buscar-pubmed.css?v=b66fc4055c" />
+  <link rel="stylesheet" href="/assets/buscar-pubmed/buscar-pubmed.fd79b591ad.css" />
+  <link rel="stylesheet" href="/assets/buscar-pubmed/analisis-buscar-pubmed.b66fc4055c.css" />
 </head>
 
-<body data-vista="tema" data-edicion="2750964574">
+<body data-vista="tema">
   <include src="header.html"></include>
   <main class="main-container pagina-buscar">
     <!-- En pantallas estrechas es la barra de la app, fija arriba, y la cabecera del sitio se retira -->
@@ -116,7 +116,7 @@ filtros estructurados para profesionales sanitarios
         </button>
       </section>
 
-      <!-- Panel de análisis (assets/js/analisis-buscar-pubmed.js). Antes de los filtros y sin ocultarlos: lo que
+      <!-- Panel de análisis (assets/buscar-pubmed/fuente/analisis-buscar-pubmed.js). Antes de los filtros y sin ocultarlos: lo que
            enseña invita a cambiarlos. En pantallas estrechas va bajo el paso 3 -->
       <section class="analisis-panel" id="analisisPanel" data-vista-de="resultado" aria-label="Análisis de resultados" hidden></section>
 
@@ -639,7 +639,7 @@ filtros estructurados para profesionales sanitarios
 
   <include src="footer.html"></include>
   <script src="/assets/js/include.js"></script>
-  <script src="/assets/js/enlace-buscar-pubmed.js?v=533025efa1"></script>
+  <script src="/assets/buscar-pubmed/enlace-buscar-pubmed.533025efa1.js"></script>
 
   <script>
     document.addEventListener("DOMContentLoaded", function () {
@@ -665,7 +665,7 @@ filtros estructurados para profesionales sanitarios
       window.filtrosFallidos = filtrosFallidos;
       var filterTooltips = {};
       window.filterTooltips = filterTooltips;
-      // El panel de análisis (assets/js/analisis-buscar-pubmed.js) gestiona su propio botón.
+      // El panel de análisis (assets/buscar-pubmed/fuente/analisis-buscar-pubmed.js) gestiona su propio botón.
 
       // ================================
       // Componente de Guardar / Exportar / Importar búsquedas
@@ -700,7 +700,7 @@ filtros estructurados para profesionales sanitarios
           cerrarModal("modalGuardarFondo");
         });
 
-      // Recuperarlas y borrarlas, en el banco («Mis búsquedas»): assets/js/banco-buscar-pubmed.js
+      // Recuperarlas y borrarlas, en el banco («Mis búsquedas»): assets/buscar-pubmed/fuente/banco-buscar-pubmed.js
 
       // Botón para exportar búsquedas
       document
@@ -1782,7 +1782,7 @@ filtros estructurados para profesionales sanitarios
         });
       }
 
-      // 14. Banco de preguntas y ejemplos: assets/js/banco-buscar-pubmed.js, con estas tres funciones
+      // 14. Banco de preguntas y ejemplos: assets/buscar-pubmed/fuente/banco-buscar-pubmed.js, con estas tres funciones
       window.busquedaEnPantalla = busquedaEnPantalla;
       window.busquedaRecuperable = busquedaRecuperable;
       window.aplicarBusqueda = aplicarBusqueda;
@@ -1824,7 +1824,7 @@ filtros estructurados para profesionales sanitarios
         return form;
       }
 
-      // 18. Enlace que lleva la búsqueda dentro. El formato, en assets/js/enlace-buscar-pubmed.js
+      // 18. Enlace que lleva la búsqueda dentro. El formato, en assets/buscar-pubmed/fuente/enlace-buscar-pubmed.js
       const avisoEnlace = document.getElementById("avisoEnlace");
 
       document.getElementById("btn_enlace").addEventListener("click", async function () {
@@ -1854,7 +1854,7 @@ filtros estructurados para profesionales sanitarios
       });
 
       async function abrirEnlace() {
-        if (history.state?.busqueda) return; // Un paso del historial: assets/js/historial-buscar-pubmed.js
+        if (history.state?.busqueda) return; // Un paso del historial: assets/buscar-pubmed/fuente/historial-buscar-pubmed.js
         const estado = window.enlaceBusqueda.leer(location.hash);
         if (!estado) return;
         if (estado.desconocido) {
@@ -2499,18 +2499,18 @@ filtros estructurados para profesionales sanitarios
   </div>
 
   <div id="toastContainer" role="status" style="display: none;"></div>
-  <script src="/assets/js/idioma-buscar-pubmed.js?v=c6ab74c704"></script>
-  <script src="/assets/js/api-key-manager.js?v=eae2b89646"></script>
-  <script defer src="/assets/js/counters-buscar-pubmed.js?v=854bcceb26"></script>
-  <script defer src="/assets/js/atlas-buscar-pubmed.js?v=3c82a1cdad"></script>
-  <script defer src="/assets/js/analisis-buscar-pubmed.js?v=265a02672f"></script>
-  <script defer src="/assets/js/frase-buscar-pubmed.js?v=1958b97059"></script>
-  <script defer src="/assets/js/banco-datos-buscar-pubmed.js?v=7a2f1af738"></script>
-  <script defer src="/assets/js/banco-buscar-pubmed.js?v=0bbdacde99"></script>
-  <script defer src="/assets/js/historial-buscar-pubmed.js?v=3e1651d1c1"></script>
-  <script defer src="/assets/js/disposicion-buscar-pubmed.js?v=bfac8f23c4"></script>
-  <script defer src="/assets/js/guia-buscar-pubmed.js?v=d052890dcd"></script>
-  <script defer src="/assets/js/app-buscar-pubmed.js?v=9b0a09bcd0"></script>
+  <script src="/assets/buscar-pubmed/idioma-buscar-pubmed.c6ab74c704.js"></script>
+  <script src="/assets/buscar-pubmed/api-key-manager.512fd6e9b9.js"></script>
+  <script defer src="/assets/buscar-pubmed/counters-buscar-pubmed.854bcceb26.js"></script>
+  <script defer src="/assets/buscar-pubmed/atlas-buscar-pubmed.3c82a1cdad.js"></script>
+  <script defer src="/assets/buscar-pubmed/analisis-buscar-pubmed.265a02672f.js"></script>
+  <script defer src="/assets/buscar-pubmed/frase-buscar-pubmed.1958b97059.js"></script>
+  <script defer src="/assets/buscar-pubmed/banco-datos-buscar-pubmed.7a2f1af738.js"></script>
+  <script defer src="/assets/buscar-pubmed/banco-buscar-pubmed.0bbdacde99.js"></script>
+  <script defer src="/assets/buscar-pubmed/historial-buscar-pubmed.3e1651d1c1.js"></script>
+  <script defer src="/assets/buscar-pubmed/disposicion-buscar-pubmed.d575aaf734.js"></script>
+  <script defer src="/assets/buscar-pubmed/guia-buscar-pubmed.8990a5371e.js"></script>
+  <script defer src="/assets/buscar-pubmed/app-buscar-pubmed.9b0a09bcd0.js"></script>
 </body>
 
 </html>

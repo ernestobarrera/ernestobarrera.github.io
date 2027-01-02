@@ -13,7 +13,7 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-vm.runInThisContext(readFileSync(new URL('../../assets/js/idioma-buscar-pubmed.js', import.meta.url), 'utf8'));
+vm.runInThisContext(readFileSync(new URL('../../assets/buscar-pubmed/fuente/idioma-buscar-pubmed.js', import.meta.url), 'utf8'));
 const detectar = globalThis.palabrasEnEspanol;
 let pasan = 0, fallos = 0;
 const comprobar = (ok, texto) => { ok ? pasan++ : fallos++; if (!ok) console.log(`  FAIL  ${texto}`); };

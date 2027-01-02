@@ -105,6 +105,7 @@ for (const movil of [true, false]) {
     await page.click('.guia-botones button:last-child');
     await page.keyboard.press('Escape');
     comprobar(`G5 ${donde}`, await page.evaluate(() => document.getElementById('finalQuery').textContent) === 'mío' && await page.locator('.guia').count() === 0, 'con una búsqueda empezada no la toca, y Escape la cierra');
+    comprobar(`G9 ${donde}`, await page.inputValue('#buscarFiltros') === 'neumología', 'y vuelve lo que se estaba buscando entre los filtros');
     await page.click('#resetButton');
   });
 

@@ -149,18 +149,18 @@ const casos = {
   },
 
   async T_colores() {
-    const css = readFileSync(join(ROOT, 'assets/css/buscar-pubmed.css'), 'utf8');
+    const css = readFileSync(join(ROOT, 'assets/buscar-pubmed/fuente/buscar-pubmed.css'), 'utf8');
     const sueltos = [];
     const color = /#[0-9a-f]{3,8}\b(?![^{]*\{)|\b(?:rgb|hsl)a?\([^)]*\)/gi;
     for (const [nombre, texto] of [
       ['buscar-pubmed.css', css.slice(css.indexOf('\nbody {'))],
-      ['analisis-buscar-pubmed.css', readFileSync(join(ROOT, 'assets/css/analisis-buscar-pubmed.css'), 'utf8')],
+      ['analisis-buscar-pubmed.css', readFileSync(join(ROOT, 'assets/buscar-pubmed/fuente/analisis-buscar-pubmed.css'), 'utf8')],
       ['buscar-pubmed.html (estilos en línea)', [...readFileSync(join(ROOT, 'buscar-pubmed.html'), 'utf8').matchAll(/style="([^"]*)"|\.style\.[a-zA-Z]+ = [^;]*;/g)].map((m) => m[0]).join('\n')],
     ]) sueltos.push(...(texto.match(color) ?? []).map((c) => `${nombre}: ${c}`));
     comprobar('T6', sueltos.length === 0, `ningún color fuera de la paleta${sueltos.length ? `: ${sueltos.slice(0, 5)}` : ''}`);
     const nombres = (bloque) => new Set([...bloque.matchAll(/(--bp-[\w-]+):/g)].map((m) => m[1]));
     const oscuro = nombres(css.slice(0, css.indexOf(':root[data-tema="claro"]'))), claro = nombres(css.slice(css.indexOf(':root[data-tema="claro"]'), css.indexOf('\nbody {')));
-    const usados = new Set([...(css + readFileSync(join(ROOT, 'assets/css/analisis-buscar-pubmed.css'), 'utf8')).matchAll(/var\((--bp-[\w-]+)/g)].map((m) => m[1]));
+    const usados = new Set([...(css + readFileSync(join(ROOT, 'assets/buscar-pubmed/fuente/analisis-buscar-pubmed.css'), 'utf8')).matchAll(/var\((--bp-[\w-]+)/g)].map((m) => m[1]));
     comprobar('T7', [...oscuro].every((n) => claro.has(n)) && oscuro.size === claro.size && [...usados].every((n) => oscuro.has(n)), `los ${oscuro.size} colores están en los dos temas y no se usa ninguno que no exista`);
   },
 
@@ -295,9 +295,12 @@ const casos = {
     const abrirMovil = (mas) => abrir({ ancho: 390, alto: 844, movil: true, ...mas });
     const page = await abrirMovil({ hash: '#v=2&q=asthma' });
     comprobar('M17', /otra versión/.test(await page.innerText('#avisoEnlace')) && await page.isVisible('#avisoEnlace'), 'un enlace que no se puede abrir se dice donde está el usuario');
+    await page.click('#vistas [data-ir="filtros"]');
+    await page.evaluate(() => scrollTo(0, 350));
+    await page.click('#vistas [data-ir="tema"]');
     await page.focus('#vistas [data-ir="filtros"]');
     await page.keyboard.press('Enter');
-    const conTeclado = await page.evaluate(() => document.activeElement.id);
+    const conTeclado = await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return r.top > 50 && r.bottom < innerHeight ? document.activeElement.id : 'fuera de la vista'; });
     await page.click('#vistas [data-ir="tema"]');
     await page.click('.paso-siguiente');
     comprobar('M18', conTeclado === 'tituloFiltros' && await page.evaluate(() => document.activeElement.id) === 'tituloFiltros', `al cambiar de paso con el teclado o con «Siguiente», el foco va a su título (${conTeclado})`);

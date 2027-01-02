@@ -146,8 +146,11 @@ async function principal() {
   await probar('D4', async () => {
     // Los id publicados no se quitan ni se reutilizan: un enlace futuro a una ficha dependerá de ellos.
     const ids = (texto) => { const w = {}; Function('window', texto)(w); const b = w.BancoPubMed; return [...b.areas.flatMap((g) => g.preguntas).map((p) => 'pregunta ' + p.id), ...b.temas.filter((t) => t.id).map((t) => 'tema ' + t.id)]; };
-    const antes = ids(execFileSync('git', ['show', 'origin/main:assets/js/banco-datos-buscar-pubmed.js'], { cwd: ROOT, encoding: 'utf8' }));
-    const ahora = new Set(ids(readFileSync(join(ROOT, 'assets/js/banco-datos-buscar-pubmed.js'), 'utf8')));
+    const publicado = (ruta) => execFileSync('git', ['show', `origin/main:${ruta}/banco-datos-buscar-pubmed.js`], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    let datos;
+    try { datos = publicado('assets/buscar-pubmed/fuente'); } catch { datos = publicado('assets/js'); } // Hasta la 4.10 estaban ahí
+    const antes = ids(datos);
+    const ahora = new Set(ids(readFileSync(join(ROOT, 'assets/buscar-pubmed/fuente/banco-datos-buscar-pubmed.js'), 'utf8')));
     const faltan = antes.filter((id) => !ahora.has(id));
     comprobar('D4', antes.length > 40 && !faltan.length, `siguen los ${antes.length} identificadores publicados${faltan.length ? `; faltan ${faltan}` : ''}`);
   });
