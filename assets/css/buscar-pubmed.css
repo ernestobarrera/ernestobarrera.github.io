@@ -130,6 +130,12 @@ body {
 }
 
 /* --- Página --- */
+body[data-vista],
+.pie-app {
+  padding-right: env(safe-area-inset-right); /* La muesca, con el teléfono en horizontal */
+  padding-left: env(safe-area-inset-left);
+}
+
 .pagina-buscar {
   max-width: 1360px;
   width: min(94%, 1360px);
@@ -246,6 +252,10 @@ body {
   line-height: 1.45;
 }
 
+.aviso-enlace:not(:empty) {
+  margin: 0 0 0.9rem;
+}
+
 .apoyo {
   margin: 1rem 0 0;
   color: var(--bp-texto-2);
@@ -301,6 +311,7 @@ body {
   top: calc(var(--header-height) + 0.75rem);
   max-height: calc(100vh - var(--header-height) - 1.5rem);
   overflow-y: auto;
+  scroll-padding-bottom: 66px; /* Lo que tapa el botón de buscar: sin esto, al tabular se queda debajo */
   border-top: 4px solid var(--bp-accion);
   box-shadow: var(--bp-sombra-media);
 }
@@ -1750,6 +1761,16 @@ button[data-texto]::after {
 
 /* --- Pantallas estrechas: una app de vistas --- */
 @media (max-width: 900px) {
+  html:has(body[data-vista]) {
+    scroll-padding: calc(64px + env(safe-area-inset-top)) 0 calc(132px + env(safe-area-inset-bottom)); /* La cabecera y las barras, que son fijas */
+  }
+
+  .paso,
+  .taller > .analisis-panel,
+  .taller .analisis-panel [data-seccion] {
+    scroll-margin-top: 0; /* Ya lo deja el hueco de arriba */
+  }
+
   /* La cabecera y el pie del sitio dejan su sitio a los de la app. Al resto de la web se va desde «Más» */
   body[data-vista] {
     padding-bottom: calc(60px + env(safe-area-inset-bottom));
@@ -1761,6 +1782,15 @@ button[data-texto]::after {
 
   body[data-vista] :is(.navbar, .footer) {
     display: none;
+  }
+
+  /* El aviso de cookies va encima de la navegación: tapándola, no se podría cambiar de paso hasta responderlo */
+  body[data-vista] .cookie-banner {
+    bottom: calc(60px + env(safe-area-inset-bottom));
+  }
+
+  body[data-vista].con-barra .cookie-banner {
+    bottom: calc(124px + env(safe-area-inset-bottom));
   }
 
   /* Cada vista enseña lo suyo. Lo demás sigue en el documento */
@@ -1799,6 +1829,8 @@ button[data-texto]::after {
     padding: env(safe-area-inset-top) 0.5rem 0 0.75rem;
     background: var(--bp-superficie);
     border-bottom: 1px solid var(--bp-borde);
+    box-shadow: 0 0 0 100vmax var(--bp-superficie); /* Hasta los bordes, también con la muesca a un lado */
+    clip-path: inset(0 -100vmax);
   }
 
   .app-icono {
@@ -2593,8 +2625,12 @@ a.banco-cifra i {
 
 @media (max-width: 900px) {
   .banco {
+    top: var(--banco-arriba, 0);
+    bottom: auto;
     width: 100vw;
-    height: 100dvh;
+    height: var(--banco-alto, 100dvh); /* Con el teclado abierto, lo que deja libre: banco-buscar-pubmed.js */
+    margin: 0;
+    padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
     border: none;
     border-radius: 0;
   }

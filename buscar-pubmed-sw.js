@@ -12,24 +12,24 @@
 // `CONTRATO:` el prefijo 'buscar-pubmed-sw-' es la frontera con las otras apps, que comparten Cache Storage.
 
 // <nucleo>
-const VERSION = '93803ad5f0f3';
+const VERSION = '80f2ad92f2e2';
 const PROPIOS = [
-  { url: '/buscar-pubmed.html', sha256: 'c4c633b66aeef2e4fd8333b84ea48724fef1211e626e4d8ae5865d17c51d3a87' },
+  { url: '/buscar-pubmed.html', sha256: '96820bdf775b0a372ffe741acdf24519b8a5b07d9ebc93297d7f4a2f029da76c' },
   { url: '/assets/js/tema-buscar-pubmed.js?v=2e9a676701', sha256: '2e9a6767018d9f9a8ed314b26315732161a7188cf93dd447d8bf71bde71358d2' },
-  { url: '/assets/css/buscar-pubmed.css?v=a0999c5e46', sha256: 'a0999c5e46e4d2e65d25700a97a5ce2fbffd72927da00e6b7fb973e8cf8e1ac3' },
+  { url: '/assets/css/buscar-pubmed.css?v=ac797d0ee7', sha256: 'ac797d0ee78517f98b43bd9a5df104e7f7d3c930958f5ef53f73346698b1311a' },
   { url: '/assets/css/analisis-buscar-pubmed.css?v=b66fc4055c', sha256: 'b66fc4055c7a431e59fc0b36f66acb5edc9d0bea9f4848de045afbfc6acfaed1' },
   { url: '/assets/js/enlace-buscar-pubmed.js?v=533025efa1', sha256: '533025efa1e9df509db3128d80bcdc02b1189d9b1facdfe66f79744dd13f57cb' },
   { url: '/assets/js/idioma-buscar-pubmed.js?v=c6ab74c704', sha256: 'c6ab74c70474c5c4abf54db063ffb234ee86f1af462857c5cf6f03c31b5e18a1' },
   { url: '/assets/js/api-key-manager.js?v=eae2b89646', sha256: 'eae2b89646a872a69985ee4c76ad0bc682adb8cc07b37168b1a59487c1bc817e' },
   { url: '/assets/js/counters-buscar-pubmed.js?v=854bcceb26', sha256: '854bcceb26528fd15f6a92c070399a1aed3ed98b9c405db9c04d59a1a6a88834' },
   { url: '/assets/js/atlas-buscar-pubmed.js?v=3c82a1cdad', sha256: '3c82a1cdad2bdc5e5c3a326feecd09b2d5b19aa961052d9cf8457d210ace79a5' },
-  { url: '/assets/js/analisis-buscar-pubmed.js?v=3b79a3acc2', sha256: '3b79a3acc29f377d6625897338dbb054ad57eb6307fe9cc584276b5b92704eff' },
+  { url: '/assets/js/analisis-buscar-pubmed.js?v=265a02672f', sha256: '265a02672f894ffd9258355d4c9ecdfff039786196749484b7373fb3c5b6ad12' },
   { url: '/assets/js/frase-buscar-pubmed.js?v=1958b97059', sha256: '1958b97059302d99b370b41c9e6ff4bc0ed15d0291b2c99b77170e9d59aabe8f' },
   { url: '/assets/js/banco-datos-buscar-pubmed.js?v=7a2f1af738', sha256: '7a2f1af7385d260128435950e3d9dc31125dbd079b5350e689f1d301a0703b86' },
-  { url: '/assets/js/banco-buscar-pubmed.js?v=733c35c303', sha256: '733c35c30372726eacbf1669f3a0f49e84910b4222ce3d57127c90078178e2d1' },
+  { url: '/assets/js/banco-buscar-pubmed.js?v=0bbdacde99', sha256: '0bbdacde99a1f13884a373c7533b4b2c719cdd3026467ff6ed7c5a4d7d9ba0d3' },
   { url: '/assets/js/historial-buscar-pubmed.js?v=3e1651d1c1', sha256: '3e1651d1c101b0a5be355f52d0512a029db2a5c0b05aa75e10eb26b8436d64ed' },
-  { url: '/assets/js/disposicion-buscar-pubmed.js?v=4508e1b4cb', sha256: '4508e1b4cbe4c0f3f8cc9f2226614bfa1d1da8510ecc68c762378549997dba37' },
-  { url: '/assets/js/guia-buscar-pubmed.js?v=d313db56fb', sha256: 'd313db56fbd91ea36ee5b4b94e2fdfa3f5af6950014f795ba4d332b3d6d3eccc' },
+  { url: '/assets/js/disposicion-buscar-pubmed.js?v=b15b0363ef', sha256: 'b15b0363ef1e917746d717720535f56a70eac2712fef40f8256d8b1fea207569' },
+  { url: '/assets/js/guia-buscar-pubmed.js?v=d052890dcd', sha256: 'd052890dcd63b6122957fcffffbafe57e0f6bbf159602c0b30df7bf6d56e8a89' },
   { url: '/assets/js/app-buscar-pubmed.js?v=9b0a09bcd0', sha256: '9b0a09bcd08389c501afe29d8359658ed426d1adef1c0ff30f8cdcb90bc97c1c' },
   { url: '/buscar-pubmed-manifest.json', sha256: 'a228b050a9118a67b7082cff39d795c66cd1ec1175eef72d47296ed2b78120e2' },
   { url: '/assets/icons/buscar-pubmed-icon-192.png', sha256: '44fef83086750ff81d5deae2eb2775f415251eaf5791ea9a544d09ad495dc454' },

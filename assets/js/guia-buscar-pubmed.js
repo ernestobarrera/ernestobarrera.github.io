@@ -41,6 +41,8 @@ document.addEventListener("DOMContentLoaded", function () {
         : "Dentro de un grupo los filtros se suman; entre grupos se cruzan. S es más amplio; E, más preciso."),
       dato: deTantosATantos,
       alEntrar() {
+        const buscador = $("buscarFiltros"); // Con otra cosa buscada, el filtro que se señala no está a la vista
+        if (buscador.value) { buscador.value = ""; buscador.dispatchEvent(new Event("input")); }
         const plegar = document.querySelector('[aria-controls="grupo-methodology"]');
         if (plegar.getAttribute("aria-expanded") !== "true") plegar.click();
       },

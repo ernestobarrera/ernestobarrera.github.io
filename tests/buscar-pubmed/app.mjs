@@ -12,6 +12,7 @@
  *   F. La copia de los filtros entra entera o no entra: nunca se mezclan dos ediciones.
  *   V. Si un fichero no es el de la versión, no se instala. Un 5xx se cubre con la copia y un 404 se respeta. Las
  *      cachés de las otras apps del sitio no se tocan, y nada de PubMed se guarda.
+ *   E. Una página de otra edición que sus scripts se recarga, una sola vez.
  *   I. El botón de instalar sale cuando el navegador lo ofrece.
  *
  * QUÉ NO PRUEBA: la instalación en un teléfono ni Safari.
@@ -33,7 +34,7 @@ const browser = await chromium.launch();
 
 // Cada caso, con su servidor: unos lo tiran y otros cambian lo que sirve
 async function sitio() {
-  const s = { caido: false, estado: 200, alterado: null };
+  const s = { caido: false, estado: 200, alterado: null, viejas: 0, paginas: 0 };
   const servidor = createServer((req, res) => {
     if (s.caido) return req.socket.destroy();
     const ruta = decodeURIComponent(new URL(req.url, 'http://x').pathname), fichero = join(ROOT, normalize(ruta));
@@ -42,6 +43,8 @@ async function sitio() {
     res.writeHead(200, { 'content-type': TIPOS[extname(fichero)] ?? 'application/octet-stream', 'cache-control': 'max-age=600' }); // Como GitHub Pages. Con no-store, Chromium 156 se cierra al instalar el service worker
     // Como lo publica git, con saltos LF: es lo que miden las huellas
     const cuerpo = /\.(png|woff2)$/.test(ruta) ? readFileSync(fichero) : readFileSync(fichero, 'utf8').replace(/\r\n/g, '\n');
+    // Solo las que abre el navegador: el service worker también pide la página al instalarse
+    if (ruta === '/buscar-pubmed.html' && req.headers['sec-fetch-dest'] === 'document' && ++s.paginas <= s.viejas) return res.end(cuerpo.replace(/data-edicion="[^"]*"/, ''));
     res.end(s.alterado === ruta ? cuerpo + '\n/* otra edición */' : cuerpo);
   });
   await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
@@ -107,6 +110,10 @@ const casos = {
     comprobar('V1', 'pocus-abc' in cachés && 'medcheck-v1' in cachés, `las cachés de las otras apps siguen (${Object.keys(cachés)})`);
     comprobar('V2', !Object.values(cachés).flat().some((u) => /esearch|eutils/.test(u)), 'nada de PubMed se guarda');
 
+    const delBanco = () => s.page.locator('#bancoLista .banco-texto').allInnerTexts().then((t) => t.join(' | '));
+    await s.page.click('#btn_banco');
+    const preguntasConRed = await delBanco();
+
     s.caido = true;
     await s.contexto.setOffline(true);
     await s.abrir(BUSQUEDA);
@@ -115,7 +122,8 @@ const casos = {
     comprobar('S1', conRed.includes('metaanalysis_uno') && await consulta(s.page) === conRed, 'sin red se abre y compone la misma consulta');
     comprobar('S2', /Sin conexión/.test(aviso) && /Filtros guardados el \d/.test(aviso), `y dice qué falta y de cuándo son los filtros (${aviso})`);
     await s.page.click('#btn_banco');
-    comprobar('S3', await s.page.locator('#bancoLista .banco-pregunta').count() > 2, 'el banco se consulta');
+    const sinRed = await delBanco();
+    comprobar('S3', sinRed.length > 5 && sinRed === preguntasConRed, `el banco enseña lo mismo que con red (${sinRed.slice(0, 60)}…)`);
     await s.page.click('#bancoCerrar');
     comprobar('S4', await s.page.evaluate(() => getComputedStyle(document.querySelector('.paso')).borderRadius !== '0px' && document.fonts.check('900 16px "Font Awesome 6 Free"')), 'con su aspecto y sus iconos');
     comprobar('S5', s.page.errores.length === 0, `sin errores de JavaScript${s.page.errores.length ? ': ' + s.page.errores[0] : ''}`);
@@ -134,6 +142,16 @@ const casos = {
     await s.page.waitForFunction(() => document.getElementById('finalQuery').textContent !== '');
     const copia = await consulta(s.page);
     comprobar('F2', copia.includes('metaanalysis_uno') && copia.includes('primary_especifico_uno') && /Recarga/.test(await s.page.innerText('#sinRed')), `si fallan todos entra la última copia completa, no la que quedó a medias (${copia})`);
+    s.filtros = { edicion: 'uno', rotos: (id) => id === 'metaanalysis' };
+    await s.abrir(BUSQUEDA);
+    const completada = await consulta(s.page);
+    comprobar('F4', completada.includes('metaanalysis_uno') && !(await s.page.isVisible('#filtrosNoAplicados')) && /Filtros guardados/.test(await s.page.innerText('#sinRed')), `si lo que llega es igual que la copia, se completa con ella (${completada})`);
+    s.filtros = { edicion: 'dos', rotos: (id) => id !== 'metaanalysis' };
+    await s.page.goto('about:blank');
+    await s.page.addInitScript(() => Object.defineProperty(navigator, 'onLine', { get: () => false }));
+    await s.abrir(BUSQUEDA);
+    const avion = await consulta(s.page);
+    comprobar('F5', avion.includes('metaanalysis_uno') && avion.includes('primary_especifico_uno'), `sin conexión entra la copia entera, aunque el navegador conserve un filtro de otra fecha (${avion})`);
     await s.cerrar();
     const n = await sitio();
     n.filtros.rotos = () => true;
@@ -164,6 +182,18 @@ const casos = {
     const con404 = await s.page.goto(s.url);
     comprobar('V4', con503 && con404.status() === 404, `un 503 se cubre con la copia y un 404 se respeta (${con503}, ${con404.status()})`);
     await s.cerrar();
+  },
+
+  async E() {
+    for (const [id, viejas, texto] of [['E1', 1, 'una página guardada con scripts nuevos se recarga sola y queda la buena'], ['E2', 99, 'si sigue llegando la vieja, no se recarga sin fin']]) {
+      const s = await sitio();
+      s.viejas = viejas;
+      await s.page.goto(s.url + BUSQUEDA);
+      await s.page.waitForTimeout(1500);
+      await s.page.evaluate(() => window.filtrosCargados);
+      comprobar(id, s.paginas === 2 && await consulta(s.page) !== '', `${texto} (${s.paginas} peticiones)`);
+      await s.cerrar();
+    }
   },
 
   async I() {

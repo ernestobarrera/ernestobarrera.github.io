@@ -228,9 +228,12 @@ const casos = {
     comprobar('F15', deE === 'Atención Primaria (E),Cambiar a esta versión' && await consulta(page) === sinTocar, `pulsar E enseña la ficha de E sin cambiar la búsqueda (${deE})`);
     await page.click('#fichaUsar');
     comprobar('F16', (await consulta(page)).includes('primary_especifico') && !(await consulta(page)).includes('primary_sensible'), 'y desde ella se cambia');
+    await page.click('#infoModeToggle'); // Con los detalles puestos, Trending abriría su ficha
+    await page.selectOption('#dateRange', '1825');
+    await page.click('#btn_trending');
     await page.click('#quitarFiltros');
-    const quitados = await page.evaluate(() => [document.getElementById('finalQuery').textContent, document.querySelectorAll('.filter-button.active').length, document.getElementById('quitarFiltros').checkVisibility()].join());
-    comprobar('F20', quitados === 'heart failure,0,false', `«Quitar todos» deja el tema (${quitados})`);
+    const quitados = await page.evaluate(() => [document.getElementById('finalQuery').textContent, document.querySelectorAll('.filter-button.active').length, document.getElementById('quitarFiltros').checkVisibility(), document.getElementById('filterCount').textContent].join());
+    comprobar('F20', quitados === 'heart failure,0,false,0', `«Quitar todos» quita lo que cuenta su número y deja el tema (${quitados})`);
     await page.click('#btn_atras');
     comprobar('F21', await page.evaluate(() => document.querySelectorAll('.filter-button.active').length) > 3, 'y con Atrás se recuperan');
     comprobar('F9', await page.evaluate(() => document.querySelectorAll('.filter-button').length) === 107, 'los 107 botones siguen en la página aunque no se vean');
@@ -253,6 +256,53 @@ const casos = {
     await page.click('#filtrosNoAplicados button:first-of-type');
     await page.waitForFunction(() => document.getElementById('filtrosNoAplicados').hidden);
     comprobar('F12', (await consulta(page)).includes('pediatrics[tw]') && await page.locator('.filter-failed').count() === 0, '«Reintentar» lo trae y entra en la consulta');
+  },
+
+  async F_foco() {
+    const page = await abrir({ alto: 768, hash: BUSQUEDA });
+    await page.selectOption('#dateRange', '1825');
+    await page.evaluate(() => { document.getElementById('pasoResultado').scrollTop = 0; document.getElementById('fraseBusqueda').focus(); });
+    const tapados = [];
+    for (let i = 0; i < 20; i++) {
+      await page.keyboard.press('Tab');
+      const r = await page.evaluate(() => {
+        const e = document.activeElement, b = document.getElementById('searchButton'), c = e.getBoundingClientRect(), s = b.getBoundingClientRect();
+        if (!document.getElementById('pasoResultado').contains(e)) return 'fuera';
+        return e !== b && c.bottom > s.top + 1 && c.top < s.bottom - 1 && e.id !== 'finalQuery' ? e.id || e.textContent.trim() : '';
+      });
+      if (r === 'fuera') break;
+      if (r) tapados.push(r);
+    }
+    comprobar('F22', !tapados.length, `al tabular, «Buscar» no tapa lo enfocado (${tapados})`);
+    await page.click('#toggleAnalisisButton');
+    await page.waitForSelector('[data-a-filtros]');
+    await page.focus('[data-a-filtros]');
+    await page.keyboard.press('Enter');
+    comprobar('F23', await page.evaluate(() => document.activeElement.id) === 'tituloFiltros', '«Cambiar los filtros» lleva también el foco');
+  },
+
+  async M_avisos() {
+    const abrirMovil = (mas) => abrir({ ancho: 390, alto: 844, movil: true, ...mas });
+    const page = await abrirMovil({ hash: '#v=2&q=asthma' });
+    comprobar('M17', /otra versión/.test(await page.innerText('#avisoEnlace')) && await page.isVisible('#avisoEnlace'), 'un enlace que no se puede abrir se dice donde está el usuario');
+    await page.focus('#vistas [data-ir="filtros"]');
+    await page.keyboard.press('Enter');
+    const conTeclado = await page.evaluate(() => document.activeElement.id);
+    await page.click('#vistas [data-ir="tema"]');
+    await page.click('.paso-siguiente');
+    comprobar('M18', conTeclado === 'tituloFiltros' && await page.evaluate(() => document.activeElement.id) === 'tituloFiltros', `al cambiar de paso con el teclado o con «Siguiente», el foco va a su título (${conTeclado})`);
+    await page.click('[data-type="metaanalysis"]');
+    await page.evaluate(() => { const f = document.getElementById('dateRange'); f.value = '1825'; f.dispatchEvent(new Event('change')); document.getElementById('btn_trending').click(); });
+    await page.waitForTimeout(150);
+    const barra = await page.innerText('#barraFiltros');
+    comprobar('M19', /^3 filtros: .*últimos 5 años, Trending$/.test(barra), `la barra nombra también la fecha y Trending (${barra})`);
+    const solo = await abrirMovil({ roto: 'pediatrics' });
+    await solo.click('#vistas [data-ir="filtros"]');
+    await solo.fill('#buscarFiltros', 'pediatria');
+    await solo.click('[data-type="pediatrics"]');
+    await solo.waitForTimeout(150);
+    await solo.click('#barraBuscar');
+    comprobar('M20', await solo.evaluate(() => document.activeElement.textContent) === 'Reintentar' && await solo.isVisible('#filtrosNoAplicados'), 'con un filtro caído como único criterio, buscar lleva a «Reintentar»');
   },
 
   async M_anchos() {

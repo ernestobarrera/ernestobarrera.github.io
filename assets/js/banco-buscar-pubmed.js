@@ -403,6 +403,18 @@ document.addEventListener("DOMContentLoaded", function () {
     vigia.observe(cuadro, { attributes: true, attributeFilter: ["class"] });
   }
 
+  // El teclado del iPhone no encoge la página, la tapa: el banco se ajusta a lo que queda a la vista
+  const visible = window.visualViewport;
+  function segunTeclado() {
+    const conTeclado = visible.height * visible.scale < innerHeight - 120; // Ampliar con los dedos no cuenta
+    for (const [nombre, valor] of [["--banco-alto", visible.height], ["--banco-arriba", visible.offsetTop]]) {
+      if (conTeclado && visible.scale === 1) banco.style.setProperty(nombre, valor + "px");
+      else banco.style.removeProperty(nombre);
+    }
+  }
+  visible?.addEventListener("resize", segunTeclado);
+  visible?.addEventListener("scroll", segunTeclado);
+
   // En pantallas estrechas, los tres ajustes se pliegan: lo primero son las preguntas
   $("bancoMas").addEventListener("click", () => {
     const abierto = $("bancoMas").getAttribute("aria-expanded") !== "true";

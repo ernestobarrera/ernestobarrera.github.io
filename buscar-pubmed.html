@@ -45,11 +45,11 @@ filtros estructurados para profesionales sanitarios
   <link rel="stylesheet" href="/assets/css/footer.css" />
   <!-- Iconos propios, los mismos de MedCheck: si la red del hospital bloquea un servidor ajeno, no desaparecen -->
   <link rel="stylesheet" href="/assets/fuentes/fontawesome-6.7.1/css/all.min.css" />
-  <link rel="stylesheet" href="/assets/css/buscar-pubmed.css?v=a0999c5e46" />
+  <link rel="stylesheet" href="/assets/css/buscar-pubmed.css?v=ac797d0ee7" />
   <link rel="stylesheet" href="/assets/css/analisis-buscar-pubmed.css?v=b66fc4055c" />
 </head>
 
-<body data-vista="tema">
+<body data-vista="tema" data-edicion="a57201b103">
   <include src="header.html"></include>
   <main class="main-container pagina-buscar">
     <!-- En pantallas estrechas es la barra de la app, fija arriba, y la cabecera del sitio se retira -->
@@ -82,6 +82,8 @@ filtros estructurados para profesionales sanitarios
     </header>
 
     <p class="sin-red" id="sinRed" role="status" hidden></p>
+    <!-- Fuera de los pasos: un enlace que no se abre deja al usuario donde estaba -->
+    <div class="aviso-idioma aviso-enlace" id="avisoEnlace" role="status"></div>
 
     <!-- Tres pasos, un solo documento. En pantallas anchas, 1 y 2 a la izquierda y el 3 fijo a la derecha; en
          estrechas, una vista cada vez (data-vista), con la barra de abajo: disposicion-buscar-pubmed.js -->
@@ -449,7 +451,6 @@ filtros estructurados para profesionales sanitarios
           </div>
         </header>
 
-        <div class="aviso-idioma" id="avisoEnlace" role="status"></div>
         <!-- De qué pregunta del banco viene la búsqueda: lo pone banco-buscar-pubmed.js -->
         <p class="procedencia" id="avisoBanco" role="status"></p>
 
@@ -459,7 +460,7 @@ filtros estructurados para profesionales sanitarios
         <p class="resultado-vacio" id="resultadoVacio">Aquí verás qué vas a buscar y cuántos artículos hay. Escribe un tema, elige filtros o abre una pregunta del banco.</p>
         <!-- Cada filtro lleva su × para quitarlo: frase-buscar-pubmed.js -->
         <p class="frase-busqueda" id="fraseBusqueda" tabindex="-1" hidden></p>
-        <p class="filtros-no-aplicados" id="filtrosNoAplicados" role="alert" hidden></p>
+        <p class="filtros-no-aplicados" id="filtrosNoAplicados" role="alert" tabindex="-1" hidden></p>
         <div class="frase-avisos" id="fraseAvisos" role="status"></div>
 
         <div class="limites">
@@ -533,7 +534,7 @@ filtros estructurados para profesionales sanitarios
     </div>
 
     <div class="vista-mas" id="vistaMas" data-vista-de="mas">
-      <section class="ajustes" aria-label="Ajustes y enlaces">
+      <section class="ajustes" id="ajustes" aria-label="Ajustes y enlaces">
         <label class="ajuste">
           <i class="fas fa-circle-half-stroke" aria-hidden="true"></i>
           <span>Tema de la página</span>
@@ -575,7 +576,7 @@ filtros estructurados para profesionales sanitarios
           </details>
           <details>
             <summary>Encontrar un filtro</summary>
-            <p>La caja de «Filtros» busca a la vez en los filtros y en las especialidades de las revistas, también por otros nombres: «mayores» encuentra Geriatría. Los que ya has elegido siguen a la vista. «Quitar todos» los retira y deja tu tema.</p>
+            <p>La caja de «Filtros» busca a la vez en los filtros y en las especialidades de las revistas, también por otros nombres: «mayores» encuentra Geriatría. Los que ya has elegido siguen a la vista. «Quitar todos» los retira, con la fecha y Trending, y deja tu tema.</p>
           </details>
           <details>
             <summary>Cifras por filtro</summary>
@@ -1103,15 +1104,21 @@ filtros estructurados para profesionales sanitarios
       // Única descarga de los filtros: los contadores esperan a esta (window.filtrosCargados).
       // Sin red entra la copia de la última visita, entera o nada: mezclar filtros de dos fechas daría una
       // consulta que nunca se ha publicado. Si solo fallan algunos, se dice cuáles y se pueden reintentar.
+      // Lo que llegue puede venir de la memoria del navegador aunque no haya red: si es igual que en la copia, se
+      // completa con ella, porque el conjunto es el que se guardó entero.
       async function cargarFiltros() {
         const ids = Object.values(categories).flat(), textos = {};
+        async function ponerCopia() {
+          const copia = await copiaDeFiltros.leer();
+          if (!copia || !ids.every((id) => copia.textos[id] && (textos[id] ?? copia.textos[id]) === copia.textos[id])) return false;
+          ids.forEach((id) => ponerFiltro(id, copia.textos[id]));
+          window.filtrosDeCopia = copia.fecha;
+          return true;
+        }
+        if (navigator.onLine === false && await ponerCopia()) return;
         await Promise.all(ids.map((id) => descargarYGuardar(id, textos)));
         if (!filtrosFallidos.size) return copiaDeFiltros.guardar(textos);
-        if (Object.keys(textos).length) return;
-        const copia = await copiaDeFiltros.leer();
-        if (!copia || !ids.every((id) => copia.textos[id])) return;
-        ids.forEach((id) => ponerFiltro(id, copia.textos[id]));
-        window.filtrosDeCopia = copia.fecha;
+        await ponerCopia();
       }
       const copiaDeFiltros = {
         nombre: "buscar-pubmed-filtros", // Fuera del nombre de las cachés del service worker, que las borra al actualizarse
@@ -1643,17 +1650,18 @@ filtros estructurados para profesionales sanitarios
       function hacerBusqueda() {
         var term = searchTerm.value.trim();
         var finalQ = constructQuery(term);
-        if (!finalQ) {
-          mostrarToast(filtrosNoAplicados().length
-            ? "No hay nada más que buscar: lo único que has elegido es un filtro que no se ha cargado. Reinténtalo o escribe un tema."
-            : "Por favor, introduce un término o selecciona algún filtro.", undefined, 5000);
+        const faltan = filtrosNoAplicados();
+        if (!finalQ && !faltan.length) {
+          mostrarToast("Por favor, introduce un término o selecciona algún filtro.", undefined, 5000);
           return;
         }
-        if (filtrosNoAplicados().length && permitida !== finalQ) {
+        if (faltan.length && (!finalQ || permitida !== finalQ)) {
           window.verEnSuVista?.(avisoNoAplicados); // En el móvil puede estar en otro paso
           avisoNoAplicados.scrollIntoView({ block: "center" });
-          (avisoNoAplicados.querySelector("button") ?? searchTerm).focus({ preventScroll: true });
-          mostrarToast("Falta un filtro de tu búsqueda. Decide en el aviso si lo reintentas o buscas sin él.", "aviso", 6000);
+          (avisoNoAplicados.querySelector("button") ?? avisoNoAplicados).focus({ preventScroll: true });
+          mostrarToast(!faltan.some((f) => filtrosFallidos.has(f)) ? "Un filtro de tu búsqueda aún se está cargando. Espera unos segundos y vuelve a buscar."
+            : !finalQ ? "No hay nada más que buscar: lo único que has elegido es un filtro que no se ha cargado. Reinténtalo o escribe un tema."
+              : "Falta un filtro de tu búsqueda. Decide en el aviso si lo reintentas o buscas sin él.", "aviso", 6000);
           return;
         }
         abrirEnPubMed(urlPubMed(finalQ, sortMode.value));
@@ -2494,13 +2502,13 @@ filtros estructurados para profesionales sanitarios
   <script src="/assets/js/api-key-manager.js?v=eae2b89646"></script>
   <script defer src="/assets/js/counters-buscar-pubmed.js?v=854bcceb26"></script>
   <script defer src="/assets/js/atlas-buscar-pubmed.js?v=3c82a1cdad"></script>
-  <script defer src="/assets/js/analisis-buscar-pubmed.js?v=3b79a3acc2"></script>
+  <script defer src="/assets/js/analisis-buscar-pubmed.js?v=265a02672f"></script>
   <script defer src="/assets/js/frase-buscar-pubmed.js?v=1958b97059"></script>
   <script defer src="/assets/js/banco-datos-buscar-pubmed.js?v=7a2f1af738"></script>
-  <script defer src="/assets/js/banco-buscar-pubmed.js?v=733c35c303"></script>
+  <script defer src="/assets/js/banco-buscar-pubmed.js?v=0bbdacde99"></script>
   <script defer src="/assets/js/historial-buscar-pubmed.js?v=3e1651d1c1"></script>
-  <script defer src="/assets/js/disposicion-buscar-pubmed.js?v=4508e1b4cb"></script>
-  <script defer src="/assets/js/guia-buscar-pubmed.js?v=d313db56fb"></script>
+  <script defer src="/assets/js/disposicion-buscar-pubmed.js?v=b15b0363ef"></script>
+  <script defer src="/assets/js/guia-buscar-pubmed.js?v=d052890dcd"></script>
   <script defer src="/assets/js/app-buscar-pubmed.js?v=9b0a09bcd0"></script>
 </body>
 

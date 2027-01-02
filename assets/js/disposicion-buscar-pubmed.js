@@ -12,6 +12,19 @@
  * lo que se puede recuperar de un enlace o de una búsqueda guardada. Quien lleve el foco a algo de otro paso
  * llama antes a window.verEnSuVista(elemento).
  */
+// Recién publicada una versión, el navegador puede juntar la página de antes, que guarda diez minutos, con los
+// scripts nuevos. Si la edición de la página no es la de este script, se recarga una vez: recargar pide la página al
+// servidor. Las dos marcas las escribe scripts/buscar-pubmed-pwa.mjs.
+(function () {
+  const EDICION = "a57201b103";
+  if (document.body.dataset.edicion === EDICION) return;
+  try {
+    if (sessionStorage.getItem("buscar-pubmed:recarga") === EDICION) return; // Ya se ha intentado
+    sessionStorage.setItem("buscar-pubmed:recarga", EDICION);
+  } catch { return; } // Sin poder apuntarlo, podría recargarse sin fin
+  location.reload();
+})();
+
 document.addEventListener("DOMContentLoaded", function () {
   "use strict";
 
@@ -40,12 +53,15 @@ document.addEventListener("DOMContentLoaded", function () {
     const suya = el?.closest?.("[data-vista-de]")?.dataset.vistaDe;
     if (suya && suya !== vistaActual()) irA(suya);
   };
+  // Al título del paso: lo que se ha pulsado puede haber desaparecido y, con el teclado, se sigue leyendo desde ahí
+  const TITULOS = { tema: "tituloTema", filtros: "tituloFiltros", resultado: "tituloResultado", mas: "ajustes" };
+  Object.values(TITULOS).forEach((id) => { $(id).tabIndex = -1; });
+  window.enfocarPaso = (vista) => $(TITULOS[vista]).focus({ preventScroll: true });
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-ir]");
     if (!b) return;
     irA(b.dataset.ir, { arriba: b.dataset.ir === vistaActual() }); // Pulsar la que ya está sube al principio
-    // «Siguiente» desaparece con su vista: sin esto, el teclado perdería el sitio
-    if (!pestanas.includes(b)) document.querySelector(`#vistas [data-ir="${b.dataset.ir}"]`).focus({ preventScroll: true });
+    if (e.detail === 0 || !pestanas.includes(b)) window.enfocarPaso(b.dataset.ir); // detail 0: con el teclado
   });
   $("vistasBanco").addEventListener("click", () => $("btn_banco").click());
   $("ajusteGuia").addEventListener("click", () => $("startTutorialBtn").click());
@@ -84,7 +100,7 @@ document.addEventListener("DOMContentLoaded", function () {
     $("resultadoVacio").hidden = !!texto.textContent;
     document.body.classList.toggle("sin-busqueda", !texto.textContent && !window.estadoBusqueda().activos.size);
     $("pasoTema").classList.toggle("hecho", !!caja.value.trim());
-    const conFiltros = window.estadoBusqueda().activos.size > 0;
+    const { activos, fecha, trending } = window.estadoBusqueda(), conFiltros = activos.size > 0 || !!fecha || trending; // Lo que cuenta #filterCount
     $("vistaFiltros").classList.toggle("hecho", conFiltros);
     $("quitarFiltros").hidden = !conFiltros;
     $("filtrosOpcional").hidden = conFiltros;
@@ -165,9 +181,10 @@ document.addEventListener("DOMContentLoaded", function () {
       antesDeBuscar = null;
     }
   }
-  // Vuelve a la búsqueda amplia sin perder el tema, la fecha ni el orden. Es un paso: con Atrás se recuperan
+  // Vuelve a la búsqueda amplia sin perder el tema ni el orden. Quita todo lo que cuenta el número que tiene al lado,
+  // también la fecha y Trending. Es un paso: con Atrás se recuperan
   $("quitarFiltros").addEventListener("click", () => {
-    window.aplicarBusqueda({ ...window.busquedaEnPantalla(), filtros: [], operadores: {}, huella: "" });
+    window.aplicarBusqueda({ ...window.busquedaEnPantalla(), filtros: [], fecha: "", trending: false, operadores: {}, huella: "" });
     buscador.focus({ preventScroll: true }); // Este botón desaparece
   });
   buscador.addEventListener("input", buscarFiltros);
@@ -234,7 +251,9 @@ document.addEventListener("DOMContentLoaded", function () {
     $("vistasFiltros").textContent = n;
     $("vistasFiltros").hidden = !n;
     // Con sus nombres: si la cifra cambia, se ve por qué sin salir de los filtros
-    const nombres = [...window.estadoBusqueda().activos].map(window.etiquetaFiltro).reverse().join(", ");
+    const { activos, fecha, trending } = window.estadoBusqueda();
+    const nombres = [...[...activos].map(window.etiquetaFiltro).reverse(), fecha && $("dateRange").selectedOptions[0].textContent.trim().toLowerCase(), trending && "Trending"]
+      .filter(Boolean).join(", ");
     $("barraFiltros").textContent = !$("filtrosNoAplicados").hidden ? "⚠ Falta un filtro"
       : n === 0 ? "Sin filtros" : (n === 1 ? "1 filtro" : `${n} filtros`) + (nombres ? ": " + nombres : "");
     const visible = ESTRECHA.matches && !escribiendo && vistaActual() !== "mas" && !document.body.classList.contains("sin-busqueda") && !principalALaVista()
