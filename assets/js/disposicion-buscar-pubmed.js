@@ -16,7 +16,7 @@
 // scripts nuevos. Si la edición de la página no es la de este script, se recarga una vez: recargar pide la página al
 // servidor. Las dos marcas las escribe scripts/buscar-pubmed-pwa.mjs.
 (function () {
-  const EDICION = "a57201b103";
+  const EDICION = "2750964574";
   if (document.body.dataset.edicion === EDICION) return;
   try {
     if (sessionStorage.getItem("buscar-pubmed:recarga") === EDICION) return; // Ya se ha intentado

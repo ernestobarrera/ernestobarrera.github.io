@@ -260,6 +260,16 @@ const casos = {
 
   async F_foco() {
     const page = await abrir({ alto: 768, hash: BUSQUEDA });
+    const perdidos = await page.evaluate(() => {
+      document.querySelectorAll('.grupo-plegar[aria-expanded="false"]').forEach((b) => b.click());
+      const mal = [...document.querySelectorAll('.filter-button')].filter((b) => {
+        b.scrollIntoView({ block: 'center', behavior: 'instant' });
+        return ['persistentSearchCountText', 'searchButton'].some((id) => { const r = document.getElementById(id).getBoundingClientRect(); return !r.height || r.top < 60 || r.bottom > innerHeight; });
+      }).map((b) => b.dataset.type ?? b.dataset.base);
+      scrollTo({ top: 0, behavior: 'instant' });
+      return mal;
+    });
+    comprobar('F24', perdidos.length === 0, `con cualquiera de los 107 filtros delante se ven la cifra y «Buscar» (${perdidos.slice(0, 4)})`);
     await page.selectOption('#dateRange', '1825');
     await page.evaluate(() => { document.getElementById('pasoResultado').scrollTop = 0; document.getElementById('fraseBusqueda').focus(); });
     const tapados = [];

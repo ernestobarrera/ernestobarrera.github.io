@@ -274,7 +274,8 @@ body[data-vista],
   grid-template:
     "tema resultado" auto
     "analisis resultado" auto
-    "filtros resultado" 1fr
+    "filtros resultado" auto
+    "mas resultado" 1fr
     / minmax(0, 1fr) minmax(320px, 400px);
   column-gap: 1.25rem;
   align-items: start;
@@ -302,6 +303,11 @@ body[data-vista],
 
 .paso.vista-filtros {
   grid-area: filtros;
+}
+
+.vista-mas {
+  grid-area: mas;
+  min-width: 0;
 }
 
 /* El resultado acompaña mientras se eligen filtros: la cifra cambia delante de quien los toca */
