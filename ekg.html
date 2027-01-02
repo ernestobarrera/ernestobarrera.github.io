@@ -35,7 +35,7 @@
         --borde-suave: #334155;
       }
       .ecg h1 {
-        margin: 1rem 0 0.5rem;
+        margin: 0 0 0.5rem;
         font-size: clamp(1.5rem, 4vw, 2rem);
         text-align: left;
       }
@@ -54,6 +54,7 @@
         margin-top: 1rem;
       }
       .ecg-barra {
+        margin-top: 1rem;
         display: flex;
         flex-wrap: wrap;
         align-items: end;
@@ -547,7 +548,7 @@
           background: #0b1222;
           font-size: 0.92rem;
         }
-        .ecg {
+        .main-container.ecg {
           padding-bottom: 4.5rem;
         }
       }
@@ -595,13 +596,13 @@
     <include src="header.html"></include>
 
     <main class="main-container ecg">
+      <div class="ecg-marco">
+        <div>
       <h1>Guía de interpretación de ECG</h1>
       <p class="ecg-intro">
         Lectura en orden, de la frecuencia al ST. Marque lo que ve: los hallazgos y el informe se
         escriben al lado. Ningún dato es obligatorio; lo que falte se indica, no se da por normal.
       </p>
-
-      <div class="ecg-marco">
         <form class="ecg-form" id="formulario" autocomplete="off">
           <div class="ecg-barra">
             <div class="ecg-campo">
@@ -736,7 +737,7 @@
             <div class="ecg-ops cartas anchas">
               <div class="ecg-op"><input type="radio" id="op21" name="bav" value="esa_bloq" /><label for="op21"><span data-lam="esa_bloq"></span><b>P adelantada</b><small>La P llega antes de tiempo: no es un bloqueo</small></label></div>
               <div class="ecg-op"><input type="radio" id="op22" name="bav" value="m1" /><label for="op22"><span data-lam="m1"></span><b>El PR se alarga</b><small>Mobitz I (Wenckebach)</small></label></div>
-              <div class="ecg-op"><input type="radio" id="op23" name="bav" value="m2" /><label for="op23"><span data-lam="m2"></span><b>Falla una suelta y el PR no cambia</b><small>Mobitz II</small></label></div>
+              <div class="ecg-op"><input type="radio" id="op23" name="bav" value="m2" /><label for="op23"><span data-lam="m2"></span><b>Falla una suelta y el PR no cambia</b><small>Mobitz II, con las P a ritmo estable</small></label></div>
               <div class="ecg-op"><input type="radio" id="op24" name="bav" value="dos_uno" /><label for="op24"><span data-lam="dos_uno"></span><b>Falla una de cada dos</b><small>Bloqueo 2:1: no distingue Mobitz I de II</small></label></div>
               <div class="ecg-op"><input type="radio" id="op25" name="bav" value="avanzado" /><label for="op25"><span data-lam="avanzado"></span><b>Fallan dos o más seguidas</b><small>Alguna sí conduce: bloqueo AV avanzado</small></label></div>
               <div class="ecg-op"><input type="radio" id="op26" name="bav" value="completo" /><label for="op26"><span data-lam="completo"></span><b>No conduce ninguna</b><small>Bloqueo AV completo</small></label></div>
@@ -941,7 +942,7 @@
             </div>
           <fieldset>
             <legend>Ondas T negativas</legend>
-            <p class="ecg-nota">aVR no cuenta: su T es siempre negativa.</p>
+            <p class="ecg-nota">aVR no cuenta: lo normal es que su T sea negativa.</p>
             <div class="ecg-ops deriv">
               <div class="ecg-op"><input type="checkbox" id="op67" name="t_neg" value="I" /><label for="op67">DI</label></div>
               <div class="ecg-op"><input type="checkbox" id="op68" name="t_neg" value="II" /><label for="op68">DII</label></div>
@@ -990,7 +991,7 @@
             <ul class="ecg-saber">
               <li><strong>Infarto posterior:</strong> descenso en V1–V3, más sospechoso si la T acaba positiva. Registre V7–V9: 0,5 mm o más de elevación, 1 mm o más en varones de menos de 40 años.</li>
               <li><strong>De Winter:</strong> descenso que asciende hasta una T alta y simétrica en precordiales.</li>
-              <li><strong>Sgarbossa modificado,</strong> con bloqueo de rama izquierda y también estudiado con marcapasos. Basta uno: elevación concordante de 1 mm o más; descenso concordante de 1 mm o más en V1–V3; elevación discordante de 1 mm o más que llega a la cuarta parte de la S.</li>
+              <li><strong>Sgarbossa modificado,</strong> con bloqueo de rama izquierda o ritmo de marcapasos ventricular. Basta uno: elevación concordante de 1 mm o más; descenso concordante de 1 mm o más en V1–V3; elevación discordante de 1 mm o más que llega a la cuarta parte de la S.</li>
               <li>Con sospecha clínica alta, un bloqueo de rama o un ritmo de marcapasos se manejan como una elevación del ST, aunque el bloqueo fuera conocido (ESC 2023).</li>
             </ul>
           </details>
@@ -1050,7 +1051,7 @@
               <div class="ecg-op"><input type="radio" id="op92" name="patron" value="brugada2" /><label for="op92"><span data-lam="brugada2"></span><b>Brugada tipo 2</b><small>V1–V2: silla de montar</small></label></div>
               <div class="ecg-op"><input type="radio" id="op93" name="patron" value="wellens" /><label for="op93"><span data-lam="wellens"></span><b>Wellens</b><small>V2–V3, ya sin dolor</small></label></div>
               <div class="ecg-op"><input type="radio" id="op94" name="patron" value="dewinter" /><label for="op94"><span data-lam="dewinter"></span><b>De Winter</b><small>Precordiales, con dolor</small></label></div>
-              <div class="ecg-op"><input type="radio" id="op95" name="patron" value="pericarditis" /><label for="op95"><span data-lam="pericarditis"></span><b>Pericarditis</b><small>Difuso, con PR descendido</small></label></div>
+              <div class="ecg-op"><input type="radio" id="op95" name="patron" value="pericarditis" /><label for="op95"><span data-lam="pericarditis"></span><b>Pericarditis</b><small>Al inicio: difuso, con PR descendido</small></label></div>
               <div class="ecg-op"><input type="radio" id="op96" name="patron" value="hiperk" /><label for="op96"><span data-lam="hiperk"></span><b>Hiperpotasemia</b><small>T picudas, QRS ancho</small></label></div>
               <div class="ecg-op"><input type="radio" id="op97" name="patron" value="wpw" /><label for="op97"><span data-lam="wpw"></span><b>Preexcitación</b><small>PR corto y onda delta</small></label></div>
             </div>
@@ -1077,6 +1078,7 @@
           </fieldset>
         </section>
         </form>
+        </div>
 
         <aside class="ecg-panel" id="panel" aria-label="Hallazgos e informe">
           <div class="ecg-rueda" id="rueda">
@@ -1839,13 +1841,12 @@
             .filter(([, x]) => x)
             .map(([n]) => n);
           // Un patrón que consiste en alterar el ST o la T no puede ir con ellos marcados como normales.
+          // Pericarditis e hiperpotasemia no están: pueden cursar con ST o T normales según la fase.
           const exige = {
             brugada1: ["ST", "T"],
             brugada2: ["ST"],
-            pericarditis: ["ST"],
             dewinter: ["ST", "T"],
             wellens: ["T"],
-            hiperk: ["T"],
           }[d.patron] || [];
           const incompatibles = [
             ["ST", d.st_normal],
@@ -1895,10 +1896,17 @@
               ),
               d.ritmo === "irregular" && preexcitacion
                 ? H(
-                    "Posible fibrilación auricular preexcitada: es una urgencia",
+                    `Posible ${d.p === "flutter" ? "flutter o " : ""}fibrilación auricular preexcitada: es una urgencia`,
                     "crit",
                     "fa_preexcitada",
-                    "Posible fibrilación auricular preexcitada"
+                    `Posible ${d.p === "flutter" ? "flutter o " : ""}fibrilación auricular preexcitada; no se descarta taquicardia ventricular`
+                  )
+                : d.ritmo === "irregular"
+                ? H(
+                    "Irregular y de QRS ancho: antes que un bloqueo de rama, valore fibrilación auricular preexcitada y taquicardia ventricular polimórfica",
+                    "crit",
+                    "ancha_irregular",
+                    "No se descartan fibrilación auricular preexcitada ni taquicardia ventricular"
                   )
                 : H(
                     "QRS ancho y rápido: valore taquicardia ventricular antes que bloqueo de rama",
@@ -2042,7 +2050,7 @@
               : d.conducen === "si" && !["no", "flutter"].includes(d.p)
               ? "Conducen todas las P"
               : null,
-            ancha: de("fa_preexcitada", "posible_tv"),
+            ancha: de("fa_preexcitada", "ancha_irregular", "posible_tv"),
             hemi: de("hbai")[0] || null,
             st: st.length ? st : d.st_normal ? ["ST sin desviaciones"] : [],
             t: t.length ? t : d.t_normal ? ["Ondas T normales"] : [],
@@ -2185,6 +2193,11 @@
             "se considera ventricular mientras no se demuestre otra cosa. Que la tolere bien no la descarta, y un infarto previo la hace más probable. Disociación AV, capturas y fusiones la apoyan; ver ondas P no prueba que sea sinusal.",
             "supra",
           ],
+          ancha_irregular: [
+            "taquicardia de QRS ancho con RR desiguales.",
+            "lo más frecuente es una fibrilación auricular con bloqueo de rama: un ECG previo con el mismo QRS lo apoya. Si los QRS cambian de anchura o va muy rápida, piense en preexcitación o en taquicardia ventricular polimórfica, que son urgencias.",
+            "supra",
+          ],
           fa_preexcitada: [
             "taquicardia irregular de QRS ancho con una preexcitación conocida.",
             "los QRS cambian de anchura de un latido a otro. Puede acabar en fibrilación ventricular, y los fármacos que frenan el nodo AV la empeoran.",
@@ -2246,8 +2259,8 @@
             "bradi",
           ],
           m2: [
-            "una P aislada no conduce y el PR es igual antes y después. Si falla una de cada dos, es un 2:1.",
-            "mida los dos PR con cuidado y compruebe que la P llega a su tiempo: adelantada sería una extrasístole auricular. Suele estar por debajo del nodo, a menudo con QRS ancho, y puede pasar a bloqueo completo.",
+            "una P aislada no conduce, con las P a ritmo estable y el PR igual antes y después. Si falla una de cada dos, es un 2:1.",
+            "mida los dos PR con cuidado, mire que el ritmo sinusal no se frene a la vez, como en un bloqueo vagal, y compruebe que la P llega a su tiempo: adelantada sería una extrasístole auricular. Suele estar por debajo del nodo, a menudo con QRS ancho, y puede pasar a bloqueo completo.",
             "bradi",
           ],
           dos_uno: [
@@ -2376,13 +2389,13 @@
             "sca",
           ],
           st_ancho: [
-            "con bloqueo de rama o marcapasos, el ST puede desplazarse sin isquemia.",
-            "Sgarbossa modificado, para bloqueo de rama izquierda y marcapasos: elevación concordante de 1 mm o más, descenso concordante de 1 mm o más en V1–V3, o elevación discordante de 1 mm o más que llega a la cuarta parte de la S. Que no se cumpla no descarta la oclusión.",
+            "con bloqueo de rama o ritmo de marcapasos, el ST puede desplazarse sin isquemia.",
+            "Sgarbossa modificado, para bloqueo de rama izquierda o ritmo de marcapasos ventricular: elevación concordante de 1 mm o más, descenso concordante de 1 mm o más en V1–V3, o elevación discordante de 1 mm o más que llega a la cuarta parte de la S. Que no se cumpla no descarta la oclusión.",
             "sca",
           ],
           t_neg: [
             "T negativa nueva, de más de 1 mm, en dos contiguas donde la R domina.",
-            "compare con un ECG previo. En aVR es siempre negativa; en DIII y V1 puede serlo sin enfermedad, y en V1–V3, en niños y algunos adultos jóvenes. Con dolor reciente ya cedido y T en V2–V3, piense en Wellens.",
+            "compare con un ECG previo. En aVR lo normal es que sea negativa; en DIII y V1 puede serlo sin enfermedad, y en V1–V3, en niños y algunos adultos jóvenes. Con dolor reciente ya cedido y T en V2–V3, piense en Wellens.",
             "infarto",
           ],
           t_picudas: [
@@ -2416,7 +2429,7 @@
             "ventricular",
           ],
           pericarditis: [
-            "elevación cóncava y difusa del ST con descenso del PR.",
+            "en la fase inicial, elevación cóncava y difusa del ST con descenso del PR. Después el ST se normaliza y la T puede invertirse.",
             "el descenso del ST solo es esperable en aVR y V1: en otra derivación, piense antes en infarto. El dolor que mejora al incorporarse y el roce la apoyan.",
             "repolarizacion",
           ],
@@ -2808,7 +2821,7 @@
             [{ der: "V1", s: 1.1, arriba: 11, abajo: 9, p: [0.25], pmm: 1, latidos: [[0.41, forma({ qrs: [[0, 0], [16, 1.5], [42, -5], [84, 4.5]], st: [4.5, 1], stms: 140, t: -3.2, sim: 2 })]] }]],
           brugada2: ["Brugada tipo 2", "ST en silla de montar: baja, se queda elevado y vuelve a subir en una T positiva.",
             [{ der: "V2", s: 1.1, arriba: 11, abajo: 9, p: [0.25], pmm: 1, latidos: [[0.41, forma({ qrs: [[0, 0], [16, 2], [44, -6], [84, 4.2], [130, 1.6]], st: [1.6, 1.4], stms: 50, t: 3 })]] }]],
-          pericarditis: ["Pericarditis", "En DII: ST cóncavo y descenso del PR. En el ECG completo aparece en casi todas las derivaciones.",
+          pericarditis: ["Pericarditis", "En DII: ST cóncavo y descenso del PR. Es la fase inicial, que suele verse en muchas derivaciones.",
             [{ der: "DII", s: 1.1, ...A, abajo: 7, p: [0.22], base: (m) => (m > 320 && m < 410 ? -0.9 : 0), latidos: [[0.41, forma({ qrs: [[0, -0.9], [14, -1.4], [40, 9], [66, 1.4], [80, 1.6]], st: [1.6, 2.6], conc: true, stms: 110, t: 2.6 })]] }]],
           wellens: ["Wellens, tipos A y B", "A: la T sube y luego baja. B: T negativa, profunda y simétrica. En V2–V3 y ya sin dolor.",
             [{ der: "V2 A", s: 1, arriba: 11, abajo: 10, p: [0.15], pmm: 1, latidos: [[0.31, forma({ qrs: [[0, 0], [22, 3.5], [55, -6], [84, 0.4]], st: [0.4, 0.8], t: 3, bif: true, tms: 240 })]] },

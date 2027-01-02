@@ -208,9 +208,13 @@ ok('Q normal y patológica', ninguno({ q_normal: true, q: ['II'] }));
 ok('ST elevado y descendido en la misma', ninguno({ fc: 70, st_elev: ['V2'], st_dep: ['V2'] }));
 ok('dato imposible', ninguno({ fc: 900, pr: 4 }));
 ok('dato ilegible', ninguno({ fc: 70, ilegibles: ['PR'] }));
-for (const [patron, normal] of [['dewinter', 'st_normal'], ['dewinter', 't_normal'], ['wellens', 't_normal'], ['pericarditis', 'st_normal'], ['brugada1', 'st_normal'], ['brugada2', 'st_normal'], ['hiperk', 't_normal']])
+for (const [patron, normal] of [['dewinter', 'st_normal'], ['dewinter', 't_normal'], ['wellens', 't_normal'], ['brugada1', 'st_normal'], ['brugada2', 'st_normal']])
   ok(`${patron} con ${normal}`, ninguno({ patron, [normal]: true }) && critico(ver({ patron, [normal]: true }), /marcado como normal/));
 ok('Wellens con ST normal sí', !ninguno({ patron: 'wellens', st_normal: true }));
+ok('hiperpotasemia con T normales: el informe sale', /hiperpotasemia/.test(informes({ patron: 'hiperk', t_normal: true, fc: 42, qrs: 4 })[0]));
+ok('pericarditis con ST ya normal: el informe sale', /pericarditis/.test(informes({ patron: 'pericarditis', st_normal: true })[0]));
+ok('irregular y ancha sin WPW también nombra la preexcitación', informes({ fc: 220, ritmo: 'irregular', p: 'no', qrs: 4 }).every((t) => /preexcitada/.test(t) && /taquicardia ventricular/.test(t)));
+ok('flutter con WPW: alternativas, no contradicción', /Posible flutter o fibrilación auricular preexcitada/.test(informes({ fc: 220, ritmo: 'irregular', p: 'flutter', qrs: 4, patron: 'wpw' })[0]));
 igual('solo el QT', informes({ qt: 15 })[0], 'ECG: QT 600 ms, sin frecuencia para el QTc.');
 igual('solo un voltaje normal', informes({ s_v1: 10, r_v5v6: 10 })[0], 'ECG: Sokolow-Lyon negativo (20 mm).');
 igual('taquicardia de QRS ancho con P: no es «ritmo sinusal»', informes({ fc: 180, ritmo: 'regular', p: 'si', qrs: 4 })[0], 'ECG: ondas P sinusales, frecuencia ventricular 180 lpm (taquicardia con QRS ancho). No se descarta taquicardia ventricular. QRS 160 ms (ancho).');
