@@ -299,7 +299,12 @@ Object.assign(casos, {
     await p.click('#temaRapido');
     const despues = await tema(), rotulo = await p.getAttribute('#temaRapido', 'aria-label');
     await t.cargar();
-    const cabe = await p.evaluate(() => { const h = document.querySelector('.main-title'); return h.scrollWidth <= h.clientWidth; });
+    // También con letra ancha: la de Linux y la de quien la amplía en el teléfono no son la de Windows
+    const cabe = await p.evaluate(() => ['', 'Verdana, "DejaVu Sans", sans-serif'].every((letra) => {
+      const h = document.querySelector('.main-title'), barra = document.querySelector('.app-cabecera');
+      h.style.fontFamily = letra;
+      return h.scrollWidth <= h.clientWidth && barra.offsetHeight <= 64;
+    }));
     comprobar('I5', antes === 'oscuro' && despues === 'claro' && /oscuro/.test(rotulo) && await tema() === 'claro' && cabe, 'el tema cambia de un toque en la cabecera del teléfono y se recuerda; a 320 px el nombre cabe');
     await t.cerrar();
   },

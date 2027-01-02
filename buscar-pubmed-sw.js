@@ -12,11 +12,11 @@
 // `CONTRATO:` el prefijo 'buscar-pubmed-sw-' es la frontera con las otras apps, que comparten Cache Storage.
 
 // <nucleo>
-const VERSION = '5a03e7d2789c';
+const VERSION = 'ec073645e5d5';
 const PROPIOS = [
-  { url: '/buscar-pubmed.html', sha256: '9b130e6dae2c7e58b46b2fa9454698565831224e16f0854f7c40839470bba053' },
+  { url: '/buscar-pubmed.html', sha256: '96695be89cdce3fcd7e6ad8e2c96840c22f7a4c42fcff45dcf46ce10eee03602' },
   { url: '/assets/buscar-pubmed/tema-buscar-pubmed.2b5d97af28.js', sha256: '2b5d97af28036748919d1af9e3f32387ab84a707d1f2530367319391c8e91dc2' },
-  { url: '/assets/buscar-pubmed/buscar-pubmed.eb08f4defb.css', sha256: 'eb08f4defbb381ebcdeab2387d4439d57ff4cea12dc4b33336c22647d85fb988' },
+  { url: '/assets/buscar-pubmed/buscar-pubmed.27d74fe43e.css', sha256: '27d74fe43e702652ebc29190020973efdd5f38333a2f04929c636325ddee72bd' },
   { url: '/assets/buscar-pubmed/analisis-buscar-pubmed.b66fc4055c.css', sha256: 'b66fc4055c7a431e59fc0b36f66acb5edc9d0bea9f4848de045afbfc6acfaed1' },
   { url: '/assets/buscar-pubmed/enlace-buscar-pubmed.533025efa1.js', sha256: '533025efa1e9df509db3128d80bcdc02b1189d9b1facdfe66f79744dd13f57cb' },
   { url: '/assets/buscar-pubmed/idioma-buscar-pubmed.c6ab74c704.js', sha256: 'c6ab74c70474c5c4abf54db063ffb234ee86f1af462857c5cf6f03c31b5e18a1' },

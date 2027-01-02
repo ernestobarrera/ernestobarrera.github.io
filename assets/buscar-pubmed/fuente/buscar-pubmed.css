@@ -2170,9 +2170,10 @@ button[data-texto]::after {
   }
 }
 
-@media (max-width: 350px) {
-  .app-icono {
-    display: none; /* Deja sitio al nombre */
+@media (max-width: 420px) {
+  .main-title {
+    line-height: 1.15;
+    white-space: normal; /* Con letra ancha o ampliada, el nombre pasa a dos líneas en vez de cortarse */
   }
 }
 
