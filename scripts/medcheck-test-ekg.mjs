@@ -208,12 +208,21 @@ ok('Q normal y patológica', ninguno({ q_normal: true, q: ['II'] }));
 ok('ST elevado y descendido en la misma', ninguno({ fc: 70, st_elev: ['V2'], st_dep: ['V2'] }));
 ok('dato imposible', ninguno({ fc: 900, pr: 4 }));
 ok('dato ilegible', ninguno({ fc: 70, ilegibles: ['PR'] }));
+for (const [patron, normal] of [['dewinter', 'st_normal'], ['dewinter', 't_normal'], ['wellens', 't_normal'], ['pericarditis', 'st_normal'], ['brugada1', 'st_normal'], ['brugada2', 'st_normal'], ['hiperk', 't_normal']])
+  ok(`${patron} con ${normal}`, ninguno({ patron, [normal]: true }) && critico(ver({ patron, [normal]: true }), /marcado como normal/));
+ok('Wellens con ST normal sí', !ninguno({ patron: 'wellens', st_normal: true }));
+igual('solo el QT', informes({ qt: 15 })[0], 'ECG: QT 600 ms, sin frecuencia para el QTc.');
+igual('solo un voltaje normal', informes({ s_v1: 10, r_v5v6: 10 })[0], 'ECG: Sokolow-Lyon negativo (20 mm).');
+igual('taquicardia de QRS ancho con P: no es «ritmo sinusal»', informes({ fc: 180, ritmo: 'regular', p: 'si', qrs: 4 })[0], 'ECG: ondas P sinusales, frecuencia ventricular 180 lpm (taquicardia con QRS ancho). No se descarta taquicardia ventricular. QRS 160 ms (ancho).');
+ok('la FA preexcitada llega a los tres informes', informes({ fc: 220, ritmo: 'irregular', p: 'no', qrs: 4, patron: 'wpw' }).every((t) => /fibrilación auricular preexcitada/.test(t)));
+ok('el posible infarto posterior llega a los tres informes', informes({ st_dep: ['V2'] }).every((t) => /infarto posterior/.test(t)));
+ok('Q aislada en V2 recuerda su criterio propio', dice(ver({ q: ['V2'] }), /basta una/));
 ok('menor de 18 años', ninguno({ edad: '0', fc: 70 }));
 
 // --- El informe no pierde hallazgos ni afirma lo que no se ha marcado ---
 const plano = (t) => t.replace(/[−–—]/g, '-').replace(/≈ ?/g, 'aprox. ').replace(/≥/g, '>=').replace(/′/g, "'");
 // Consejos: salen en pantalla y en el ampliado, no en el breve.
-const SOLO_CONSEJO = ['st_derecho', 'posterior', 'tronco', 'st_ancho', 'escape_rapido'];
+const SOLO_CONSEJO = ['st_derecho', 'st_ancho', 'escape_rapido'];
 const CP1252 = /^[\x0a\x20-\x7e\xa0-\xff€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•˜™š›œžŸ]*$/;
 let semilla = 7;
 const azar = () => (semilla = (semilla * 48271) % 2147483647) / 2147483647;
@@ -241,6 +250,9 @@ for (let i = 0; i < 20000; i++) {
     if (!h.b && !ampliado.includes(plano(h.t))) ok(`caso ${i}: el ampliado pierde «${h.t}»`, false, ampliado);
     if (!docente.includes(plano(h.t).replace(/\.$/, ''))) { if (EKG.DOCENCIA[h.c] && r.hallazgos.filter((x) => x.c === h.c).length === 1) ok(`caso ${i}: el docente pierde «${h.t}»`, false); }
   }
+  if (d.qt && !/QTc? \d/.test(breve)) ok(`caso ${i}: el breve pierde el QT`, false, breve);
+  if (r.ancho && d.fc > 100 && (/ritmo sinusal/i.test(breve) || !/taquicardia ventricular|preexcitada/.test(breve))) ok(`caso ${i}: taquicardia de QRS ancho tranquilizadora`, false, breve);
+  if (/^ECG: ?$/.test(breve) || (!!breve !== !!ampliado)) ok(`caso ${i}: informe vacío`, false, [breve, ampliado]);
   if (/sin desviaciones/.test(breve) !== (d.st_normal)) ok(`caso ${i}: ST normal sin marcarlo`, false, breve);
   if (/T normales/.test(breve) !== d.t_normal) ok(`caso ${i}: T normales sin marcarlo`, false, breve);
   if (/sin hallazgos|límites normales|ECG normal/i.test(breve + ampliado)) ok(`caso ${i}: conclusión de normalidad`, false, breve);
@@ -252,8 +264,8 @@ for (let i = 0; i < 20000; i++) {
   if (vuelta.malos.length || EKG.informe_ampliado(vuelta.d, EKG.evaluar(vuelta.d)) !== ampliado) ok(`caso ${i}: el enlace no conserva los datos`, false, EKG.escribir_enlace(d));
 }
 ok('20.000 combinaciones recorridas', true);
-// «errores», «contradiccion» y «edad» no llevan explicación: bloquean el informe.
-const sin_doc = [...vistas].filter((c) => !EKG.DOCENCIA[c] && !['errores', 'contradiccion', 'edad'].includes(c));
+// «errores», «contradiccion» y «edad» bloquean el informe; la de «fc_ancha» va en el aviso que la acompaña.
+const sin_doc = [...vistas].filter((c) => !EKG.DOCENCIA[c] && !['errores', 'contradiccion', 'edad', 'fc_ancha'].includes(c));
 igual('todo hallazgo tiene su explicación docente', sin_doc, []);
 for (const [c, [criterio, comprobar, f]] of Object.entries(EKG.DOCENCIA))
   ok(`docencia «${c}» completa`, criterio && comprobar && (f === null || EKG.FUENTES[f]));
@@ -270,13 +282,13 @@ const CASOS = [
   ['#v=1&sx=f&ed=40&fc=96&rt=i&p=n&qrs=88',
     'ECG: fibrilación auricular (probable) a 96 lpm. QRS 88 ms.'],
   ['#v=1&fc=170&rt=r&p=n&qrs=160&eje=-120',
-    'ECG: ritmo regular sin ondas P claras a 170 lpm (taquicardia con QRS ancho). QRS 160 ms (ancho), eje con desviación extrema (-120°).'],
+    'ECG: ritmo regular sin ondas P claras a 170 lpm (taquicardia con QRS ancho). No se descarta taquicardia ventricular. QRS 160 ms (ancho), eje con desviación extrema (-120°).'],
   ['#v=1&fc=36&rt=r&p=s&pc=n&av=3&qrs=140&v1=s&v6=r',
     'ECG: ondas P sinusales, frecuencia ventricular 36 lpm (bradicardia). Bloqueo AV completo. QRS 140 ms con morfología de bloqueo de rama izquierda.'],
   ['#v=1&fc=64&p=s&pr=230&pc=s',
     'ECG: ritmo sinusal a 64 lpm. Bloqueo AV de 1.er grado. PR 230 ms (prolongado).'],
   ['#v=1&fc=64&ste=II,III,aVF&std=V2,V3&prev=n',
-    'ECG: frecuencia 64 lpm. Elevación del ST en DII, DIII, aVF (inferior). Descenso del ST en V2, V3. Sin ECG previo para comparar.'],
+    'ECG: frecuencia 64 lpm. Elevación del ST en DII, DIII, aVF (inferior). Descenso del ST en V2, V3. El descenso en V2, V3 puede corresponder a un infarto posterior. Sin ECG previo para comparar.'],
   ['#v=1&qrs=140&v1=rsr&v6=s&eje=-60&qravl=1&rsinf=1',
     'ECG: QRS 140 ms con morfología de bloqueo de rama derecha, eje desviado a la izquierda (-60°). Compatible con bloqueo bifascicular: rama derecha y hemibloqueo anterior izquierdo.'],
   ['#v=1&sx=m&sv1=18&rv5=23&pt=wellens&tneg=V2,V3',

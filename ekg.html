@@ -143,6 +143,7 @@
         display: none;
       }
       .ecg-campo {
+        min-width: 0;
         margin-bottom: 0.9rem;
       }
       .ecg-campo .ecg-res {
@@ -178,6 +179,9 @@
       .ecg-ops.cartas {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+      }
+      .ecg-ops.anchas {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
       }
       .ecg-ops.deriv {
         display: grid;
@@ -551,7 +555,7 @@
         .ecg-eje {
           grid-template-columns: minmax(0, 1fr);
         }
-        .ecg-ops.cartas {
+        .ecg-ops.cartas:not(.anchas) {
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
       }
@@ -729,12 +733,12 @@
           </fieldset>
           <fieldset id="caja_tipo_bav">
             <legend>¿Qué ocurre alrededor de la P que no conduce?</legend>
-            <div class="ecg-ops cartas">
+            <div class="ecg-ops cartas anchas">
               <div class="ecg-op"><input type="radio" id="op21" name="bav" value="esa_bloq" /><label for="op21"><span data-lam="esa_bloq"></span><b>P adelantada</b><small>La P llega antes de tiempo: no es un bloqueo</small></label></div>
               <div class="ecg-op"><input type="radio" id="op22" name="bav" value="m1" /><label for="op22"><span data-lam="m1"></span><b>El PR se alarga</b><small>Mobitz I (Wenckebach)</small></label></div>
-              <div class="ecg-op"><input type="radio" id="op23" name="bav" value="m2" /><label for="op23"><span data-lam="m2"></span><b>El PR no cambia</b><small>Mobitz II</small></label></div>
+              <div class="ecg-op"><input type="radio" id="op23" name="bav" value="m2" /><label for="op23"><span data-lam="m2"></span><b>Falla una suelta y el PR no cambia</b><small>Mobitz II</small></label></div>
               <div class="ecg-op"><input type="radio" id="op24" name="bav" value="dos_uno" /><label for="op24"><span data-lam="dos_uno"></span><b>Falla una de cada dos</b><small>Bloqueo 2:1: no distingue Mobitz I de II</small></label></div>
-              <div class="ecg-op"><input type="radio" id="op25" name="bav" value="avanzado" /><label for="op25"><span data-lam="avanzado"></span><b>Fallan dos o más seguidas</b><small>Bloqueo AV avanzado</small></label></div>
+              <div class="ecg-op"><input type="radio" id="op25" name="bav" value="avanzado" /><label for="op25"><span data-lam="avanzado"></span><b>Fallan dos o más seguidas</b><small>Alguna sí conduce: bloqueo AV avanzado</small></label></div>
               <div class="ecg-op"><input type="radio" id="op26" name="bav" value="completo" /><label for="op26"><span data-lam="completo"></span><b>No conduce ninguna</b><small>Bloqueo AV completo</small></label></div>
             </div>
           </fieldset>
@@ -915,7 +919,7 @@
           </fieldset>
           <fieldset>
             <legend>Descenso del ST</legend>
-            <p class="ecg-nota">Significativo desde 0,5 mm en dos contiguas.</p>
+            <p class="ecg-nota">Horizontal o descendente, de 0,5 mm o más en dos contiguas.</p>
             <div class="ecg-ops deriv">
               <div class="ecg-op"><input type="checkbox" id="op54" name="st_dep" value="I" /><label for="op54">DI</label></div>
               <div class="ecg-op"><input type="checkbox" id="op55" name="st_dep" value="II" /><label for="op55">DII</label></div>
@@ -961,7 +965,7 @@
             </div>
           <fieldset>
             <legend>Ondas Q patológicas</legend>
-            <p class="ecg-nota">30 ms o más y 1 mm o más de profundidad, o QS, en dos contiguas. En V2–V3, más de 20 ms o QS.</p>
+            <p class="ecg-nota">30 ms o más y 1 mm o más de profundidad, o QS, en dos contiguas. En V2–V3 basta una de más de 20 ms, o QS.</p>
             <div class="ecg-ops deriv">
               <div class="ecg-op"><input type="checkbox" id="op80" name="q" value="I" /><label for="op80">DI</label></div>
               <div class="ecg-op"><input type="checkbox" id="op81" name="q" value="II" /><label for="op81">DII</label></div>
@@ -1528,7 +1532,8 @@
                       : ""
                   }`,
                   "crit",
-                  "posterior"
+                  "posterior",
+                  `El descenso en ${deriv(ant)} puede corresponder a un infarto posterior`
                 )
               )
             );
@@ -1538,7 +1543,8 @@
                 H(
                   "Descenso del ST en 6 o más derivaciones con elevación en aVR o V1: compruebe si es ≥ 1 mm en al menos 6, porque sugeriría isquemia multivaso o de tronco",
                   "crit",
-                  "tronco"
+                  "tronco",
+                  "Descenso en 6 o más derivaciones con elevación en aVR o V1"
                 )
               )
             );
@@ -1577,7 +1583,9 @@
             h.push(
               H(
                 `${b} marcada${
-                  qs.every((x) => x === "III" || x === "V1")
+                  qs.some((x) => x === "V2" || x === "V3")
+                    ? ": en V2–V3 basta una, si dura más de 20 ms o es QS"
+                    : qs.every((x) => x === "III" || x === "V1")
                     ? ": aislada en DIII o V1 puede ser normal"
                     : ""
                 }`,
@@ -1605,7 +1613,7 @@
         }
 
         // b: cómo se nombra el ritmo en el informe. Solo es hallazgo lo que se aparta de «ritmo sinusal».
-        function ritmo(d) {
+        function ritmo(d, ancha) {
           const de = (b, c) => ({ b, c, hallazgo: !!c });
           if (d.p === "flutter")
             return de(
@@ -1619,18 +1627,20 @@
                 : d.ecto === "esa"
                 ? " por extrasístoles supraventriculares"
                 : "";
-            return de(`${d.p === "si" ? "ritmo sinusal con " : ""}${d.ritmo}${por}`, "ectopia");
+            return de(`${d.p === "si" ? (ancha ? "ondas P sinusales con " : "ritmo sinusal con ") : ""}${d.ritmo}${por}`, "ectopia");
           }
           if (d.ritmo === "irregular") {
             if (d.p === "no") return de("fibrilación auricular (probable)", "fa");
-            if (d.p === "si" && d.conducen === "no" && d.bav && d.bav !== "esa_bloq")
+            if (d.p === "si" && (ancha || (d.conducen === "no" && d.bav && d.bav !== "esa_bloq")))
               return de("ondas P sinusales", null);
             if (d.p === "si") return de("ritmo irregular con ondas P sinusales", "irregular_p");
             return de("ritmo irregular", "irregular");
           }
           if (d.p === "no")
             return de(`${d.ritmo ? "ritmo regular " : ""}sin ondas P claras`, "sin_p");
-          if (d.p === "si" && d.conducen === "no" && d.bav !== "esa_bloq")
+          // Ver P sinusales no prueba que lleguen al ventrículo: ni con un bloqueo AV, ni en una
+          // taquicardia de QRS ancho, donde «ritmo sinusal» taparía una taquicardia ventricular.
+          if (d.p === "si" && (ancha || (d.conducen === "no" && d.bav !== "esa_bloq")))
             return de("ondas P sinusales", null);
           if (d.p === "si") return de("ritmo sinusal", null);
           return d.ritmo ? de("ritmo regular", null) : null;
@@ -1710,7 +1720,6 @@
             qt: intervalo("qt", d.qt, d),
             qtc: null,
             eje: eje(d),
-            ritmo: ritmo(d),
             sokolow: sokolow(d.s_v1, d.r_v5v6),
             cornell: cornell(d.r_avl, d.s_v3, d.sexo),
           };
@@ -1719,6 +1728,7 @@
           const fc = r.fc?.fc ?? null;
           const preexcitacion = d.patron === "wpw";
           r.ancho = ancho;
+          r.ritmo = ritmo(d, ancho && r.fc?.lpm > 100);
           r.bav = bloqueo_av(d, r.pr?.ms ?? null);
           // Con pausas o ritmo irregular, un solo RR no sirve para corregir el QT.
           const irregular =
@@ -1828,6 +1838,29 @@
           ]
             .filter(([, x]) => x)
             .map(([n]) => n);
+          // Un patrón que consiste en alterar el ST o la T no puede ir con ellos marcados como normales.
+          const exige = {
+            brugada1: ["ST", "T"],
+            brugada2: ["ST"],
+            pericarditis: ["ST"],
+            dewinter: ["ST", "T"],
+            wellens: ["T"],
+            hiperk: ["T"],
+          }[d.patron] || [];
+          const incompatibles = [
+            ["ST", d.st_normal],
+            ["T", d.t_normal],
+          ]
+            .filter(([n, x]) => x && exige.includes(n))
+            .map(([n]) => n);
+          if (incompatibles.length)
+            h.push(
+              H(
+                `${PATRONES[d.patron][0]}, pero ha marcado como normal: ${lista(incompatibles)}`,
+                "crit",
+                "contradiccion"
+              )
+            );
           if (contradicciones.length)
             h.push(
               H(
@@ -1855,15 +1888,24 @@
           if (lpm > 100 && ancho)
             h.push(
               H(
-                `Taquicardia con QRS ancho (${lpm} lpm): ${
-                  d.ritmo === "irregular" && preexcitacion
-                    ? "posible fibrilación auricular preexcitada"
-                    : "valore taquicardia ventricular antes que bloqueo de rama"
-                }`,
+                `Taquicardia con QRS ancho (${lpm} lpm)`,
                 "crit",
                 "fc_ancha",
                 r.frase_fc
-              )
+              ),
+              d.ritmo === "irregular" && preexcitacion
+                ? H(
+                    "Posible fibrilación auricular preexcitada: es una urgencia",
+                    "crit",
+                    "fa_preexcitada",
+                    "Posible fibrilación auricular preexcitada"
+                  )
+                : H(
+                    "QRS ancho y rápido: valore taquicardia ventricular antes que bloqueo de rama",
+                    "crit",
+                    "posible_tv",
+                    "No se descarta taquicardia ventricular"
+                  )
             );
           else if (lpm > 100) h.push(H(`Taquicardia (${lpm} lpm)`, "warn", "fc_rapida", r.frase_fc));
           if (r.ritmo?.hallazgo)
@@ -1961,6 +2003,8 @@
             ? `Corrija antes: ${lista(errores)}.`
             : contradicciones.length || ambas
             ? `Aclare antes: ${lista([...contradicciones, ...(ambas && !contradicciones.includes("ST") ? ["ST"] : [])])}, marcado de dos formas.`
+            : incompatibles.length
+            ? `Aclare antes: el patrón marcado altera ${incompatibles.length > 1 ? "el ST y la T, marcados" : incompatibles[0] === "ST" ? "el ST, marcado" : "la T, marcada"} como normal.`
             : r.edad
             ? "No hay informe en menores de 18 años: los umbrales son de adulto."
             : "";
@@ -1988,8 +2032,8 @@
 
         function partes(d, r) {
           const de = (...claves) =>
-            r.hallazgos.filter((x) => x.b && claves.includes(x.c)).map((x) => x.b);
-          const st = de("st_elev", "st_suelta", "st_dep");
+            claves.flatMap((c) => r.hallazgos.filter((x) => x.b && x.c === c).map((x) => x.b));
+          const st = de("st_elev", "st_suelta", "st_dep", "posterior", "tronco");
           const t = de("t_neg", "t_picudas");
           const q = de("q", "q_suelta");
           return {
@@ -1998,11 +2042,17 @@
               : d.conducen === "si" && !["no", "flutter"].includes(d.p)
               ? "Conducen todas las P"
               : null,
+            ancha: de("fa_preexcitada", "posible_tv"),
             hemi: de("hbai")[0] || null,
             st: st.length ? st : d.st_normal ? ["ST sin desviaciones"] : [],
             t: t.length ? t : d.t_normal ? ["Ondas T normales"] : [],
             q: q.length ? q : d.q_normal ? ["Sin ondas Q patológicas"] : [],
-            voltaje: de("voltaje"),
+            voltaje: [
+              ...de("voltaje"),
+              ...[["Sokolow-Lyon", r.sokolow], ["Cornell", r.cornell]]
+                .filter(([, x]) => x?.suma && x.positivo === false)
+                .map(([n, x]) => `${n} negativo (${String(x.suma).replace(".", ",")} mm)`),
+            ],
             patron: de(...Object.keys(PATRONES))[0] || null,
             previo: PREVIO[d.previo] || null,
           };
@@ -2027,21 +2077,22 @@
         }
 
         const punto = (x) => `${x.replace(/\.$/, "")}.`;
-        const vacio = (d, r) => sin_registrar(d, r).length === 10 && !r.hallazgos.length;
 
         // Breve: describe lo registrado en el orden de lectura. Nunca resume con un «normal».
         function informe_breve(d, r) {
-          if (r.bloqueo || vacio(d, r)) return "";
+          if (r.bloqueo) return "";
           const p = partes(d, r);
           const cabeza = r.ritmo
             ? `${r.ritmo.b}${r.frase_fc ? `${r.ritmo.b === "ondas P sinusales" ? ", frecuencia ventricular" : " a"} ${r.frase_fc}` : ""}`
             : r.frase_fc
             ? `frecuencia ${r.frase_fc}`
             : "";
-          const medidas = [r.frase_pr, r.frase_qrs, r.qtc?.frase, r.frase_eje].filter(Boolean).join(", ");
+          const qt = r.qtc?.frase || (r.qt?.ms && `QT ${r.qt.ms} ms, sin frecuencia para el QTc`);
+          const medidas = [r.frase_pr, r.frase_qrs, qt, r.frase_eje].filter(Boolean).join(", ");
           const frases = [
             cabeza,
             r.bav?.b,
+            ...p.ancha,
             medidas,
             p.hemi,
             ...p.st,
@@ -2051,6 +2102,7 @@
             p.patron,
             p.previo,
           ].filter(Boolean);
+          if (!frases.length) return "";
           return plano(
             `ECG: ${frases.map((x, i) => punto(i ? mayuscula(x) : x)).join(" ")}`
           );
@@ -2060,7 +2112,7 @@
         const EDAD = { 0: "menor de 18 años", 18: "18 a 34 años", 35: "35 a 39 años", 40: "40 años o más" };
 
         function informe_ampliado(d, r) {
-          if (r.bloqueo || vacio(d, r)) return "";
+          if (!informe_breve(d, r)) return "";
           const p = partes(d, r);
           const mm = (x) => String(x).replace(".", ",");
           const volt = (n, x) =>
@@ -2081,6 +2133,7 @@
               fila("Límites aplicados", contexto),
               fila("Ritmo", r.ritmo?.b.replace(/^ritmo /, "")),
               fila("Frecuencia", r.frase_fc && `${r.frase_fc}${r.fc.metodo === "entrada directa" ? "" : `, por ${r.fc.metodo}`}`),
+              fila("Taquicardia con QRS ancho", p.ancha.join(". ")),
               fila("PR", r.frase_pr && `${r.frase_pr.replace(/^PR /, "")}. Referencia: 120 a 200 ms`),
               fila("Conducción AV", p.bav && p.bav.replace(/^Conducen/, "conducen")),
               fila("QRS", r.frase_qrs && `${r.frase_qrs.replace(/^QRS /, "")}. Ancho desde 120 ms`),
@@ -2127,14 +2180,19 @@
             "con QRS estrecho y RR regular, cerca de 150 lpm, piense en un flutter con conducción 2:1: la segunda onda se esconde en el QRS o en la T. Una taquicardia sinusal tiene una causa que buscar.",
             "supra",
           ],
-          fc_ancha: [
+          posible_tv: [
             "más de 100 lpm con QRS de 120 ms o más.",
-            "se considera ventricular mientras no se demuestre otra cosa. Que la tolere bien no la descarta, y un infarto previo la hace más probable. Disociación AV, capturas y fusiones la apoyan.",
+            "se considera ventricular mientras no se demuestre otra cosa. Que la tolere bien no la descarta, y un infarto previo la hace más probable. Disociación AV, capturas y fusiones la apoyan; ver ondas P no prueba que sea sinusal.",
+            "supra",
+          ],
+          fa_preexcitada: [
+            "taquicardia irregular de QRS ancho con una preexcitación conocida.",
+            "los QRS cambian de anchura de un latido a otro. Puede acabar en fibrilación ventricular, y los fármacos que frenan el nodo AV la empeoran.",
             "supra",
           ],
           fa: [
             "RR irregulares, sin un patrón que se repita y sin ondas P visibles.",
-            "temblor y artefactos la imitan, y extrasístoles auriculares frecuentes también: busque P en todas las derivaciones. El diagnóstico exige verla en un ECG de 12 derivaciones, o en una tira de 30 s o más.",
+            "temblor y artefactos la imitan, y extrasístoles auriculares frecuentes también: busque P en todas las derivaciones. Se confirma en un ECG que un médico pueda interpretar. En los registros ambulatorios no hay una duración mínima fijada: depende del contexto, y 30 s o más ya merecen valoración.",
             "fa",
           ],
           flutter: [
@@ -2188,7 +2246,7 @@
             "bradi",
           ],
           m2: [
-            "una P no conduce y el PR es igual antes y después.",
+            "una P aislada no conduce y el PR es igual antes y después. Si falla una de cada dos, es un 2:1.",
             "mida los dos PR con cuidado y compruebe que la P llega a su tiempo: adelantada sería una extrasístole auricular. Suele estar por debajo del nodo, a menudo con QRS ancho, y puede pasar a bloqueo completo.",
             "bradi",
           ],
@@ -2203,8 +2261,8 @@
             "bradi",
           ],
           completo: [
-            "ninguna P conduce: P y QRS son regulares por separado, con más P que QRS.",
-            "si hay más QRS que P, es disociación por un ritmo ventricular o de la unión acelerado, no bloqueo. QRS estrecho orienta a escape de la unión; ancho, a escape más bajo y menos estable.",
+            "ninguna P conduce: P y QRS van cada uno a su ritmo, por lo general con más P que QRS.",
+            "si hay más QRS que P, puede ser una disociación por un ritmo acelerado, sin bloqueo: busque en una tira larga si alguna P captura el ventrículo. QRS estrecho orienta a escape de la unión; ancho, a escape más bajo y menos estable.",
             "bradi",
           ],
           esa_bloq: [
@@ -2289,7 +2347,7 @@
           ],
           st_elev: [
             "elevación en dos o más derivaciones contiguas, medida en el punto J: 1 mm o más, salvo en V2–V3, donde el límite depende del sexo y la edad.",
-            "busque descenso en las derivaciones opuestas, que apoya la oclusión coronaria, y compare con un ECG previo. Con síntomas compatibles, la decisión no espera a la troponina. Pericarditis, repolarización precoz, hipertrofia y bloqueo de rama izquierda también elevan el ST.",
+            "los límites valen para una elevación nueva, con síntomas compatibles y sin hipertrofia izquierda ni bloqueo de rama izquierda. El descenso en las derivaciones opuestas apoya la oclusión coronaria, y la decisión no espera a la troponina. Pericarditis y repolarización precoz también elevan el ST.",
             "sca",
           ],
           st_suelta: [
@@ -2299,18 +2357,18 @@
           ],
           st_derecho: [
             "una elevación inferior puede acompañarse de infarto del ventrículo derecho.",
-            "registre V3R y V4R: elevación de 0,5 mm o más (1 mm o más en varones de menos de 30 años).",
-            "sca",
+            "en V3R y V4R lo apoya una elevación de 0,5 mm o más (1 mm o más en varones de menos de 30 años).",
+            "infarto",
           ],
           st_dep: [
-            "descenso del ST; es significativo desde 0,5 mm en dos contiguas.",
-            "horizontal o descendente orienta a isquemia. No señala qué arteria es, salvo que sea la imagen en espejo de una elevación: búsquela enfrente.",
+            "descenso nuevo, horizontal o descendente, de 0,5 mm o más en dos contiguas.",
+            "el que asciende rápido es menos específico. El descenso no señala qué arteria es, salvo que sea la imagen en espejo de una elevación: búsquela enfrente.",
             "infarto",
           ],
           posterior: [
             "descenso del ST en V1–V3: la pared posterior se ve desde delante, en espejo.",
-            "apoyan el infarto posterior una R alta y una T positiva en esas derivaciones. Se confirma con elevación de 0,5 mm o más en V7–V9 (1 mm o más en varones de menos de 40 años).",
-            "sca",
+            "apoyan el infarto posterior una R alta y una T positiva en esas derivaciones. En V7–V9 lo apoya una elevación de 0,5 mm o más (1 mm o más en varones de menos de 40 años). Con clínica compatible, registrarlas no debe retrasar la atención urgente.",
+            "infarto",
           ],
           tronco: [
             "descenso de 1 mm o más en seis o más derivaciones, con elevación en aVR o V1.",
@@ -2318,12 +2376,12 @@
             "sca",
           ],
           st_ancho: [
-            "con QRS ancho, el ST se desplaza sin isquemia.",
-            "Sgarbossa modificado: elevación concordante de 1 mm o más, descenso concordante de 1 mm o más en V1–V3, o elevación discordante de al menos la cuarta parte de la S. Que no se cumpla no descarta la oclusión.",
+            "con bloqueo de rama o marcapasos, el ST puede desplazarse sin isquemia.",
+            "Sgarbossa modificado, para bloqueo de rama izquierda y marcapasos: elevación concordante de 1 mm o más, descenso concordante de 1 mm o más en V1–V3, o elevación discordante de 1 mm o más que llega a la cuarta parte de la S. Que no se cumpla no descarta la oclusión.",
             "sca",
           ],
           t_neg: [
-            "T negativa de 1 mm o más en dos contiguas donde la R domina.",
+            "T negativa nueva, de más de 1 mm, en dos contiguas donde la R domina.",
             "compare con un ECG previo. En aVR es siempre negativa; en DIII y V1 puede serlo sin enfermedad, y en V1–V3, en niños y algunos adultos jóvenes. Con dolor reciente ya cedido y T en V2–V3, piense en Wellens.",
             "infarto",
           ],
@@ -2333,12 +2391,12 @@
             "repolarizacion",
           ],
           q: [
-            "Q de 30 ms o más y 1 mm o más de profundidad, o QS, en dos contiguas; en V2–V3, Q de más de 20 ms o QS.",
+            "Q de 30 ms o más y 1 mm o más de profundidad, o QS, en dos contiguas. En V2–V3 basta una Q de más de 20 ms, o QS.",
             "sin infarto también aparecen en miocardiopatía hipertrófica, preexcitación, bloqueo de rama izquierda y electrodos mal colocados. Un ECG previo ayuda a fecharla.",
             "infarto",
           ],
           q_suelta: [
-            "Q en una sola derivación, sin otra contigua.",
+            "Q en una sola derivación, sin otra contigua. En V2–V3 basta una, si dura más de 20 ms o es QS.",
             "aislada en DIII o en V1 puede ser normal. En DIII, mire si desaparece al inspirar.",
             "infarto",
           ],
@@ -2349,7 +2407,7 @@
           ],
           brugada1: [
             "ST elevado 2 mm o más en V1 o V2, que cae en rampa hasta una T negativa.",
-            "el patrón solo no es el síndrome: cuentan el síncope, los antecedentes de muerte súbita y la fiebre o los fármacos que lo desenmascaran. Repita con V1 y V2 en el segundo espacio intercostal.",
+            "si aparece solo, sin otra cardiopatía ni nada que lo imite, basta para el diagnóstico, aunque no haya síntomas. Si aparece con fiebre o fármacos, hacen falta más datos: síncope, arritmias o antecedentes familiares. Repita con V1 y V2 en el segundo espacio intercostal.",
             "ventricular",
           ],
           brugada2: [
@@ -2427,7 +2485,7 @@
         }
 
         function informe_docente(d, r) {
-          if (r.bloqueo || vacio(d, r)) return "";
+          if (!informe_breve(d, r)) return "";
           const x = docencia(d, r);
           const bloque = (p) =>
             [
@@ -2750,7 +2808,7 @@
             [{ der: "V1", s: 1.1, arriba: 11, abajo: 9, p: [0.25], pmm: 1, latidos: [[0.41, forma({ qrs: [[0, 0], [16, 1.5], [42, -5], [84, 4.5]], st: [4.5, 1], stms: 140, t: -3.2, sim: 2 })]] }]],
           brugada2: ["Brugada tipo 2", "ST en silla de montar: baja, se queda elevado y vuelve a subir en una T positiva.",
             [{ der: "V2", s: 1.1, arriba: 11, abajo: 9, p: [0.25], pmm: 1, latidos: [[0.41, forma({ qrs: [[0, 0], [16, 2], [44, -6], [84, 4.2], [130, 1.6]], st: [1.6, 1.4], stms: 50, t: 3 })]] }]],
-          pericarditis: ["Pericarditis", "ST cóncavo y difuso, con descenso del PR.",
+          pericarditis: ["Pericarditis", "En DII: ST cóncavo y descenso del PR. En el ECG completo aparece en casi todas las derivaciones.",
             [{ der: "DII", s: 1.1, ...A, abajo: 7, p: [0.22], base: (m) => (m > 320 && m < 410 ? -0.9 : 0), latidos: [[0.41, forma({ qrs: [[0, -0.9], [14, -1.4], [40, 9], [66, 1.4], [80, 1.6]], st: [1.6, 2.6], conc: true, stms: 110, t: 2.6 })]] }]],
           wellens: ["Wellens, tipos A y B", "A: la T sube y luego baja. B: T negativa, profunda y simétrica. En V2–V3 y ya sin dolor.",
             [{ der: "V2 A", s: 1, arriba: 11, abajo: 10, p: [0.15], pmm: 1, latidos: [[0.31, forma({ qrs: [[0, 0], [22, 3.5], [55, -6], [84, 0.4]], st: [0.4, 0.8], t: 3, bif: true, tms: 240 })]] },
