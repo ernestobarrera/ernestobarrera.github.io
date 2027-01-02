@@ -1,8 +1,8 @@
 {
     "id": "/buscar-pubmed.html",
-    "name": "Asistente para buscar en PubMed",
-    "short_name": "PubMed",
-    "description": "Prepara búsquedas reproducibles en PubMed con filtros metodológicos, clínicos y de población, y un banco de preguntas de consulta.",
+    "name": "Filtros PubMed: asistente para buscar",
+    "short_name": "Filtros PubMed",
+    "description": "Escribe un tema o elige una pregunta de consulta, añade filtros y ábrelo en PubMed. También prepara búsquedas sin conexión.",
     "lang": "es",
     "start_url": "/buscar-pubmed.html",
     "scope": "/buscar-pubmed.html",
@@ -12,8 +12,73 @@
     "orientation": "any",
     "categories": ["medical", "education"],
     "icons": [
-        { "src": "/assets/icons/buscar-pubmed-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-        { "src": "/assets/icons/buscar-pubmed-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-        { "src": "/assets/icons/buscar-pubmed-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+        {
+            "src": "/assets/icons/buscar-pubmed-icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/assets/icons/buscar-pubmed-icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/assets/icons/buscar-pubmed-icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ],
+    "screenshots": [
+        {
+            "src": "/assets/buscar-pubmed/imagenes/movil-1.jpg",
+            "sizes": "824x1648",
+            "type": "image/jpeg",
+            "form_factor": "narrow",
+            "label": "Escribe un tema o parte de una pregunta"
+        },
+        {
+            "src": "/assets/buscar-pubmed/imagenes/movil-2.jpg",
+            "sizes": "824x1648",
+            "type": "image/jpeg",
+            "form_factor": "narrow",
+            "label": "Filtros por tipo de estudio, enfoque y población"
+        },
+        {
+            "src": "/assets/buscar-pubmed/imagenes/movil-3.jpg",
+            "sizes": "824x1648",
+            "type": "image/jpeg",
+            "form_factor": "narrow",
+            "label": "Tu búsqueda y cuántos artículos recupera"
+        },
+        {
+            "src": "/assets/buscar-pubmed/imagenes/movil-4.jpg",
+            "sizes": "824x1648",
+            "type": "image/jpeg",
+            "form_factor": "narrow",
+            "label": "Banco de preguntas de consulta"
+        },
+        {
+            "src": "/assets/buscar-pubmed/imagenes/ordenador.jpg",
+            "sizes": "1280x800",
+            "type": "image/jpeg",
+            "form_factor": "wide",
+            "label": "En el ordenador, los tres pasos a la vez"
+        }
+    ],
+    "shortcuts": [
+        {
+            "name": "Banco de preguntas",
+            "short_name": "Banco",
+            "url": "/buscar-pubmed.html?abrir=banco",
+            "icons": [
+                {
+                    "src": "/assets/icons/buscar-pubmed-icon-192.png",
+                    "sizes": "192x192"
+                }
+            ]
+        }
     ]
 }

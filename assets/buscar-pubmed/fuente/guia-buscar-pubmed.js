@@ -172,7 +172,8 @@ document.addEventListener("DOMContentLoaded", function () {
       window.verEnSuVista(caja);
       scrollTo({ top: 0, behavior: "instant" });
     }
-    (aEmpezar ? caja : boton).focus({ preventScroll: true });
+    if (aEmpezar || boton.checkVisibility()) (aEmpezar ? caja : boton).focus({ preventScroll: true });
+    else window.enfocarPaso(document.body.dataset.vista); // En pantallas estrechas ese botón no está
   }
 
   function abrir() {

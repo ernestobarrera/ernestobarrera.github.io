@@ -164,7 +164,8 @@
     // Solo se da por rechazada si falla, sin ella funciona y con ella vuelve a fallar.
     async fetchConReintento(query, signal) {
       const pausa = () => new Promise((ok) => {
-        const t = setTimeout(ok, 1100);
+        // Con un margen al azar: en una misma wifi se comparte el límite, y a la vez volverían a chocar
+        const t = setTimeout(ok, 1100 + Math.random() * 900);
         signal.addEventListener("abort", () => { clearTimeout(t); ok(); }, { once: true }); // Cancelada, no retiene la cola
       });
       const clave = this.apiKey;
@@ -328,6 +329,9 @@
       } else {
         persistentSearchCountDisplay.textContent = 'N/A (conteo inválido)';
       }
+      // Para el lector de pantalla: la cifra llega después que el foco. El total de PubMed no lo ha pedido nadie
+      const dicha = document.getElementById('cifraDicha');
+      if (dicha) dicha.textContent = isShowingTotal ? '' : persistentSearchCountDisplay.textContent;
       // FIN DE LA SECCIÓN MODIFICADA
 
     } catch (errorData) {
@@ -690,7 +694,8 @@
     buttons.forEach((button, index) => {
       const filterQuery = button.dataset.query;
       if (!button.querySelector(".result-counter")) return; // Saltar si no hay contador
-      if (!filterQuery || filterQuery.trim() === "") {
+      // data-query es de cuando se cargó la página: con «Reintentar», el que vale es filterMap, que se mira abajo
+      if (typeof window.estadoBusqueda !== 'function' && !filterQuery?.trim()) {
         if (cycleId === currentUpdateCycleId) updateCounterDisplay(button, "?");
         return;
       }

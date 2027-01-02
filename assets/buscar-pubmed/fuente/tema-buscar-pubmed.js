@@ -6,7 +6,8 @@
  * Los colores están en buscar-pubmed.css; aquí no hay ninguno.
  *
  * Se carga en <head> sin defer, antes que las hojas de estilo: así la página no se pinta en oscuro para pasar
- * a claro un instante después. El selector es cualquier <select data-selector-tema>.
+ * a claro un instante después. El selector es cualquier <select data-selector-tema>; #temaRapido, en el móvil,
+ * pasa de claro a oscuro de un toque.
  */
 (function () {
   "use strict";
@@ -30,6 +31,16 @@
     const claro = modo === "automatico" ? sistema.matches : modo === "claro";
     raiz.dataset.tema = claro ? "claro" : "oscuro";
     document.querySelectorAll("[data-selector-tema]").forEach((s) => { s.value = modo; });
+    const rapido = document.getElementById("temaRapido");
+    if (!rapido) return;
+    rapido.title = claro ? "Cambiar a tema oscuro" : "Cambiar a tema claro";
+    rapido.setAttribute("aria-label", rapido.title);
+    rapido.firstElementChild.className = "fas fa-" + (claro ? "moon" : "sun");
+  }
+  function elegir(nuevo) {
+    modo = nuevo;
+    try { localStorage.setItem(CLAVE, modo); } catch { /* sin persistencia */ }
+    aplicar();
   }
 
   aplicar();
@@ -43,8 +54,9 @@
   document.addEventListener("DOMContentLoaded", aplicar);
   document.addEventListener("change", (e) => {
     if (!e.target.matches?.("[data-selector-tema]") || !MODOS.has(e.target.value)) return;
-    modo = e.target.value;
-    try { localStorage.setItem(CLAVE, modo); } catch { /* sin persistencia */ }
-    aplicar();
+    elegir(e.target.value);
+  });
+  document.addEventListener("click", (e) => {
+    if (e.target.closest?.("#temaRapido")) elegir(raiz.dataset.tema === "claro" ? "oscuro" : "claro");
   });
 })();

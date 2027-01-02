@@ -20,26 +20,98 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   // --- Instalar ---
+  // Tres sitios: la cabecera (ordenador), una invitación en la vista «Tema» (teléfono) y «Más», que está siempre:
+  // el navegador de dentro de X o de Instagram, y el de quien ya dijo que no, no ofrecen nada y hay que explicarlo.
+  const $ = (id) => document.getElementById(id);
+  const CLAVE_INVITA = "buscar-pubmed:instalar";
   const botones = [...document.querySelectorAll("[data-instalar]")];
-  const instalada = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+  const enCabecera = document.querySelector(".app-acciones [data-instalar]");
+  const invita = $("invitaInstalar"), pasos = $("comoInstalar");
+  const ua = navigator.userAgent;
   // iPadOS se presenta como Mac; lo distingue la pantalla táctil
-  const esIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-  const ofrecer = (si) => botones.forEach((b) => { b.hidden = !si; });
-  let oferta = null;
+  const esIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  let instalada = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+  let oferta = null, rechazada = false;
+  try { rechazada = localStorage.getItem(CLAVE_INVITA) === "no"; } catch { /* sin almacenamiento, vale para esta visita */ }
+
+  function pintarInstalar() {
+    const sePuede = !instalada && (!!oferta || esIOS);
+    enCabecera.hidden = !sePuede;
+    invita.hidden = !sePuede || rechazada;
+    $("ajusteInstalar").hidden = instalada;
+  }
+  function noInsistir() {
+    rechazada = true;
+    try { localStorage.setItem(CLAVE_INVITA, "no"); } catch { /* vale para esta visita */ }
+    pintarInstalar();
+  }
+  function explicar() {
+    const [lista, nota] = esIOS ? [[
+      "Pulsa Compartir, el cuadrado con una flecha hacia arriba. Si no lo ves, está dentro del botón con tres puntos.",
+      "Baja por la lista y elige «Añadir a pantalla de inicio».",
+      "Pulsa «Añadir».",
+    ], "Si no aparece, abre esta página en Safari."] : /Android/.test(ua) ? [[
+      "Abre el menú del navegador, el botón con tres puntos.",
+      "Elige «Instalar aplicación» o «Añadir a pantalla de inicio».",
+    ], "Si no aparece, abre esta página en Chrome: el navegador que llevan dentro otras aplicaciones no instala. Si ya la tienes, está entre tus aplicaciones como «Filtros PubMed»."] : [[
+      "En Chrome o Edge, pulsa el icono de instalar, a la derecha de la barra de direcciones.",
+      "En Safari de Mac, elige Archivo y «Añadir al Dock».",
+    ], "Si no aparece, puede que ya la tengas instalada o que tu navegador no lo permita."];
+    $("comoInstalarPasos").replaceChildren(...lista.map((t) => Object.assign(document.createElement("li"), { textContent: t })));
+    $("comoInstalarNota").textContent = nota;
+    pasos.showModal();
+  }
   addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault(); // Se ofrece con su botón, no con una ventana que nadie ha pedido
+    e.preventDefault(); // Se ofrece en la página, con qué gana quien la instale
     oferta = e;
-    ofrecer(true);
+    pintarInstalar();
   });
-  addEventListener("appinstalled", () => ofrecer(false));
-  if (esIOS && !instalada) ofrecer(true); // Safari no avisa: se explica cómo se hace
+  addEventListener("appinstalled", () => { instalada = true; pintarInstalar(); });
   botones.forEach((b) => b.addEventListener("click", async () => {
-    if (!oferta) return window.mostrarToast("En Safari, pulsa Compartir y elige «Añadir a pantalla de inicio».", undefined, 12000);
-    oferta.prompt();
-    const { outcome } = await oferta.userChoice;
+    if (!oferta) return explicar();
+    const esta = oferta;
     oferta = null; // Cada oferta vale una vez
-    if (outcome === "accepted") ofrecer(false);
+    esta.prompt();
+    const { outcome } = await esta.userChoice;
+    if (outcome === "accepted") instalada = true;
+    else noInsistir();
+    pintarInstalar();
   }));
+  $("invitaNo").addEventListener("click", () => {
+    noInsistir();
+    window.enfocarPaso("tema"); // El botón ha desaparecido
+    window.mostrarToast("De acuerdo. Si cambias de idea, está en «Más».", undefined, 5000);
+  });
+  $("comoInstalarCerrar").addEventListener("click", () => pasos.close());
+  pasos.addEventListener("click", (e) => { if (e.target === pasos) pasos.close(); }); // Fuera del recuadro
+  pintarInstalar();
+
+  // --- Compartir la herramienta, sin la búsqueda: para esa está «Copiar enlace» ---
+  $("ajusteCompartir").addEventListener("click", async () => {
+    const url = document.querySelector('link[rel="canonical"]').href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "Buscar en PubMed con filtros", text: "Buscar en PubMed con filtros y preguntas de consulta ya preparadas. Gratis y sin registro.", url });
+        return;
+      } catch (e) {
+        if (e.name === "AbortError") return; // Ha cerrado el menú
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      window.mostrarToast("Enlace de la herramienta copiado.", undefined, 5000);
+    } catch {
+      window.mostrarToast("El navegador no ha dejado copiar. La dirección es " + url, "aviso", 12000);
+    }
+  });
+
+  // --- Acceso directo de la app instalada (manifiesto): ?abrir=banco ---
+  const direccion = new URL(location.href);
+  if (direccion.searchParams.get("abrir") === "banco") {
+    direccion.searchParams.delete("abrir"); // Si no, al recargar se abriría otra vez
+    history.replaceState(history.state, "", direccion);
+    $("btn_banco").click();
+  }
 
   // --- Sin red ---
   const aviso = document.getElementById("sinRed");

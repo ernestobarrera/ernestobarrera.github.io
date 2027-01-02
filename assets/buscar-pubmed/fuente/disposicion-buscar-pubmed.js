@@ -53,7 +53,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (conFoco) window.enfocarPaso(b.dataset.ir);
   });
   $("vistasBanco").addEventListener("click", () => $("btn_banco").click());
-  $("ajusteGuia").addEventListener("click", () => $("startTutorialBtn").click());
+  for (const id of ["ajusteGuia", "inicioGuia"]) $(id).addEventListener("click", () => $("startTutorialBtn").click());
 
   // Dos piezas cambian de sitio, no solo de aspecto, para que el orden de lectura sea el que se ve: las flechas
   // con «Limpiar» van a la barra de la app, a mano en todas las vistas, y el análisis, detrás del paso 3.

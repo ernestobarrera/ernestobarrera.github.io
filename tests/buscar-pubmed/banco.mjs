@@ -400,6 +400,26 @@ async function guardadasYFallos() {
     await p.click('#importarBusquedaConfirm');
     await p.waitForSelector('#bancoLista [data-pregunta="mia-2"]');
     comprobar('G16', true, 'dos que solo difieren en Trending se importan las dos');
+    const importar = async (contenido) => {
+      await p.evaluate(() => document.getElementById('toastContainer').replaceChildren());
+      await p.click('#btn_importar');
+      await p.setInputFiles('#importarArchivo', { name: 'z.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(contenido)) });
+      await p.click('#importarBusquedaConfirm');
+      await p.waitForSelector('#toastContainer .toast');
+      return p.innerText('#toastContainer .toast');
+    };
+    const guardia = { termino: 'sepsis', filtros: [], orden: 'date' };
+    const dicho = await importar({ Guardia: guardia, 'Sesión clínica': guardia, a: par.a });
+    await p.waitForFunction(() => document.getElementById('banco').open);
+    const guardadas = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('saved_searches'))).join());
+    comprobar('G17', /Guardia,Sesión clínica/.test(guardadas) && /2 búsquedas importadas.*1 ya la tenías/.test(dicho), `la misma búsqueda con dos nombres no se pierde al restaurar, y se dice qué ha entrado («${dicho.split('\n')[0]}»)`);
+    const ajeno = await importar({ name: 'otra cosa', version: 3 });
+    comprobar('G18', /no contiene búsquedas/.test(ajeno) && await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('saved_searches'))).join()) === guardadas, 'un fichero de otra cosa no cambia nada y se dice');
+    const detras = await p.evaluate(() => document.querySelector('main').inert);
+    await p.focus('#modalImportar .modal-cancel');
+    await p.keyboard.press('Enter');
+    await p.waitForFunction(() => document.getElementById('banco').open);
+    comprobar('G19', detras && !(await p.evaluate(() => document.querySelector('main').inert || !!document.querySelector('.modal-backdrop.show'))), `(${detras}) Enter en «Cancelar» cancela; con el cuadro abierto lo de detrás no se alcanza, y al cerrarlo sí`);
     await p.evaluate(() => { const g = JSON.parse(localStorage.getItem('saved_searches')); localStorage.setItem('saved_searches', JSON.stringify({ traída: g.traída })); });
     await p.click('[data-modo="mias"]');
     let pregunta = '';

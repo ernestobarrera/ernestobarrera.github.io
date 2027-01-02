@@ -13,39 +13,63 @@ filtros estructurados para profesionales sanitarios
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Asistente para buscar en PubMed con filtros estructurados</title>
   <meta name="description"
-    content="Herramienta para construir y refinar búsquedas reproducibles en PubMed mediante filtros metodológicos, clínicos y de población." />
+    content="Escribe un tema o elige entre más de 250 preguntas de consulta, añade filtros metodológicos y ábrelo en PubMed. Gratis y sin registro; se instala como app." />
   <link rel="canonical" href="https://ernestobarrera.github.io/buscar-pubmed.html" />
+  <!-- Lo que enseñan WhatsApp, X y demás al pegar el enlace. La imagen, por debajo de 300 KB: con más, WhatsApp no
+       la pone. Si cambia, con otro nombre: guardan la anterior. Se hace con scripts/buscar-pubmed-imagenes.mjs -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Asistente para buscar en PubMed con filtros estructurados" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:site_name" content="Recursos para la gestión de información sanitaria" />
+  <meta property="og:title" content="Buscar en PubMed con filtros y preguntas de consulta" />
   <meta property="og:description"
-    content="Herramienta para construir y refinar búsquedas reproducibles en PubMed mediante filtros metodológicos, clínicos y de población." />
+    content="Escribe un tema o elige entre más de 250 preguntas de consulta, añade filtros metodológicos y ábrelo en PubMed. Gratis y sin registro; se instala como app." />
   <meta property="og:url" content="https://ernestobarrera.github.io/buscar-pubmed.html" />
-  <meta property="og:image" content="https://ernestobarrera.github.io/assets/og-buscar-pubmed.png" />
+  <meta property="og:image" content="https://ernestobarrera.github.io/assets/buscar-pubmed/imagenes/compartir-4.14.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:type" content="image/png" />
-  <meta property="og:site_name" content="Recursos para la gestión de información sanitaria" />
+  <meta property="og:image:alt" content="La aplicación en un teléfono: una búsqueda con sus filtros y el número de artículos en PubMed" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Asistente para buscar en PubMed con filtros estructurados" />
+  <meta name="twitter:creator" content="@ernestob" />
+  <meta name="twitter:title" content="Buscar en PubMed con filtros y preguntas de consulta" />
   <meta name="twitter:description"
-    content="Herramienta para construir y refinar búsquedas reproducibles en PubMed mediante filtros metodológicos, clínicos y de población." />
-  <meta name="twitter:image" content="https://ernestobarrera.github.io/assets/og-buscar-pubmed.png" />
+    content="Escribe un tema o elige entre más de 250 preguntas de consulta, añade filtros metodológicos y ábrelo en PubMed. Gratis y sin registro; se instala como app." />
+  <meta name="twitter:image" content="https://ernestobarrera.github.io/assets/buscar-pubmed/imagenes/compartir-4.14.jpg" />
+  <meta name="twitter:image:alt" content="La aplicación en un teléfono: una búsqueda con sus filtros y el número de artículos en PubMed" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Asistente para buscar en PubMed con filtros estructurados",
+      "url": "https://ernestobarrera.github.io/buscar-pubmed.html",
+      "description": "Escribe un tema o elige entre más de 250 preguntas de consulta, añade filtros metodológicos y ábrelo en PubMed. Gratis y sin registro; se instala como app.",
+      "image": "https://ernestobarrera.github.io/assets/buscar-pubmed/imagenes/compartir-4.14.jpg",
+      "applicationCategory": "MedicalApplication",
+      "operatingSystem": "Android, iOS, Windows, macOS, Linux",
+      "browserRequirements": "Requiere JavaScript",
+      "inLanguage": "es",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+      "author": { "@type": "Person", "name": "Ernesto Barrera", "url": "https://ernestobarrera.github.io/sobre-mi.html" }
+    }
+  </script>
   <link rel="icon" href="/assets/images/icon.webp" />
   <meta name="theme-color" content="#0f172a" />
   <link rel="manifest" href="/buscar-pubmed-manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="PubMed" />
+  <meta name="apple-mobile-web-app-title" content="Filtros PubMed" />
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/buscar-pubmed-apple-touch-icon-180.png" />
   <meta name="color-scheme" content="dark light" />
   <!-- Antes que los estilos: decide el tema sin que la página cambie de color al pintarse -->
-  <script src="/assets/buscar-pubmed/tema-buscar-pubmed.2e9a676701.js"></script>
+  <script src="/assets/buscar-pubmed/tema-buscar-pubmed.2b5d97af28.js"></script>
   <link rel="stylesheet" href="/assets/css/main.css" />
   <link rel="stylesheet" href="/assets/css/header.css" />
   <link rel="stylesheet" href="/assets/css/components.css" />
   <link rel="stylesheet" href="/assets/css/footer.css" />
   <!-- Iconos propios, los mismos de MedCheck: si la red del hospital bloquea un servidor ajeno, no desaparecen -->
   <link rel="stylesheet" href="/assets/fuentes/fontawesome-6.7.1/css/all.min.css" />
-  <link rel="stylesheet" href="/assets/buscar-pubmed/buscar-pubmed.fd79b591ad.css" />
+  <link rel="stylesheet" href="/assets/buscar-pubmed/buscar-pubmed.eb08f4defb.css" />
   <link rel="stylesheet" href="/assets/buscar-pubmed/analisis-buscar-pubmed.b66fc4055c.css" />
 </head>
 
@@ -56,7 +80,7 @@ filtros estructurados para profesionales sanitarios
     <header class="app-cabecera">
       <img src="/assets/icons/buscar-pubmed-icon-192.png" width="40" height="40" alt="" class="app-icono" />
       <div class="app-nombre">
-        <h1 class="main-title"><span class="solo-ancho">Asistente para buscar en </span>PubMed<span class="solo-movil"> con filtros</span></h1>
+        <h1 class="main-title"><span class="solo-ancho">Asistente para buscar en PubMed</span><span class="solo-movil">Filtros PubMed</span></h1>
         <p class="intro-text">Escribe un tema o elige una pregunta del banco, añade filtros si quieres y abre la búsqueda en PubMed.</p>
       </div>
       <!-- Aquí lleva disposicion-buscar-pubmed.js las flechas y «Limpiar» en pantallas estrechas -->
@@ -65,6 +89,8 @@ filtros estructurados para profesionales sanitarios
           <i class="fas fa-graduation-cap" aria-hidden="true"></i>
           <span>Guía rápida</span>
         </button>
+        <!-- En pantallas estrechas, de un toque; el menú con «Automático» está en «Más» -->
+        <button type="button" class="tema-rapido" id="temaRapido"><i class="fas fa-sun" aria-hidden="true"></i></button>
         <button type="button" class="boton-suave" data-instalar hidden>
           <i class="fas fa-download" aria-hidden="true"></i>
           <span>Instalar</span>
@@ -103,6 +129,7 @@ filtros estructurados para profesionales sanitarios
           <textarea id="searchTerm" class="search-textarea" placeholder="Por ejemplo: acute otitis media" rows="1"
             enterkeyhint="search" autocapitalize="none"></textarea>
         </div>
+        <p class="campo-nota">Para contar los artículos, lo que escribes se envía a PubMed. No pongas datos de pacientes.</p>
         <div class="aviso-idioma" id="avisoIdioma" role="status"></div>
 
         <!-- Los pone banco-buscar-pubmed.js, solo con la búsqueda vacía: no pisan nada de lo escrito -->
@@ -115,6 +142,23 @@ filtros estructurados para profesionales sanitarios
           <i class="fas fa-arrow-right" aria-hidden="true"></i>
         </button>
       </section>
+
+      <!-- Solo en pantallas estrechas. Lo enseñan disposicion-buscar-pubmed.js y app-buscar-pubmed.js -->
+      <div class="bienvenida" data-vista-de="tema">
+        <button type="button" class="bienvenida-guia" id="inicioGuia">
+          <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+          <span><strong>¿Primera vez?</strong> La guía rápida, en cinco pasos</span>
+          <i class="fas fa-chevron-right" aria-hidden="true"></i>
+        </button>
+        <section class="invita" id="invitaInstalar" aria-labelledby="invitaTitulo" hidden>
+          <img src="/assets/icons/buscar-pubmed-icon-192.png" width="44" height="44" alt="" />
+          <p><strong id="invitaTitulo">Instálala como app</strong> Con su icono, a pantalla completa y también sin conexión.</p>
+          <div>
+            <button type="button" id="invitaNo">Ahora no</button>
+            <button type="button" class="invita-si" data-instalar>Instalar</button>
+          </div>
+        </section>
+      </div>
 
       <!-- Panel de análisis (assets/buscar-pubmed/fuente/analisis-buscar-pubmed.js). Antes de los filtros y sin ocultarlos: lo que
            enseña invita a cambiarlos. En pantallas estrechas va bajo el paso 3 -->
@@ -457,6 +501,7 @@ filtros estructurados para profesionales sanitarios
         <div id="persistentSearchCountContainer" class="search-count-display-container cifra" tabindex="-1">
           <span id="persistentSearchCountText"></span>
         </div>
+        <span class="solo-lector" id="cifraDicha" role="status"></span>
         <p class="resultado-vacio" id="resultadoVacio">Aquí verás qué vas a buscar y cuántos artículos hay. Escribe un tema, elige filtros o abre una pregunta del banco.</p>
         <!-- Cada filtro lleva su × para quitarlo: frase-buscar-pubmed.js -->
         <p class="frase-busqueda" id="fraseBusqueda" tabindex="-1" hidden></p>
@@ -545,7 +590,8 @@ filtros estructurados para profesionales sanitarios
           </select>
         </label>
         <button type="button" class="ajuste" id="ajusteGuia"><i class="fas fa-graduation-cap" aria-hidden="true"></i><span>Guía rápida</span></button>
-        <button type="button" class="ajuste" data-instalar hidden><i class="fas fa-download" aria-hidden="true"></i><span>Instalar como app</span></button>
+        <button type="button" class="ajuste" id="ajusteInstalar" data-instalar><i class="fas fa-download" aria-hidden="true"></i><span>Instalar como app</span></button>
+        <button type="button" class="ajuste" id="ajusteCompartir"><i class="fas fa-share-nodes" aria-hidden="true"></i><span>Compartir esta herramienta</span></button>
         <a class="ajuste" href="/buscar-pubmed-tips.html"><i class="fas fa-lightbulb" aria-hidden="true"></i><span>Consejos avanzados para PubMed</span></a>
         <a class="ajuste" href="/herramientas.html"><i class="fas fa-house" aria-hidden="true"></i><span>Más herramientas del sitio</span></a>
       </section>
@@ -588,7 +634,7 @@ filtros estructurados para profesionales sanitarios
           </details>
           <details>
             <summary>De dónde salen las cifras</summary>
-            <p>Tu navegador las pide a PubMed en el momento y las conserva cinco minutos. Son las mismas con clave de NCBI o sin ella; con la tuya llegan antes y no compartes el cupo con el resto de tu conexión. La llave del paso «Filtros» dice cuál se está usando.</p>
+            <p>Tu navegador las pide a PubMed en el momento y las conserva cinco minutos. Son las mismas con clave de NCBI o sin ella; con la tuya llegan antes y no compartes el cupo con el resto de tu conexión. Si en PubMed ves menos, mira si tienes puestos filtros suyos, en su columna izquierda. La llave del paso «Filtros» dice cuál se está usando.</p>
           </details>
           <details>
             <summary>Atrás y adelante</summary>
@@ -626,9 +672,13 @@ filtros estructurados para profesionales sanitarios
       </section>
 
       <!-- Lo escribe tests/buscar-pubmed/novedades.mjs --sellar; la fuente es buscar-pubmed-novedades.html -->
-      <p class="pie-version" id="pieVersion" data-filtros="ae0880af">Versión 4.13 · <span>Filtros del 01/01/2027</span> ·
+      <p class="pie-version" id="pieVersion" data-filtros="ae0880af">Versión 4.14 · <span>Filtros del 01/01/2027</span> ·
         <a href="buscar-pubmed-novedades.html" target="_blank" rel="noopener">Novedades</a></p>
 
+      <p class="apoyo">
+        Herramienta independiente: no pertenece a PubMed ni a la Biblioteca Nacional de Medicina de Estados Unidos (NLM).
+        Las cifras salen de sus servicios, con su <a href="https://www.ncbi.nlm.nih.gov/home/about/policies/" target="_blank" rel="noopener">aviso legal</a>.
+      </p>
       <p class="apoyo">
         Gratuita y sin publicidad; mantenerla tiene costes.
         <a href="https://ko-fi.com/recursoscs" target="_blank" rel="noopener noreferrer">Puedes ayudar</a>
@@ -751,39 +801,28 @@ filtros estructurados para profesionales sanitarios
               const búsquedasImportadas = JSON.parse(e.target.result);
               const búsquedasActuales = obtenerBúsquedasGuardadas();
 
-              // Merge inteligente con deduplicación por firma semántica
-              const firmasActuales = new Set(
-                Object.values(búsquedasActuales).map(_firmaSearch)
-              );
-
-              Object.entries(búsquedasImportadas).forEach(
-                ([nombre, búsqueda]) => {
-                  // Saltar si ya existe una búsqueda semánticamente idéntica
-                  if (firmasActuales.has(_firmaSearch(búsqueda))) return;
-
-                  let nombreFinal = nombre;
-                  let counter = 1;
-
-                  // Si existe con el mismo nombre pero contenido distinto, añadir numeración
-                  while (
-                    búsquedasActuales[nombreFinal] &&
-                    _firmaSearch(búsquedasActuales[nombreFinal]) !==
-                    _firmaSearch(búsqueda)
-                  ) {
-                    nombreFinal = `${nombre} (${counter})`;
-                    counter++;
-                  }
-
-                  // Solo guardar si es nueva
-                  if (!búsquedasActuales[nombreFinal]) {
-                    búsquedasActuales[nombreFinal] = búsqueda;
-                    firmasActuales.add(_firmaSearch(búsqueda));
-                  }
+              // Solo sobra lo que ya está con el mismo nombre y la misma búsqueda. La misma búsqueda con otro nombre
+              // entra: hasta la 4.13 se perdía sin decirlo al restaurar una copia
+              let nuevas = 0, repetidas = 0, ilegibles = 0;
+              for (const [nombre, búsqueda] of Object.entries(búsquedasImportadas)) {
+                if (typeof búsqueda?.termino !== "string" && !Array.isArray(búsqueda?.filtros)) { ilegibles++; continue; }
+                let nombreFinal = nombre;
+                for (let n = 1; Object.hasOwn(búsquedasActuales, nombreFinal); n++) {
+                  if (_firmaSearch(búsquedasActuales[nombreFinal]) === _firmaSearch(búsqueda)) { nombreFinal = null; break; }
+                  nombreFinal = `${nombre} (${n})`; // Mismo nombre y otra búsqueda: se quedan las dos
                 }
-              );
+                if (nombreFinal === null) { repetidas++; continue; }
+                búsquedasActuales[nombreFinal] = búsqueda;
+                nuevas++;
+              }
+              if (!nuevas && !repetidas) return mostrarToast("Este archivo no contiene búsquedas guardadas de esta página.", "aviso", 7000);
 
               guardarBúsquedasGuardadas(búsquedasActuales);
-              mostrarToast("Búsquedas importadas correctamente.");
+              mostrarToast([
+                nuevas === 1 ? "1 búsqueda importada." : `${nuevas} búsquedas importadas.`,
+                repetidas && `${repetidas} ya ${repetidas === 1 ? "la" : "las"} tenías.`,
+                ilegibles && `${ilegibles} no se ${ilegibles === 1 ? "ha" : "han"} podido leer.`,
+              ].filter(Boolean).join(" "), undefined, 6000);
               cerrarModal("modalImportarFondo");
               input.value = "";
             } catch (error) {
@@ -1108,7 +1147,7 @@ filtros estructurados para profesionales sanitarios
       // Lo que llegue puede venir de la memoria del navegador aunque no haya red: si es igual que en la copia, se
       // completa con ella, porque el conjunto es el que se guardó entero.
       async function cargarFiltros() {
-        const ids = Object.values(categories).flat(), textos = {};
+        const ids = Object.values(categories).flat(), textos = textosDeHoy;
         async function ponerCopia() {
           const copia = await copiaDeFiltros.leer();
           if (!copia || !ids.every((id) => copia.textos[id] && (textos[id] ?? copia.textos[id]) === copia.textos[id])) return false;
@@ -1121,6 +1160,7 @@ filtros estructurados para profesionales sanitarios
         if (!filtrosFallidos.size) return copiaDeFiltros.guardar(textos);
         await ponerCopia();
       }
+      const textosDeHoy = {};
       const copiaDeFiltros = {
         nombre: "buscar-pubmed-filtros", // Fuera del nombre de las cachés del service worker, que las borra al actualizarse
         ruta: "/buscar-pubmed-filtros-copia.json",
@@ -1134,7 +1174,7 @@ filtros estructurados para profesionales sanitarios
           try { return await (await (await caches.open(this.nombre)).match(this.ruta))?.json(); } catch { return null; }
         },
       };
-      function descargarYGuardar(id, textos = {}) {
+      function descargarYGuardar(id, textos = textosDeHoy) {
         const cat = Object.keys(categories).find((c) => categories[c].includes(id));
         const url = "https://ernestobarrera.github.io/pubmed-filters/filters/" + cat + "/" + id + ".txt";
         return descargarFiltro(url)
@@ -1172,7 +1212,9 @@ filtros estructurados para profesionales sanitarios
         // Parsear los metadatos si existen
         if (metadataStr) {
           try {
-            const metadata = JSON.parse(metadataStr.trim());
+            // Viene de otro repositorio y la ficha lo pinta como HTML: aquí se queda en texto
+            const metadata = JSON.parse(metadataStr.trim(), (_, v) => (typeof v === "string"
+              ? v.replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";") : v));
             const tooltipContent = formatTooltipContent(metadata);
             filterTooltips[id] = [
               NOTAS_FILTRO[id],
@@ -1764,6 +1806,7 @@ filtros estructurados para profesionales sanitarios
             this.disabled = true;
             this.textContent = "Cargando…";
             await Promise.all(faltan.map((id) => descargarYGuardar(id)));
+            if (!filtrosFallidos.size) copiaDeFiltros.guardar(textosDeHoy); // Ya está el juego entero
             delete avisoNoAplicados.dataset.faltan;
             pintarFallidos();
             mostrarQueryFinal();
@@ -1949,6 +1992,8 @@ filtros estructurados para profesionales sanitarios
       const backdrop = document.getElementById(id_backdrop);
       backdrop.classList.add("show");
 
+      backdrop.vuelveA = document.activeElement;
+
       /* Enfocar el primer input o textarea que haya en el modal */
       const primer_input = backdrop.querySelector(
         ".modal input, .modal textarea"
@@ -1956,20 +2001,25 @@ filtros estructurados para profesionales sanitarios
       if (primer_input) {
         primer_input.focus();
       }
-
-      /* Opcional: si quieres que Enter cierre el modal o confirme */
-      const confirm_btn = backdrop.querySelector(".modal-confirm");
-      if (confirm_btn) {
-        backdrop.addEventListener("keydown", function (e) {
-          if (e.key === "Enter") {
-            /* Si el botón está activo, haz clic automáticamente */
-            if (confirm_btn.classList.contains("active")) {
-              confirm_btn.click();
-            }
-          }
-        });
-      }
     }
+
+    // Enter confirma solo mientras se escribe. En un botón hace lo que diga ese botón: «Cancelar» cancela
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" || !e.target.matches?.('.modal-backdrop input:is([type="text"], [type="password"])')) return;
+      const confirmar = e.target.closest(".modal-backdrop").querySelector(".modal-confirm");
+      if (!confirmar?.classList.contains("active")) return;
+      e.preventDefault();
+      confirmar.click();
+    });
+
+    // Con un cuadro abierto, lo de detrás no se alcanza con el tabulador ni con el lector de pantalla
+    const cuadros = new MutationObserver((cambios) => {
+      const abierto = document.querySelector(".modal-backdrop.show");
+      for (const el of document.body.children) if (el !== abierto && !el.matches("script, #toastContainer")) el.inert = !!abierto;
+      const cerrado = cambios[0].target;
+      if (!abierto && (document.activeElement === document.body || cerrado.contains(document.activeElement))) cerrado.vuelveA?.focus({ preventScroll: true });
+    });
+    document.addEventListener("DOMContentLoaded", () => document.querySelectorAll(".modal-backdrop").forEach((m) => cuadros.observe(m, { attributes: true, attributeFilter: ["class"] })));
     function cerrarModal(idBackdrop) {
       const modal = document.getElementById(idBackdrop);
       if (modal) {
@@ -2286,10 +2336,10 @@ filtros estructurados para profesionales sanitarios
   </dialog>
 
   <div class="modal-backdrop" id="modalGuardarFondo">
-    <div class="modal" id="modalGuardar">
+    <div class="modal" id="modalGuardar" role="dialog" aria-modal="true" aria-labelledby="modalGuardarTitulo">
       <div class="modal-header">
-        <h2 class="modal-title">Guardar Búsqueda</h2>
-        <button class="close-modal" data-close="modalGuardarFondo">
+        <h2 class="modal-title" id="modalGuardarTitulo">Guardar Búsqueda</h2>
+        <button class="close-modal" data-close="modalGuardarFondo" aria-label="Cerrar">
           &times;
         </button>
       </div>
@@ -2309,10 +2359,10 @@ filtros estructurados para profesionales sanitarios
   </div>
 
   <div class="modal-backdrop" id="modalExportarFondo">
-    <div class="modal" id="modalExportar">
+    <div class="modal" id="modalExportar" role="dialog" aria-modal="true" aria-labelledby="modalExportarTitulo">
       <div class="modal-header">
-        <h2 class="modal-title">Exportar Búsquedas</h2>
-        <button class="close-modal" data-close="modalExportarFondo">
+        <h2 class="modal-title" id="modalExportarTitulo">Exportar Búsquedas</h2>
+        <button class="close-modal" data-close="modalExportarFondo" aria-label="Cerrar">
           &times;
         </button>
       </div>
@@ -2333,10 +2383,10 @@ filtros estructurados para profesionales sanitarios
   </div>
 
   <div class="modal-backdrop" id="modalImportarFondo">
-    <div class="modal" id="modalImportar">
+    <div class="modal" id="modalImportar" role="dialog" aria-modal="true" aria-labelledby="modalImportarTitulo">
       <div class="modal-header">
-        <h2 class="modal-title">Importar Búsquedas</h2>
-        <button class="close-modal" data-close="modalImportarFondo">
+        <h2 class="modal-title" id="modalImportarTitulo">Importar Búsquedas</h2>
+        <button class="close-modal" data-close="modalImportarFondo" aria-label="Cerrar">
           &times;
         </button>
       </div>
@@ -2380,12 +2430,12 @@ filtros estructurados para profesionales sanitarios
   </div>
   <!-- Modal API Key -->
   <div class="modal-backdrop" id="modalApiKeyFondo">
-    <div class="modal" id="modalApiKey" style="max-width: 600px">
+    <div class="modal" id="modalApiKey" role="dialog" aria-modal="true" aria-labelledby="modalApiKeyTitulo" style="max-width: 600px">
       <div class="modal-header">
-        <h2 class="modal-title">
+        <h2 class="modal-title" id="modalApiKeyTitulo">
           <i class="fas fa-key" aria-hidden="true"></i> Clave de NCBI (API key)
         </h2>
-        <button class="close-modal" data-close="modalApiKeyFondo">
+        <button class="close-modal" data-close="modalApiKeyFondo" aria-label="Cerrar">
           &times;
         </button>
       </div>
@@ -2477,6 +2527,15 @@ filtros estructurados para profesionales sanitarios
     <div class="ficha-pie"><button type="button" id="fichaUsar" class="modal-confirm">Añadir a mi búsqueda</button></div>
   </dialog>
 
+  <!-- Cuando el navegador no ofrece instalar por sí mismo. Los pasos los pone app-buscar-pubmed.js -->
+  <dialog class="ficha" id="comoInstalar" aria-labelledby="comoInstalarTitulo">
+    <div class="ficha-cabecera">
+      <h2 id="comoInstalarTitulo">Instalar como app</h2>
+      <button type="button" id="comoInstalarCerrar" aria-label="Cerrar"><i class="fas fa-times" aria-hidden="true"></i></button>
+    </div>
+    <div class="ficha-texto"><ol id="comoInstalarPasos"></ol><p id="comoInstalarNota"></p></div>
+  </dialog>
+
   <!-- Solo en pantallas estrechas: la cifra y «Buscar», mientras el botón del paso 3 no se vea, y las vistas -->
   <div class="pie-app" id="pieApp">
     <div class="barra-movil" id="barraMovil" hidden>
@@ -2501,16 +2560,16 @@ filtros estructurados para profesionales sanitarios
   <div id="toastContainer" role="status" style="display: none;"></div>
   <script src="/assets/buscar-pubmed/idioma-buscar-pubmed.c6ab74c704.js"></script>
   <script src="/assets/buscar-pubmed/api-key-manager.512fd6e9b9.js"></script>
-  <script defer src="/assets/buscar-pubmed/counters-buscar-pubmed.854bcceb26.js"></script>
+  <script defer src="/assets/buscar-pubmed/counters-buscar-pubmed.05efb09040.js"></script>
   <script defer src="/assets/buscar-pubmed/atlas-buscar-pubmed.3c82a1cdad.js"></script>
   <script defer src="/assets/buscar-pubmed/analisis-buscar-pubmed.265a02672f.js"></script>
   <script defer src="/assets/buscar-pubmed/frase-buscar-pubmed.1958b97059.js"></script>
   <script defer src="/assets/buscar-pubmed/banco-datos-buscar-pubmed.e8e7d71bd5.js"></script>
   <script defer src="/assets/buscar-pubmed/banco-buscar-pubmed.0bbdacde99.js"></script>
   <script defer src="/assets/buscar-pubmed/historial-buscar-pubmed.3e1651d1c1.js"></script>
-  <script defer src="/assets/buscar-pubmed/disposicion-buscar-pubmed.d575aaf734.js"></script>
-  <script defer src="/assets/buscar-pubmed/guia-buscar-pubmed.8990a5371e.js"></script>
-  <script defer src="/assets/buscar-pubmed/app-buscar-pubmed.9b0a09bcd0.js"></script>
+  <script defer src="/assets/buscar-pubmed/disposicion-buscar-pubmed.b4ac8edcb7.js"></script>
+  <script defer src="/assets/buscar-pubmed/guia-buscar-pubmed.18fc06e169.js"></script>
+  <script defer src="/assets/buscar-pubmed/app-buscar-pubmed.12f8909b38.js"></script>
 </body>
 
 </html>

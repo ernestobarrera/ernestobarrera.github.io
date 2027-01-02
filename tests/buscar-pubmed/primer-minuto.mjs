@@ -60,6 +60,13 @@ const visibles = (page) => page.evaluate((ids) => ids.filter((id) => document.ge
 for (const movil of [true, false]) {
   const donde = movil ? 'móvil' : 'escritorio';
   const page = await abrir(movil);
+  // En el teléfono se abre desde el pie de «Tu tema» o, con una búsqueda empezada, desde «Más»
+  const abrirGuia = async () => {
+    if (!movil) return page.click('#startTutorialBtn');
+    if (await page.isVisible('#inicioGuia')) return page.click('#inicioGuia');
+    await page.click('#vistas [data-ir="mas"]');
+    await page.click('#ajusteGuia');
+  };
 
   await probar(`G1 ${donde}`, async () => {
     await page.waitForTimeout(1200); // La guía antigua se abría a los 500 ms
@@ -69,7 +76,7 @@ for (const movil of [true, false]) {
       comprobar('G7 móvil', await page.isVisible('#banner_cookies') && tapadas === 0, `el aviso de cookies no tapa la navegación (${tapadas} botones tapados)`);
     }
     const antes = await page.evaluate(() => [history.length, location.href].join());
-    await page.click('#startTutorialBtn');
+    await abrirGuia();
     const pasos = [];
     for (let i = 0; i < 5; i++) {
       await page.waitForTimeout(150);
@@ -92,20 +99,21 @@ for (const movil of [true, false]) {
     await page.selectOption('#sortMode', 'best');
     await page.waitForTimeout(50);
     const conOrden = await page.evaluate(() => [history.length, location.href].join());
-    await page.click('#startTutorialBtn');
+    await abrirGuia();
     await page.keyboard.press('Escape');
     await page.waitForTimeout(100);
     comprobar(`G6 ${donde}`, await page.inputValue('#sortMode') === 'best' && await page.evaluate(() => [history.length, location.href].join()) === conOrden, 'salir a medias deja el orden que se había elegido');
     if (movil) await page.click('#vistas [data-ir="tema"]');
     await page.fill('#searchTerm', 'mío');
     await page.evaluate(() => { const b = document.getElementById('buscarFiltros'); b.value = 'neumología'; b.dispatchEvent(new Event('input')); });
-    await page.click('#startTutorialBtn');
+    await abrirGuia();
     await page.click('.guia-botones button:last-child');
     comprobar(`G8 ${donde}`, await page.isVisible('[data-type="metaanalysis"]'), 'el filtro que señala se ve aunque hubiera otra cosa buscada');
     await page.click('.guia-botones button:last-child');
     await page.keyboard.press('Escape');
     comprobar(`G5 ${donde}`, await page.evaluate(() => document.getElementById('finalQuery').textContent) === 'mío' && await page.locator('.guia').count() === 0, 'con una búsqueda empezada no la toca, y Escape la cierra');
     comprobar(`G9 ${donde}`, await page.inputValue('#buscarFiltros') === 'neumología', 'y vuelve lo que se estaba buscando entre los filtros');
+    comprobar(`G10 ${donde}`, await page.evaluate(() => document.activeElement !== document.body && document.activeElement.checkVisibility()), 'al salir, el foco queda en algo que se ve');
     await page.click('#resetButton');
   });
 

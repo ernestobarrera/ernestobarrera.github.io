@@ -14,9 +14,14 @@
  *      cachés de las otras apps del sitio no se tocan, y nada de PubMed se guarda.
  *   E. Quien tenga aún la página publicada antes sigue recibiendo sus ficheros, no los nuevos.
  *   R. Al llegar otra versión, las páginas abiertas de la anterior conservan lo suyo.
- *   I. El botón de instalar sale cuando el navegador lo ofrece.
+ *   I. Instalar se ofrece a la vista en el ordenador y en el teléfono, se puede rechazar y, si el navegador no lo ofrece,
+ *      se explica. El tema se cambia en el teléfono sin entrar en «Más».
+ *   M. Al pegar el enlace en WhatsApp o X hay título, texto e imagen, y la imagen existe, mide lo que dice y no pesa
+ *      más de lo que WhatsApp admite. Las capturas del manifiesto cumplen lo que pide Chrome.
  *
- * QUÉ NO PRUEBA: la instalación en un teléfono ni Safari.
+ *   X. Lo que traen los filtros de su repositorio se enseña como texto, aunque lleve HTML.
+ *
+ * QUÉ NO PRUEBA: la instalación en un teléfono, Safari de verdad ni lo que WhatsApp y X acaban pintando.
  */
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -233,8 +238,110 @@ const casos = {
   },
 };
 
+// Un teléfono: con «oferta», el navegador ofrece instalar, como Chrome en Android
+async function telefono(userAgent, { oferta, resultado = 'dismissed', ruta = '', ancho = 390 } = {}) {
+  const s = await sitio();
+  const c = await browser.newContext({ viewport: { width: ancho, height: 800 }, isMobile: true, hasTouch: true, userAgent, colorScheme: 'dark', serviceWorkers: 'block' });
+  await c.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  await c.addInitScript(() => localStorage.setItem('cookie_consent', 'rechazado'));
+  const page = await c.newPage();
+  page.setDefaultTimeout(8000);
+  const cargar = async () => {
+    await page.goto(s.url + ruta);
+    await page.evaluate(() => window.filtrosCargados);
+    if (oferta) await page.evaluate((r) => {
+      const e = new Event('beforeinstallprompt', { cancelable: true });
+      Object.assign(e, { prompt: () => { window.pedida = true; }, userChoice: Promise.resolve({ outcome: r }) });
+      dispatchEvent(e);
+    }, resultado);
+  };
+  await cargar();
+  return { page, cargar, cerrar: async () => { await c.close(); await s.cerrar(); } };
+}
+const ANDROID = 'Mozilla/5.0 (Linux; Android 15; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Mobile Safari/537.36';
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1';
+
+Object.assign(casos, {
+  async I2() {
+    const t = await telefono(ANDROID, { oferta: true }), p = t.page;
+    const alEntrar = await p.isVisible('#invitaInstalar .invita-si');
+    await p.click('#invitaInstalar .invita-si');
+    await p.waitForSelector('#invitaInstalar', { state: 'hidden' });
+    const pedida = await p.evaluate(() => window.pedida === true);
+    await t.cargar();
+    const insiste = await p.isVisible('#invitaInstalar');
+    await p.click('#vistas [data-ir=mas]');
+    comprobar('I2', alEntrar && pedida && !insiste && await p.isVisible('#ajusteInstalar'), 'Android: se ofrece al entrar, abre la ventana del navegador y, si se rechaza, no insiste pero sigue en «Más»');
+    await t.cerrar();
+  },
+  async I3() {
+    const t = await telefono(IPHONE), p = t.page;
+    const alEntrar = await p.isVisible('#invitaInstalar');
+    await p.click('#invitaInstalar .invita-si');
+    const pasos = await p.textContent('#comoInstalar[open]');
+    await p.click('#comoInstalarCerrar');
+    await p.click('#invitaNo');
+    await t.cargar();
+    comprobar('I3', alEntrar && /Añadir a pantalla de inicio/.test(pasos) && !(await p.isVisible('#invitaInstalar')), 'iPhone: se ofrece, explica los pasos y «Ahora no» se recuerda');
+    await t.cerrar();
+  },
+  async I4() {
+    const t = await telefono(ANDROID), p = t.page;
+    const alEntrar = await p.isVisible('#invitaInstalar');
+    await p.click('#vistas [data-ir=mas]');
+    await p.click('#ajusteInstalar');
+    comprobar('I4', !alEntrar && /Chrome/.test(await p.textContent('#comoInstalar[open]')), 'sin oferta del navegador (el que llevan dentro otras apps), «Más» explica cómo');
+    await t.cerrar();
+  },
+  async I5() {
+    const t = await telefono(ANDROID, { ancho: 320 }), p = t.page, tema = () => p.evaluate(() => document.documentElement.dataset.tema);
+    const antes = await tema();
+    await p.click('#temaRapido');
+    const despues = await tema(), rotulo = await p.getAttribute('#temaRapido', 'aria-label');
+    await t.cargar();
+    const cabe = await p.evaluate(() => { const h = document.querySelector('.main-title'); return h.scrollWidth <= h.clientWidth; });
+    comprobar('I5', antes === 'oscuro' && despues === 'claro' && /oscuro/.test(rotulo) && await tema() === 'claro' && cabe, 'el tema cambia de un toque en la cabecera del teléfono y se recuerda; a 320 px el nombre cabe');
+    await t.cerrar();
+  },
+  async I6() {
+    const t = await telefono(ANDROID, { ruta: '?abrir=banco' }), p = t.page;
+    comprobar('I6', await p.isVisible('dialog.banco[open]') && !(await p.evaluate(() => location.search)), 'el acceso directo de la app abre el banco, una sola vez');
+    await t.cerrar();
+  },
+  async X() {
+    const s = await sitio(), p = s.page;
+    await s.contexto.route('**/filters/**/metaanalysis.txt', (r) => r.fulfill({ contentType: 'text/plain', body: '(meta[tw])\n@@@FILTER_METADATA@@@\n' + JSON.stringify({ validation: { reference: 'Ana & Luis <img src=x onerror="window.colado=1">' } }) }));
+    await s.abrir();
+    await p.click('#infoModeToggle');
+    await p.click('[data-type="metaanalysis"]');
+    await p.waitForTimeout(200);
+    comprobar('X1', /Ana & Luis <img/.test(await p.innerText('#fichaTexto')) && !(await p.evaluate(() => window.colado || document.querySelector('#fichaTexto img'))), 'el HTML que llegue dentro de un filtro no se ejecuta: se lee');
+    await s.cerrar();
+  },
+  async M() {
+    const html = readFileSync(join(ROOT, 'buscar-pubmed.html'), 'utf8');
+    const meta = (n) => new RegExp(`<meta (?:property|name)="${n}"\\s+content="([^"]*)"`).exec(html)?.[1] ?? '';
+    const jpeg = (ruta) => { // Ancho y alto están en la marca SOF
+      const b = readFileSync(join(ROOT, ruta));
+      for (let i = 2; i < b.length;) { if (b[i + 1] >= 0xc0 && b[i + 1] <= 0xc2) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5), b.length]; i += 2 + b.readUInt16BE(i + 2); }
+      return [0, 0, b.length];
+    };
+    const WEB = 'https://ernestobarrera.github.io/', imagen = meta('og:image'), [ancho, alto, peso] = jpeg(imagen.replace(WEB, ''));
+    comprobar('M1', imagen.startsWith(WEB) && imagen === meta('twitter:image') && String(ancho) === meta('og:image:width') && String(alto) === meta('og:image:height') && peso < 300_000,
+      `la imagen de compartir existe, mide ${ancho}×${alto} y pesa ${Math.round(peso / 1000)} KB (máximo 300)`);
+    const textos = ['og:title', 'og:description', 'og:url', 'og:image:alt', 'twitter:card', 'twitter:title', 'twitter:description'];
+    const ficha = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)[1]);
+    comprobar('M2', textos.every(meta) && meta('og:description').length <= 170 && meta('og:title').length <= 65 && ficha['@type'] === 'WebApplication' && ficha.image === imagen, 'título, texto y ficha para los buscadores, sin que se corten');
+    const { screenshots } = JSON.parse(readFileSync(join(ROOT, 'buscar-pubmed-manifest.json'), 'utf8'));
+    const bien = screenshots.every((c) => { const [x, y] = jpeg(c.src); return c.sizes === `${x}x${y}` && Math.min(x, y) >= 320 && Math.max(x, y) <= 3840 && Math.max(x, y) <= 2.3 * Math.min(x, y); });
+    comprobar('M3', bien && ['narrow', 'wide'].every((f) => screenshots.some((c) => c.form_factor === f)), 'las capturas de la ventana de instalar miden lo que dice el manifiesto y lo que admite Chrome');
+  },
+});
+
 const pedidos = process.argv.slice(2); // Un caso suelto: node app.mjs S
-await Promise.all(Object.entries(casos).filter(([id]) => !pedidos.length || pedidos.includes(id)).map(async ([id, f]) => {
+// En dos tandas: con todas las páginas a la vez, a algunas no les daba tiempo a cargar
+const lista = Object.entries(casos).filter(([id]) => !pedidos.length || pedidos.includes(id));
+for (const tanda of [lista.slice(0, 8), lista.slice(8)]) await Promise.all(tanda.map(async ([id, f]) => {
   try { await f(); } catch (e) { comprobar(id, false, `no se ha podido probar: ${e.message.split('\n').slice(0, 3).join(' ')}`); }
 }));
 await browser.close();

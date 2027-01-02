@@ -84,7 +84,7 @@
   --bp-ambito-fondo: #ede9fe;
   --bp-revistas: #b45309;
   --bp-revistas-fondo: #fef3c7;
-  --bp-serie-todo: #7c8da3;
+  --bp-serie-todo: #6b7c93;
   --bp-serie-tuya: #0f766e;
   --bp-serie-a: #2b6cb0;
   --bp-serie-b: #7e57a8;
@@ -200,7 +200,9 @@ body[data-vista],
   gap: 0.5rem;
 }
 
-.solo-movil {
+.solo-movil,
+.tema-rapido,
+.bienvenida {
   display: none;
 }
 
@@ -392,6 +394,13 @@ body[data-vista] .kofi-fab {
   margin-bottom: 0.4rem;
   color: var(--bp-texto-2);
   font-size: 0.95rem;
+}
+
+.campo-nota {
+  margin: 0.4rem 0 0;
+  color: var(--bp-texto-2);
+  font-size: 0.85rem;
+  line-height: 1.4;
 }
 
 .campo-tema {
@@ -1331,6 +1340,22 @@ button[data-texto]::after {
   white-space: pre-line;
 }
 
+#comoInstalar .ficha-texto {
+  white-space: normal;
+}
+
+#comoInstalar ol {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 0.9rem;
+  padding-left: 1.4rem;
+}
+
+#comoInstalarNota {
+  margin: 0;
+  color: var(--bp-texto-2);
+}
+
 .ficha-pie {
   padding: 0.7rem 1.1rem;
   border-top: 1px solid var(--bp-borde);
@@ -1642,6 +1667,13 @@ button[data-texto]::after {
   line-height: 18px;
 }
 
+/* Dentro de un texto, el color solo no basta para reconocer un enlace */
+:is(.pie-version, .apoyo, .novedades p, .novedades li) a,
+.tips-container a[rel] {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* --- Ajustes: la vista «Más» --- */
 .ajustes {
   display: none;
@@ -1814,7 +1846,7 @@ button[data-texto]::after {
   .solo-ancho,
   .app-cabecera .intro-text,
   #infoModeToggle .solo-ancho,
-  .app-acciones :is(.selector-tema, [data-instalar], .accion-texto, .boton-suave span) {
+  .app-acciones :is(.selector-tema, .boton-suave, .accion-texto) {
     display: none;
   }
 
@@ -1866,8 +1898,98 @@ button[data-texto]::after {
     font-size: 1.05rem;
   }
 
+  .app-acciones .tema-rapido {
+    display: inline-flex;
+    align-items: center;
+    color: var(--bp-enlace);
+    cursor: pointer;
+  }
+
   .taller {
     display: block;
+  }
+
+  .bienvenida {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  body:not(.sin-busqueda) .bienvenida-guia {
+    display: none;
+  }
+
+  .bienvenida-guia,
+  .invita {
+    padding: 0.75rem 1rem;
+    background: var(--bp-superficie);
+    border: 1px solid var(--bp-borde);
+    border-radius: 12px;
+    color: var(--bp-texto);
+    font: inherit;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .bienvenida-guia {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 56px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .bienvenida-guia span {
+    flex: 1;
+  }
+
+  .bienvenida-guia i {
+    color: var(--bp-enlace);
+  }
+
+  .invita {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: center;
+    gap: 0.6rem 0.75rem;
+  }
+
+  .invita img {
+    border-radius: 10px;
+  }
+
+  .invita p {
+    margin: 0;
+  }
+
+  .invita strong {
+    display: block;
+  }
+
+  .invita div {
+    display: flex;
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .invita button {
+    min-height: 44px;
+    padding: 0 1rem;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: var(--bp-texto-2);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .invita .invita-si {
+    background: var(--bp-enlace-suave);
+    border-color: var(--bp-enlace);
+    color: var(--bp-enlace);
+    font-weight: 700;
   }
 
   .paso {
@@ -2045,6 +2167,12 @@ button[data-texto]::after {
 
   .info-temas summary {
     padding: 0.75rem 0.2rem;
+  }
+}
+
+@media (max-width: 350px) {
+  .app-icono {
+    display: none; /* Deja sitio al nombre */
   }
 }
 

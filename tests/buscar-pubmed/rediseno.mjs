@@ -348,7 +348,7 @@ const casos = {
   async M_vistas() {
     const page = await abrir({ ancho: 390, alto: 844, movil: true });
     const ir = async (v) => { await page.click(`#vistas [data-ir="${v}"]`); await page.waitForTimeout(100); };
-    const seVe = () => page.evaluate(() => [...document.querySelectorAll('[data-vista-de]')].filter((e) => e.checkVisibility()).map((e) => e.dataset.vistaDe).join());
+    const seVe = () => page.evaluate(() => [...new Set([...document.querySelectorAll('[data-vista-de]')].filter((e) => e.checkVisibility()).map((e) => e.dataset.vistaDe))].join());
     const alEntrar = await seVe(), una = [];
     for (const v of ['filtros', 'resultado', 'mas', 'tema']) { await ir(v); una.push(await seVe() === v && await page.getAttribute(`#vistas [data-ir="${v}"]`, 'aria-current') === 'true'); }
     comprobar('M2', alEntrar === 'tema' && una.every(Boolean), `se entra por el tema y cada vista enseña solo lo suyo (${una})`);
