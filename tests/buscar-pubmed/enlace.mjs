@@ -43,14 +43,15 @@ const probar = async (id, f) => { try { await f(); } catch (e) { comprobar(id, f
 const browser = await chromium.launch();
 
 // Cada llamada es otro equipo: navegador limpio. cambiados: filtros con otro contenido; rotos: con error 404.
-async function equipo({ hash = '', cambiados = [], rotos = [], retraso = 0, movil = false, portapapeles = true, esperar = true } = {}) {
+async function equipo({ hash = '', cambiados = [], rotos = [], puerta = null, movil = false, portapapeles = true, esperar = true } = {}) {
   const contexto = await browser.newContext(movil ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : {});
   const page = await contexto.newPage();
   page.setDefaultTimeout(8000);
+  page.setDefaultNavigationTimeout(25000);
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   await page.route('**/pubmed-filters/filters/**', async (r) => {
     const id = r.request().url().split('/').pop().replace('.txt', '');
-    if (retraso) await new Promise((ok) => setTimeout(ok, retraso));
+    await puerta; // Los filtros no llegan hasta que la prueba lo decide: con un tiempo fijo, dependía de lo rápido que fuera el equipo
     if (rotos.includes(id)) return r.fulfill({ status: 404, body: '' }).catch(() => {});
     const cuerpo = `${id === 'humans' ? 'NOT ' : ''}(${id}[tw]${cambiados.includes(id) ? ' OR nuevo[tw]' : ''})`;
     await r.fulfill({ contentType: 'text/plain', body: cuerpo }).catch(() => {});
@@ -195,9 +196,11 @@ const pruebas = [
     await cerrar(p); await cerrar(q);
   }),
   () => probar('D8', async () => {
-    const p = await equipo({ hash: '#v=1&q=asthma&f=gpc', retraso: 1500, esperar: false });
+    const { promise: puerta, resolve: soltar } = Promise.withResolvers();
+    const p = await equipo({ hash: '#v=1&q=asthma&f=gpc', puerta, esperar: false });
     await p.waitForFunction(() => /Abriendo/.test(document.getElementById('avisoEnlace').textContent));
     const antes = await ver(p);
+    soltar();
     await listo(p);
     const v = await ver(p);
     comprobar('D8', antes.consulta === '' && v.consulta === '(asthma) AND ((gpc[tw]))' && !/Abriendo/.test(v.aviso), 'con red lenta avisa y no enseña una consulta a medias');
@@ -205,9 +208,11 @@ const pruebas = [
   }),
 
   () => probar('D9', async () => {
-    const p = await equipo({ hash: '#v=1&q=copd&f=gpc', retraso: 1200, esperar: false });
+    const { promise: puerta, resolve: soltar } = Promise.withResolvers();
+    const p = await equipo({ hash: '#v=1&q=copd&f=gpc', puerta, esperar: false });
     await p.waitForFunction(() => /Abriendo/.test(document.getElementById('avisoEnlace').textContent));
     await p.fill('#searchTerm', 'asthma');
+    soltar();
     await listo(p);
     await p.waitForTimeout(100);
     const v = await ver(p);
