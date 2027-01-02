@@ -85,6 +85,8 @@ const REFERENCIAS = {
   'hora-receta': 25286067, 'prueba-normal': 23440131, 'etiqueta-diagnostica': 28698318, 'enfermera-medico': 30011347, 'ensayos-excluidos': 31711480, 'practicas-revertidas': 31182188,
   'horizonte': 43116787, 'pruebas-consulta': 42813487, 'primera-aprobacion': 42479349, 'primeros-clase': 42809094, 'nuevos-aportan': 33641774, 'nuevos-alertas': 28492899,
   'fda-ema': 43226106,
+  // Las de la 4.13. Salieron de la propia búsqueda y prueban poco
+  'tdah-adulto-test': 28384801, 'autismo-adulto-test': 27353452,
 };
 
 const genericas = BANCO.momentos.flatMap((g) => g.preguntas), concretas = BANCO.areas.flatMap((g) => g.preguntas);

@@ -323,7 +323,7 @@ async function principal() {
     comprobar('E1', ids(primero) === esperados.causa && ids(segundo) === esperados.dejar && Number(cuantas) === new Set(Object.values(esperados).join().split(',')).size, `Medicamentos reúne las suyas y las de los capítulos, un epígrafe cada vez (${primero.length} y ${segundo.length} de ${cuantas})`);
     comprobar('E2', visto.foco === 'dejar' && visto.pulsados === 'dejar' && /retirar/.test(visto.ayuda) && visto.pedidas - pedidas === esperados.dejar.split(',').length, 'el epígrafe elegido conserva el foco, dice qué reúne y solo se cuentan sus preguntas');
     comprobar('E5', /^Medicamentos, ¿Qué pasa al dejarlo\?: \d+ preguntas$/.test(await page.textContent('#bancoEstado')), `se anuncia la lista: ${await page.textContent('#bancoEstado')}`);
-    comprobar('E6', (await buscar('reglas y cuestionarios')).ids.length === 13 && (await buscar('')).ids.join() === esperados.dejar, 'se busca también por epígrafe, y al borrar lo buscado vuelve el que estaba');
+    comprobar('E6', (await buscar('reglas y cuestionarios')).ids.length === 15 && (await buscar('')).ids.join() === esperados.dejar, 'se busca también por epígrafe, y al borrar lo buscado vuelve el que estaba');
     await page.fill('#bancoBuscar', 'otitis'); // Y antes de que busque, un epígrafe
     await page.click('[data-epigrafe="bien"]');
     await page.waitForTimeout(850);
@@ -536,8 +536,8 @@ async function guardadasYFallos() {
 }
 
 await Promise.all([
-  principal().then(() => consultasIguales('areas', 126, 1)),
-  consultasIguales('areas', 127, 0),
+  principal().then(() => consultasIguales('areas', 127, 1)),
+  consultasIguales('areas', 128, 0),
   consultasIguales('momentos', 25).then(guardadasYFallos),
 ]);
 
