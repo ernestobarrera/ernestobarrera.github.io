@@ -7,7 +7,7 @@
  *   node tests/buscar-pubmed/banco-real.mjs --temas        los temas, uno a uno (un minuto)
  *   … --filtros ../pubmed-filters/filters                  con los filtros de esa carpeta, antes de publicarlos
  *
- * Con --titulos, los tres primeros por relevancia: la cifra no dice si la pregunta está bien traducida.
+ * Con --titulos, los cinco primeros, por relevancia o por fecha según la pregunta: la cifra no dice si la pregunta está bien traducida.
  * Falla una pregunta concreta sin resultados, que PubMed no entiende entera o que no cabe en un enlace, un
  * descriptor que PubMed no conoce (MeSH cambia cada año) y una pregunta que no encuentra su referencia:
  * un artículo que la responde, elegido por su título y no con la propia búsqueda. Las genéricas se cuentan con --tema y solo se muestran.
@@ -77,6 +77,14 @@ const REFERENCIAS = {
   'vacuna-antitermico': 19837254, 'ashwagandha': 31991029, 'biotina-analisis': 28973622, 'diverticulos-semillas': 18728264, 'denticion-fiebre': 26908659, 'cafe-fa': 41206802,
   'alcohol-moderado': 37000449, 'cannabis-corazon': 40527600, 'calambres-magnesio': 32956536, 'azucar-conducta': 7474248, 'catarro-vitamina': 23440782, 'lipidos-ayunas': 27122601,
   'antibiotico-pildora': 28694152, 'pildora-peso': 24477630, 'hidratante-vaginal': 39250810, 'ereccion-suelo': 30979506, 'alcohol-antibiotico': 31871085, 'anticoagulante-ibp': 30512099,
+  // Las de la 4.12. Salieron de la propia búsqueda y prueban poco: asma, VRS, músculo, Lp(a), horizonte, pruebas en la
+  // consulta, nuevos-aportan y FDA-EMA. Las demás se eligieron antes de buscar
+  'asma-sobrediagnostico': 26291138, 'vrs-mayores': 41767892, 'manguito': 37548984, 'aldosteronismo': 40658480, 'anticoagular-ablacion': 40886309, 'cafe-tension': 21880846,
+  'siesta': 39153335, 'ibp-rebote': 19362552, 'lumbalgia-curso': 38253366, 'estirar': 21735398, 'miedo-caer': 25432016, 'agua-dos-litros': 39585691,
+  'turno-noche': 29247501, 'tau-sangre': 40729527, 'glp1-oral': 40960239, 'glp1-musculo': 39719170, 'lpa': 38565461, 'cenar-tarde': 39485353,
+  'hora-receta': 25286067, 'prueba-normal': 23440131, 'etiqueta-diagnostica': 28698318, 'enfermera-medico': 30011347, 'ensayos-excluidos': 31711480, 'practicas-revertidas': 31182188,
+  'horizonte': 43116787, 'pruebas-consulta': 42813487, 'primera-aprobacion': 42479349, 'primeros-clase': 42809094, 'nuevos-aportan': 33641774, 'nuevos-alertas': 28492899,
+  'fda-ema': 43226106,
 };
 
 const genericas = BANCO.momentos.flatMap((g) => g.preguntas), concretas = BANCO.areas.flatMap((g) => g.preguntas);
@@ -128,7 +136,7 @@ if (args.includes('--temas')) {
   process.exit(fallos ? 1 : 0);
 }
 const lineas = await Promise.all(lista.map(async (p) => {
-  const r = (await pedir('esearch', { term: componer(p), retmax: titulos ? '3' : '0', sort: 'relevance' })).esearchresult;
+  const r = (await pedir('esearch', { term: componer(p), retmax: titulos ? '5' : '0', sort: titulos && p.orden === 'date' ? 'pub_date' : 'relevance' })).esearchresult;
   // Lo que PubMed no encuentra de los filtros no es cosa de la pregunta: solo cuenta lo de sus términos.
   const perdidas = (r.errorlist?.phrasesnotfound ?? []).filter((t) => p.termino.toLowerCase().includes(t.toLowerCase()));
   // PubMed responde error a un enlace de más de 8.223 caracteres (limite-enlace.mjs)
@@ -151,7 +159,7 @@ if (!tema && !ids.length) {
   }));
   console.log(`${Object.keys(REFERENCIAS).length} referencias comprobadas`);
   // Todos los descriptores en una sola consulta: el que PubMed no conoce no sale traducido a sí mismo.
-  const llano = (t) => t.toLowerCase().replace(/-/g, ' ');
+  const llano = (t) => t.toLowerCase().replace(/(\w)[-(](\w)\)?/g, '$1 $2');
   const nombres = [...new Set([...concretas.map((p) => p.termino), ...BANCO.temas.map((t) => t.termino)].flatMap((q) => [...q.matchAll(/"([^"/]+)(?:\/[^"]+)?"\[(?:majr|mh)/g)].map((m) => m[1])))];
   const traducida = llano((await pedir('esearch', { term: nombres.map((n) => `"${n}"[mh]`).join(' OR '), retmax: '0' })).esearchresult.querytranslation);
   const mal = nombres.filter((n) => !traducida.includes(`"${llano(n)}"[mesh terms]`)).map((n) => `FAIL descriptor «${n}»: PubMed no lo conoce`);

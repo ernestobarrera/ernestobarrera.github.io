@@ -12,9 +12,9 @@
 // `CONTRATO:` el prefijo 'buscar-pubmed-sw-' es la frontera con las otras apps, que comparten Cache Storage.
 
 // <nucleo>
-const VERSION = 'f58a7f460bba';
+const VERSION = '925aa0fc5eb2';
 const PROPIOS = [
-  { url: '/buscar-pubmed.html', sha256: '42a8dad4a1587cfe49a6823698296db52e9ec8ecece302c3582e2826c9833b71' },
+  { url: '/buscar-pubmed.html', sha256: 'c02ffa474d5482ed4d58a08949f6f4a14ef4d60d39ce78de22f502791227d747' },
   { url: '/assets/buscar-pubmed/tema-buscar-pubmed.2e9a676701.js', sha256: '2e9a6767018d9f9a8ed314b26315732161a7188cf93dd447d8bf71bde71358d2' },
   { url: '/assets/buscar-pubmed/buscar-pubmed.fd79b591ad.css', sha256: 'fd79b591adaf8ffdb0c1befba251571d3147e9a083adde7fd117b850ea42fb03' },
   { url: '/assets/buscar-pubmed/analisis-buscar-pubmed.b66fc4055c.css', sha256: 'b66fc4055c7a431e59fc0b36f66acb5edc9d0bea9f4848de045afbfc6acfaed1' },
@@ -25,7 +25,7 @@ const PROPIOS = [
   { url: '/assets/buscar-pubmed/atlas-buscar-pubmed.3c82a1cdad.js', sha256: '3c82a1cdad2bdc5e5c3a326feecd09b2d5b19aa961052d9cf8457d210ace79a5' },
   { url: '/assets/buscar-pubmed/analisis-buscar-pubmed.265a02672f.js', sha256: '265a02672f894ffd9258355d4c9ecdfff039786196749484b7373fb3c5b6ad12' },
   { url: '/assets/buscar-pubmed/frase-buscar-pubmed.1958b97059.js', sha256: '1958b97059302d99b370b41c9e6ff4bc0ed15d0291b2c99b77170e9d59aabe8f' },
-  { url: '/assets/buscar-pubmed/banco-datos-buscar-pubmed.7a2f1af738.js', sha256: '7a2f1af7385d260128435950e3d9dc31125dbd079b5350e689f1d301a0703b86' },
+  { url: '/assets/buscar-pubmed/banco-datos-buscar-pubmed.c68b624188.js', sha256: 'c68b624188c548681049d388e92d09863e890f1128036189c62b41b15015387a' },
   { url: '/assets/buscar-pubmed/banco-buscar-pubmed.0bbdacde99.js', sha256: '0bbdacde99a1f13884a373c7533b4b2c719cdd3026467ff6ed7c5a4d7d9ba0d3' },
   { url: '/assets/buscar-pubmed/historial-buscar-pubmed.3e1651d1c1.js', sha256: '3e1651d1c101b0a5be355f52d0512a029db2a5c0b05aa75e10eb26b8436d64ed' },
   { url: '/assets/buscar-pubmed/disposicion-buscar-pubmed.d575aaf734.js', sha256: 'd575aaf73466de0d06a8d644560ee99dc6a8a33deafd5ed7495a8bff05cd7148' },

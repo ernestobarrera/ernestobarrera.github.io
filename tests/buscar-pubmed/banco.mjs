@@ -133,7 +133,7 @@ async function principal() {
     const mal = await page.evaluate(() => {
       const B = window.BancoPubMed;
       // MeSH no tiene descriptor para esto, o solo como sustancia (nirsevimab)
-      const SIN_DESCRIPTOR = ['placebo-abierto', 'tiempo-beneficio', 'nirsevimab', 'cascadas', 'escriba-ia'];
+      const SIN_DESCRIPTOR = ['placebo-abierto', 'tiempo-beneficio', 'nirsevimab', 'cascadas', 'escriba-ia', 'primera-aprobacion', 'primeros-clase'];
       return [...B.areas.flatMap((g) => g.preguntas).filter((p) => p.termino && !SIN_DESCRIPTOR.includes(p.id)).map((p) => [p.id, p.termino]), ...B.temas.map((t) => [t.id, t.termino])].filter(([, q]) => {
         let nivel = 0, minimo = 0;
         for (const c of q) { if (c === '(') nivel++; if (c === ')') nivel--; minimo = Math.min(minimo, nivel); }
@@ -311,7 +311,7 @@ async function principal() {
     await page.click('[data-modo="areas"]');
     await page.click('[data-grupo="mayores"]');
     const edad = await conCifras(page);
-    comprobar('K5', edad.length === 24 && await page.inputValue('#bancoBuscar') === '' && !(await page.isVisible('#bancoTemasZona')), 'elegir un grupo sale de lo buscado, y por edad salen las mismas preguntas');
+    comprobar('K5', edad.length === 27 && await page.inputValue('#bancoBuscar') === '' && !(await page.isVisible('#bancoTemasZona')), 'elegir un grupo sale de lo buscado, y por edad salen las mismas preguntas');
     await page.click('[data-grupo="medicamentos"]');
     const primero = await conCifras(page), cuantas = await page.innerText('[data-grupo="medicamentos"] .banco-cuantas');
     const pedidas = await page.evaluate(() => window.contadas.length);
@@ -340,7 +340,7 @@ async function principal() {
     await page.click('[data-grupo="oido"]');
     comprobar('E3', !(await page.isVisible('#bancoEpigrafes')) && !(await page.isVisible('#bancoAyuda')), 'un capítulo no tiene epígrafes');
     const bloques = await page.evaluate(() => [[...document.querySelectorAll('#bancoGrupos .banco-separador')].map((p) => p.textContent + '>' + p.nextElementSibling.dataset.grupo).join(), [...document.querySelectorAll('#bancoCapitulo optgroup')].map((o) => o.label + o.children.length).join(), [...document.querySelectorAll('#bancoCapitulo optgroup option')].map((o) => o.value).join() === [...window.BancoPubMed.areas, ...window.BancoPubMed.cruces].map((g) => g.id).join()]);
-    comprobar('E4', bloques.join('|') === 'La práctica>consulta,Otras vistas>cotidiano|Problemas de salud17,La práctica3,Otras vistas4|true', `los mismos bloques en la columna y en la lista del móvil (${bloques.join(' | ')})`);
+    comprobar('E4', bloques.join('|') === 'La práctica>consulta,Otras vistas>cotidiano|Problemas de salud17,La práctica3,Otras vistas5|true', `los mismos bloques en la columna y en la lista del móvil (${bloques.join(' | ')})`);
     comprobar('K6', /MeSH: Otitis Media · Acute Disease/.test(await page.innerText('[data-pregunta="otitis-guias"]')), 'cada pregunta enseña sus descriptores');
     await page.click('#bancoCerrar');
   });
@@ -536,9 +536,9 @@ async function guardadasYFallos() {
 }
 
 await Promise.all([
-  principal().then(() => consultasIguales('areas', 111, 1)),
-  consultasIguales('areas', 111, 0),
-  consultasIguales('momentos', 23).then(guardadasYFallos),
+  principal().then(() => consultasIguales('areas', 126, 1)),
+  consultasIguales('areas', 127, 0),
+  consultasIguales('momentos', 25).then(guardadasYFallos),
 ]);
 
 await browser.close();
