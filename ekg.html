@@ -379,6 +379,13 @@
         font-weight: 700;
         text-align: center;
       }
+      .resultado.warn {
+        background: #fef3c7;
+        color: #92400e;
+      }
+      .formula.oculto {
+        display: none;
+      }
 
       .tooltip {
         position: relative;
@@ -921,7 +928,7 @@
 
         <div class="titulos">
           <h1 class="h1">
-            Guía de interpretación de ECG <span class="badge">v2.7</span>
+            Guía de interpretación de ECG <span class="badge">v2.8</span>
           </h1>
           <p class="subtitulo">
             Herramienta educativa para la lectura sistemática del ECG.
@@ -949,14 +956,18 @@
       </header>
 
       <section class="disclaimer" id="aviso_revision" role="note">
-        <strong>Informes automáticos y asistente de bloqueos AV: en revisión</strong><br />
-        Se han retirado porque podían dar textos erróneos: el informe para la
+        <strong>Informes automáticos y asistente de bloqueos AV: retirados, en revisión</strong><br />
+        Podían dar textos erróneos: el informe para la
         historia clínica escribía «Sin hallazgos relevantes» con un QTc
         prolongado, una bradicardia o taquicardia extremas o una probable
         fibrilación auricular, y el asistente podía clasificar un Mobitz II como
         bloqueo de primer grado.
         <strong>No utilice textos que haya copiado de esta página</strong> sin
-        comprobarlos con el trazado.
+        comprobarlos con el trazado.<br />
+        <strong>Corregido el 02/01/2027:</strong> el eje por derivación
+        isodifásica salía invertido (180°) con DII, aVR y aVF, el descenso del ST
+        en V1–V3 no avisaba de un posible infarto posterior y se aceptaban
+        valores imposibles. Los datos ya no se guardan en este dispositivo.
       </section>
       <h2 class="titulo-seccion" id="tit_param">Parámetros básicos</h2>
 
@@ -981,6 +992,7 @@
                 max="120"
                 placeholder="años"
               />
+              <span id="edad_aviso" class="formula oculto"></span>
             </div>
           </div>
         </details>
@@ -1009,7 +1021,7 @@
             id="fc_manual"
             type="number"
             min="15"
-            max="250"
+            max="300"
             placeholder="lpm"
           />
         </div>
@@ -1058,8 +1070,8 @@
           <input
             id="qrs_6s"
             type="number"
-            min="1"
-            max="50"
+            min="2"
+            max="30"
             placeholder="complejos"
           />
         </div>
@@ -1118,9 +1130,9 @@
                   polaridad (R′ o r′).
                 </li>
                 <li>
-                  <strong>rSr′ en V1–V2</strong>: con
-                  <strong>QRS &lt; 120&nbsp;ms</strong> y r′ estrecha puede ser
-                  variante normal o <em>BRD incompleto</em>; si
+                  <strong>rSr′ en V1–V2</strong>: con <strong>QRS &lt; 110&nbsp;ms</strong> y r′ estrecha suele ser
+                  variante normal; con 110–119&nbsp;ms, posible
+                  <em>BRD incompleto</em>; si
                   <strong>QRS ≥ 120&nbsp;ms</strong> y S ancha en I/V6, orienta
                   a <em>BRD</em> completo.
                 </li>
@@ -1142,7 +1154,6 @@
                     name="tipo_ritmo"
                     type="radio"
                     value="regular"
-                    checked
                   />
                   <label for="ritmo_regular" class="lbl-kb" tabindex="0"
                     >Regular</label
@@ -1255,7 +1266,8 @@
                 <span class="tooltip">
                   <span class="tip">?</span>
                   <span class="contenido-tip">
-                    <strong>Normal</strong> 3–5 cuad. (120–200 ms). PR &lt; 120
+                    <strong>Normal</strong> 120–200 ms (3–5 cuad. a 25 mm/s; 6–10
+                    a 50 mm/s). PR &lt; 120
                     ms con QRS ancho y delta sugiere preexcitación.
                   </span>
                 </span>
@@ -1338,15 +1350,15 @@
               <details class="caja-edu">
                 <summary>Referencia rápida: claves de BAV</summary>
                 BAV 1.º: PR &gt; 200 ms con todas las P conducidas. Mobitz I: PR
-                se alarga hasta P bloqueada. Mobitz II: PR constante con P
-                bloqueadas súbitas. BAV 3.º: disociación AV completa.
+                se alarga hasta P bloqueada. Mobitz II: PR constante antes y después de
+                la P bloqueada. Un 2:1 no permite distinguir I de II. BAV 3.º: disociación AV completa.
               </details>
             </div>
 
             <div class="caja-edu">
               <h4>Referencia rápida: rSR′ en V1–V2</h4>
-              rSr′ (R′ estrecha) con QRS &lt; 120 ms puede ser variante/BRD
-              incompleto. BRD completo requiere QRS ≥ 120 ms + R′ en V1–V2 y S
+              rSr′ con QRS &lt; 110 ms suele ser variante normal; con
+              110–119 ms, posible BRD incompleto. BRD completo requiere QRS ≥ 120 ms + R′ en V1–V2 y S
               ancha en I/V6. Si PR &lt; 120 ms + delta, considerar WPW.
             </div>
           </section>
@@ -1384,6 +1396,19 @@
                   </div>
                 </div>
               </div>
+              <div class="fila oculto" id="dii_box" style="margin-top: 6px">
+                <div class="radios">
+                  <span>DII (decide entre normal e izquierda):</span>
+                  <div class="radio">
+                    <input id="dii_pos" name="qrs_dii" type="radio" value="+" />
+                    <label for="dii_pos" class="lbl-kb" tabindex="0">+</label>
+                  </div>
+                  <div class="radio">
+                    <input id="dii_neg" name="qrs_dii" type="radio" value="-" />
+                    <label for="dii_neg" class="lbl-kb" tabindex="0">-</label>
+                  </div>
+                </div>
+              </div>
               <div
                 id="eje_res"
                 class="valor-calc oculto"
@@ -1397,9 +1422,10 @@
                 <span class="tooltip">
                   <span class="tip">?</span>
                   <span class="contenido-tip">
-                    <strong>Cómo medir</strong> En DI y aVF, resta S a R (R−S)
-                    en mm (negativo si S&gt;R). Ángulo = atan2(aVF, DI). Normal
-                    ~ −30° a +90°.
+                    <strong>Cómo medir</strong> En DI y aVF, suma lo positivo (R) y resta lo negativo (Q y S), en
+                    mm. Ángulo = atan2(aVF × 1,15, DI):
+                    el factor 2/√3 iguala la escala de aVF con la de DI. Normal
+                    −30° a +90°.
                   </span>
                 </span>
               </label>
@@ -1438,7 +1464,8 @@
                     <strong>Isodifásica</strong> derivación con R≈S. El eje es
                     perpendicular a ella. Si el QRS es positivo en la
                     perpendicular, el eje apunta hacia esa derivación; si es
-                    negativo, hacia la opuesta (±90°).
+                    negativo, hacia el lado contrario. Parejas: DI–aVF, DII–aVL
+                    y DIII–aVR.
                   </span>
                 </span>
               </label>
@@ -1482,7 +1509,8 @@
 
             <div id="hemi_box" class="pistas oculto" style="margin-top: 8px">
               <p>
-                Eje desviado a la izquierda. Comprobar morfología para HBAI:
+                Si el eje está desviado a la izquierda, compruebe la morfología
+                de HBAI (exige eje entre −45° y −90°):
               </p>
               <div class="checks">
                 <div class="check">
@@ -1505,9 +1533,12 @@
               <summary>Referencia rápida: lectura del eje</summary>
               Usa <em>DI/aVF</em> por cuadrantes (cribado), el cálculo en
               <em>grados</em> por vector neto (R−S), y el método de
-              <em>isodifásica</em> como confirmación: busca R≈S y aplica ±90° en
-              la perpendicular según el signo. Adulto: normal ~ −30° a +90°;
-              &lt; −30° izquierda; &gt; +90° derecha; &lt; −90° extrema.
+              <em>isodifásica</em> como confirmación: busca R≈S y mira el signo
+              en su perpendicular. Con DI + y aVF −, decide DII: positivo, eje
+              normal (0° a −30°); negativo, desviación izquierda; isodifásico, eje alrededor de
+              −30°. Adulto: normal
+              −30° a +90°; −30° a −90° izquierda; +90° a +180° derecha; −90° a
+              −180° extrema.
             </details>
           </section>
         </div>
@@ -1561,7 +1592,7 @@
                       value="s_ancha"
                     />
                     <label for="v1_s_ancha" class="lbl-kb" tabindex="0"
-                      >S ancha y profunda</label
+                      >QS o rS (S ancha y profunda)</label
                     >
                   </div>
                 </div>
@@ -1611,7 +1642,7 @@
                 <summary>Referencia rápida: BRD vs BRI</summary>
                 <strong>BRD:</strong> R′ en V1–V2, S ancha en I/V6. Si QRS
                 110–119 ms con rSR′ → BRD incompleto.<br />
-                <strong>BRI:</strong> QS o R ancha en I/V6 sin q, con
+                <strong>BRI:</strong> QS o rS en V1–V2 y R ancha en I/V6 sin q, con
                 discordancia “apropiada” de ST-T (ST opuesto al vector QRS). Si
                 discordancia es “excesiva”, sospecha isquemia.
               </details>
@@ -1631,13 +1662,16 @@
                 <span class="tooltip">
                   <span class="tip">?</span>
                   <span class="contenido-tip">
-                    <strong>IAMCEST</strong> ≥ 1&nbsp;mm en ≥ 2 derivaciones
-                    contiguas.<br />
-                    En <strong>V2–V3</strong>: ≳ 2&nbsp;mm (varón &gt;
-                    40&nbsp;a) / ≳ 2.5&nbsp;mm (varón &lt; 40&nbsp;a) / ≳
-                    1.5&nbsp;mm (mujer).<br />
-                    Considera <strong>cara posterior</strong> (V7–V9) si hay
-                    sospecha por clínica o expansión del territorio.
+                    <strong>IAMCEST</strong> ≥ 1&nbsp;mm en el punto J en ≥ 2
+                    derivaciones contiguas, con clínica compatible y sin HVI ni
+                    bloqueo de rama.<br />
+                    En <strong>V2–V3</strong>: ≥ 2&nbsp;mm (varón ≥
+                    40&nbsp;a) / ≥ 2,5&nbsp;mm (varón &lt; 40&nbsp;a) / ≥
+                    1,5&nbsp;mm (mujer).<br />
+                    Si es inferior, registra <strong>V3R–V4R</strong> (ventrículo
+                    derecho: ≥ 0,5&nbsp;mm; ≥ 1&nbsp;mm en varón &lt;
+                    30&nbsp;a). <strong>V7–V9</strong> si sospechas cara
+                    posterior.
                   </span>
                 </span>
               </label>
@@ -1656,7 +1690,9 @@
                 <span class="tooltip">
                   <span class="tip">?</span>
                   <span class="contenido-tip">
-                    <strong>Isquemia</strong> ≥ 0.5&nbsp;mm en ≥ 2 contiguas.<br />
+                    <strong>Isquemia</strong> ≥ 0,5&nbsp;mm en ≥ 2 contiguas.<br />
+                    En <strong>V1–V3</strong> puede ser la imagen en espejo de un
+                    infarto posterior: registra V7–V9.<br />
                     Puede ser <em>recíproco</em> (p. ej., depresión inferior con
                     elevación en I/aVL) o patrón
                     <strong>de&nbsp;Winter</strong> (descenso ascendente con T
@@ -1669,6 +1705,7 @@
                 id="st_dep_grid"
                 style="flex-wrap: wrap"
               ></div>
+              <div id="st_aviso" class="resultado oculto" role="status"></div>
             </div>
 
             <div class="divisor"></div>
@@ -1679,8 +1716,9 @@
                 <span class="tooltip">
                   <span class="tip">?</span>
                   <span class="contenido-tip">
-                    <strong>Criterio clásico</strong> &gt; 40&nbsp;ms o &gt;
-                    25&nbsp;% de R.<br />
+                    <strong>Infarto previo</strong>: ≥ 30&nbsp;ms y ≥ 1&nbsp;mm de
+                    profundidad, o QS, en ≥ 2 contiguas de I, II, aVL, aVF o
+                    V4–V6; en V2–V3, &gt; 20&nbsp;ms o QS. Sin HVI ni BRI.<br />
                     <strong>Excepciones</strong>: aVR y, según eje/respiración,
                     III. Pequeñas q septales en I, aVL, V5–V6 pueden ser
                     <em>fisiológicas</em> con voltajes normales.<br />
@@ -1697,17 +1735,22 @@
               </summary>
               <ul style="margin-left: 16px">
                 <li>
-                  <strong>Infarto posterior</strong>: R altas y ST↓ en V1–V3 →
-                  colocar V7–V9 (ST↑ posterior).
+                  <strong>Infarto posterior</strong>: ST↓ en V1–V3, con o sin R
+                  alta (más sospechoso si la T termina positiva) → colocar
+                  V7–V9: ST↑ ≥ 0,5&nbsp;mm (≥ 1&nbsp;mm en varón &lt;
+                  40&nbsp;a).
                 </li>
                 <li>
                   <strong>Patrón de Winter</strong>: ST↓ ascendente + T altas
                   simétricas en precordiales (equivalente de activación).
                 </li>
                 <li>
-                  <strong>Sgarbossa (BRI/marcapasos)</strong>: concordancia
-                  ST/onda en la misma dirección (≥ 1&nbsp;mm) o discordancia
-                  excesiva (ST/S ≤ −0.25) apoyan isquemia aguda.
+                  <strong>Sgarbossa modificado (BRI; también estudiado con
+                  marcapasos ventricular)</strong>: basta uno: ST↑ concordante ≥ 1&nbsp;mm con QRS positivo; ST↓
+                  concordante ≥ 1&nbsp;mm en V1–V3; o ST↑ discordante
+                  ≥ 1&nbsp;mm con ST/S ≤ −0,25. Con sospecha clínica alta, un
+                  BRI, un BRD o un ritmo de marcapasos se manejan como una
+                  elevación del ST, aunque el bloqueo fuera conocido.
                 </li>
               </ul>
             </details>
@@ -1738,8 +1781,9 @@
                 <span class="tooltip">
                   <span class="tip">?</span>
                   <span class="contenido-tip">
-                    <strong>HVI</strong> S(V1) + R(V5/V6) ≥ 35 mm. Más sensible
-                    en jóvenes; menor rendimiento en mayores/obesidad.
+                    <strong>HVI</strong> S(V1) + la mayor R de V5 o V6 ≥ 35 mm, con
+                    calibración estándar (10 mm = 1 mV). Muchos falsos
+                    positivos por debajo de 35 años; menos sensible en obesidad.
                   </span>
                 </span>
               </label>
@@ -1759,7 +1803,7 @@
                   min="0"
                   max="60"
                   step="0.5"
-                  placeholder="mm R en V5/V6"
+                  placeholder="mm R mayor V5/V6"
                 />
               </div>
               <div id="sokolow_res" class="resultado oculto"></div>
@@ -1769,7 +1813,8 @@
                 “Strain” lateral (I, aVL, V5–V6): ST descendido con T negativa
                 <em>asimétrica</em> apoya HVI con sobrecarga. R en aVL ≥
                 11&nbsp;mm sugiere HVI. Producto de Cornell: (R aVL + S V3) ×
-                duración QRS ≥ 2440 mm·ms aumenta especificidad. Rendimiento
+                duración QRS &gt; 2440 mm·ms (en mujeres se suman 6&nbsp;mm al
+                voltaje). Rendimiento
                 menor en mayores/obesidad; QRS ancho o marcapasos alteran la
                 valoración.
               </details>
@@ -1782,7 +1827,7 @@
                   <span class="tip">?</span>
                   <span class="contenido-tip">
                     <strong>HVI</strong> R(aVL) + S(V3) &gt; 28 mm ♂ / &gt; 20
-                    mm ♀. Mejor en adultos.
+                    mm ♀, con calibración estándar (10 mm = 1 mV).
                   </span>
                 </span>
               </label>
@@ -1809,7 +1854,7 @@
 
               <details class="caja-edu">
                 <summary>Referencia rápida: matices de voltaje</summary>
-                Voltaje menor en obesidad/edema EESS/hipotiroidismo. QRS ancho o
+                Voltaje menor en obesidad, edema generalizado o hipotiroidismo. QRS ancho o
                 marcapasos alteran la valoración. Si voltaje es negativo pero
                 hay strain típico, sospecha HVI.
               </details>
@@ -1918,8 +1963,8 @@
               </div>
               <details class="caja-edu">
                 <summary>Referencia rápida: patrón de Brugada</summary>
-                <strong>Tipo 1 (diagnóstico):</strong> ST ≥ 2 mm “coved” y T
-                negativa en V1–V2.<br />
+                <strong>Tipo 1 (patrón diagnóstico):</strong> ST ≥ 2 mm “coved”
+                y T negativa en al menos una de V1 o V2.<br />
                 <strong>Tipo 2 (sugestivo):</strong> “silla de montar”; puede
                 requerir prueba farmacológica. Recolocar V1–V2 en 2.º–3.º EIC si
                 sospecha alta. Fiebre/fármacos clase I pueden desenmascararlo.
@@ -1939,13 +1984,14 @@
 
             <div id="wellens_box" class="pistas oculto">
               <p>
-                ¿T bifásicas o invertidas (&gt; 2 mm) en V2–V3 tras dolor
-                reciente?
+                ¿T bifásicas o negativas profundas en V2–V3, ya sin dolor, tras
+                un dolor reciente?
               </p>
               <details class="caja-edu">
                 <summary>Referencia rápida: Wellens</summary>
-                Tipo A: T bifásicas (↓ luego ↑) en V2–V3. Tipo B: T negativas
-                profundas simétricas en V2–V3. R conservada, sin elevación ST.
+                Tipo A: T bifásicas en V2–V3, primero positivas y luego
+                negativas (↑ luego ↓). Tipo B: T negativas
+                profundas simétricas en V2–V3. R conservada, ST isoeléctrico o mínimamente elevado.
                 Sugiere lesión crítica ADA proximal.
               </details>
             </div>
@@ -1954,8 +2000,9 @@
               <p>¿Ondas T altas, picudas, base estrecha?</p>
               <details class="caja-edu">
                 <summary>Referencia rápida: hiperpotasemia</summary>
-                Progresión: T picudas → PR prolongado/QRS ancho → fusión sinusal
-                (“sine wave”). Revisa fármacos (IECA/ARA-II/espironolactona) y
+                Cambios posibles, no siempre en este orden: T picudas, PR
+                prolongado y pérdida de la P, QRS ancho, onda sinusoidal (“sine
+                wave”). Un ECG sin ellos no la descarta. Revisa fármacos (IECA/ARA-II/espironolactona) y
                 función renal.
               </details>
             </div>
@@ -1978,6 +2025,10 @@
       <section id="hallazgos_vivos" class="tarjeta oculto">
         <h3 class="titulo-tarjeta">💡 Hallazgos en tiempo real</h3>
         <ul id="lista_hallazgos"></ul>
+        <p style="font-size: 12px; color: var(--g600); margin-top: 8px">
+          Recoge solo lo que ha introducido. Que algo no aparezca aquí no
+          significa que el ECG sea normal.
+        </p>
       </section>
 
       <section class="acciones" id="sec_acciones">
@@ -1990,44 +2041,627 @@
       </section>
     </div>
 
+    <script id="ekg-calculo">
+      "use strict";
+      /* Cálculo puro: recibe lo medido y devuelve valores, avisos y hallazgos. Sin DOM, para
+         probarlo con casos en scripts/medcheck-test-ekg.mjs.
+         Los umbrales son de adulto. Fuentes:
+         - Eje: normal −30° a +90°. aVF se multiplica por 2/√3 porque las derivaciones
+           monopolares miden con otra escala (Novosel 1999, PMID 9933900).
+         - Conducción: AHA/ACCF/HRS 2009, parte III (PMID 19228822).
+         - QTc: AHA/ACCF/HRS 2009, parte IV (PMID 19228821).
+         - Voltaje: AHA/ACCF/HRS 2009, parte V (PMID 19228820). Sokolow se mantiene en ≥ 35 mm, el
+           corte original; la tabla de esa guía pone > 35.
+         - ST: guía ESC 2023 de síndrome coronario agudo (PMID 37622654).
+         - Ondas Q: cuarta definición universal de infarto (PMID 30165617). */
+      const EKG = (() => {
+        // Límites de captura: fuera de ellos se supone error al medir o teclear, y no se calcula.
+        const LIMITES = {
+          edad: { min: 0, max: 120, ud: "años" },
+          fc: { min: 15, max: 300, ud: "lpm" },
+          pr: { min: 60, max: 600, ud: "ms" },
+          qrs: { min: 40, max: 300, ud: "ms" },
+          qt: { min: 160, max: 800, ud: "ms" },
+          neto: { min: -60, max: 60, ud: "mm" },
+          onda: { min: 0, max: 60, ud: "mm" },
+        };
+        const ANGULOS = { I: 0, II: 60, III: 120, aVR: -150, aVL: -30, aVF: 90 };
+        const PERPENDICULAR = {
+          I: "aVF",
+          II: "aVL",
+          III: "aVR",
+          aVR: "III",
+          aVL: "II",
+          aVF: "I",
+        };
+        const TERRITORIOS = {
+          inferior: ["II", "III", "aVF"],
+          "lateral alta": ["I", "aVL"],
+          septal: ["V1", "V2"],
+          anterior: ["V3", "V4"],
+          "lateral baja": ["V5", "V6"],
+        };
+        const CONTIGUAS = [
+          ["II", "III", "aVF"],
+          ["I", "aVL", "V5", "V6"],
+          ["V1", "V2"],
+          ["V2", "V3"],
+          ["V3", "V4"],
+          ["V4", "V5"],
+          ["V5", "V6"],
+        ];
+
+        // En las ondas Q la lateral alta y la baja cuentan por separado.
+        const CONTIGUAS_Q = CONTIGUAS.map((g) =>
+          g.includes("aVL") ? ["I", "aVL"] : g
+        );
+
+        const hay = (x) => x !== null && x !== undefined && !Number.isNaN(x);
+        const en_rango = (clave, v) =>
+          v >= LIMITES[clave].min && v <= LIMITES[clave].max;
+        const fuera = (clave) => {
+          const l = LIMITES[clave];
+          return `Fuera de rango (${l.min} a ${l.max} ${l.ud}): compruebe el dato. No se usa.`;
+        };
+        const ms_por_cuad = (vel) => (vel === 50 ? 20 : 40);
+
+        function frecuencia(d) {
+          const k = d.vel === 50 ? 2 : 1;
+          const avisos = [];
+          let fc = null,
+            metodo = "";
+          if (d.fuente_fc === "manual" && hay(d.fc)) {
+            fc = d.fc;
+            metodo = "entrada directa";
+          } else if (d.fuente_fc === "rr_regular") {
+            const peq = hay(d.rr_pequenos)
+              ? (1500 * k) / d.rr_pequenos
+              : null;
+            const gra = hay(d.rr_grandes) ? (300 * k) / d.rr_grandes : null;
+            fc = peq ?? gra;
+            metodo = peq !== null ? "cuadritos" : "cuadros grandes";
+            if (peq !== null && gra !== null && Math.abs(peq - gra) > 0.1 * peq)
+              avisos.push(
+                "Los cuadros grandes y los pequeños no dan la misma frecuencia: se usan los pequeños."
+              );
+            if (d.ritmo && d.ritmo !== "regular")
+              avisos.push(
+                "Un solo RR no representa la frecuencia si el ritmo no es regular: cuente los QRS de 6 s."
+              );
+          } else if (d.fuente_fc === "qrs_6s" && hay(d.qrs_6s)) {
+            if (!Number.isInteger(d.qrs_6s))
+              return { error: "El recuento de QRS es un número entero. No se usa." };
+            fc = d.qrs_6s * 10;
+            metodo = "conteo 6 s";
+          }
+          if (fc === null) return null;
+          if (!en_rango("fc", fc)) return { error: fuera("fc") };
+          return { fc, lpm: Math.round(fc), metodo, aviso: avisos.join(" ") };
+        }
+
+        function intervalo(clave, cuad, vel) {
+          if (!hay(cuad)) return null;
+          const ms = Math.round(cuad * ms_por_cuad(vel));
+          return en_rango(clave, ms) ? { ms } : { error: fuera(clave) };
+        }
+
+        function qtc(qt_ms, fc, formula) {
+          const rr = 60 / fc;
+          if (formula === "fridericia") return Math.round(qt_ms / Math.cbrt(rr));
+          if (formula === "hodges") return Math.round(qt_ms + 1.75 * (fc - 60));
+          return Math.round(qt_ms / Math.sqrt(rr));
+        }
+
+        // Prolongado: ≥ 450 ms en varón y ≥ 460 ms en mujer. Corto: ≤ 360 ms, y ≤ 320 ms muy corto,
+        // los dos umbrales de la guía ESC 2022 de arritmias ventriculares para el síndrome de QT corto.
+        function clasifica_qtc(v, sexo) {
+          if (v >= 500) return { clase: "crit", txt: "muy prolongado" };
+          if (v >= 460) return { clase: "crit", txt: "prolongado" };
+          if (v >= 450 && sexo === "M") return { clase: "crit", txt: "prolongado" };
+          if (v >= 450 && sexo !== "F")
+            return {
+              clase: "warn",
+              txt: "prolongado si es varón; indique el sexo",
+            };
+          if (v <= 320) return { clase: "crit", txt: "muy corto" };
+          if (v <= 360) return { clase: "warn", txt: "corto" };
+          return { clase: "ok", txt: "" };
+        }
+
+        function normaliza(g) {
+          while (g > 180) g -= 360;
+          while (g <= -180) g += 360;
+          return g;
+        }
+        function clasifica_eje(g) {
+          if (g >= -30 && g <= 90) return { nombre: "normal", clase: "ok" };
+          if (g > 90) return { nombre: "desviación derecha", clase: "warn" };
+          if (g < -90) return { nombre: "desviación extrema", clase: "crit" };
+          return { nombre: "desviación izquierda", clase: "warn" };
+        }
+        function eje_grados(di, avf) {
+          if (di === 0 && avf === 0) return null;
+          return normaliza(
+            Math.round(
+              Math.atan2((2 * avf) / Math.sqrt(3), di) * (180 / Math.PI)
+            )
+          );
+        }
+        // El eje apunta a la derivación perpendicular si su QRS es positivo, y al lado contrario si no.
+        function eje_isodifasico(iso, signo) {
+          return normaliza(
+            ANGULOS[PERPENDICULAR[iso]] + (signo === "pos" ? 0 : 180)
+          );
+        }
+        // Con DI + y aVF − el eje está entre 0° y −90°, que incluye normal: decide DII.
+        function eje_cuadrantes(di, avf, dii) {
+          if (!di || !avf) return null;
+          if (di === "+" && avf === "+")
+            return { txt: "Normal (0° a +90°)", nombre: "normal", clase: "ok", min: 0, max: 90 };
+          if (di === "-" && avf === "+")
+            return {
+              txt: "Desviación derecha (+90° a +180°)",
+              nombre: "desviación derecha",
+              clase: "warn",
+              min: 90,
+              max: 180,
+            };
+          if (di === "-")
+            return {
+              txt: "Desviación extrema (−90° a −180°)",
+              nombre: "desviación extrema",
+              clase: "crit",
+              min: -180,
+              max: -90,
+            };
+          if (dii === "+")
+            return { txt: "Normal (0° a −30°)", nombre: "normal", clase: "ok", min: -30, max: 0 };
+          if (dii === "-")
+            return {
+              txt: "Desviación izquierda (−30° a −90°)",
+              nombre: "desviación izquierda",
+              clase: "warn",
+              min: -90,
+              max: -30,
+            };
+          return {
+            txt: "Entre 0° y −90°: falta el signo de DII",
+            nombre: null,
+            clase: "warn",
+            min: -90,
+            max: 0,
+          };
+        }
+
+        function eje(d) {
+          const cuad = eje_cuadrantes(d.di, d.avf, d.dii);
+          const neto = [d.di_neto, d.avf_neto];
+          const error = neto.some((v) => hay(v) && !en_rango("neto", v))
+            ? fuera("neto")
+            : null;
+          const grados =
+            !error && neto.every(hay) ? eje_grados(d.di_neto, d.avf_neto) : null;
+          const iso =
+            d.iso && d.iso_signo ? eje_isodifasico(d.iso, d.iso_signo) : null;
+
+          const dentro = (g, margen) =>
+            [g - 360, g, g + 360].some(
+              (x) => x >= cuad.min - margen && x <= cuad.max + margen
+            );
+          // La isodifásica es aproximada: solo se compara con un margen de 30°.
+          const conflicto =
+            (grados !== null && cuad && !dentro(grados, 0)) ||
+            (iso !== null && cuad && !dentro(iso, 30)) ||
+            (grados !== null &&
+              iso !== null &&
+              Math.abs(normaliza(grados - iso)) > 30);
+
+          const angulo = grados ?? iso;
+          let final = null;
+          if (angulo !== null)
+            final = {
+              ...clasifica_eje(angulo),
+              angulo,
+              txt: `${grados === null ? "≈ " : ""}${angulo}°`,
+            };
+          else if (cuad) final = { ...cuad, angulo: null };
+          const nulo = !error && d.di_neto === 0 && d.avf_neto === 0;
+          return { cuad, grados, iso, error, nulo, conflicto: !!conflicto, final };
+        }
+
+        // HBAI: qR en aVL y rS inferior, con eje entre −45° y −90°, y QRS < 120 ms si es aislado.
+        function hemibloqueo(d, ej, qrs_ms, bbb) {
+          const izq =
+            ej.final &&
+            (ej.final.nombre === "desviación izquierda" ||
+              ej.final.nombre === null);
+          if (!izq || ej.conflicto) return { visible: !!izq, txt: null };
+          if (!d.qr_avl || !d.rs_inferior) return { visible: true, txt: null };
+          if (bbb === "BRI")
+            return {
+              visible: true,
+              txt: "Con bloqueo de rama izquierda no se valora el HBAI.",
+              hallazgo: false,
+            };
+          const a = ej.final.angulo;
+          if (a === null)
+            return {
+              visible: true,
+              txt: "Morfología compatible con HBAI: confirme que el eje está entre −45° y −90°",
+              hallazgo: true,
+            };
+          if (a > -45)
+            return {
+              visible: true,
+              txt: `Morfología de HBAI, pero el eje (${a}°) no llega a −45°: no cumple el criterio.`,
+              hallazgo: false,
+            };
+          if (bbb === "BRD")
+            return {
+              visible: true,
+              txt: "Compatible con HBAI y BRD a la vez (bloqueo bifascicular)",
+              hallazgo: true,
+            };
+          if (hay(qrs_ms) && qrs_ms >= 120)
+            return {
+              visible: true,
+              txt: "Morfología de HBAI con QRS ancho: el HBAI aislado exige QRS < 120 ms.",
+              hallazgo: false,
+            };
+          return {
+            visible: true,
+            txt: `Compatible con hemibloqueo anterior izquierdo (HBAI). Falta confirmar: ${
+              hay(qrs_ms) ? "" : "QRS < 120 ms y "
+            }pico de la R en aVL ≥ 45 ms`,
+            hallazgo: true,
+          };
+        }
+
+        function rama(d, qrs_ms) {
+          if (!hay(qrs_ms) || qrs_ms < 120) return { tipo: null, txt: null };
+          if (d.v1 === "rsr" && d.v6 === "s_emp")
+            return { tipo: "BRD", txt: "Morfología de bloqueo de rama derecha (BRD)" };
+          if (d.v1 === "s_ancha" && d.v6 === "r_ancha")
+            return { tipo: "BRI", txt: "Morfología de bloqueo de rama izquierda (BRI)" };
+          if (d.v1 && d.v6)
+            return {
+              tipo: null,
+              txt: "No cumple criterios de BRD ni de BRI: valore trastorno inespecífico de la conducción, marcapasos, preexcitación, fármacos o hiperpotasemia.",
+            };
+          return { tipo: null, txt: null };
+        }
+
+        function voltaje(a, b, umbral) {
+          if (!hay(a) && !hay(b)) return null;
+          if ([a, b].some((v) => hay(v) && !en_rango("onda", v)))
+            return { error: fuera("onda") };
+          if (!hay(a) || !hay(b))
+            return { suma: null, positivo: null, txt: "Falta la otra medida." };
+          const suma = a + b;
+          const r = umbral(suma);
+          return {
+            suma,
+            positivo: r,
+            txt: `Suma = ${suma} mm — ${
+              r === null
+                ? "positivo si es mujer, negativo si es varón; indique el sexo"
+                : `criterio ${r ? "positivo" : "negativo"}`
+            }`,
+          };
+        }
+        const sokolow = (s_v1, r_v5v6) => voltaje(s_v1, r_v5v6, (x) => x >= 35);
+        const cornell = (r_avl, s_v3, sexo) =>
+          voltaje(r_avl, s_v3, (x) => {
+            if (sexo === "F") return x > 20;
+            if (sexo === "M") return x > 28;
+            return x > 28 ? true : x <= 20 ? false : null;
+          });
+
+        const lista = (a) => a.join(", ");
+        function con_contigua(deriv, grupos = CONTIGUAS) {
+          return deriv.filter((x) =>
+            grupos.some(
+              (g) => g.includes(x) && g.some((y) => y !== x && deriv.includes(y))
+            )
+          );
+        }
+        function territorio(deriv) {
+          return Object.entries(TERRITORIOS)
+            .filter(([, l]) => l.some((x) => deriv.includes(x)))
+            .map(([n]) => n)
+            .join(" y ");
+        }
+
+        function isquemia(d, qrs_ms, bbb) {
+          const h = [];
+          const q = d.q;
+          const ambas = d.st_elev.filter((x) => d.st_dep.includes(x));
+          // Una derivación marcada de las dos formas no sostiene ninguna conclusión hasta aclararla.
+          const el = d.st_elev.filter((x) => !ambas.includes(x));
+          const de = d.st_dep.filter((x) => !ambas.includes(x));
+          if (ambas.length)
+            h.push({
+              t: `${lista(ambas)}: marcada a la vez con elevación y con descenso del ST. No se usa hasta que lo aclare`,
+              s: "crit",
+              junto_st: true,
+            });
+
+          const elc = con_contigua(el);
+          if (elc.length)
+            h.push({
+              t: `Elevación del ST en ${lista(elc)} (${territorio(elc)})${
+                elc.some((x) => TERRITORIOS.inferior.includes(x))
+                  ? ": registre también V3R–V4R"
+                  : ""
+              }`,
+              s: "crit",
+            });
+          const sueltas = el.filter((x) => !elc.includes(x));
+          if (sueltas.length)
+            h.push({
+              t: `Elevación del ST en ${lista(sueltas)}, sin otra contigua marcada: compruebe las vecinas`,
+              s: "warn",
+            });
+
+          if (de.length)
+            h.push({ t: `Descenso del ST en ${lista(de)}`, s: "warn" });
+          const ant = de.filter((x) => ["V1", "V2", "V3"].includes(x));
+          if (ant.length)
+            h.push({
+              t: `El descenso del ST en ${lista(ant)} puede ser la imagen de un infarto posterior: registre V7–V9${
+                hay(qrs_ms) && qrs_ms >= 120
+                  ? " (con QRS ancho también puede ser secundario)"
+                  : ""
+              }`,
+              s: "crit",
+              junto_st: true,
+            });
+          if (de.length >= 6 && (el.includes("aVR") || el.includes("V1")))
+            h.push({
+              t: "Descenso del ST en 6 o más derivaciones con elevación en aVR o V1: compruebe si es ≥ 1 mm en al menos 6, porque sugeriría isquemia multivaso o de tronco",
+              s: "crit",
+              junto_st: true,
+            });
+          if (hay(qrs_ms) && qrs_ms >= 120 && (el.length || de.length || bbb))
+            h.push({
+              t: "Con QRS ancho, los umbrales habituales del ST no son fiables: que no los cumpla no descarta una oclusión coronaria. Con sospecha clínica alta, la guía ESC 2023 lo maneja como una elevación del ST, aunque el bloqueo fuera conocido",
+              s: "warn",
+            });
+
+          const qc = con_contigua(q, CONTIGUAS_Q);
+          if (qc.length)
+            h.push({
+              t: `Ondas Q en ${lista(qc)} (${territorio(qc)})`,
+              s: "warn",
+            });
+          const qs = q.filter((x) => !qc.includes(x));
+          if (qs.length)
+            h.push({
+              t: `Onda Q en ${lista(qs)}, sin otra contigua marcada${
+                qs.every((x) => x === "III" || x === "V1")
+                  ? ": aislada en III o V1 puede ser normal"
+                  : ""
+              }`,
+              s: "warn",
+            });
+          return h;
+        }
+
+        const PATRONES = {
+          pericarditis: { t: "Patrón marcado: pericarditis", s: "warn" },
+          wellens: { t: "Patrón marcado: Wellens", s: "crit" },
+          hiperk: { t: "Patrón marcado: hiperpotasemia", s: "crit" },
+          wpw: { t: "Patrón marcado: preexcitación (WPW)", s: "warn" },
+        };
+        function patron(d) {
+          if (d.patron === "brugada") {
+            if (d.brugada === "1") return { t: "Patrón de Brugada tipo 1", s: "crit" };
+            if (d.brugada === "2") return { t: "Patrón de Brugada tipo 2", s: "warn" };
+            return { t: "Patrón marcado: Brugada, sin indicar el tipo", s: "warn" };
+          }
+          return PATRONES[d.patron] || null;
+        }
+
+        function ritmo(d) {
+          if (d.ritmo === "irregular")
+            return d.p === "no"
+              ? "Fibrilación auricular (probable)"
+              : "Ritmo irregular";
+          if (d.ritmo === "bigeminismo" || d.ritmo === "trigeminismo") {
+            const n = d.ritmo === "bigeminismo" ? "Bigeminismo" : "Trigeminismo";
+            return d.ecto === "ev"
+              ? `${n} con EV`
+              : d.ecto === "esa"
+              ? `${n} con ESA`
+              : n;
+          }
+          return null;
+        }
+
+        function evaluar(d) {
+          const r = {
+            fc: frecuencia(d),
+            pr:
+              d.ritmo === "irregular" && d.p === "no" && hay(d.pr)
+                ? { no_valorable: "No valorable: ha indicado que no hay ondas P claras." }
+                : intervalo("pr", d.pr, d.vel),
+            qrs: intervalo("qrs", d.qrs, d.vel),
+            qt: intervalo("qt", d.qt, d.vel),
+            qtc: null,
+            eje: eje(d),
+            ritmo: ritmo(d),
+            sokolow: sokolow(d.s_v1, d.r_v5v6),
+            cornell: cornell(d.r_avl, d.s_v3, d.sexo),
+          };
+          const qrs_ms = r.qrs?.ms ?? null;
+          const ancho = qrs_ms !== null && qrs_ms >= 120;
+          const fc = r.fc?.fc ?? null;
+          const preexcitacion = d.patron === "wpw";
+
+          if (r.qt?.ms && fc !== null) {
+            const rr_ms = 60000 / fc;
+            const irregular = !!d.ritmo && d.ritmo !== "regular";
+            if (qrs_ms !== null && r.qt.ms <= qrs_ms)
+              r.qtc = { error: "El QT no puede ser menor que el QRS: compruebe las medidas." };
+            else if (r.qt.ms >= rr_ms && !irregular && d.fuente_fc !== "qrs_6s")
+              r.qtc = {
+                error: `El QT medido supera el RR (${Math.round(rr_ms)} ms): compruebe las medidas.`,
+              };
+            else {
+              const ms = qtc(r.qt.ms, fc, d.formula);
+              // Con QRS ancho o ritmo irregular el número orienta, pero ni alarma ni tranquiliza.
+              const base = clasifica_qtc(ms, d.sexo);
+              const porque = ancho
+                ? "QRS ancho"
+                : irregular
+                ? "ritmo no regular"
+                : d.fuente_fc === "qrs_6s"
+                ? "RR estimado por conteo"
+                : "";
+              const c = porque
+                ? {
+                    clase: "warn",
+                    txt: `${ms >= 450 ? "supera el límite habitual, pero " : ""}no valorable sin ajustar: ${porque}`,
+                  }
+                : base;
+              const avisos = [];
+              if (ancho)
+                avisos.push(
+                  "QRS ancho: alarga el QT por sí mismo y los límites no son aplicables sin ajustar."
+                );
+              if (irregular)
+                avisos.push("Ritmo no regular: promedie varios latidos.");
+              if (d.formula !== "fridericia" && (r.fc.lpm < 60 || r.fc.lpm > 100))
+                avisos.push(
+                  `Con ${r.fc.lpm} lpm las fórmulas difieren: Fridericia da ${qtc(
+                    r.qt.ms,
+                    fc,
+                    "fridericia"
+                  )} ms.`
+                );
+              r.qtc = {
+                ms,
+                rr_ms: Math.round(rr_ms),
+                txt: c.txt,
+                clase: c.clase,
+                avisos,
+              };
+            }
+          }
+
+          r.rama = rama(d, qrs_ms);
+          r.hemi = hemibloqueo(d, r.eje, qrs_ms, r.rama.tipo);
+
+          const notas_volt = [];
+          if (ancho)
+            notas_volt.push("Con QRS ancho, los criterios de voltaje pierden valor.");
+          if (hay(d.edad) && en_rango("edad", d.edad) && d.edad < 35)
+            notas_volt.push(
+              "Por debajo de 35 años, el voltaje aislado da muchos falsos positivos."
+            );
+          r.nota_voltaje = notas_volt.join(" ");
+          r.edad = !hay(d.edad)
+            ? null
+            : !en_rango("edad", d.edad)
+            ? { error: fuera("edad") }
+            : d.edad < 18
+            ? { aviso: "Menor de 18 años: los umbrales y avisos de esta página son de adulto y no le sirven" }
+            : null;
+
+          // --- Hallazgos: lo crítico primero ---
+          const h = [];
+          const warn = (t) => h.push({ t, s: "warn" });
+          const errores = [
+            ["edad", r.edad],
+            ["frecuencia", r.fc],
+            ["PR", r.pr],
+            ["QRS", r.qrs],
+            ["QT", r.qt],
+            ["QTc", r.qtc],
+            ["eje en mm", r.eje],
+            ["Sokolow-Lyon", r.sokolow],
+            ["Cornell", r.cornell],
+          ]
+            .filter(([, x]) => x?.error)
+            .map(([n]) => n);
+          if (errores.length)
+            h.push({
+              t: `Datos imposibles o incoherentes que no se han usado: ${lista(errores)}`,
+              s: "crit",
+            });
+          if (r.edad?.aviso) h.push({ t: r.edad.aviso, s: "crit" });
+
+          if (r.fc?.lpm < 60) warn(`Bradicardia (${r.fc.lpm} lpm)`);
+          if (r.fc?.lpm > 100 && ancho)
+            h.push({
+              t: `Taquicardia con QRS ancho (${r.fc.lpm} lpm): ${
+                d.ritmo === "irregular" && preexcitacion
+                  ? "posible fibrilación auricular preexcitada"
+                  : "valore taquicardia ventricular antes que bloqueo de rama"
+              }`,
+              s: "crit",
+            });
+          else if (r.fc?.lpm > 100) warn(`Taquicardia (${r.fc.lpm} lpm)`);
+          if (r.ritmo) warn(r.ritmo);
+          if (r.pr?.no_valorable) warn("PR no valorable sin ondas P claras");
+          else if (r.pr?.ms > 200) warn(`PR prolongado (${r.pr.ms} ms)`);
+          else if (r.pr?.ms < 120) warn(`PR corto (${r.pr.ms} ms)`);
+
+          if (r.rama.tipo) warn(`${r.rama.txt}, QRS ${qrs_ms} ms`);
+          else if (ancho) warn(`QRS ancho (${qrs_ms} ms)`);
+          else if (qrs_ms >= 110) warn(`QRS limítrofe (${qrs_ms} ms)`);
+
+          if (r.qtc?.ms && r.qtc.clase !== "ok")
+            h.push({
+              t: `QTc ${r.qtc.ms} ms (${d.formula}): ${r.qtc.txt}`,
+              s: r.qtc.clase,
+            });
+
+          if (r.eje.conflicto)
+            warn("Los métodos del eje no coinciden: revise las derivaciones");
+          else if (r.eje.final && r.eje.final.nombre !== "normal")
+            h.push({
+              t:
+                r.eje.final.angulo !== null
+                  ? `Eje ${r.eje.final.txt}: ${r.eje.final.nombre}`
+                  : `Eje: ${r.eje.final.txt}`,
+              s: "warn",
+            });
+          if (r.hemi.hallazgo) warn(r.hemi.txt);
+
+          h.push(...isquemia(d, qrs_ms, r.rama.tipo));
+
+          if (r.sokolow?.positivo)
+            warn(`Sokolow-Lyon positivo (${r.sokolow.suma} mm). ${r.nota_voltaje}`.trim());
+          if (r.cornell?.positivo) warn(`Cornell positivo (${r.cornell.suma} mm). ${r.nota_voltaje}`.trim());
+          if (r.cornell && !r.cornell.error && r.cornell.suma && r.cornell.positivo === null)
+            warn(`Cornell ${r.cornell.suma} mm: positivo solo si es mujer`);
+          const pt = patron(d);
+          if (pt) h.push(pt);
+
+          r.hallazgos = [
+            ...h.filter((x) => x.s === "crit"),
+            ...h.filter((x) => x.s !== "crit"),
+          ];
+          return r;
+        }
+
+        return {
+          LIMITES,
+          PERPENDICULAR,
+          ms_por_cuad,
+          qtc,
+          clasifica_qtc,
+          clasifica_eje,
+          eje_grados,
+          eje_isodifasico,
+          eje_cuadrantes,
+          evaluar,
+        };
+      })();
+    </script>
     <script>
       "use strict";
-
-      const pr_min = 120,
-        pr_max = 200;
-      const qrs_max = 120;
-      const qrs_lim_inf = 110;
-      const fc_min = 60,
-        fc_max = 100;
-      const sokolow_umbral = 35;
-      const cornell_m = 28,
-        cornell_f = 20;
-      const qtc_norm_m = 450,
-        qtc_norm_f = 460;
-      const angulos_deriv = {
-        I: 0,
-        II: 60,
-        III: 120,
-        aVR: -150,
-        aVL: -30,
-        aVF: 90,
-      };
-
-      let ecg = {
-        fc: null,
-        pr_ms: null,
-        qrs_ms: null,
-        qt_ms: null,
-        qtc_ms: null,
-        eje: null,
-        eje_grados: null,
-        hemibloqueo: null,
-        diag_ritmo: null,
-        bbb: null,
-        lvh_sokolow: null,
-        lvh_cornell: null,
-        patron_otro: null,
-      };
 
       const $ = (sel) => document.querySelector(sel);
       const $$ = (sel) => Array.from(document.querySelectorAll(sel));
@@ -2049,15 +2683,23 @@
       document.addEventListener("DOMContentLoaded", () => {
         poblar_checkboxes();
         enganchar_eventos();
-        cargar_estado();
-        actualizar_todo();
-        if (!localStorage.getItem("ecgTourVisto")) {
-          setTimeout(() => {
-            iniciar_tour();
-            localStorage.setItem("ecgTourVisto", "true");
-          }, 600);
+        // Antes se guardaban la edad y los hallazgos y reaparecían al abrir la página: se borran.
+        try {
+          localStorage.removeItem("ecg_interpreter_v27");
+        } catch (e) {
+          /* almacenamiento bloqueado: no hay nada guardado */
         }
+        actualizar_todo();
         ECGSVG.renderAll();
+        try {
+          if (!localStorage.getItem("ecgTourVisto"))
+            setTimeout(() => {
+              iniciar_tour();
+              localStorage.setItem("ecgTourVisto", "true");
+            }, 600);
+        } catch (e) {
+          /* sin almacenamiento no se sabe si ya la vio: no se abre sola */
+        }
       });
 
       function poblar_checkboxes() {
@@ -2104,10 +2746,7 @@
 
       function enganchar_eventos() {
         $$("input, select").forEach((el) =>
-          el.addEventListener("input", () => {
-            actualizar_todo();
-            guardar_estado();
-          })
+          el.addEventListener("input", actualizar_todo)
         );
 
         $$(".lbl-kb").forEach((lbl) => {
@@ -2144,6 +2783,12 @@
           mostrar("cornell_box", true);
         });
 
+        // El signo era de la perpendicular anterior: al cambiar de derivación hay que volver a mirarlo.
+        $("#iso_deriv").addEventListener("input", () => {
+          $("#iso_perp_pos").checked = false;
+          $("#iso_perp_neg").checked = false;
+          actualizar_todo();
+        });
         $("#btn_limpiar").addEventListener("click", limpiar_todo);
         $("#chips_resumen").addEventListener("click", (e) => {
           const item = e.target.closest(".chip");
@@ -2159,514 +2804,257 @@
         $("#btn_tour").addEventListener("click", iniciar_tour);
       }
 
+      let ecg = null;
+
+      const num = (id) => {
+        const v = parseFloat(document.getElementById(id).value);
+        return Number.isNaN(v) ? null : v;
+      };
+      const marcado = (id) => document.getElementById(id).checked;
+
+      function leer_datos() {
+        return {
+          vel: parseInt($("#velocidad_papel").value, 10),
+          edad: num("edad_paciente"),
+          sexo: $("#sexo_paciente").value,
+          fuente_fc: $("#fuente_fc").value,
+          fc: num("fc_manual"),
+          rr_grandes: num("rr_grandes"),
+          rr_pequenos: num("rr_pequenos"),
+          qrs_6s: num("qrs_6s"),
+          formula: $("#formula_qtc").value,
+          ritmo: valor_radio("tipo_ritmo"),
+          p: valor_radio("p_def"),
+          ecto: valor_radio("tipo_ecto"),
+          pr: num("pr_cuad"),
+          qrs: num("qrs_cuad"),
+          qt: num("qt_cuad"),
+          di: valor_radio("qrs_di"),
+          avf: valor_radio("qrs_avf"),
+          dii: valor_radio("qrs_dii"),
+          di_neto: num("di_neto_mm"),
+          avf_neto: num("avf_neto_mm"),
+          iso: $("#iso_deriv").value,
+          iso_signo: valor_radio("iso_signo"),
+          qr_avl: marcado("qr_avl"),
+          rs_inferior: marcado("rs_inferior"),
+          v1: valor_radio("v1_morf"),
+          v6: valor_radio("v6_morf"),
+          st_elev: valores_check("st_elev"),
+          st_dep: valores_check("st_dep"),
+          q: valores_check("qpat"),
+          s_v1: num("s_v1"),
+          r_v5v6: num("r_v5v6"),
+          r_avl: num("r_avl"),
+          s_v3: num("s_v3"),
+          patron: valor_radio("patron_otro"),
+          brugada: valor_radio("brug_tipo"),
+        };
+      }
+
+      const CLASES = { ok: "valor-ok", warn: "valor-warn", crit: "valor-danger" };
+      function pintar(id, texto, clase) {
+        const el = document.getElementById(id);
+        el.textContent = texto || "";
+        if (el.classList.contains("resultado"))
+          el.className = `resultado${clase === "warn" || clase === "crit" ? " warn" : ""}`;
+        else el.className = `valor-calc ${CLASES[clase] || ""}`;
+        mostrar(el, !!texto);
+      }
+
       function actualizar_todo() {
-        actualizar_fuente_fc_ui();
-        calcular_fc();
-        calcular_intervalos();
-        calcular_qtc();
-        calcular_eje_cuadrantes();
-        calcular_eje_grados();
-        calcular_lvh();
+        const d = leer_datos();
+        ecg = EKG.evaluar(d);
 
-        actualizar_ayudas_ritmo();
-        actualizar_conduccion();
-        actualizar_hemibloqueo();
-        actualizar_patrones();
-
-        actualizar_hallazgos_vivos();
-        pintar_chips();
+        actualizar_campos(d);
+        pintar_fc();
+        pintar_intervalos();
+        pintar_qtc(d);
+        pintar_eje(d);
+        pintar_voltaje();
+        pintar_ritmo(d);
+        pintar_conduccion();
+        pintar_patrones(d);
+        pintar_hallazgos();
+        pintar_chips(d);
       }
 
-      function actualizar_fuente_fc_ui() {
-        const fuente = $("#fuente_fc").value;
-        mostrar("bloque_fc_manual", fuente === "manual");
-        mostrar("bloque_fc_rr", fuente === "rr_regular");
-        mostrar("bloque_fc_6s", fuente === "qrs_6s");
-        const vel = parseInt($("#velocidad_papel").value, 10);
+      // Límites de los campos en cuadritos: dependen de la velocidad del papel.
+      function actualizar_campos(d) {
+        mostrar("bloque_fc_manual", d.fuente_fc === "manual");
+        mostrar("bloque_fc_rr", d.fuente_fc === "rr_regular");
+        mostrar("bloque_fc_6s", d.fuente_fc === "qrs_6s");
         $("#etq_qrs_6s").textContent = `QRS en 6 s (${
-          vel === 25 ? 30 : 60
+          d.vel === 25 ? 30 : 60
         } cuad. grandes)`;
-      }
-
-      function calcular_fc() {
-        const vel = parseInt($("#velocidad_papel").value, 10);
-        const fuente = $("#fuente_fc").value;
-        const fc_div = $("#fc_resultado");
-        let fc = null,
-          texto_met = "";
-
-        if (fuente === "manual") {
-          const v = parseFloat($("#fc_manual").value);
-          if (!isNaN(v) && v > 0) {
-            fc = v;
-            texto_met = " (entrada directa)";
-          }
-        } else if (fuente === "rr_regular") {
-          const rr_pq = parseFloat($("#rr_pequenos").value);
-          const rr_gr = parseFloat($("#rr_grandes").value);
-          if (!isNaN(rr_pq) && rr_pq > 0) {
-            fc = (vel === 25 ? 1500 : 3000) / rr_pq;
-            texto_met = " (cuadritos)";
-          } else if (!isNaN(rr_gr) && rr_gr > 0) {
-            fc = (vel === 25 ? 300 : 600) / rr_gr;
-            texto_met = " (cuadros grandes)";
-          }
-        } else if (fuente === "qrs_6s") {
-          const n = parseFloat($("#qrs_6s").value);
-          if (!isNaN(n) && n > 0) {
-            fc = n * 10;
-            texto_met = " (conteo 6 s)";
-          }
-        }
-
-        ecg.fc = fc ? Math.round(fc) : null;
-
-        if (ecg.fc) {
-          fc_div.textContent = `Frecuencia cardíaca: ${ecg.fc} lpm${texto_met}`;
-          fc_div.className = "valor-calc";
-          if (ecg.fc < fc_min || ecg.fc > fc_max)
-            fc_div.classList.add("valor-warn");
-          mostrar(fc_div, true);
-        } else {
-          mostrar(fc_div, false);
-        }
-      }
-
-      function ms_por_cuad() {
-        return parseInt($("#velocidad_papel").value, 10) === 25 ? 40 : 20;
-      }
-
-      function calcular_intervalos() {
-        const msq = ms_por_cuad();
-        const entradas = [
-          {
-            id: "pr_cuad",
-            destino: "pr_ms",
-            span: "pr_res",
-            nombre: "PR",
-            min: pr_min,
-            max: pr_max,
-          },
-          {
-            id: "qrs_cuad",
-            destino: "qrs_ms",
-            span: "qrs_res",
-            nombre: "QRS",
-            min: null,
-            max: qrs_max,
-          },
-          {
-            id: "qt_cuad",
-            destino: "qt_ms",
-            span: "qt_res",
-            nombre: "QT",
-            min: null,
-            max: null,
-          },
-        ];
-
-        entradas.forEach((e) => {
-          const cuad = parseFloat(document.getElementById(e.id).value);
-          const span = document.getElementById(e.span);
-          if (!isNaN(cuad) && document.getElementById(e.id).value !== "") {
-            const ms = Math.round(cuad * msq);
-            ecg[e.destino] = ms;
-
-            let extra = "";
-            if (e.nombre === "PR" && ms > pr_max) extra = " (prolongado)";
-            if (e.nombre === "QRS") {
-              if (ms >= qrs_max) extra = " (ancho)";
-              else if (ms >= qrs_lim_inf && ms < qrs_max)
-                extra = " (limítrofe)";
-            }
-
-            span.textContent = `${ms} ms${extra}`;
-            span.className = "valor-calc";
-            if (e.max && ms > e.max) span.classList.add("valor-warn");
-            if (e.min && ms < e.min) span.classList.add("valor-warn");
-            mostrar(span, true);
-          } else {
-            ecg[e.destino] = null;
-            mostrar(span, false);
-          }
+        ["pr", "qrs", "qt"].forEach((c) => {
+          const el = document.getElementById(`${c}_cuad`);
+          el.min = EKG.LIMITES[c].min / EKG.ms_por_cuad(d.vel);
+          el.max = EKG.LIMITES[c].max / EKG.ms_por_cuad(d.vel);
         });
+        const edad = ecg.edad;
+        $("#edad_aviso").textContent = edad ? edad.error || edad.aviso : "";
+        mostrar("edad_aviso", !!edad);
+        // El aviso sale también junto a las casillas: la lista de hallazgos queda lejos.
+        pintar(
+          "st_aviso",
+          ecg.hallazgos.filter((x) => x.junto_st).map((x) => x.t).join(". "),
+          "crit"
+        );
       }
 
-      function calcular_qtc() {
+      function pintar_fc() {
+        const fc = ecg.fc;
+        if (!fc) return pintar("fc_resultado", "");
+        if (fc.error) return pintar("fc_resultado", fc.error, "crit");
+        pintar(
+          "fc_resultado",
+          `Frecuencia cardíaca: ${fc.lpm} lpm (${fc.metodo})${
+            fc.aviso ? ` · ${fc.aviso}` : ""
+          }`,
+          fc.lpm < 60 || fc.lpm > 100 || fc.aviso ? "warn" : ""
+        );
+      }
+
+      function pintar_intervalos() {
+        const uno = (id, x, notas) => {
+          if (!x) return pintar(id, "");
+          if (x.error) return pintar(id, x.error, "crit");
+          if (x.no_valorable) return pintar(id, x.no_valorable, "warn");
+          const nota = notas(x.ms);
+          pintar(id, `${x.ms} ms${nota ? ` (${nota})` : ""}`, nota ? "warn" : "");
+        };
+        uno("pr_res", ecg.pr, (ms) =>
+          ms > 200 ? "prolongado" : ms < 120 ? "corto" : ""
+        );
+        uno("qrs_res", ecg.qrs, (ms) =>
+          ms >= 120 ? "ancho" : ms >= 110 ? "limítrofe" : ""
+        );
+        uno("qt_res", ecg.qt, () => "");
+      }
+
+      function pintar_qtc(d) {
         const cont = $("#qtc_res");
-        cont.innerHTML = "";
-        if (!ecg.qt_ms || !ecg.fc) {
-          ecg.qtc_ms = null;
+        const q = ecg.qtc;
+        if (!q) {
+          cont.innerHTML = "";
           return;
         }
-
-        const rr_seg = 60 / ecg.fc;
-        const formula = $("#formula_qtc").value;
-        let qtc = null,
-          detalle = "";
-
-        if (formula === "bazett") {
-          qtc = Math.round(ecg.qt_ms / Math.sqrt(rr_seg));
-          detalle = `QTc = QT / √RR → ${ecg.qt_ms} / ${
-            Math.round(Math.sqrt(rr_seg) * 1000) / 1000
-          }`;
-        } else if (formula === "fridericia") {
-          qtc = Math.round(ecg.qt_ms / Math.cbrt(rr_seg));
-          detalle = `QTc = QT / RR^(1/3)`;
-        } else if (formula === "hodges") {
-          qtc = Math.round(ecg.qt_ms + 1.75 * (ecg.fc - 60));
-          detalle = `QTc = QT + 1.75×(FC−60)`;
+        if (q.error) {
+          cont.innerHTML = `<span style="font-weight:800;color:var(--peligro)">${q.error}</span>`;
+          return;
         }
-
-        ecg.qtc_ms = qtc;
-        const qtc_lim =
-          $("#sexo_paciente").value === "F" ? qtc_norm_f : qtc_norm_m;
+        const detalle = {
+          bazett: "QTc = QT / √RR (RR en segundos)",
+          fridericia: "QTc = QT / RR^(1/3) (RR en segundos)",
+          hodges: "QTc = QT + 1,75 × (FC − 60)",
+        }[d.formula];
         const color =
-          qtc > qtc_lim ? "color:var(--peligro)" : "color:var(--g700)";
-        cont.innerHTML = `<span style="font-weight:800;${color}">QTc (${formula}): ${qtc} ms</span><br><span style="font-size:12px">RR=${
-          Math.round(rr_seg * 1000) / 1000
-        } s • ${detalle}</span>`;
+          q.clase === "ok" ? "color:var(--g700)" : "color:var(--peligro)";
+        cont.innerHTML = `<span style="font-weight:800;${color}">QTc (${
+          d.formula
+        }): ${q.ms} ms${
+          q.txt ? ` (${q.txt})` : ""
+        }</span><br><span style="font-size:12px">RR = ${
+          q.rr_ms
+        } ms • ${detalle}${q.avisos.map((a) => `<br>${a}`).join("")}</span>`;
       }
 
-      function calcular_eje_cuadrantes() {
-        const di = valor_radio("qrs_di");
-        const avf = valor_radio("qrs_avf");
-        const res = $("#eje_res");
+      function pintar_eje(d) {
+        const e = ecg.eje;
+        mostrar("dii_box", d.di === "+" && d.avf === "-");
+        pintar("eje_res", e.cuad?.txt, e.cuad?.clase);
 
-        if (di && avf) {
-          let texto = "",
-            clase = "valor-calc";
-          if (di === "+" && avf === "+") {
-            texto = "Normal (0° a +90°)";
-            clase += " valor-ok";
-          } else if (di === "+" && avf === "-") {
-            texto = "Desviación izquierda (0° a −90°)";
-            clase += " valor-warn";
-          } else if (di === "-" && avf === "+") {
-            texto = "Desviación derecha (+90° a +180°)";
-            clase += " valor-warn";
-          } else {
-            texto = "Desviación extrema (−90° a −180°)";
-            clase += " valor-danger";
-          }
-          res.textContent = texto;
-          res.className = clase;
-          mostrar(res, true);
-          ecg.eje = texto;
-        } else {
-          mostrar(res, false);
-          ecg.eje = null;
-        }
-      }
+        const grados = (g) => EKG.clasifica_eje(g);
+        if (e.error) pintar("eje_grados_res", e.error, "crit");
+        else if (e.nulo)
+          pintar("eje_grados_res", "Eje indeterminado: DI y aVF son isodifásicas", "warn");
+        else if (e.grados !== null)
+          pintar(
+            "eje_grados_res",
+            `Eje: ${e.grados}° (${grados(e.grados).nombre})`,
+            grados(e.grados).clase
+          );
+        else pintar("eje_grados_res", "");
 
-      function normaliza_grados(g) {
-        while (g > 180) g -= 360;
-        while (g <= -180) g += 360;
-        return g;
-      }
-      function clasifica_eje_grados(g) {
-        if (g >= -30 && g <= 90) return { txt: "normal", clase: "ok" };
-        if (g > 90) return { txt: "desviación derecha", clase: "warn" };
-        if (g < -90) return { txt: "desviación extrema", clase: "crit" };
-        return { txt: "desviación izquierda", clase: "warn" };
-      }
+        const perp = EKG.PERPENDICULAR[d.iso];
+        const nombre = (x) =>
+          ({ I: "DI", II: "DII", III: "DIII" }[x] || x);
+        const etq = perp ? `QRS en ${nombre(perp)} (perpendicular)` : "QRS en derivación perpendicular";
+        $('label[for="iso_perp_pos"]').textContent = `${etq}: +`;
+        $('label[for="iso_perp_neg"]').textContent = `${etq}: −`;
+        if (e.iso !== null) {
+          const limite =
+            e.iso === -30
+              ? "en el límite entre normal y desviación izquierda"
+              : e.iso === 90
+              ? "en el límite entre normal y desviación derecha"
+              : grados(e.iso).nombre;
+          pintar(
+            "eje_iso_res",
+            `Eje aprox. (isodifásico): ${e.iso}° (${limite})`,
+            e.iso === -30 || e.iso === 90 ? "warn" : grados(e.iso).clase
+          );
+        } else pintar("eje_iso_res", "");
 
-      function calcular_eje_grados() {
-        const di = parseFloat($("#di_neto_mm").value);
-        const avf = parseFloat($("#avf_neto_mm").value);
-        const res = $("#eje_grados_res");
         const cons = $("#eje_consistencia");
+        const metodos = [e.cuad, e.grados !== null, e.iso !== null].filter(Boolean).length;
+        cons.textContent =
+          metodos < 2
+            ? ""
+            : e.conflicto
+            ? "⚠ Los métodos del eje no coinciden: revise la medición y las derivaciones."
+            : "✔ Los métodos del eje son compatibles.";
+        cons.style.color = e.conflicto ? "var(--peligro)" : "var(--exito)";
 
-        if (!isNaN(di) && !isNaN(avf) && !(di === 0 && avf === 0)) {
-          const ang = Math.atan2(avf, di) * (180 / Math.PI);
-          const g = Math.round(normaliza_grados(ang));
-          ecg.eje_grados = g;
-
-          const clas = clasifica_eje_grados(g);
-          res.textContent = `Eje: ${g}° (${clas.txt})`;
-          res.className = `valor-calc ${
-            clas.clase === "ok"
-              ? "valor-ok"
-              : clas.clase === "warn"
-              ? "valor-warn"
-              : "valor-danger"
-          }`;
-          mostrar(res, true);
-
-          if (ecg.eje) {
-            const coh =
-              (ecg.eje.includes("Normal") && clas.txt === "normal") ||
-              (ecg.eje.includes("derecha") &&
-                clas.txt === "desviación derecha") ||
-              (ecg.eje.includes("izquierda") &&
-                clas.txt === "desviación izquierda") ||
-              (ecg.eje.includes("extrema") &&
-                clas.txt === "desviación extrema");
-            cons.textContent = coh
-              ? "✔ Consistente con el método rápido"
-              : "⚠ No coincide con el método rápido (revisa medición/derivación).";
-            cons.style.color = coh ? "var(--exito)" : "var(--peligro)";
-          } else {
-            cons.textContent = "";
-          }
-        } else {
-          ecg.eje_grados = null;
-          mostrar(res, false);
-          cons.textContent = "";
-        }
-
-        const iso = $("#iso_deriv").value;
-        const signo = valor_radio("iso_signo");
-        const res_iso = $("#eje_iso_res");
-        if (iso && signo) {
-          const base = angulos_deriv[iso];
-          const g2 = normaliza_grados(base + (signo === "pos" ? 90 : -90));
-          const clas2 = clasifica_eje_grados(g2);
-          res_iso.textContent = `Eje aprox. (isodifásico): ${Math.round(
-            g2
-          )}° (${clas2.txt})`;
-          res_iso.className = `valor-calc ${
-            clas2.clase === "ok"
-              ? "valor-ok"
-              : clas2.clase === "warn"
-              ? "valor-warn"
-              : "valor-danger"
-          }`;
-          mostrar(res_iso, true);
-        } else {
-          mostrar(res_iso, false);
-        }
+        mostrar("hemi_box", ecg.hemi.visible);
+        pintar("hemi_res", ecg.hemi.txt);
       }
 
-      function actualizar_hemibloqueo() {
-        const izq = ecg.eje && ecg.eje.toLowerCase().includes("izquierda");
-        mostrar("hemi_box", !!izq);
-        const res = $("#hemi_res");
-        if (!izq) {
-          ecg.hemibloqueo = null;
-          mostrar(res, false);
-          return;
-        }
-        const qr = $("#qr_avl").checked;
-        const rs = $("#rs_inferior").checked;
-        if (qr && rs) {
-          res.textContent = "Hemibloqueo anterior izquierdo (HBAI)";
-          res.className = "resultado";
-          mostrar(res, true);
-          ecg.hemibloqueo = "HBAI";
-        } else {
-          ecg.hemibloqueo = null;
-          mostrar(res, false);
-        }
+      function pintar_voltaje() {
+        const uno = (id, x) =>
+          pintar(
+            id,
+            x
+              ? x.error || `${x.txt}${ecg.nota_voltaje ? ` ${x.suma === null ? "" : ecg.nota_voltaje}` : ""}`
+              : "",
+            x && (x.error || x.positivo || (x.suma && x.positivo === null)) ? "warn" : ""
+          );
+        uno("sokolow_res", ecg.sokolow);
+        uno("cornell_res", ecg.cornell);
       }
 
-      function actualizar_conduccion() {
-        const q = ecg.qrs_ms || 0;
-        const mostrar_helper = q >= qrs_max;
-        mostrar("bloque_conduccion_placeholder", !mostrar_helper);
-        mostrar("bloque_conduccion", mostrar_helper);
-
-        const res = $("#bbb_res");
-        if (!mostrar_helper) {
-          ecg.bbb = null;
-          mostrar(res, false);
-          return;
-        }
-
-        const v1 = valor_radio("v1_morf");
-        const v6 = valor_radio("v6_morf");
-        if (v1 === "rsr" && v6 === "s_emp") {
-          res.textContent = "Bloqueo de rama derecha (BRDHH)";
-          res.className = "resultado";
-          ecg.bbb = "BRD";
-          mostrar(res, true);
-        } else if (v1 === "s_ancha" && v6 === "r_ancha") {
-          res.textContent = "Bloqueo de rama izquierda (BRIHH)";
-          res.className = "resultado";
-          ecg.bbb = "BRI";
-          mostrar(res, true);
-        } else {
-          ecg.bbb = null;
-          mostrar(res, false);
-        }
-      }
-
-      function calcular_lvh() {
-        const sv1 = parseFloat($("#s_v1").value) || 0;
-        const rv5v6 = parseFloat($("#r_v5v6").value) || 0;
-        const suma_sok = sv1 + rv5v6;
-        const sok_res = $("#sokolow_res");
-        if (suma_sok > 0) {
-          const pos = suma_sok >= sokolow_umbral;
-          sok_res.textContent = `Suma = ${suma_sok} mm — criterio ${
-            pos ? "positivo" : "negativo"
-          }`;
-          sok_res.className = "resultado";
-          if (pos) sok_res.classList.add("warn");
-          mostrar(sok_res, true);
-          ecg.lvh_sokolow = { suma: suma_sok, positivo: pos };
-        } else {
-          mostrar(sok_res, false);
-          ecg.lvh_sokolow = null;
-        }
-
-        const ravl = parseFloat($("#r_avl").value) || 0;
-        const sv3 = parseFloat($("#s_v3").value) || 0;
-        const suma_cor = ravl + sv3;
-        const cor_res = $("#cornell_res");
-        if (suma_cor > 0) {
-          const umbral =
-            $("#sexo_paciente").value === "F" ? cornell_f : cornell_m;
-          const pos = suma_cor > umbral;
-          cor_res.textContent = `Suma = ${suma_cor} mm — criterio ${
-            pos ? "positivo" : "negativo"
-          }`;
-          cor_res.className = "resultado";
-          if (pos) cor_res.classList.add("warn");
-          mostrar(cor_res, true);
-          ecg.lvh_cornell = { suma: suma_cor, positivo: pos };
-        } else {
-          mostrar(cor_res, false);
-          ecg.lvh_cornell = null;
-        }
-      }
-
-      function actualizar_ayudas_ritmo() {
-        const tipo = valor_radio("tipo_ritmo");
-        mostrar("afib_box", tipo === "irregular");
+      function pintar_ritmo(d) {
+        mostrar("afib_box", d.ritmo === "irregular");
         mostrar(
           "ayuda_ectopias",
-          tipo === "bigeminismo" || tipo === "trigeminismo"
+          d.ritmo === "bigeminismo" || d.ritmo === "trigeminismo"
         );
-
-        const res = $("#afib_res");
-        const pw = valor_radio("p_def");
-        let diag = null;
-        if (tipo === "irregular" && pw === "no") {
-          diag = "Fibrilación auricular (probable)";
-          res.textContent = diag;
-          res.className = "resultado";
-          res.classList.add("warn");
-          mostrar(res, true);
-        } else {
-          mostrar(res, false);
-        }
-        ecg.diag_ritmo = diag;
-
-        if (tipo === "bigeminismo" || tipo === "trigeminismo") {
-          const ecto = valor_radio("tipo_ecto");
-          if (ecto === "ev") ecg.diag_ritmo = `${tipo} con EV`;
-          else if (ecto === "esa") ecg.diag_ritmo = `${tipo} con ESA`;
-        }
+        pintar(
+          "afib_res",
+          d.ritmo === "irregular" && d.p === "no" ? ecg.ritmo : "",
+          "warn"
+        );
       }
 
-      function actualizar_patrones() {
-        const p = valor_radio("patron_otro");
-        ecg.patron_otro = p && p !== "ninguno" ? p : null;
-        mostrar("brugada_box", p === "brugada");
-        mostrar("pericarditis_box", p === "pericarditis");
-        mostrar("wellens_box", p === "wellens");
-        mostrar("hiperk_box", p === "hiperk");
-        mostrar("wpw_box", p === "wpw");
+      function pintar_conduccion() {
+        const ancho = !!ecg.qrs?.ms && ecg.qrs.ms >= 120;
+        mostrar("bloque_conduccion_placeholder", !ancho);
+        mostrar("bloque_conduccion", ancho);
+        pintar("bbb_res", ecg.rama.txt);
       }
 
-      function territorio(leads) {
-        const mapa = {
-          Inferior: ["II", "III", "aVF"],
-          "Lateral alta": ["I", "aVL"],
-          Septal: ["V1", "V2"],
-          Anterior: ["V3", "V4"],
-          "Lateral baja": ["V5", "V6"],
-        };
-        const t = [];
-        Object.entries(mapa).forEach(([nombre, lista]) => {
-          if (lista.some((l) => leads.includes(l))) t.push(nombre);
-        });
-        return t.join(" y ") || "indeterminada";
+      function pintar_patrones(d) {
+        ["brugada", "pericarditis", "wellens", "hiperk", "wpw"].forEach((p) =>
+          mostrar(`${p}_box`, d.patron === p)
+        );
       }
 
-      function actualizar_hallazgos_vivos() {
-        const lista = $("#lista_hallazgos");
-        const carta = $("#hallazgos_vivos");
-        const items = [];
-
-        if (ecg.fc && ecg.fc < fc_min)
-          items.push({ t: `Bradicardia (${ecg.fc} lpm)`, s: "warn" });
-        if (ecg.fc && ecg.fc > fc_max)
-          items.push({ t: `Taquicardia (${ecg.fc} lpm)`, s: "warn" });
-        if (ecg.eje && !ecg.eje.includes("Normal"))
-          items.push({ t: ecg.eje, s: "warn" });
-        if (ecg.diag_ritmo) items.push({ t: ecg.diag_ritmo, s: "warn" });
-        if (ecg.bbb)
-          items.push({
-            t: `${
-              ecg.bbb === "BRD"
-                ? "Bloqueo de rama derecha"
-                : "Bloqueo de rama izquierda"
-            }`,
-            s: "warn",
-          });
-        if (ecg.hemibloqueo) items.push({ t: ecg.hemibloqueo, s: "warn" });
-
-        const elev = valores_check("st_elev");
-        const dep = valores_check("st_dep");
-        const qpat = valores_check("qpat");
-        if (elev.length)
-          items.push({
-            t: `Elevación ST en cara ${territorio(elev)}`,
-            s: "crit",
-          });
-        if (dep.length)
-          items.push({
-            t: `Depresión ST en cara ${territorio(dep)}`,
-            s: "warn",
-          });
-        if (qpat.length)
-          items.push({ t: `Ondas Q en cara ${territorio(qpat)}`, s: "warn" });
-
-        const brug = valor_radio("brug_tipo");
-        if (brug === "1") items.push({ t: "Patrón Brugada tipo 1", s: "crit" });
-
-        if (items.length) {
-          lista.innerHTML = items
-            .map(
-              (x) =>
-                `<li class="${x.s === "crit" ? "crit" : "warn"}">${x.t}</li>`
-            )
-            .join("");
-          mostrar(carta, true);
-        } else {
-          mostrar(carta, false);
-          lista.innerHTML = "";
-        }
-      }
-
-      function guardar_estado() {
-        const s = {};
-        $$("input, select").forEach((el) => {
-          if (!el.id) return;
-          if (el.type === "checkbox" || el.type === "radio")
-            s[el.id] = el.checked;
-          else s[el.id] = el.value;
-        });
-        localStorage.setItem("ecg_interpreter_v27", JSON.stringify(s));
-      }
-
-      function cargar_estado() {
-        const raw = localStorage.getItem("ecg_interpreter_v27");
-        if (!raw) return;
-        try {
-          const s = JSON.parse(raw);
-          Object.entries(s).forEach(([id, val]) => {
-            const el = document.getElementById(id);
-            if (!el) return;
-            if (el.type === "checkbox" || el.type === "radio")
-              el.checked = !!val;
-            else el.value = val;
-          });
-        } catch (e) {
-          localStorage.removeItem("ecg_interpreter_v27");
-        }
+      function pintar_hallazgos() {
+        $("#lista_hallazgos").innerHTML = ecg.hallazgos
+          .map((x) => `<li class="${x.s}">${x.t}</li>`)
+          .join("");
+        mostrar("hallazgos_vivos", ecg.hallazgos.length > 0);
       }
 
       function limpiar_todo() {
@@ -2678,80 +3066,43 @@
         $$('input[type="radio"], input[type="checkbox"]').forEach(
           (el) => (el.checked = false)
         );
-        $("#ritmo_regular").checked = true;
         $("#patron_nada").checked = true;
-        ecg = {
-          fc: null,
-          pr_ms: null,
-          qrs_ms: null,
-          qt_ms: null,
-          qtc_ms: null,
-          eje: null,
-          eje_grados: null,
-          hemibloqueo: null,
-          diag_ritmo: null,
-          bbb: null,
-          lvh_sokolow: null,
-          lvh_cornell: null,
-          patron_otro: null,
-        };
-        localStorage.removeItem("ecg_interpreter_v27");
         actualizar_todo();
       }
 
-      function pintar_chips() {
-        const cont = $("#chips_resumen");
-        const chips = [];
+      function pintar_chips(d) {
+        const chips = [
+          {
+            txt: `Ritmo: ${d.ritmo || "—"}`,
+            clase: d.ritmo === "regular" ? "ok" : "warn",
+            goto: "sec_ritmo",
+          },
+          {
+            txt: `QRS: ${ecg.qrs?.ms ? `${ecg.qrs.ms} ms` : "—"}`,
+            clase: ecg.qrs?.ms && ecg.qrs.ms < 110 ? "ok" : "warn",
+            goto: "sec_intervalos",
+          },
+          ecg.eje.conflicto
+            ? { txt: "Eje: métodos discordantes", clase: "warn", goto: "sec_eje" }
+            : {
+                txt: `Eje: ${
+                  ecg.eje.final
+                    ? ecg.eje.final.angulo !== null
+                      ? ecg.eje.final.txt
+                      : ecg.eje.final.nombre || "falta DII"
+                    : "—"
+                }`,
+                clase: ecg.eje.final ? ecg.eje.final.clase : "warn",
+                goto: "sec_eje",
+              },
+          {
+            txt: `QTc: ${ecg.qtc?.ms ? `${ecg.qtc.ms} ms` : "—"}`,
+            clase: ecg.qtc?.ms ? ecg.qtc.clase : "warn",
+            goto: "sec_intervalos",
+          },
+        ];
 
-        const tipo = valor_radio("tipo_ritmo");
-        const ritmo_txt =
-          tipo === "irregular"
-            ? "Ritmo: irregular"
-            : tipo === "bigeminismo"
-            ? "Ritmo: bigeminismo"
-            : tipo === "trigeminismo"
-            ? "Ritmo: trigeminismo"
-            : "Ritmo: regular";
-        chips.push({
-          txt: ritmo_txt,
-          clase: tipo === "regular" ? "ok" : "warn",
-          goto: "sec_ritmo",
-        });
-
-        const qrs = ecg.qrs_ms;
-        let qrs_txt = "QRS: —",
-          qrs_cls = "warn";
-        if (qrs !== null) {
-          qrs_txt = `QRS: ${qrs} ms`;
-          if (qrs >= qrs_max) qrs_cls = "warn";
-          else if (qrs >= qrs_lim_inf) qrs_cls = "warn";
-          else qrs_cls = "ok";
-        }
-        chips.push({ txt: qrs_txt, clase: qrs_cls, goto: "sec_intervalos" });
-
-        let eje_txt = "Eje: —",
-          eje_cls = "warn";
-        if (ecg.eje_grados !== null && ecg.eje_grados !== undefined) {
-          const c = clasifica_eje_grados(ecg.eje_grados);
-          eje_txt = `Eje: ${ecg.eje_grados}°`;
-          eje_cls = c.clase;
-        } else if (ecg.eje) {
-          eje_txt = `Eje: ${ecg.eje.split("(")[0].trim()}`;
-          eje_cls = ecg.eje.includes("Normal") ? "ok" : "warn";
-        }
-        chips.push({ txt: eje_txt, clase: eje_cls, goto: "sec_eje" });
-
-        let qtc_txt = "QTc: —",
-          qtc_cls = "warn";
-        if (ecg.qtc_ms) {
-          const lim =
-            $("#sexo_paciente").value === "F" ? qtc_norm_f : qtc_norm_m;
-          qtc_txt = `QTc: ${ecg.qtc_ms} ms`;
-          qtc_cls = ecg.qtc_ms > lim ? "crit" : "ok";
-        }
-        chips.push({ txt: qtc_txt, clase: qtc_cls, goto: "sec_intervalos" });
-
-        cont.innerHTML = chips
+        $("#chips_resumen").innerHTML = chips
           .map(
             (ch) =>
               `<span class="chip ${ch.clase}" data-goto="${ch.goto}" title="Ir a sección">${ch.txt}</span>`
@@ -2985,7 +3336,7 @@
           },
           flutter: {
             title: "Flutter auricular",
-            desc: "Ondas F en 'dientes de sierra' a 250-350 lpm, conducción 2:1 o 3:1.",
+            desc: "Ondas F en 'dientes de sierra' a 250-350 lpm; conducción habitual 2:1 (aquí, 4:1).",
             render: function () {
               return `
 <svg viewBox="0 0 300 120" role="img" aria-label="Flutter auricular">
@@ -3007,7 +3358,7 @@
   <path d="M 10,70 L 15,60 L 20,75 L 25,60 L 30,75 L 35,60 L 40,75 L 45,60 L 50,75 L 55,60 L 60,75 L 65,60 L 70,75 L 75,60 L 80,75 L 85,60 L 90,75 L 95,60 L 100,75 L 105,60 L 110,75 L 115,60 L 120,75 L 125,60 L 130,75 L 135,60 L 140,75 L 145,60 L 150,75 L 155,60 L 160,75 L 165,60 L 170,75 L 175,60 L 180,75 L 185,60 L 190,75 L 195,60 L 200,75 L 205,60 L 210,75 L 215,60 L 220,75 L 225,60 L 230,75 L 235,60 L 240,75 L 245,60 L 250,75 L 255,60 L 260,75 L 265,60 L 270,75 L 275,60 L 280,75 L 285,60" 
         stroke="#ff9800" stroke-width="1.2" fill="none" opacity="0.8"/>
   
-  <!-- QRS con conducción 2:1 (cada 2 ondas F, 1 QRS) -->
+  <!-- QRS con conducción 4:1 (cada 4 ondas F, 1 QRS) -->
   <!-- QRS 1 -->
   <path d="M 30,75 L 31,77 L 33,30 L 35,85 L 37,75" stroke="currentColor" stroke-width="2" fill="none"/>
   
@@ -3026,7 +3377,7 @@
   <!-- QRS 6 -->
   <path d="M 230,75 L 231,77 L 233,30 L 235,85 L 237,75" stroke="currentColor" stroke-width="2" fill="none"/>
   
-  <text x="150" y="110" font-size="8" fill="#6b7280" text-anchor="middle">Ondas F "dientes de sierra" - Conducción 2:1</text>
+  <text x="150" y="110" font-size="8" fill="#6b7280" text-anchor="middle">Ondas F "dientes de sierra" - Conducción 4:1</text>
 </svg>`;
             },
           },
@@ -3087,7 +3438,7 @@
           },
           tsv: {
             title: "Taquicardia supraventricular",
-            desc: "QRS estrechos regulares >150 lpm, P no visibles o retrógradas.",
+            desc: "QRS estrechos regulares >100 lpm (a menudo 150-220), P no visibles o retrógradas.",
             render: function () {
               return `
 <svg viewBox="0 0 300 120" role="img" aria-label="Taquicardia supraventricular">
@@ -3175,7 +3526,7 @@
           },
           tv: {
             title: "Taquicardia ventricular",
-            desc: "QRS anchos regulares >100 lpm, sin ondas P visibles.",
+            desc: "QRS anchos regulares >100 lpm; P no visibles o disociadas del QRS.",
             render: function () {
               return `
 <svg viewBox="0 0 300 120" role="img" aria-label="Taquicardia ventricular">
@@ -3353,7 +3704,7 @@
           },
           mobitz2: {
             title: "BAV 2.º Mobitz II",
-            desc: "PR constante con QRS bloqueados súbitos (2:1, 3:1).",
+            desc: "PR constante y P bloqueada de forma súbita. Un 2:1 aislado no permite distinguir Mobitz I de II.",
             render: function () {
               return `
 <svg viewBox="0 0 300 120" role="img" aria-label="Mobitz II">
@@ -3371,38 +3722,35 @@
   <rect x="5" y="5" width="290" height="110" fill="url(#ecgGrid17)" opacity="0.4"/>
   <line x1="10" y1="70" x2="290" y2="70" stroke="#e0e0e0" stroke-width="0.5" stroke-dasharray="3,2" opacity="0.5"/>
   
-  <!-- Complejo 1: P conducida -->
-  <g>
-    <path d="M 30,70 Q 35,64 40,70" stroke="currentColor" stroke-width="1.5" fill="none"/>
-    <line x1="40" y1="70" x2="50" y2="70" stroke="currentColor" stroke-width="1.5"/>
-    <path d="M 50,70 L 51,73 L 53,25 L 55,85 L 57,70" stroke="currentColor" stroke-width="1.5" fill="none"/>
-    <line x1="57" y1="70" x2="67" y2="70" stroke="currentColor" stroke-width="1.5"/>
-    <path d="M 67,70 Q 77,55 87,70" stroke="currentColor" stroke-width="1.5" fill="none"/>
+  <!-- P cada 65 unidades; PR igual en los tres latidos conducidos -->
+  <g transform="translate(18,0)">
+    <path d="M 0,70 Q 5,64 10,70" stroke="currentColor" stroke-width="1.5" fill="none"/>
+    <line x1="10" y1="70" x2="20" y2="70" stroke="currentColor" stroke-width="1.5"/>
+    <path d="M 20,70 L 21,73 L 23,25 L 25,85 L 27,70" stroke="currentColor" stroke-width="1.5" fill="none"/>
+    <line x1="27" y1="70" x2="35" y2="70" stroke="currentColor" stroke-width="1.5"/>
+    <path d="M 35,70 Q 44,55 53,70" stroke="currentColor" stroke-width="1.5" fill="none"/>
   </g>
-  
-  <!-- P no conducida (bloqueada) -->
-  <g>
-    <path d="M 100,70 Q 105,64 110,70" stroke="var(--peligro)" stroke-width="2" fill="none"/>
-    <line x1="110" y1="70" x2="150" y2="70" stroke="currentColor" stroke-width="1.5"/>
-    <text x="125" y="85" font-size="8" fill="var(--peligro)" text-anchor="middle">P bloqueada</text>
+  <g transform="translate(83,0)">
+    <path d="M 0,70 Q 5,64 10,70" stroke="currentColor" stroke-width="1.5" fill="none"/>
+    <line x1="10" y1="70" x2="20" y2="70" stroke="currentColor" stroke-width="1.5"/>
+    <path d="M 20,70 L 21,73 L 23,25 L 25,85 L 27,70" stroke="currentColor" stroke-width="1.5" fill="none"/>
+    <line x1="27" y1="70" x2="35" y2="70" stroke="currentColor" stroke-width="1.5"/>
+    <path d="M 35,70 Q 44,55 53,70" stroke="currentColor" stroke-width="1.5" fill="none"/>
   </g>
-  
-  <!-- Complejo 2: P conducida -->
   <g>
-    <path d="M 170,70 Q 175,64 180,70" stroke="currentColor" stroke-width="1.5" fill="none"/>
-    <line x1="180" y1="70" x2="190" y2="70" stroke="currentColor" stroke-width="1.5"/>
-    <path d="M 190,70 L 191,73 L 193,25 L 195,85 L 197,70" stroke="currentColor" stroke-width="1.5" fill="none"/>
-    <line x1="197" y1="70" x2="207" y2="70" stroke="currentColor" stroke-width="1.5"/>
-    <path d="M 207,70 Q 217,55 227,70" stroke="currentColor" stroke-width="1.5" fill="none"/>
+    <path d="M 148,70 Q 153,64 158,70" stroke="var(--peligro)" stroke-width="2" fill="none"/>
+    <line x1="158" y1="70" x2="213" y2="70" stroke="currentColor" stroke-width="1.5"/>
+    <text x="172" y="85" font-size="8" fill="var(--peligro)" text-anchor="middle">P bloqueada</text>
   </g>
-  
-  <!-- P no conducida -->
-  <g>
-    <path d="M 240,70 Q 245,64 250,70" stroke="var(--peligro)" stroke-width="2" fill="none"/>
-    <line x1="250" y1="70" x2="280" y2="70" stroke="currentColor" stroke-width="1.5"/>
+  <g transform="translate(213,0)">
+    <path d="M 0,70 Q 5,64 10,70" stroke="currentColor" stroke-width="1.5" fill="none"/>
+    <line x1="10" y1="70" x2="20" y2="70" stroke="currentColor" stroke-width="1.5"/>
+    <path d="M 20,70 L 21,73 L 23,25 L 25,85 L 27,70" stroke="currentColor" stroke-width="1.5" fill="none"/>
+    <line x1="27" y1="70" x2="35" y2="70" stroke="currentColor" stroke-width="1.5"/>
+    <path d="M 35,70 Q 44,55 53,70" stroke="currentColor" stroke-width="1.5" fill="none"/>
   </g>
-  
-  <text x="150" y="110" font-size="8" fill="#6b7280" text-anchor="middle">Conducción 2:1 (PR constante cuando conduce)</text>
+
+  <text x="150" y="110" font-size="8" fill="#6b7280" text-anchor="middle">PR igual antes y después de la P bloqueada</text>
 </svg>`;
             },
           },
@@ -3494,7 +3842,7 @@
     
     <!-- aVL (-30°) -->
     <line x1="30.3" y1="-17.5" x2="-30.3" y2="17.5" stroke="#d1d5db" stroke-width="0.5" stroke-dasharray="2,2"/>
-    <text x="-38" y="20" font-size="8" fill="#6b7280">aVL</text>
+    <text x="33" y="-16" font-size="8" fill="#6b7280">aVL</text>
     
     <!-- aVF (90°) -->
     <line x1="0" y1="-35" x2="0" y2="35" stroke="#d1d5db" stroke-width="0.5" stroke-dasharray="2,2"/>
@@ -3521,7 +3869,7 @@
 
           axis_izq: {
             title: "Eje izquierdo",
-            desc: "Menor de −30°.",
+            desc: "Entre −30° y −90°.",
             render: function () {
               return `
 <svg viewBox="0 0 180 120" role="img" aria-label="Eje desviado a la izquierda">
@@ -3552,17 +3900,17 @@
     
     <!-- aVL (-30°) -->
     <line x1="30.3" y1="-17.5" x2="-30.3" y2="17.5" stroke="#d1d5db" stroke-width="0.5" stroke-dasharray="2,2"/>
-    <text x="-38" y="20" font-size="8" fill="#6b7280">aVL</text>
+    <text x="33" y="-16" font-size="8" fill="#6b7280">aVL</text>
     
     <!-- aVF (90°) -->
     <line x1="0" y1="-35" x2="0" y2="35" stroke="#d1d5db" stroke-width="0.5" stroke-dasharray="2,2"/>
     <text x="3" y="42" font-size="8" fill="#6b7280">aVF</text>
     
-    <!-- Zona de desviación izquierda sombreada (<-30°) -->
-    <path d="M 0,0 L -30.3,17.5 A 35,35 0 0,1 -30.3,-17.5 Z" fill="#ef4444" opacity="0.15"/>
+    <!-- Zona de desviación izquierda sombreada (-30° a -90°) -->
+    <path d="M 0,0 L 0,-35 A 35,35 0 0,1 30.3,-17.5 Z" fill="#ef4444" opacity="0.15"/>
     
     <!-- Vector QRS desviado a la izquierda (ejemplo a -60°) -->
-    <line x1="0" y1="0" x2="-17.5" y2="-30.3" stroke="#ef4444" stroke-width="3" marker-end="url(#arrow2)"/>
+    <line x1="0" y1="0" x2="17.5" y2="-30.3" stroke="#ef4444" stroke-width="3" marker-end="url(#arrow2)"/>
     
     <!-- Flecha -->
     <defs>
@@ -3579,7 +3927,7 @@
 
           axis_der: {
             title: "Eje derecho",
-            desc: "Mayor de +90°.",
+            desc: "Entre +90° y +180°.",
             render: function () {
               return `
 <svg viewBox="0 0 180 120" role="img" aria-label="Eje desviado a la derecha">
@@ -3610,14 +3958,14 @@
     
     <!-- aVL (-30°) -->
     <line x1="30.3" y1="-17.5" x2="-30.3" y2="17.5" stroke="#d1d5db" stroke-width="0.5" stroke-dasharray="2,2"/>
-    <text x="-38" y="20" font-size="8" fill="#6b7280">aVL</text>
+    <text x="33" y="-16" font-size="8" fill="#6b7280">aVL</text>
     
     <!-- aVF (90°) -->
     <line x1="0" y1="-35" x2="0" y2="35" stroke="#d1d5db" stroke-width="0.5" stroke-dasharray="2,2"/>
     <text x="3" y="42" font-size="8" fill="#6b7280">aVF</text>
     
     <!-- Zona de desviación derecha sombreada (>90°) -->
-    <path d="M 0,0 L 0,35 A 35,35 0 0,1 -30.3,17.5 Z" fill="#3b82f6" opacity="0.15"/>
+    <path d="M 0,0 L 0,35 A 35,35 0 0,1 -35,0 Z" fill="#3b82f6" opacity="0.15"/>
     
     <!-- Vector QRS desviado a la derecha (ejemplo a +120°) -->
     <line x1="0" y1="0" x2="-17.5" y2="30.3" stroke="#3b82f6" stroke-width="3" marker-end="url(#arrow3)"/>
@@ -3637,7 +3985,7 @@
 
           rsr_v1: {
             title: "BRD incompleto",
-            desc: "rSR′ en V1 con QRS < 120ms (patrón incompleto).",
+            desc: "rSR′ en V1 con QRS de 110–119 ms.",
             render: function () {
               return `
 <svg viewBox="0 0 300 120" role="img" aria-label="rSR′ en V1">
@@ -3759,10 +4107,10 @@
   <g transform="translate(160,60)">
     <rect x="0" y="0" width="120" height="50" rx="5" fill="#f3f4f6" stroke="#d1d5db"/>
     <text x="60" y="20" font-size="10" fill="#6b7280" text-anchor="middle" font-weight="600">
-      QRS > 120 ms
+      QRS ≥ 120 ms
     </text>
     <text x="60" y="35" font-size="8" fill="#9ca3af" text-anchor="middle">
-      (> 3 cuadros pequeños)
+      (≥ 3 cuadros pequeños)
     </text>
   </g>
 </svg>`;
@@ -3824,7 +4172,7 @@
   <g transform="translate(160,60)">
     <rect x="0" y="0" width="120" height="50" rx="5" fill="#f3f4f6" stroke="#d1d5db"/>
     <text x="60" y="18" font-size="9" fill="#6b7280" text-anchor="middle" font-weight="600">
-      QRS > 120 ms
+      QRS ≥ 120 ms
     </text>
     <text x="60" y="32" font-size="8" fill="#9ca3af" text-anchor="middle">
       Sin q en I, V6
@@ -3871,10 +4219,10 @@
     <circle cx="65" cy="55" r="2.5" fill="var(--peligro)" opacity="0.8"/>
     
     <!-- ST cóncavo elevado (sonrisa) -->
-    <path d="M 65,55 Q 80,52 95,55" stroke="var(--peligro)" stroke-width="2.5" fill="none"/>
+    <path d="M 65,55 Q 82,62 95,48" stroke="var(--peligro)" stroke-width="2.5" fill="none"/>
     
     <!-- Onda T concordante -->
-    <path d="M 95,55 Q 105,40 115,70" stroke="currentColor" stroke-width="1.5" fill="none"/>
+    <path d="M 95,48 Q 105,36 115,70" stroke="currentColor" stroke-width="1.5" fill="none"/>
   </g>
   
   <!-- Segundo complejo -->
@@ -3891,10 +4239,10 @@
     <circle cx="165" cy="55" r="2.5" fill="var(--peligro)" opacity="0.8"/>
     
     <!-- ST cóncavo elevado -->
-    <path d="M 165,55 Q 180,52 195,55" stroke="var(--peligro)" stroke-width="2.5" fill="none"/>
+    <path d="M 165,55 Q 182,62 195,48" stroke="var(--peligro)" stroke-width="2.5" fill="none"/>
     
     <!-- Onda T -->
-    <path d="M 195,55 Q 205,40 215,70" stroke="currentColor" stroke-width="1.5" fill="none"/>
+    <path d="M 195,48 Q 205,36 215,70" stroke="currentColor" stroke-width="1.5" fill="none"/>
   </g>
   
   <!-- Anotación -->
@@ -4036,12 +4384,12 @@
   <!-- Medición -->
   <g>
     <path d="M 165,70 L 165,80" stroke="#6b7280" stroke-width="0.5" stroke-dasharray="1,1"/>
-    <text x="168" y="76" font-size="7" fill="#6b7280">≥1mm</text>
+    <text x="168" y="76" font-size="7" fill="#6b7280">≥0,5mm</text>
   </g>
   
   <!-- Anotación -->
   <text x="150" y="110" font-size="8" fill="#6b7280" text-anchor="middle">
-    Depresión horizontal ≥1mm - Isquemia subendocárdica
+    Depresión horizontal ≥0,5mm - Isquemia subendocárdica
   </text>
 </svg>`;
             },
@@ -4105,7 +4453,7 @@
       = 45 mm ≥ 35 mm
     </text>
     <text x="60" y="47" font-size="8" fill="#9ca3af" text-anchor="middle">
-      HVI positiva
+      Criterio positivo
     </text>
   </g>
 </svg>`;
@@ -4242,7 +4590,7 @@
   
   <!-- Anotación -->
   <text x="150" y="110" font-size="8" fill="var(--peligro)" text-anchor="middle" font-weight="600">
-    Patrón Brugada Tipo 1 - "Coved" (Alto riesgo)
+    Patrón Brugada Tipo 1 - "Coved"
   </text>
 </svg>`;
             },
