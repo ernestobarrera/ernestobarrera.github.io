@@ -95,19 +95,20 @@ const consultaFinal = () => page.$eval('#finalQuery', (el) => el.textContent);
 comprobar('D1', pedidosTerceros.length === 0, `no se pide d3 ni venn.js (${pedidosTerceros.length} peticiones)`);
 comprobar('D2', await page.locator('.venn-container, #venn-diagram').count() === 0, 'ya no existe el contenedor del Venn');
 
-// ---- A: contador con OR
+// ---- A: contador con OR. El resto de los casos, en cifras.mjs (F)
 await page.fill('#searchTerm', 'asthma');
 await pulsar('.filter-button[data-base="gpc"]');
 await page.waitForTimeout(200);
 terminos.length = 0;
 await page.waitForFunction(() => { const b = document.getElementById('toggleCountersBtn'); return b && !b.disabled; }, null, { timeout: 15000 });
 await pulsar('#toggleCountersBtn');
-const esperado = '(asthma) AND ((gpc[tw]) OR (metaanalysis[tw]))';
+const esperado = '(asthma) AND ((metaanalysis[tw]))';
+const union = '(asthma) AND ((gpc[tw]) OR (metaanalysis[tw]))';
 const viejo = '((asthma) AND ((gpc[tw]))) AND ((metaanalysis[tw]))';
 const t0 = Date.now();
 while (Date.now() - t0 < 60000 && !terminos.includes(esperado)) await page.waitForTimeout(250);
 comprobar('A1', terminos.includes(esperado), `con OR, el contador de «metaanalysis» pide ${esperado}`);
-comprobar('A2', !terminos.includes(viejo), 'y no la consulta antigua «actual AND filtro»');
+comprobar('A2', !terminos.includes(viejo) && !terminos.includes(union), 'y no el cruce con «gpc», ya puesto, ni la suma de los dos');
 const contRoto = await page.$eval(`.filter-button[data-type="${FILTRO_ROTO}"] .result-counter`, (el) => el.textContent).catch(() => null);
 comprobar('B3', contRoto === '?', `el contador del filtro que no cargó dice «?» (dice ${JSON.stringify(contRoto)})`);
 await pulsar('#toggleCountersBtn'); // apagar contadores: no compiten con el panel en lo que sigue

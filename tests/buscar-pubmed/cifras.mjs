@@ -9,6 +9,7 @@
  *
  *   K. La clave: se dice si se usa, en la portada y en el banco, y si NCBI la rechaza se cuenta sin ella.
  *   L. Sin clave y sin respuesta, se dice que faltan cifras; al recuperarse, deja de decirse.
+ *   F. La cifra de cada filtro es la suya: otro de su categoría no la cambia (OR) y lo de las demás la cruza (AND).
  *   T. Trending lleva siempre la cifra de la búsqueda que hay en pantalla.
  *
  * Un rechazo se simula cortando la petición y no con un 429 o un 400: NCBI los envía sin cabecera CORS y el
@@ -38,12 +39,14 @@ const probar = async (id, f) => { try { await f(); } catch (e) { comprobar(id, f
 const browser = await chromium.launch();
 const MALA = 'a'.repeat(36), BUENA = 'b'.repeat(36);
 
+const cuerpo = (id) => (id === 'humans' ? 'NOT (humans[tw])' : `(${id}[tw])`);
+
 // red.responde(consulta, clave) → un número, o null para cortar la petición
 async function abrir(red, clave) {
   const page = await (await browser.newContext()).newPage();
   page.setDefaultTimeout(10000);
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
-  await page.route('**/pubmed-filters/filters/**', (r) => r.fulfill({ contentType: 'text/plain', body: `(${r.request().url().split('/').pop().replace('.txt', '')}[tw])` }));
+  await page.route('**/pubmed-filters/filters/**', (r) => r.fulfill({ contentType: 'text/plain', body: cuerpo(r.request().url().split('/').pop().replace('.txt', '')) }));
   await page.route('**/eutils.ncbi.nlm.nih.gov/**', (r) => {
     const p = new URLSearchParams(r.request().method() === 'POST' ? r.request().postData() : new URL(r.request().url()).search);
     red.pedidas.push({ q: p.get('term'), clave: p.get('api_key') });
@@ -122,6 +125,60 @@ if (process.argv.includes('--real')) {
     await page.fill('#searchTerm', 'gout');
     await texto(page, 'persistentSearchCountText', '^1.500 resultados');
     comprobar('K5', (await ver(page)).boton === 'Con tu clave NCBI' && n.pedidas.every((p) => p.clave === BUENA), 'un tropiezo suelto no da la clave por mala');
+    await page.context().close();
+  }),
+  probar('F1', async () => {
+    // Cada consulta recibe un número distinto: la cifra que enseña un botón dice qué consulta la ha dado.
+    const numeros = new Map();
+    const n = red((q) => { if (!numeros.has(q)) numeros.set(q, numeros.size + 1); return numeros.get(q); }), page = await abrir(n, BUENA);
+    const B = { ap: 'jnl_primary_health_care', cardio: 'jnl_cardiology', meta: 'metaanalysis', cuali: 'qualitative', humanos: 'humans', mayores: 'geriatrics', ninos: 'pediatrics' };
+    // Solo estos botones: con los más de cien, cada paso tardaría lo que tarda la cola
+    await page.evaluate((ids) => document.querySelectorAll('.filter-button').forEach((b) => { if (!ids.includes(b.dataset.type || b.dataset.base)) b.remove(); }), Object.values(B));
+    await page.fill('#searchTerm', 'gout');
+    await page.waitForFunction(() => !document.getElementById('toggleCountersBtn').disabled);
+    const boton = (k) => `.filter-button[data-type="${B[k]}"], .filter-button[data-base="${B[k]}"]`;
+    const pulsar = (k) => page.$eval(boton(k), (b) => b.click());
+    const cifras = async () => {
+      await page.waitForTimeout(100);
+      await page.waitForFunction(() => { const c = [...document.querySelectorAll('.filter-button .result-counter')]; return c.length === 7 && c.every((x) => /^\d+$/.test(x.textContent)); });
+      const porNumero = new Map([...numeros].map(([q, i]) => [String(i), q])), r = {};
+      for (const k of Object.keys(B)) r[k] = porNumero.get(await page.$eval(`:is(${boton(k)}) .result-counter`, (c) => c.textContent));
+      return r;
+    };
+    await page.$eval('#toggleCountersBtn', (b) => b.click());
+    const solo = await cifras();
+    comprobar('F1', solo.ap === '(gout) AND ((jnl_primary_health_care[tw]))' && solo.humanos === '(gout) NOT (humans[tw])', `sin nada puesto, cada uno con el tema (${solo.ap}; ${solo.humanos})`);
+
+    await pulsar('cardio');
+    const conCardio = await cifras();
+    comprobar('F2', conCardio.ap === solo.ap && conCardio.cardio === solo.cardio, `otra revista no cambia la cifra de ninguna de las dos (${conCardio.ap})`);
+    comprobar('F3', conCardio.meta === '((gout) AND ((metaanalysis[tw]))) AND ((jnl_cardiology[tw]))', `y en las demás categorías se cruza (${conCardio.meta})`);
+
+    await pulsar('meta');
+    const conMeta = await cifras();
+    comprobar('F4', conMeta.ap === '((gout) AND ((metaanalysis[tw]))) AND ((jnl_primary_health_care[tw]))', `con un filtro de otra categoría, la de la revista es la de los dos a la vez (${conMeta.ap})`);
+    comprobar('F5', conMeta.cuali === '((gout) AND ((qualitative[tw]))) AND ((jnl_cardiology[tw]))', `y la de su compañero de categoría sigue sin él (${conMeta.cuali})`);
+
+    await page.$eval('.category-operator[data-category="methodology"]', (s) => { s.value = 'AND'; s.dispatchEvent(new Event('change', { bubbles: true })); });
+    const exigir = await cifras();
+    comprobar('F6', exigir.cuali === '((gout) AND ((metaanalysis[tw]) AND (qualitative[tw]))) AND ((jnl_cardiology[tw]))', `con «exigir todos», la de los que los cumplen todos (${exigir.cuali})`);
+
+    await pulsar('meta');
+    await pulsar('cardio');
+    await pulsar('humanos');
+    await pulsar('mayores');
+    const conNot = await cifras();
+    comprobar('F7', conNot.ninos === '((gout) AND ((pediatrics[tw]))) NOT (humans[tw])', `una exclusión puesta se conserva en las de su categoría (${conNot.ninos})`);
+    comprobar('F8', /geriatrics_sensible/.test(conNot.humanos) && /NOT \(humans/.test(conNot.humanos), `y la cifra de la exclusión cuenta con lo que haya puesto (${conNot.humanos})`);
+    comprobar('F9', conNot.humanos === await page.evaluate(() => window.constructQuery('gout')), 'con una sola cosa puesta por categoría, la del botón es la principal');
+
+    // Poner y quitar otro filtro antes de que llegue lo pedido: lo cancelado no borra las cifras que ya estaban
+    await pulsar('cuali');
+    await page.waitForTimeout(30);
+    await pulsar('cuali');
+    await page.waitForTimeout(1000);
+    const puntos = await page.$$eval('.filter-button .result-counter', (c) => c.filter((x) => !/^\d+$/.test(x.textContent)).length);
+    comprobar('F10', puntos === 0, `al cambiar deprisa no queda ninguna cifra sin poner (${puntos})`);
     await page.context().close();
   }),
   probar('L1', async () => {

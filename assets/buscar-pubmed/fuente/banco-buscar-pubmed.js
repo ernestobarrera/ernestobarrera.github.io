@@ -192,7 +192,7 @@ document.addEventListener("DOMContentLoaded", function () {
     $("persistentSearchCountContainer").focus({ preventScroll: true });
     if (ajustes.length) return window.mostrarToast(`Búsqueda "${p.texto}" recuperada con cambios. ${ajustes.join(" ")}`, "aviso", 12000);
     window.mostrarToast(p.contadores
-      ? "Cada filtro dirá cuántos artículos tendrías al añadirlo. Las cifras se ocultan con el ojo."
+      ? "Cada filtro dirá cuántos artículos de tu tema lo cumplen. Las cifras se ocultan con el ojo."
       : `${p.guardada ? "Búsqueda" : "Pregunta"} cargada. Cambia lo que quieras y pulsa «Buscar en PubMed».${habia ? " Con ← vuelves a lo que tenías." : ""}`, undefined, 6000);
   }
 

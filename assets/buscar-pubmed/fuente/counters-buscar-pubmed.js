@@ -700,10 +700,11 @@
         return;
       }
 
-      // El contador de un botón dice cuántos resultados habría CON ese filtro activado, y la consulta
-      // la compone el mismo constructor de la página. Antes era «consulta actual AND filtro»: con OR
-      // dentro de una categoría y otro filtro de ella ya activo, eso estrecha en vez de ampliar, y la
-      // cifra no correspondía a lo que pasaba al pulsar. La fecha y Trending ya van dentro.
+      // La cifra de un botón es la SUYA: cuántos artículos de la búsqueda cumplen ese filtro, con lo puesto en
+      // las otras categorías, la fecha y Trending (AND). No cuentan los filtros con los que se sumaría (OR):
+      // con ellos, al elegir Cardiología la cifra de Atención Primaria pasaba de 373 a 20.383, que era la de
+      // las dos juntas (02/01/2027, «heart failure» en el título). El total de lo elegido lo dice la cifra principal.
+      // Con «exigir todos» o con una exclusión (NOT), que se aplican a todo lo demás, sí cuenta lo ya puesto.
       const estado = typeof window.estadoBusqueda === 'function' ? window.estadoBusqueda() : null;
       let fullQuery;
       if (estado) {
@@ -715,6 +716,11 @@
         if (button.dataset.base) {
           activos.delete(window.idDeVersion(button, 'sensible'));
           activos.delete(window.idDeVersion(button, 'especifico'));
+        }
+        const excluye = (f) => /^NOT/.test(window.filterMap[f] || "");
+        const cat = Object.keys(estado.categorias).find((c) => estado.categorias[c].includes(id));
+        if (estado.operadores[cat] !== "AND" && !excluye(id)) {
+          estado.categorias[cat].forEach((f) => { if (!excluye(f)) activos.delete(f); });
         }
         activos.add(id);
         fullQuery = constructQuery(estado.termino, { activos });
@@ -735,7 +741,8 @@
         .catch(({ error, cycleId: resultCycleId, aborted }) => { /* ... manejo error ... */
           if (resultCycleId === currentUpdateCycleId && !aborted && button.querySelector(".result-counter")) {
             updateCounterDisplay(button, "Error");
-          } else if (aborted && button.querySelector(".result-counter")) {
+          } else if (resultCycleId === currentUpdateCycleId && aborted && button.querySelector(".result-counter")) {
+            // Solo en el ciclo vigente: lo cancelado de uno anterior llega tarde y borraba la cifra ya puesta
             updateCounterDisplay(button, "Aborted");
           }
           if (!aborted) { console.error(`Error en promesa para ${requestId}...`, error); }
