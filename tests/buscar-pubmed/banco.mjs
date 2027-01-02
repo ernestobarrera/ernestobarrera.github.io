@@ -413,6 +413,14 @@ async function guardadasYFallos() {
     await p.waitForFunction(() => document.getElementById('banco').open);
     const guardadas = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('saved_searches'))).join());
     comprobar('G17', /Guardia,Sesión clínica/.test(guardadas) && /2 búsquedas importadas.*1 ya la tenías/.test(dicho), `la misma búsqueda con dos nombres no se pierde al restaurar, y se dice qué ha entrado («${dicho.split('\n')[0]}»)`);
+    const previas = await p.evaluate(() => localStorage.getItem('saved_searches'));
+    await p.evaluate((g) => localStorage.setItem('saved_searches', JSON.stringify({ Guardia: g })), { ...guardia, termino: 'asthma' });
+    const choque = await importar({ Guardia: guardia, 'Guardia (1)': guardia });
+    await p.waitForFunction(() => document.getElementById('banco').open);
+    const otraVez = await importar({ Guardia: guardia, 'Guardia (1)': guardia });
+    await p.waitForFunction(() => document.getElementById('banco').open);
+    comprobar('G20', /^2 búsquedas importadas\.\s*×?$/.test(choque.trim()) && /2 ya las tenías/.test(otraVez) && await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('saved_searches'))).length) === 3, `si los nombres chocan con los que había, entran todas; y otra vez, ninguna («${choque.split('\n')[0]}», «${otraVez.split('\n')[0]}»)`);
+    await p.evaluate((g) => localStorage.setItem('saved_searches', g), previas);
     const ajeno = await importar({ name: 'otra cosa', version: 3 });
     comprobar('G18', /no contiene búsquedas/.test(ajeno) && await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('saved_searches'))).join()) === guardadas, 'un fichero de otra cosa no cambia nada y se dice');
     const detras = await p.evaluate(() => document.querySelector('main').inert);

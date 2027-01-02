@@ -49,10 +49,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const [lista, nota] = esIOS ? [[
       "Pulsa Compartir, el cuadrado con una flecha hacia arriba. Si no lo ves, está dentro del botón con tres puntos.",
       "Baja por la lista y elige «Añadir a pantalla de inicio».",
-      "Pulsa «Añadir».",
+      "Si aparece «Abrir como app web», déjalo activado. Pulsa «Añadir».",
     ], "Si no aparece, abre esta página en Safari."] : /Android/.test(ua) ? [[
       "Abre el menú del navegador, el botón con tres puntos.",
-      "Elige «Instalar aplicación» o «Añadir a pantalla de inicio».",
+      "Elige «Instalar aplicación» o «Añadir a pantalla de inicio» y, si te da a elegir, «Instalar».",
     ], "Si no aparece, abre esta página en Chrome: el navegador que llevan dentro otras aplicaciones no instala. Si ya la tienes, está entre tus aplicaciones como «Filtros PubMed»."] : [[
       "En Chrome o Edge, pulsa el icono de instalar, a la derecha de la barra de direcciones.",
       "En Safari de Mac, elige Archivo y «Añadir al Dock».",
@@ -71,11 +71,15 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!oferta) return explicar();
     const esta = oferta;
     oferta = null; // Cada oferta vale una vez
-    esta.prompt();
-    const { outcome } = await esta.userChoice;
-    if (outcome === "accepted") instalada = true;
-    else noInsistir();
+    try {
+      await esta.prompt();
+      if ((await esta.userChoice).outcome === "accepted") instalada = true;
+      else noInsistir();
+    } catch {
+      explicar(); // El navegador se ha echado atrás
+    }
     pintarInstalar();
+    if (!b.getClientRects().length && !pasos.open) window.enfocarPaso(document.body.dataset.vista); // El botón ha desaparecido
   }));
   $("invitaNo").addEventListener("click", () => {
     noInsistir();
@@ -110,6 +114,7 @@ document.addEventListener("DOMContentLoaded", function () {
   if (direccion.searchParams.get("abrir") === "banco") {
     direccion.searchParams.delete("abrir"); // Si no, al recargar se abriría otra vez
     history.replaceState(history.state, "", direccion);
+    $("btn_banco").focus({ preventScroll: true }); // A él vuelve el foco al cerrar el banco
     $("btn_banco").click();
   }
 

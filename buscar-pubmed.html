@@ -108,6 +108,8 @@ filtros estructurados para profesionales sanitarios
     </header>
 
     <p class="sin-red" id="sinRed" role="status" hidden></p>
+    <!-- La cifra, para el lector de pantalla. Fuera de los pasos: en el móvil solo se ve uno -->
+    <span class="solo-lector" id="cifraDicha" role="status"></span>
     <!-- Fuera de los pasos: un enlace que no se abre deja al usuario donde estaba -->
     <div class="aviso-idioma aviso-enlace" id="avisoEnlace" role="status"></div>
 
@@ -152,7 +154,7 @@ filtros estructurados para profesionales sanitarios
         </button>
         <section class="invita" id="invitaInstalar" aria-labelledby="invitaTitulo" hidden>
           <img src="/assets/icons/buscar-pubmed-icon-192.png" width="44" height="44" alt="" />
-          <p><strong id="invitaTitulo">Instálala como app</strong> Con su icono, a pantalla completa y también sin conexión.</p>
+          <p><strong id="invitaTitulo">Instálala como app</strong> Con su icono y a pantalla completa. Sin conexión, también prepara búsquedas.</p>
           <div>
             <button type="button" id="invitaNo">Ahora no</button>
             <button type="button" class="invita-si" data-instalar>Instalar</button>
@@ -501,7 +503,6 @@ filtros estructurados para profesionales sanitarios
         <div id="persistentSearchCountContainer" class="search-count-display-container cifra" tabindex="-1">
           <span id="persistentSearchCountText"></span>
         </div>
-        <span class="solo-lector" id="cifraDicha" role="status"></span>
         <p class="resultado-vacio" id="resultadoVacio">Aquí verás qué vas a buscar y cuántos artículos hay. Escribe un tema, elige filtros o abre una pregunta del banco.</p>
         <!-- Cada filtro lleva su × para quitarlo: frase-buscar-pubmed.js -->
         <p class="frase-busqueda" id="fraseBusqueda" tabindex="-1" hidden></p>
@@ -803,12 +804,13 @@ filtros estructurados para profesionales sanitarios
 
               // Solo sobra lo que ya está con el mismo nombre y la misma búsqueda. La misma búsqueda con otro nombre
               // entra: hasta la 4.13 se perdía sin decirlo al restaurar una copia
+              const deAntes = { ...búsquedasActuales }; // Repetida es la que ya estaba, no la que acaba de entrar de este archivo
               let nuevas = 0, repetidas = 0, ilegibles = 0;
               for (const [nombre, búsqueda] of Object.entries(búsquedasImportadas)) {
                 if (typeof búsqueda?.termino !== "string" && !Array.isArray(búsqueda?.filtros)) { ilegibles++; continue; }
                 let nombreFinal = nombre;
                 for (let n = 1; Object.hasOwn(búsquedasActuales, nombreFinal); n++) {
-                  if (_firmaSearch(búsquedasActuales[nombreFinal]) === _firmaSearch(búsqueda)) { nombreFinal = null; break; }
+                  if (Object.hasOwn(deAntes, nombreFinal) && _firmaSearch(deAntes[nombreFinal]) === _firmaSearch(búsqueda)) { nombreFinal = null; break; }
                   nombreFinal = `${nombre} (${n})`; // Mismo nombre y otra búsqueda: se quedan las dos
                 }
                 if (nombreFinal === null) { repetidas++; continue; }
@@ -1806,7 +1808,8 @@ filtros estructurados para profesionales sanitarios
             this.disabled = true;
             this.textContent = "Cargando…";
             await Promise.all(faltan.map((id) => descargarYGuardar(id)));
-            if (!filtrosFallidos.size) copiaDeFiltros.guardar(textosDeHoy); // Ya está el juego entero
+            // Solo el juego entero: alguno puede estar todavía descargándose
+            if (!filtrosFallidos.size && Object.values(categories).flat().every((id) => textosDeHoy[id])) copiaDeFiltros.guardar(textosDeHoy);
             delete avisoNoAplicados.dataset.faltan;
             pintarFallidos();
             mostrarQueryFinal();
@@ -2568,8 +2571,8 @@ filtros estructurados para profesionales sanitarios
   <script defer src="/assets/buscar-pubmed/banco-buscar-pubmed.0bbdacde99.js"></script>
   <script defer src="/assets/buscar-pubmed/historial-buscar-pubmed.3e1651d1c1.js"></script>
   <script defer src="/assets/buscar-pubmed/disposicion-buscar-pubmed.b4ac8edcb7.js"></script>
-  <script defer src="/assets/buscar-pubmed/guia-buscar-pubmed.18fc06e169.js"></script>
-  <script defer src="/assets/buscar-pubmed/app-buscar-pubmed.12f8909b38.js"></script>
+  <script defer src="/assets/buscar-pubmed/guia-buscar-pubmed.eaa7b70497.js"></script>
+  <script defer src="/assets/buscar-pubmed/app-buscar-pubmed.643f8cee09.js"></script>
 </body>
 
 </html>

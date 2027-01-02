@@ -127,6 +127,8 @@ async function visitante(decision) {
   // C6 sigue con el mismo visitante, que ya aceptó.
   const otra = await v.contexto.newPage();
   await otra.goto(new URL('/politica-cookies.html', PAGINA).href);
+  // Esa pestaña también cuenta su visita: si llegara después de retirar, volvería a dejar la cookie y no se mediría esto
+  for (let i = 0; i < 50 && v.visitas < 3; i++) await otra.waitForTimeout(100);
   await otra.evaluate(() => localStorage.setItem('cookie_consent', 'rechazado'));
   // El aviso entre pestañas no tiene plazo: se espera a que ocurra, no un tiempo fijo que con el equipo cargado no basta
   for (let i = 0; i < 50 && await v.cookies(); i++) await v.page.waitForTimeout(100);

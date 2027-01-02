@@ -12,9 +12,9 @@
 // `CONTRATO:` el prefijo 'buscar-pubmed-sw-' es la frontera con las otras apps, que comparten Cache Storage.
 
 // <nucleo>
-const VERSION = '8245e5a3b296';
+const VERSION = '5a03e7d2789c';
 const PROPIOS = [
-  { url: '/buscar-pubmed.html', sha256: '494a6016ecbf02c96502cf2c589df6076f2110d99d73d1b0daf5920ffd9bde53' },
+  { url: '/buscar-pubmed.html', sha256: '9b130e6dae2c7e58b46b2fa9454698565831224e16f0854f7c40839470bba053' },
   { url: '/assets/buscar-pubmed/tema-buscar-pubmed.2b5d97af28.js', sha256: '2b5d97af28036748919d1af9e3f32387ab84a707d1f2530367319391c8e91dc2' },
   { url: '/assets/buscar-pubmed/buscar-pubmed.eb08f4defb.css', sha256: 'eb08f4defbb381ebcdeab2387d4439d57ff4cea12dc4b33336c22647d85fb988' },
   { url: '/assets/buscar-pubmed/analisis-buscar-pubmed.b66fc4055c.css', sha256: 'b66fc4055c7a431e59fc0b36f66acb5edc9d0bea9f4848de045afbfc6acfaed1' },
@@ -29,8 +29,8 @@ const PROPIOS = [
   { url: '/assets/buscar-pubmed/banco-buscar-pubmed.0bbdacde99.js', sha256: '0bbdacde99a1f13884a373c7533b4b2c719cdd3026467ff6ed7c5a4d7d9ba0d3' },
   { url: '/assets/buscar-pubmed/historial-buscar-pubmed.3e1651d1c1.js', sha256: '3e1651d1c101b0a5be355f52d0512a029db2a5c0b05aa75e10eb26b8436d64ed' },
   { url: '/assets/buscar-pubmed/disposicion-buscar-pubmed.b4ac8edcb7.js', sha256: 'b4ac8edcb7ff0181ff3249fc976803051e5b611ef8bb380577d42776a13bba67' },
-  { url: '/assets/buscar-pubmed/guia-buscar-pubmed.18fc06e169.js', sha256: '18fc06e169f8b8b1b89318c2c4570a74aa1c9565fc71e97f5ad70692e56c0031' },
-  { url: '/assets/buscar-pubmed/app-buscar-pubmed.12f8909b38.js', sha256: '12f8909b387eb32ef25c8179e66defe4865e324bcb43e23507e3ae47c10e4908' },
+  { url: '/assets/buscar-pubmed/guia-buscar-pubmed.eaa7b70497.js', sha256: 'eaa7b70497d1793170f50e095d96f13df0f603239c16ac04296326500436c255' },
+  { url: '/assets/buscar-pubmed/app-buscar-pubmed.643f8cee09.js', sha256: '643f8cee095ecab881b795d10a5807738bf6ec4512524bcd350ebd501ecd182b' },
   { url: '/buscar-pubmed-manifest.json', sha256: '897a03ffdb7e26830c15cf3b6d26e579a29bd932212b4ffd19f5f020fdbc6881' },
   { url: '/assets/icons/buscar-pubmed-icon-192.png', sha256: '44fef83086750ff81d5deae2eb2775f415251eaf5791ea9a544d09ad495dc454' },
   { url: '/assets/icons/buscar-pubmed-icon-512.png', sha256: '483a26bbc5c359884d34777c3108a1f29e213c6ae29e4c17e80880bb45057248' },
