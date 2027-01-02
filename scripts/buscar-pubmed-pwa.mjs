@@ -8,7 +8,9 @@
  * 1. Las hojas y los scripts se editan en assets/buscar-pubmed/fuente/. De cada uno sale una copia con la huella de su
  *    contenido en el nombre, y las páginas piden esa. GitHub Pages no mira lo que va detrás de «?» y guarda cada
  *    fichero diez minutos: con «?v=», recién publicada una versión podían juntarse la página de una y el script de otra.
- * 2. Se conservan las copias que pide la versión publicada (origin/main): quien tenga aún esa página las necesita.
+ * 2. Las copias de versiones anteriores no se borran: quien tenga aún esa página las necesita. Aquí solo se retiran las
+ *    que nunca han llegado a un commit. Las demás se pueden quitar a mano un día después de publicar la versión que
+ *    las sustituye, no antes.
  * 3. buscar-pubmed-sw.js lleva entre <nucleo> y </nucleo> la lista de lo que guarda. Si algo propio cambia,
  *    cambia la versión y el navegador instala la nueva.
  *
@@ -19,7 +21,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -74,24 +76,14 @@ ${comunes.map((c) => `  '${c}',`).join('\n')}
   return { version, nuevos, desfasados: [...nuevos].filter(([r, t]) => t !== texto(r)).map(([r]) => r) };
 }
 
-// Las copias que pide la versión publicada, o null si no se puede saber
-export function publicadas() {
-  try {
-    return PAGINAS.flatMap((p) => execFileSync('git', ['show', 'origin/main:' + p.slice(1)], { cwd: RAIZ, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).match(COPIA) ?? []);
-  } catch {
-    return null;
-  }
-}
 export function escribir() {
   const r = calcular();
   for (const ruta of r.desfasados) writeFileSync(join(RAIZ, ruta), r.nuevos.get(ruta));
-  const antes = publicadas();
-  if (antes) {
-    for (const f of readdirSync(join(RAIZ, CARPETA))) {
-      const ruta = CARPETA + f;
-      if (ruta.replace(COPIA, '') === '' && !r.nuevos.has(ruta) && !antes.includes(ruta)) rmSync(join(RAIZ, ruta));
-    }
-  }
+  let sinCommit = [];
+  try {
+    sinCommit = execFileSync('git', ['ls-files', '--others', '--', CARPETA.slice(1)], { cwd: RAIZ, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n');
+  } catch { /* Sin git no se retira nada */ }
+  for (const f of sinCommit) if (f && ('/' + f).replace(COPIA, '') === '' && !r.nuevos.has('/' + f)) rmSync(join(RAIZ, f));
   return r;
 }
 

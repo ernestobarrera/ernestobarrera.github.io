@@ -13,6 +13,7 @@
  *   V. Si un fichero no es el de la versión, no se instala. Un 5xx se cubre con la copia y un 404 se respeta. Las
  *      cachés de las otras apps del sitio no se tocan, y nada de PubMed se guarda.
  *   E. Quien tenga aún la página publicada antes sigue recibiendo sus ficheros, no los nuevos.
+ *   R. Al llegar otra versión, las páginas abiertas de la anterior conservan lo suyo.
  *   I. El botón de instalar sale cuando el navegador lo ofrece.
  *
  * QUÉ NO PRUEBA: la instalación en un teléfono ni Safari.
@@ -44,6 +45,7 @@ async function sitio() {
     res.writeHead(200, { 'content-type': TIPOS[extname(fichero)] ?? 'application/octet-stream', 'cache-control': 'max-age=600' }); // Como GitHub Pages. Con no-store, Chromium 156 se cierra al instalar el service worker
     // Como lo publica git, con saltos LF: es lo que miden las huellas
     const cuerpo = /\.(png|woff2)$/.test(ruta) ? readFileSync(fichero) : readFileSync(fichero, 'utf8').replace(/\r\n/g, '\n');
+    if (ruta === '/buscar-pubmed-sw.js' && s.sw) return res.end(s.sw(cuerpo));
     res.end(s.alterado === ruta ? cuerpo + '\n/* otra edición */' : cuerpo);
   });
   await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
@@ -96,9 +98,9 @@ const casos = {
   async S() {
     const s = await sitio();
     await s.abrir();
-    await s.page.evaluate(async () => { for (const n of ['pocus-abc', 'medcheck-v1', 'buscar-pubmed-sw-vieja']) await (await caches.open(n)).put('/x', new Response('x')); });
+    await s.page.evaluate(async () => { for (const n of ['pocus-abc', 'medcheck-v1', 'buscar-pubmed-sw-vieja', 'buscar-pubmed-sw-anterior']) await (await caches.open(n)).put('/x', new Response('x')); });
     await s.instalada();
-    await s.page.waitForFunction(async () => !(await caches.keys()).includes('buscar-pubmed-sw-vieja'));
+    await s.page.evaluate(async () => { for (let i = 0; i < 80 && (await caches.keys()).includes('buscar-pubmed-sw-vieja'); i++) await new Promise((ok) => setTimeout(ok, 100)); });
     await s.abrir(BUSQUEDA);
     const conRed = await consulta(s.page);
     const cachés = await s.page.evaluate(async () => {
@@ -106,7 +108,7 @@ const casos = {
       for (const n of await caches.keys()) r[n] = (await (await caches.open(n)).keys()).map((k) => new URL(k.url).pathname);
       return r;
     });
-    comprobar('V1', 'pocus-abc' in cachés && 'medcheck-v1' in cachés, `las cachés de las otras apps siguen (${Object.keys(cachés)})`);
+    comprobar('V1', 'pocus-abc' in cachés && 'medcheck-v1' in cachés && !('buscar-pubmed-sw-vieja' in cachés) && 'buscar-pubmed-sw-anterior' in cachés, `las cachés de las otras apps siguen, y de las suyas queda la anterior (${Object.keys(cachés)})`);
     comprobar('V2', !Object.values(cachés).flat().some((u) => /esearch|eutils/.test(u)), 'nada de PubMed se guarda');
 
     const delBanco = () => s.page.locator('#bancoLista .banco-texto').allInnerTexts().then((t) => t.join(' | '));
@@ -191,6 +193,27 @@ const casos = {
     const suyos = [...new Set([...html.matchAll(/(?:src|href)="\/(assets\/[^"?]*(?:buscar-pubmed|api-key-manager)[^"?]*\.(?:js|css))/g)].map((m) => m[1]))];
     const cambiados = suyos.filter((f) => !existsSync(join(ROOT, f)) || readFileSync(join(ROOT, f), 'utf8').replace(/\r\n/g, '\n') !== deGit(f));
     comprobar('E1', suyos.length > 10 && !cambiados.length, `la página publicada sigue encontrando sus ${suyos.length} ficheros, iguales${cambiados.length ? `; no: ${cambiados}` : ''}`);
+  },
+
+  // Relevo: otra versión se activa mientras una página de la anterior está a medio cargar
+  async R() {
+    const s = await sitio();
+    await s.abrir();
+    await s.instalada();
+    await s.page.reload(); // Ya la sirve el service worker
+    await s.page.evaluate(() => window.filtrosCargados);
+    const guion = await s.page.evaluate(() => new URL(document.querySelector('script[src*="guia-buscar-pubmed"]').src).pathname);
+    s.sw = (t) => t.replace(/const VERSION = '\w+'/, "const VERSION = 'siguiente'").split('\n').filter((l) => !l.includes(guion)).join('\n');
+    const relevo = await s.page.evaluate(async () => {
+      const r = await navigator.serviceWorker.getRegistration('/buscar-pubmed.html'), antes = r.active;
+      await r.update();
+      for (let i = 0; i < 80 && (r.active === antes || r.active.state !== 'activated'); i++) await new Promise((ok) => setTimeout(ok, 100));
+      return r.active !== antes && (await caches.keys()).includes('buscar-pubmed-sw-siguiente');
+    });
+    s.caido = true;
+    const r = await s.page.evaluate((u) => fetch(u, { cache: 'no-store' }).then((x) => x.status, () => 'sin respuesta'), guion); // Sin la caché del navegador, que lo taparía
+    comprobar('R1', relevo && r === 200, `al activarse la siguiente versión, una página de esta sigue encontrando sus ficheros, también sin servidor (${relevo}, ${r})`);
+    await s.cerrar();
   },
 
   async I() {

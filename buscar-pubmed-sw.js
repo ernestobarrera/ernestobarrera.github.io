@@ -56,6 +56,7 @@ const PREFIJO = 'buscar-pubmed-sw-';
 const CACHE = PREFIJO + VERSION;
 const PAGINA = '/buscar-pubmed.html';
 const PLAZO_MS = 4000;
+const CON_HUELLA = /^\/assets\/buscar-pubmed\/[\w-]+\.[0-9a-f]{10}\.(js|css)$/; // Ese nombre solo puede tener un contenido, sea de la versión que sea
 
 const hex = (b) => Array.from(new Uint8Array(b)).map((n) => n.toString(16).padStart(2, '0')).join('');
 
@@ -78,7 +79,9 @@ self.addEventListener('install', (event) => event.waitUntil((async () => {
 })()));
 
 self.addEventListener('activate', (event) => event.waitUntil((async () => {
-  for (const n of await caches.keys()) if (n.startsWith(PREFIJO) && n !== CACHE) await caches.delete(n);
+  // La anterior se queda: puede haber una página suya a medio cargar, y sin red no tendría otro sitio de donde salir
+  const viejas = (await caches.keys()).filter((n) => n.startsWith(PREFIJO) && n !== CACHE); // En orden de creación
+  for (const n of viejas.slice(0, -1)) await caches.delete(n);
   await self.clients.claim();
 })()));
 
@@ -111,7 +114,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   const ruta = url.pathname + url.search;
-  if (PROPIOS.some((p) => p.url === ruta)) {
+  if (CON_HUELLA.test(ruta)) {
+    event.respondWith((async () => {
+      for (const n of [CACHE, ...(await caches.keys()).filter((k) => k.startsWith(PREFIJO) && k !== CACHE)]) {
+        const r = await (await caches.open(n)).match(ruta);
+        if (r) return r;
+      }
+      return fetch(request);
+    })());
+  } else if (PROPIOS.some((p) => p.url === ruta)) {
     event.respondWith(copia(ruta).then((r) => r ?? fetch(request)));
   } else if (COMUNES.includes(url.pathname)) { // La cabecera y el pie llevan detrás una marca de tiempo
     event.respondWith((async () => await redConPlazo(request) ?? await copia(url.pathname) ?? fetch(request))());
