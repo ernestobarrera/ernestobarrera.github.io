@@ -38,9 +38,6 @@
     />
 
     <style>
-      .vad {
-        max-width: 1100px;
-      }
       .vad h1 {
         margin: 1rem 0 0.75rem;
         font-size: clamp(1.5rem, 4vw, 2rem);
@@ -48,8 +45,9 @@
         text-align: left;
       }
       .vad-intro {
-        max-width: 70ch;
-        margin-bottom: 0.75rem;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+        gap: 0.75rem 3rem;
         color: var(--text-secondary);
       }
       .vad-intro strong {
@@ -64,13 +62,17 @@
         font-weight: 600;
       }
       .vad-buscar input {
-        width: min(100%, 26rem);
+        width: min(100%, 40rem);
         padding: 0.7rem 0.9rem;
         border: 1px solid #64748b;
         border-radius: 8px;
         background: var(--card-bg);
         color: var(--text-primary);
         font: inherit;
+      }
+      .vad-buscar input::placeholder {
+        color: #94a3b8;
+        opacity: 1;
       }
       .vad-buscar p {
         min-height: 1.6em;
@@ -91,16 +93,18 @@
       }
       .vad-grupo ul {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-        gap: 0.15rem 1rem;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+        gap: 0.25rem 1.5rem;
         list-style: none;
       }
       .vad-grupo a {
-        display: flex;
+        display: grid;
+        grid-template-columns: 1fr auto;
         align-items: baseline;
-        justify-content: space-between;
-        gap: 0.75rem;
-        padding: 0.55rem 0.6rem;
+        gap: 0 0.75rem;
+        height: 100%;
+        align-content: start;
+        padding: 0.5rem 0.6rem;
         border-radius: 6px;
         color: var(--text-primary);
         text-decoration: none;
@@ -108,7 +112,7 @@
       .vad-grupo a:hover {
         background: var(--card-bg);
       }
-      .vad-grupo a:hover span {
+      .vad-grupo a:hover .vad-nombre {
         text-decoration: underline;
       }
       .vad-grupo a:focus-visible,
@@ -116,10 +120,19 @@
         outline: 2px solid var(--accent-color);
         outline-offset: 1px;
       }
-      .vad-grupo small {
+      .vad-nombre {
+        font-weight: 600;
+      }
+      .vad-atc {
         color: #94a3b8;
         font-size: 0.78rem;
         font-variant-numeric: tabular-nums;
+      }
+      .vad-uso {
+        grid-column: 1 / -1;
+        color: var(--text-secondary);
+        font-size: 0.88rem;
+        line-height: 1.4;
       }
       .vad [hidden] {
         display: none;
@@ -132,25 +145,36 @@
 
     <main class="main-container vad">
       <h1>Vademécum esencial de Atención Primaria</h1>
-      <p class="vad-intro">
-        Una selección de 112 principios activos habituales en la consulta.
-        Cada nombre abre en CIMA, la web de la Agencia Española de
-        Medicamentos, los medicamentos comercializados con ese principio
-        activo. Allí, el botón verde <strong>FT</strong> de cada medicamento
-        lleva a su ficha técnica, con las dosis y las indicaciones vigentes.
-      </p>
-      <p class="vad-intro">
-        La selección es del autor y se hizo en 2025. No indica un orden de
-        elección, y que un fármaco no aparezca no dice nada en su contra.
-      </p>
+      <div class="vad-intro">
+        <p>
+          Una selección de 112 principios activos habituales en la consulta.
+          Cada nombre abre en CIMA, la web de la Agencia Española de
+          Medicamentos, los medicamentos comercializados con ese principio
+          activo. Allí, el botón verde <strong>FT</strong> de cada medicamento
+          lleva a su ficha técnica, con las dosis y las indicaciones vigentes.
+        </p>
+        <p>
+          <strong>Cómo se eligieron.</strong> Se buscaron fármacos para problemas
+          frecuentes, con respaldo en las guías, pocas alternativas
+          equivalentes, un perfil de seguridad favorable, manejo propio del
+          médico de familia y coste razonable. La selección es del autor, de
+          2025, y no indica un orden de elección.
+        </p>
+        <p>
+          <strong>Bajo cada nombre</strong> figura el uso por el que está en la
+          lista. No son todas sus indicaciones, y pueden cambiar de una
+          presentación a otra: la que vale es la de la ficha técnica.
+        </p>
+      </div>
 
       <div class="vad-buscar" id="vad-buscar" hidden>
-        <label for="vad-filtro">Filtrar por nombre o código ATC</label>
+        <label for="vad-filtro">Filtrar por nombre, uso o código ATC</label>
         <input
           type="search"
           id="vad-filtro"
           autocomplete="off"
           spellcheck="false"
+          placeholder="Por ejemplo: gota, salbutamol, C09"
         />
         <p id="vad-estado" role="status"></p>
       </div>
@@ -166,190 +190,190 @@
         <section class="vad-grupo" aria-labelledby="grupo-a">
           <h2 id="grupo-a">Aparato digestivo y metabolismo</h2>
           <ul>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=colecalciferol&amp;at%2563=A12AX&amp;comerc=1" target="_blank" rel="noopener"><span>Calcio/colecalciferol</span> <small>A12AX</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=dapagliflozina&amp;at%2563=A10BK01&amp;comerc=1" target="_blank" rel="noopener"><span>Dapagliflozina</span> <small>A10BK01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=domperidona&amp;at%2563=A03FA03&amp;comerc=1" target="_blank" rel="noopener"><span>Domperidona</span> <small>A03FA03</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=empagliflozina&amp;at%2563=A10BK03&amp;comerc=1" target="_blank" rel="noopener"><span>Empagliflozina</span> <small>A10BK03</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=insulina%20aspart&amp;at%2563=A10AB05&amp;comerc=1" target="_blank" rel="noopener"><span>Insulina aspart</span> <small>A10AB05</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=insulina%20glargina&amp;at%2563=A10AE04&amp;comerc=1" target="_blank" rel="noopener"><span>Insulina glargina</span> <small>A10AE04</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=insulina%20lispro&amp;at%2563=A10AB04&amp;comerc=1" target="_blank" rel="noopener"><span>Insulina lispro</span> <small>A10AB04</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=lactulosa&amp;at%2563=A06AD11&amp;comerc=1" target="_blank" rel="noopener"><span>Lactulosa</span> <small>A06AD11</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=liraglutida&amp;at%2563=A10BJ02&amp;comerc=1" target="_blank" rel="noopener"><span>Liraglutida</span> <small>A10BJ02</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=loperamida&amp;at%2563=A07DA03&amp;comerc=1" target="_blank" rel="noopener"><span>Loperamida</span> <small>A07DA03</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=macrogol&amp;at%2563=A06AD15&amp;comerc=1" target="_blank" rel="noopener"><span>Macrogol</span> <small>A06AD15</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=metformina&amp;at%2563=A10BA02&amp;comerc=1" target="_blank" rel="noopener"><span>Metformina</span> <small>A10BA02</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=metoclopramida&amp;at%2563=A03FA01&amp;comerc=1" target="_blank" rel="noopener"><span>Metoclopramida</span> <small>A03FA01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=omeprazol&amp;at%2563=A02BC01&amp;comerc=1" target="_blank" rel="noopener"><span>Omeprazol</span> <small>A02BC01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=pantoprazol&amp;at%2563=A02BC02&amp;comerc=1" target="_blank" rel="noopener"><span>Pantoprazol</span> <small>A02BC02</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=glucosa&amp;at%2563=A07CA&amp;comerc=1" target="_blank" rel="noopener"><span>Sales de rehidratación oral</span> <small>A07CA</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=sitagliptina&amp;at%2563=A10BH01&amp;comerc=1" target="_blank" rel="noopener"><span>Sitagliptina</span> <small>A10BH01</small></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=colecalciferol&amp;at%2563=A12AX&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Calcio/colecalciferol</span> <small class="vad-atc">A12AX</small> <span class="vad-uso">Déficit de calcio y vitamina D, osteoporosis</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=dapagliflozina&amp;at%2563=A10BK01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Dapagliflozina</span> <small class="vad-atc">A10BK01</small> <span class="vad-uso">Diabetes tipo 2, insuficiencia cardiaca, enfermedad renal crónica</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=domperidona&amp;at%2563=A03FA03&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Domperidona</span> <small class="vad-atc">A03FA03</small> <span class="vad-uso">Náuseas y vómitos</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=empagliflozina&amp;at%2563=A10BK03&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Empagliflozina</span> <small class="vad-atc">A10BK03</small> <span class="vad-uso">Diabetes tipo 2, insuficiencia cardiaca, enfermedad renal crónica</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=insulina%20aspart&amp;at%2563=A10AB05&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Insulina aspart</span> <small class="vad-atc">A10AB05</small> <span class="vad-uso">Diabetes</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=insulina%20glargina&amp;at%2563=A10AE04&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Insulina glargina</span> <small class="vad-atc">A10AE04</small> <span class="vad-uso">Diabetes</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=insulina%20lispro&amp;at%2563=A10AB04&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Insulina lispro</span> <small class="vad-atc">A10AB04</small> <span class="vad-uso">Diabetes</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=lactulosa&amp;at%2563=A06AD11&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Lactulosa</span> <small class="vad-atc">A06AD11</small> <span class="vad-uso">Estreñimiento</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=liraglutida&amp;at%2563=A10BJ02&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Liraglutida</span> <small class="vad-atc">A10BJ02</small> <span class="vad-uso">Diabetes tipo 2, obesidad</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=loperamida&amp;at%2563=A07DA03&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Loperamida</span> <small class="vad-atc">A07DA03</small> <span class="vad-uso">Diarrea aguda</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=macrogol&amp;at%2563=A06AD15&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Macrogol</span> <small class="vad-atc">A06AD15</small> <span class="vad-uso">Estreñimiento</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=metformina&amp;at%2563=A10BA02&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Metformina</span> <small class="vad-atc">A10BA02</small> <span class="vad-uso">Diabetes tipo 2</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=metoclopramida&amp;at%2563=A03FA01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Metoclopramida</span> <small class="vad-atc">A03FA01</small> <span class="vad-uso">Náuseas y vómitos</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=omeprazol&amp;at%2563=A02BC01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Omeprazol</span> <small class="vad-atc">A02BC01</small> <span class="vad-uso">Reflujo gastroesofágico, úlcera péptica</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=pantoprazol&amp;at%2563=A02BC02&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Pantoprazol</span> <small class="vad-atc">A02BC02</small> <span class="vad-uso">Reflujo gastroesofágico, úlcera péptica</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=glucosa&amp;at%2563=A07CA&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Sales de rehidratación oral</span> <small class="vad-atc">A07CA</small> <span class="vad-uso">Deshidratación por diarrea</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=sitagliptina&amp;at%2563=A10BH01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Sitagliptina</span> <small class="vad-atc">A10BH01</small> <span class="vad-uso">Diabetes tipo 2</span></a></li>
           </ul>
         </section>
         <section class="vad-grupo" aria-labelledby="grupo-b">
           <h2 id="grupo-b">Sangre y órganos hematopoyéticos</h2>
           <ul>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=acenocumarol&amp;at%2563=B01AA07&amp;comerc=1" target="_blank" rel="noopener"><span>Acenocumarol</span> <small>B01AA07</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=acetilsalicilico&amp;at%2563=B01AC06&amp;comerc=1" target="_blank" rel="noopener"><span>Ácido acetilsalicílico (antiagregante)</span> <small>B01AC06</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=folico&amp;at%2563=B03BB01&amp;comerc=1" target="_blank" rel="noopener"><span>Ácido fólico</span> <small>B03BB01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=apixaban&amp;at%2563=B01AF02&amp;comerc=1" target="_blank" rel="noopener"><span>Apixabán</span> <small>B01AF02</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=cianocobalamina&amp;at%2563=B03BA01&amp;comerc=1" target="_blank" rel="noopener"><span>Cianocobalamina (vitamina B12)</span> <small>B03BA01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=clopidogrel&amp;at%2563=B01AC04&amp;comerc=1" target="_blank" rel="noopener"><span>Clopidogrel</span> <small>B01AC04</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=rivaroxaban&amp;at%2563=B01AF01&amp;comerc=1" target="_blank" rel="noopener"><span>Rivaroxabán</span> <small>B01AF01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=sulfato&amp;at%2563=B03AA07&amp;comerc=1" target="_blank" rel="noopener"><span>Sulfato ferroso</span> <small>B03AA07</small></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=acenocumarol&amp;at%2563=B01AA07&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Acenocumarol</span> <small class="vad-atc">B01AA07</small> <span class="vad-uso">Tromboembolia (tratamiento y prevención)</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=acetilsalicilico&amp;at%2563=B01AC06&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Ácido acetilsalicílico (antiagregante)</span> <small class="vad-atc">B01AC06</small> <span class="vad-uso">Prevención cardiovascular</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=folico&amp;at%2563=B03BB01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Ácido fólico</span> <small class="vad-atc">B03BB01</small> <span class="vad-uso">Déficit de folato, embarazo</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=apixaban&amp;at%2563=B01AF02&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Apixabán</span> <small class="vad-atc">B01AF02</small> <span class="vad-uso">Fibrilación auricular, trombosis venosa y embolia pulmonar</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=cianocobalamina&amp;at%2563=B03BA01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Cianocobalamina (vitamina B12)</span> <small class="vad-atc">B03BA01</small> <span class="vad-uso">Déficit de vitamina B12</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=clopidogrel&amp;at%2563=B01AC04&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Clopidogrel</span> <small class="vad-atc">B01AC04</small> <span class="vad-uso">Prevención de trombosis arterial</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=rivaroxaban&amp;at%2563=B01AF01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Rivaroxabán</span> <small class="vad-atc">B01AF01</small> <span class="vad-uso">Fibrilación auricular, trombosis venosa y embolia pulmonar</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=sulfato&amp;at%2563=B03AA07&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Sulfato ferroso</span> <small class="vad-atc">B03AA07</small> <span class="vad-uso">Anemia ferropénica</span></a></li>
           </ul>
         </section>
         <section class="vad-grupo" aria-labelledby="grupo-c">
           <h2 id="grupo-c">Aparato cardiovascular</h2>
           <ul>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=amlodipino&amp;at%2563=C08CA01&amp;comerc=1" target="_blank" rel="noopener"><span>Amlodipino</span> <small>C08CA01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=atorvastatina&amp;at%2563=C10AA05&amp;comerc=1" target="_blank" rel="noopener"><span>Atorvastatina</span> <small>C10AA05</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=bisoprolol&amp;at%2563=C07AB07&amp;comerc=1" target="_blank" rel="noopener"><span>Bisoprolol</span> <small>C07AB07</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=carvedilol&amp;at%2563=C07AG02&amp;comerc=1" target="_blank" rel="noopener"><span>Carvedilol</span> <small>C07AG02</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=enalapril&amp;at%2563=C09AA02&amp;comerc=1" target="_blank" rel="noopener"><span>Enalapril</span> <small>C09AA02</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=espironolactona&amp;at%2563=C03DA01&amp;comerc=1" target="_blank" rel="noopener"><span>Espironolactona</span> <small>C03DA01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=ezetimiba&amp;at%2563=C10AX09&amp;comerc=1" target="_blank" rel="noopener"><span>Ezetimiba</span> <small>C10AX09</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=furosemida&amp;at%2563=C03CA01&amp;comerc=1" target="_blank" rel="noopener"><span>Furosemida</span> <small>C03CA01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=hidroclorotiazida&amp;at%2563=C03AA03&amp;comerc=1" target="_blank" rel="noopener"><span>Hidroclorotiazida</span> <small>C03AA03</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=indapamida&amp;at%2563=C03BA11&amp;comerc=1" target="_blank" rel="noopener"><span>Indapamida</span> <small>C03BA11</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=losartan&amp;at%2563=C09CA01&amp;comerc=1" target="_blank" rel="noopener"><span>Losartán</span> <small>C09CA01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=nitroglicerina&amp;at%2563=C01DA02&amp;comerc=1" target="_blank" rel="noopener"><span>Nitroglicerina</span> <small>C01DA02</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=ramipril&amp;at%2563=C09AA05&amp;comerc=1" target="_blank" rel="noopener"><span>Ramipril</span> <small>C09AA05</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=simvastatina&amp;at%2563=C10AA01&amp;comerc=1" target="_blank" rel="noopener"><span>Simvastatina</span> <small>C10AA01</small></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=amlodipino&amp;at%2563=C08CA01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Amlodipino</span> <small class="vad-atc">C08CA01</small> <span class="vad-uso">Hipertensión arterial, angina de pecho</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=atorvastatina&amp;at%2563=C10AA05&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Atorvastatina</span> <small class="vad-atc">C10AA05</small> <span class="vad-uso">Hipercolesterolemia, prevención cardiovascular</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=bisoprolol&amp;at%2563=C07AB07&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Bisoprolol</span> <small class="vad-atc">C07AB07</small> <span class="vad-uso">Hipertensión arterial, angina de pecho, insuficiencia cardiaca</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=carvedilol&amp;at%2563=C07AG02&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Carvedilol</span> <small class="vad-atc">C07AG02</small> <span class="vad-uso">Insuficiencia cardiaca, hipertensión arterial, angina de pecho</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=enalapril&amp;at%2563=C09AA02&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Enalapril</span> <small class="vad-atc">C09AA02</small> <span class="vad-uso">Hipertensión arterial, insuficiencia cardiaca</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=espironolactona&amp;at%2563=C03DA01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Espironolactona</span> <small class="vad-atc">C03DA01</small> <span class="vad-uso">Insuficiencia cardiaca, edemas, hipertensión arterial</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=ezetimiba&amp;at%2563=C10AX09&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Ezetimiba</span> <small class="vad-atc">C10AX09</small> <span class="vad-uso">Hipercolesterolemia</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=furosemida&amp;at%2563=C03CA01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Furosemida</span> <small class="vad-atc">C03CA01</small> <span class="vad-uso">Edemas, insuficiencia cardiaca, hipertensión arterial</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=hidroclorotiazida&amp;at%2563=C03AA03&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Hidroclorotiazida</span> <small class="vad-atc">C03AA03</small> <span class="vad-uso">Hipertensión arterial, edemas</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=indapamida&amp;at%2563=C03BA11&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Indapamida</span> <small class="vad-atc">C03BA11</small> <span class="vad-uso">Hipertensión arterial</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=losartan&amp;at%2563=C09CA01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Losartán</span> <small class="vad-atc">C09CA01</small> <span class="vad-uso">Hipertensión arterial, insuficiencia cardiaca</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=nitroglicerina&amp;at%2563=C01DA02&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Nitroglicerina</span> <small class="vad-atc">C01DA02</small> <span class="vad-uso">Angina de pecho</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=ramipril&amp;at%2563=C09AA05&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Ramipril</span> <small class="vad-atc">C09AA05</small> <span class="vad-uso">Hipertensión arterial, prevención cardiovascular, insuficiencia cardiaca</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=simvastatina&amp;at%2563=C10AA01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Simvastatina</span> <small class="vad-atc">C10AA01</small> <span class="vad-uso">Hipercolesterolemia, prevención cardiovascular</span></a></li>
           </ul>
         </section>
         <section class="vad-grupo" aria-labelledby="grupo-d">
           <h2 id="grupo-d">Dermatológicos</h2>
           <ul>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=fusidico&amp;at%2563=D06AX01&amp;comerc=1" target="_blank" rel="noopener"><span>Ácido fusídico tópico</span> <small>D06AX01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=gentamicina&amp;at%2563=D07CC01&amp;comerc=1" target="_blank" rel="noopener"><span>Betametasona/gentamicina tópica</span> <small>D07CC01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=clotrimazol&amp;at%2563=D01AC01&amp;comerc=1" target="_blank" rel="noopener"><span>Clotrimazol tópico</span> <small>D01AC01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=hidrocortisona&amp;at%2563=D07AA02&amp;comerc=1" target="_blank" rel="noopener"><span>Hidrocortisona tópica</span> <small>D07AA02</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=mometasona&amp;at%2563=D07AC13&amp;comerc=1" target="_blank" rel="noopener"><span>Mometasona tópica</span> <small>D07AC13</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=mupirocina&amp;at%2563=D06AX09&amp;comerc=1" target="_blank" rel="noopener"><span>Mupirocina tópica</span> <small>D06AX09</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=benzoilo&amp;at%2563=D10AE01&amp;comerc=1" target="_blank" rel="noopener"><span>Peróxido de benzoílo</span> <small>D10AE01</small></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=fusidico&amp;at%2563=D06AX01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Ácido fusídico tópico</span> <small class="vad-atc">D06AX01</small> <span class="vad-uso">Infección cutánea</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=gentamicina&amp;at%2563=D07CC01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Betametasona/gentamicina tópica</span> <small class="vad-atc">D07CC01</small> <span class="vad-uso">Dermatosis sobreinfectada</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=clotrimazol&amp;at%2563=D01AC01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Clotrimazol tópico</span> <small class="vad-atc">D01AC01</small> <span class="vad-uso">Tiña, candidiasis cutánea</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=hidrocortisona&amp;at%2563=D07AA02&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Hidrocortisona tópica</span> <small class="vad-atc">D07AA02</small> <span class="vad-uso">Eccema y dermatitis, picor</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=mometasona&amp;at%2563=D07AC13&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Mometasona tópica</span> <small class="vad-atc">D07AC13</small> <span class="vad-uso">Eccema y dermatitis, psoriasis</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=mupirocina&amp;at%2563=D06AX09&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Mupirocina tópica</span> <small class="vad-atc">D06AX09</small> <span class="vad-uso">Impétigo</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=benzoilo&amp;at%2563=D10AE01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Peróxido de benzoílo</span> <small class="vad-atc">D10AE01</small> <span class="vad-uso">Acné</span></a></li>
           </ul>
         </section>
         <section class="vad-grupo" aria-labelledby="grupo-g">
           <h2 id="grupo-g">Aparato genitourinario y hormonas sexuales</h2>
           <ul>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=clotrimazol&amp;at%2563=G01AF02&amp;comerc=1" target="_blank" rel="noopener"><span>Clotrimazol vaginal</span> <small>G01AF02</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=desogestrel&amp;at%2563=G03AC09&amp;comerc=1" target="_blank" rel="noopener"><span>Desogestrel</span> <small>G03AC09</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=levonorgestrel&amp;at%2563=G03AA07&amp;comerc=1" target="_blank" rel="noopener"><span>Etinilestradiol/levonorgestrel</span> <small>G03AA07</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=finasterida&amp;at%2563=G04CB01&amp;comerc=1" target="_blank" rel="noopener"><span>Finasterida</span> <small>G04CB01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=sildenafilo&amp;at%2563=G04BE03&amp;comerc=1" target="_blank" rel="noopener"><span>Sildenafilo</span> <small>G04BE03</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=solifenacina&amp;at%2563=G04BD08&amp;comerc=1" target="_blank" rel="noopener"><span>Solifenacina</span> <small>G04BD08</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=tamsulosina&amp;at%2563=G04CA02&amp;comerc=1" target="_blank" rel="noopener"><span>Tamsulosina</span> <small>G04CA02</small></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=clotrimazol&amp;at%2563=G01AF02&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Clotrimazol vaginal</span> <small class="vad-atc">G01AF02</small> <span class="vad-uso">Candidiasis vaginal</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=desogestrel&amp;at%2563=G03AC09&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Desogestrel</span> <small class="vad-atc">G03AC09</small> <span class="vad-uso">Anticoncepción</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=levonorgestrel&amp;at%2563=G03AA07&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Etinilestradiol/levonorgestrel</span> <small class="vad-atc">G03AA07</small> <span class="vad-uso">Anticoncepción</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=finasterida&amp;at%2563=G04CB01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Finasterida</span> <small class="vad-atc">G04CB01</small> <span class="vad-uso">Síntomas de la hiperplasia de próstata</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=sildenafilo&amp;at%2563=G04BE03&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Sildenafilo</span> <small class="vad-atc">G04BE03</small> <span class="vad-uso">Disfunción eréctil</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=solifenacina&amp;at%2563=G04BD08&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Solifenacina</span> <small class="vad-atc">G04BD08</small> <span class="vad-uso">Vejiga hiperactiva</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=tamsulosina&amp;at%2563=G04CA02&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Tamsulosina</span> <small class="vad-atc">G04CA02</small> <span class="vad-uso">Síntomas de la hiperplasia de próstata</span></a></li>
           </ul>
         </section>
         <section class="vad-grupo" aria-labelledby="grupo-h">
           <h2 id="grupo-h">Hormonas sistémicas, excluidas las sexuales</h2>
           <ul>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=levotiroxina&amp;at%2563=H03AA01&amp;comerc=1" target="_blank" rel="noopener"><span>Levotiroxina</span> <small>H03AA01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=prednisona&amp;at%2563=H02AB07&amp;comerc=1" target="_blank" rel="noopener"><span>Prednisona</span> <small>H02AB07</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=potasio&amp;at%2563=H03CA&amp;comerc=1" target="_blank" rel="noopener"><span>Yoduro potásico (solo o con vitaminas)</span> <small>H03CA</small></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=levotiroxina&amp;at%2563=H03AA01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Levotiroxina</span> <small class="vad-atc">H03AA01</small> <span class="vad-uso">Hipotiroidismo</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=prednisona&amp;at%2563=H02AB07&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Prednisona</span> <small class="vad-atc">H02AB07</small> <span class="vad-uso">Inflamación, alergia</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=potasio&amp;at%2563=H03CA&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Yoduro potásico (solo o con vitaminas)</span> <small class="vad-atc">H03CA</small> <span class="vad-uso">Aporte de yodo en el embarazo</span></a></li>
           </ul>
         </section>
         <section class="vad-grupo" aria-labelledby="grupo-j">
           <h2 id="grupo-j">Antiinfecciosos de uso sistémico</h2>
           <ul>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=amoxicilina&amp;at%2563=J01CA04&amp;comerc=1" target="_blank" rel="noopener"><span>Amoxicilina</span> <small>J01CA04</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=amoxicilina&amp;at%2563=J01CR02&amp;comerc=1" target="_blank" rel="noopener"><span>Amoxicilina/ácido clavulánico</span> <small>J01CR02</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=azitromicina&amp;at%2563=J01FA10&amp;comerc=1" target="_blank" rel="noopener"><span>Azitromicina</span> <small>J01FA10</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=fluconazol&amp;at%2563=J02AC01&amp;comerc=1" target="_blank" rel="noopener"><span>Fluconazol</span> <small>J02AC01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=fosfomicina&amp;at%2563=J01XX01&amp;comerc=1" target="_blank" rel="noopener"><span>Fosfomicina trometamol</span> <small>J01XX01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=nitrofurantoina&amp;at%2563=J01XE01&amp;comerc=1" target="_blank" rel="noopener"><span>Nitrofurantoína</span> <small>J01XE01</small></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=amoxicilina&amp;at%2563=J01CA04&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Amoxicilina</span> <small class="vad-atc">J01CA04</small> <span class="vad-uso">Neumonía, faringoamigdalitis</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=amoxicilina&amp;at%2563=J01CR02&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Amoxicilina/ácido clavulánico</span> <small class="vad-atc">J01CR02</small> <span class="vad-uso">Sinusitis, neumonía, mordeduras</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=azitromicina&amp;at%2563=J01FA10&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Azitromicina</span> <small class="vad-atc">J01FA10</small> <span class="vad-uso">Neumonía, faringoamigdalitis</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=fluconazol&amp;at%2563=J02AC01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Fluconazol</span> <small class="vad-atc">J02AC01</small> <span class="vad-uso">Candidiasis vaginal</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=fosfomicina&amp;at%2563=J01XX01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Fosfomicina trometamol</span> <small class="vad-atc">J01XX01</small> <span class="vad-uso">Cistitis</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=nitrofurantoina&amp;at%2563=J01XE01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Nitrofurantoína</span> <small class="vad-atc">J01XE01</small> <span class="vad-uso">Cistitis</span></a></li>
           </ul>
         </section>
         <section class="vad-grupo" aria-labelledby="grupo-m">
           <h2 id="grupo-m">Aparato locomotor</h2>
           <ul>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=alendronico&amp;at%2563=M05BA04&amp;comerc=1" target="_blank" rel="noopener"><span>Alendronato</span> <small>M05BA04</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=alopurinol&amp;at%2563=M04AA01&amp;comerc=1" target="_blank" rel="noopener"><span>Alopurinol</span> <small>M04AA01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=ciclobenzaprina&amp;at%2563=M03BX08&amp;comerc=1" target="_blank" rel="noopener"><span>Ciclobenzaprina</span> <small>M03BX08</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=colchicina&amp;at%2563=M04AC01&amp;comerc=1" target="_blank" rel="noopener"><span>Colchicina</span> <small>M04AC01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=dexketoprofeno&amp;at%2563=M01AE17&amp;comerc=1" target="_blank" rel="noopener"><span>Dexketoprofeno</span> <small>M01AE17</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=diclofenaco&amp;at%2563=M02AA15&amp;comerc=1" target="_blank" rel="noopener"><span>Diclofenaco tópico</span> <small>M02AA15</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=ibuprofeno&amp;at%2563=M01AE01&amp;comerc=1" target="_blank" rel="noopener"><span>Ibuprofeno</span> <small>M01AE01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=naproxeno&amp;at%2563=M01AE02&amp;comerc=1" target="_blank" rel="noopener"><span>Naproxeno</span> <small>M01AE02</small></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=alendronico&amp;at%2563=M05BA04&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Alendronato</span> <small class="vad-atc">M05BA04</small> <span class="vad-uso">Osteoporosis</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=alopurinol&amp;at%2563=M04AA01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Alopurinol</span> <small class="vad-atc">M04AA01</small> <span class="vad-uso">Gota</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=ciclobenzaprina&amp;at%2563=M03BX08&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Ciclobenzaprina</span> <small class="vad-atc">M03BX08</small> <span class="vad-uso">Contractura muscular</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=colchicina&amp;at%2563=M04AC01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Colchicina</span> <small class="vad-atc">M04AC01</small> <span class="vad-uso">Gota</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=dexketoprofeno&amp;at%2563=M01AE17&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Dexketoprofeno</span> <small class="vad-atc">M01AE17</small> <span class="vad-uso">Dolor agudo</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=diclofenaco&amp;at%2563=M02AA15&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Diclofenaco tópico</span> <small class="vad-atc">M02AA15</small> <span class="vad-uso">Dolor local muscular y articular</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=ibuprofeno&amp;at%2563=M01AE01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Ibuprofeno</span> <small class="vad-atc">M01AE01</small> <span class="vad-uso">Dolor musculoesquelético, fiebre</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=naproxeno&amp;at%2563=M01AE02&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Naproxeno</span> <small class="vad-atc">M01AE02</small> <span class="vad-uso">Dolor musculoesquelético, gota</span></a></li>
           </ul>
         </section>
         <section class="vad-grupo" aria-labelledby="grupo-n">
           <h2 id="grupo-n">Sistema nervioso</h2>
           <ul>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=amitriptilina&amp;at%2563=N06AA09&amp;comerc=1" target="_blank" rel="noopener"><span>Amitriptilina</span> <small>N06AA09</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=betahistina&amp;at%2563=N07CA01&amp;comerc=1" target="_blank" rel="noopener"><span>Betahistina</span> <small>N07CA01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=diazepam&amp;at%2563=N05BA01&amp;comerc=1" target="_blank" rel="noopener"><span>Diazepam</span> <small>N05BA01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=escitalopram&amp;at%2563=N06AB10&amp;comerc=1" target="_blank" rel="noopener"><span>Escitalopram</span> <small>N06AB10</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=fentanilo&amp;at%2563=N02AB03&amp;nombre=parche&amp;comerc=1" target="_blank" rel="noopener"><span>Fentanilo (parches)</span> <small>N02AB03</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=gabapentina&amp;at%2563=N02BF01&amp;comerc=1" target="_blank" rel="noopener"><span>Gabapentina</span> <small>N02BF01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=carbidopa&amp;at%2563=N04BA02&amp;comerc=1" target="_blank" rel="noopener"><span>Levodopa/carbidopa</span> <small>N04BA02</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=lorazepam&amp;at%2563=N05BA06&amp;comerc=1" target="_blank" rel="noopener"><span>Lorazepam</span> <small>N05BA06</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=lormetazepam&amp;at%2563=N05CD06&amp;comerc=1" target="_blank" rel="noopener"><span>Lormetazepam</span> <small>N05CD06</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=metamizol&amp;at%2563=N02BB02&amp;comerc=1" target="_blank" rel="noopener"><span>Metamizol</span> <small>N02BB02</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=mirtazapina&amp;at%2563=N06AX11&amp;comerc=1" target="_blank" rel="noopener"><span>Mirtazapina</span> <small>N06AX11</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=morfina&amp;at%2563=N02AA01&amp;comerc=1" target="_blank" rel="noopener"><span>Morfina</span> <small>N02AA01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=nicotina&amp;at%2563=N07BA01&amp;comerc=1" target="_blank" rel="noopener"><span>Nicotina</span> <small>N07BA01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=olanzapina&amp;at%2563=N05AH03&amp;comerc=1" target="_blank" rel="noopener"><span>Olanzapina</span> <small>N05AH03</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=paracetamol&amp;at%2563=N02BE01&amp;comerc=1" target="_blank" rel="noopener"><span>Paracetamol</span> <small>N02BE01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=pregabalina&amp;at%2563=N02BF02&amp;comerc=1" target="_blank" rel="noopener"><span>Pregabalina</span> <small>N02BF02</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=risperidona&amp;at%2563=N05AX08&amp;comerc=1" target="_blank" rel="noopener"><span>Risperidona</span> <small>N05AX08</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=sertralina&amp;at%2563=N06AB06&amp;comerc=1" target="_blank" rel="noopener"><span>Sertralina</span> <small>N06AB06</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=sulpirida&amp;at%2563=N05AL01&amp;comerc=1" target="_blank" rel="noopener"><span>Sulpirida</span> <small>N05AL01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=sumatriptan&amp;at%2563=N02CC01&amp;comerc=1" target="_blank" rel="noopener"><span>Sumatriptán</span> <small>N02CC01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=tramadol&amp;at%2563=N02AX02&amp;comerc=1" target="_blank" rel="noopener"><span>Tramadol</span> <small>N02AX02</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=vareniclina&amp;at%2563=N07BA03&amp;comerc=1" target="_blank" rel="noopener"><span>Vareniclina</span> <small>N07BA03</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=venlafaxina&amp;at%2563=N06AX16&amp;comerc=1" target="_blank" rel="noopener"><span>Venlafaxina</span> <small>N06AX16</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=zolpidem&amp;at%2563=N05CF02&amp;comerc=1" target="_blank" rel="noopener"><span>Zolpidem</span> <small>N05CF02</small></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=amitriptilina&amp;at%2563=N06AA09&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Amitriptilina</span> <small class="vad-atc">N06AA09</small> <span class="vad-uso">Dolor neuropático, prevención de la migraña, depresión</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=betahistina&amp;at%2563=N07CA01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Betahistina</span> <small class="vad-atc">N07CA01</small> <span class="vad-uso">Vértigo de la enfermedad de Ménière</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=diazepam&amp;at%2563=N05BA01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Diazepam</span> <small class="vad-atc">N05BA01</small> <span class="vad-uso">Ansiedad, contractura muscular, crisis convulsivas</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=escitalopram&amp;at%2563=N06AB10&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Escitalopram</span> <small class="vad-atc">N06AB10</small> <span class="vad-uso">Depresión, ansiedad</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=fentanilo&amp;at%2563=N02AB03&amp;nombre=parche&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Fentanilo (parches)</span> <small class="vad-atc">N02AB03</small> <span class="vad-uso">Dolor crónico intenso</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=gabapentina&amp;at%2563=N02BF01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Gabapentina</span> <small class="vad-atc">N02BF01</small> <span class="vad-uso">Dolor neuropático, epilepsia</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=carbidopa&amp;at%2563=N04BA02&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Levodopa/carbidopa</span> <small class="vad-atc">N04BA02</small> <span class="vad-uso">Enfermedad de Parkinson</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=lorazepam&amp;at%2563=N05BA06&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Lorazepam</span> <small class="vad-atc">N05BA06</small> <span class="vad-uso">Ansiedad, insomnio</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=lormetazepam&amp;at%2563=N05CD06&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Lormetazepam</span> <small class="vad-atc">N05CD06</small> <span class="vad-uso">Insomnio</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=metamizol&amp;at%2563=N02BB02&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Metamizol</span> <small class="vad-atc">N02BB02</small> <span class="vad-uso">Dolor agudo, fiebre</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=mirtazapina&amp;at%2563=N06AX11&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Mirtazapina</span> <small class="vad-atc">N06AX11</small> <span class="vad-uso">Depresión</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=morfina&amp;at%2563=N02AA01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Morfina</span> <small class="vad-atc">N02AA01</small> <span class="vad-uso">Dolor intenso</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=nicotina&amp;at%2563=N07BA01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Nicotina</span> <small class="vad-atc">N07BA01</small> <span class="vad-uso">Dejar de fumar</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=olanzapina&amp;at%2563=N05AH03&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Olanzapina</span> <small class="vad-atc">N05AH03</small> <span class="vad-uso">Esquizofrenia, trastorno bipolar</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=paracetamol&amp;at%2563=N02BE01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Paracetamol</span> <small class="vad-atc">N02BE01</small> <span class="vad-uso">Dolor, fiebre</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=pregabalina&amp;at%2563=N02BF02&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Pregabalina</span> <small class="vad-atc">N02BF02</small> <span class="vad-uso">Dolor neuropático, ansiedad, epilepsia</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=risperidona&amp;at%2563=N05AX08&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Risperidona</span> <small class="vad-atc">N05AX08</small> <span class="vad-uso">Esquizofrenia, trastorno bipolar</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=sertralina&amp;at%2563=N06AB06&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Sertralina</span> <small class="vad-atc">N06AB06</small> <span class="vad-uso">Depresión, ansiedad</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=sulpirida&amp;at%2563=N05AL01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Sulpirida</span> <small class="vad-atc">N05AL01</small> <span class="vad-uso">Vértigo que no responde al tratamiento habitual</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=sumatriptan&amp;at%2563=N02CC01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Sumatriptán</span> <small class="vad-atc">N02CC01</small> <span class="vad-uso">Migraña</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=tramadol&amp;at%2563=N02AX02&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Tramadol</span> <small class="vad-atc">N02AX02</small> <span class="vad-uso">Dolor moderado o intenso</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=vareniclina&amp;at%2563=N07BA03&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Vareniclina</span> <small class="vad-atc">N07BA03</small> <span class="vad-uso">Dejar de fumar</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=venlafaxina&amp;at%2563=N06AX16&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Venlafaxina</span> <small class="vad-atc">N06AX16</small> <span class="vad-uso">Depresión, ansiedad</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=zolpidem&amp;at%2563=N05CF02&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Zolpidem</span> <small class="vad-atc">N05CF02</small> <span class="vad-uso">Insomnio</span></a></li>
           </ul>
         </section>
         <section class="vad-grupo" aria-labelledby="grupo-p">
           <h2 id="grupo-p">Antiparasitarios</h2>
           <ul>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=permetrina&amp;at%2563=P03AC04&amp;comerc=1" target="_blank" rel="noopener"><span>Permetrina</span> <small>P03AC04</small></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=permetrina&amp;at%2563=P03AC04&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Permetrina</span> <small class="vad-atc">P03AC04</small> <span class="vad-uso">Sarna</span></a></li>
           </ul>
         </section>
         <section class="vad-grupo" aria-labelledby="grupo-r">
           <h2 id="grupo-r">Aparato respiratorio</h2>
           <ul>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=budesonida&amp;at%2563=R03AK07&amp;comerc=1" target="_blank" rel="noopener"><span>Budesonida/formoterol</span> <small>R03AK07</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=cetirizina&amp;at%2563=R06AE07&amp;comerc=1" target="_blank" rel="noopener"><span>Cetirizina</span> <small>R06AE07</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=codeina&amp;at%2563=R05DA04&amp;comerc=1" target="_blank" rel="noopener"><span>Codeína</span> <small>R05DA04</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=dexclorfeniramina&amp;at%2563=R06AB02&amp;comerc=1" target="_blank" rel="noopener"><span>Dexclorfeniramina</span> <small>R06AB02</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=doxilamina&amp;at%2563=R06AA59&amp;comerc=1" target="_blank" rel="noopener"><span>Doxilamina/piridoxina</span> <small>R06AA59</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=salmeterol&amp;at%2563=R03AK06&amp;comerc=1" target="_blank" rel="noopener"><span>Fluticasona/salmeterol</span> <small>R03AK06</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=ipratropio&amp;at%2563=R03BB01&amp;comerc=1" target="_blank" rel="noopener"><span>Ipratropio</span> <small>R03BB01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=loratadina&amp;at%2563=R06AX13&amp;comerc=1" target="_blank" rel="noopener"><span>Loratadina</span> <small>R06AX13</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=salbutamol&amp;at%2563=R03AC02&amp;comerc=1" target="_blank" rel="noopener"><span>Salbutamol</span> <small>R03AC02</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=tiotropio&amp;at%2563=R03BB04&amp;comerc=1" target="_blank" rel="noopener"><span>Tiotropio</span> <small>R03BB04</small></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=budesonida&amp;at%2563=R03AK07&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Budesonida/formoterol</span> <small class="vad-atc">R03AK07</small> <span class="vad-uso">Asma, EPOC</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=cetirizina&amp;at%2563=R06AE07&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Cetirizina</span> <small class="vad-atc">R06AE07</small> <span class="vad-uso">Rinitis alérgica, urticaria</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=codeina&amp;at%2563=R05DA04&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Codeína</span> <small class="vad-atc">R05DA04</small> <span class="vad-uso">Tos seca</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=dexclorfeniramina&amp;at%2563=R06AB02&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Dexclorfeniramina</span> <small class="vad-atc">R06AB02</small> <span class="vad-uso">Alergia, urticaria</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=doxilamina&amp;at%2563=R06AA59&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Doxilamina/piridoxina</span> <small class="vad-atc">R06AA59</small> <span class="vad-uso">Náuseas y vómitos del embarazo</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=salmeterol&amp;at%2563=R03AK06&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Fluticasona/salmeterol</span> <small class="vad-atc">R03AK06</small> <span class="vad-uso">Asma, EPOC</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=ipratropio&amp;at%2563=R03BB01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Ipratropio</span> <small class="vad-atc">R03BB01</small> <span class="vad-uso">EPOC, broncoespasmo</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=loratadina&amp;at%2563=R06AX13&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Loratadina</span> <small class="vad-atc">R06AX13</small> <span class="vad-uso">Rinitis alérgica, urticaria</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=salbutamol&amp;at%2563=R03AC02&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Salbutamol</span> <small class="vad-atc">R03AC02</small> <span class="vad-uso">Asma, broncoespasmo</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=tiotropio&amp;at%2563=R03BB04&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Tiotropio</span> <small class="vad-atc">R03BB04</small> <span class="vad-uso">EPOC</span></a></li>
           </ul>
         </section>
         <section class="vad-grupo" aria-labelledby="grupo-s">
           <h2 id="grupo-s">Órganos de los sentidos</h2>
           <ul>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=azelastina&amp;at%2563=S01GX07&amp;comerc=1" target="_blank" rel="noopener"><span>Azelastina (oftálmica)</span> <small>S01GX07</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=carmelosa&amp;at%2563=S01XA20&amp;comerc=1" target="_blank" rel="noopener"><span>Carmelosa (oftálmica)</span> <small>S01XA20</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=ciprofloxacino&amp;at%2563=S02CA05&amp;comerc=1" target="_blank" rel="noopener"><span>Ciprofloxacino/fluocinolona (ótico)</span> <small>S02CA05</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=hipromelosa&amp;at%2563=S01XA20&amp;comerc=1" target="_blank" rel="noopener"><span>Hipromelosa (oftálmica)</span> <small>S01XA20</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=latanoprost&amp;at%2563=S01EE01&amp;comerc=1" target="_blank" rel="noopener"><span>Latanoprost</span> <small>S01EE01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=timolol&amp;at%2563=S01ED01&amp;comerc=1" target="_blank" rel="noopener"><span>Timolol (oftálmico)</span> <small>S01ED01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=tobramicina&amp;at%2563=S01AA12&amp;comerc=1" target="_blank" rel="noopener"><span>Tobramicina (oftálmica)</span> <small>S01AA12</small></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=azelastina&amp;at%2563=S01GX07&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Azelastina (oftálmica)</span> <small class="vad-atc">S01GX07</small> <span class="vad-uso">Conjuntivitis alérgica</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=carmelosa&amp;at%2563=S01XA20&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Carmelosa (oftálmica)</span> <small class="vad-atc">S01XA20</small> <span class="vad-uso">Ojo seco</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=ciprofloxacino&amp;at%2563=S02CA05&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Ciprofloxacino/fluocinolona (ótico)</span> <small class="vad-atc">S02CA05</small> <span class="vad-uso">Otitis externa</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=hipromelosa&amp;at%2563=S01XA20&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Hipromelosa (oftálmica)</span> <small class="vad-atc">S01XA20</small> <span class="vad-uso">Ojo seco</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=latanoprost&amp;at%2563=S01EE01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Latanoprost</span> <small class="vad-atc">S01EE01</small> <span class="vad-uso">Glaucoma</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=timolol&amp;at%2563=S01ED01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Timolol (oftálmico)</span> <small class="vad-atc">S01ED01</small> <span class="vad-uso">Glaucoma</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=tobramicina&amp;at%2563=S01AA12&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Tobramicina (oftálmica)</span> <small class="vad-atc">S01AA12</small> <span class="vad-uso">Conjuntivitis bacteriana</span></a></li>
           </ul>
         </section>
         <section class="vad-grupo" aria-labelledby="grupo-urgencias">
           <h2 id="grupo-urgencias">Para urgencias</h2>
           <ul>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=acetilsalicilico&amp;at%2563=B01AC06&amp;comerc=1" target="_blank" rel="noopener"><span>Ácido acetilsalicílico (antiagregante)</span> <small>B01AC06</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=adrenalina&amp;at%2563=C01CA24&amp;comerc=1" target="_blank" rel="noopener"><span>Adrenalina</span> <small>C01CA24</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=diazepam&amp;at%2563=N05BA01&amp;comerc=1" target="_blank" rel="noopener"><span>Diazepam</span> <small>N05BA01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=flumazenil&amp;at%2563=V03AB25&amp;comerc=1" target="_blank" rel="noopener"><span>Flumazenilo</span> <small>V03AB25</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=furosemida&amp;at%2563=C03CA01&amp;comerc=1" target="_blank" rel="noopener"><span>Furosemida</span> <small>C03CA01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=glucagon&amp;at%2563=H04AA01&amp;comerc=1" target="_blank" rel="noopener"><span>Glucagón</span> <small>H04AA01</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=glucosa&amp;at%2563=B05BA03&amp;comerc=1" target="_blank" rel="noopener"><span>Glucosa intravenosa</span> <small>B05BA03</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=hidrocortisona&amp;at%2563=H02AB09&amp;comerc=1" target="_blank" rel="noopener"><span>Hidrocortisona inyectable</span> <small>H02AB09</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=midazolam&amp;at%2563=N05CD08&amp;comerc=1" target="_blank" rel="noopener"><span>Midazolam</span> <small>N05CD08</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=naloxona&amp;at%2563=V03AB15&amp;comerc=1" target="_blank" rel="noopener"><span>Naloxona</span> <small>V03AB15</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=nitroglicerina&amp;at%2563=C01DA02&amp;comerc=1" target="_blank" rel="noopener"><span>Nitroglicerina</span> <small>C01DA02</small></a></li>
-            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=salbutamol&amp;at%2563=R03AC02&amp;comerc=1" target="_blank" rel="noopener"><span>Salbutamol</span> <small>R03AC02</small></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=acetilsalicilico&amp;at%2563=B01AC06&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Ácido acetilsalicílico (antiagregante)</span> <small class="vad-atc">B01AC06</small> <span class="vad-uso">Síndrome coronario agudo</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=adrenalina&amp;at%2563=C01CA24&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Adrenalina</span> <small class="vad-atc">C01CA24</small> <span class="vad-uso">Anafilaxia, parada cardiaca</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=diazepam&amp;at%2563=N05BA01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Diazepam</span> <small class="vad-atc">N05BA01</small> <span class="vad-uso">Crisis convulsivas</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=flumazenil&amp;at%2563=V03AB25&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Flumazenilo</span> <small class="vad-atc">V03AB25</small> <span class="vad-uso">Sobredosis de benzodiacepinas</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=furosemida&amp;at%2563=C03CA01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Furosemida</span> <small class="vad-atc">C03CA01</small> <span class="vad-uso">Edema agudo de pulmón</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=glucagon&amp;at%2563=H04AA01&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Glucagón</span> <small class="vad-atc">H04AA01</small> <span class="vad-uso">Hipoglucemia</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=glucosa&amp;at%2563=B05BA03&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Glucosa intravenosa</span> <small class="vad-atc">B05BA03</small> <span class="vad-uso">Hipoglucemia</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=hidrocortisona&amp;at%2563=H02AB09&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Hidrocortisona inyectable</span> <small class="vad-atc">H02AB09</small> <span class="vad-uso">Anafilaxia, crisis asmática</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=midazolam&amp;at%2563=N05CD08&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Midazolam</span> <small class="vad-atc">N05CD08</small> <span class="vad-uso">Crisis convulsivas</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=naloxona&amp;at%2563=V03AB15&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Naloxona</span> <small class="vad-atc">V03AB15</small> <span class="vad-uso">Sobredosis de opioides</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=nitroglicerina&amp;at%2563=C01DA02&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Nitroglicerina</span> <small class="vad-atc">C01DA02</small> <span class="vad-uso">Angina de pecho, congestión pulmonar en el infarto</span></a></li>
+            <li><a href="https://cima.aemps.es/cima/publico/lista.html?multiple=salbutamol&amp;at%2563=R03AC02&amp;comerc=1" target="_blank" rel="noopener"><span class="vad-nombre">Salbutamol</span> <small class="vad-atc">R03AC02</small> <span class="vad-uso">Crisis asmática</span></a></li>
           </ul>
         </section>
       </div>
@@ -365,6 +389,20 @@
             .replace(/[\u0300-\u036f]/g, "")
             .toLowerCase()
             .trim();
+        // Siglas que se escriben en la consulta y no aparecen en el texto de la lista.
+        const siglas = [
+          ["hipertension arterial", "hta"],
+          ["diabetes tipo 2", "dm2"],
+          ["reflujo gastroesofagico", "erge"],
+          ["hiperplasia de prostata", "hbp"],
+          ["acido acetilsalicilico", "aas"],
+        ];
+        const indexar = (texto) =>
+          siglas.reduce(
+            (suma, [largo, sigla]) =>
+              texto.includes(largo) ? `${suma} ${sigla}` : suma,
+            texto
+          );
         const filtro = document.getElementById("vad-filtro");
         const estado = document.getElementById("vad-estado");
         const grupos = Array.from(
@@ -373,7 +411,13 @@
             grupo,
             filas: Array.from(grupo.querySelectorAll("li"), (fila) => ({
               fila,
-              texto: normalizar(fila.textContent),
+              nombre: fila.querySelector(".vad-nombre").textContent,
+              atc: normalizar(fila.querySelector(".vad-atc").textContent),
+              texto: indexar(
+                normalizar(
+                  `${fila.querySelector(".vad-nombre").textContent} ${fila.querySelector(".vad-uso").textContent}`
+                )
+              ),
             })),
           })
         );
@@ -383,12 +427,13 @@
           const vistos = new Set();
           grupos.forEach(({ grupo, filas }) => {
             let visibles = 0;
-            filas.forEach(({ fila, texto }) => {
-              const coincide = texto.includes(buscado);
+            filas.forEach(({ fila, nombre, atc, texto }) => {
+              const coincide =
+                texto.includes(buscado) || atc.startsWith(buscado);
               fila.hidden = !coincide;
               if (coincide) {
                 visibles += 1;
-                vistos.add(texto);
+                vistos.add(nombre);
               }
             });
             grupo.hidden = visibles === 0;
